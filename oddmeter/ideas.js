@@ -222,6 +222,121 @@ function formatCloudError(error, fallback = 'Could not reach online ideas.') {
   return error?.message || fallback;
 }
 
+// Anonymous visit counting for the public interest test. Each browser logs
+// each kind at most once per UTC day. A record holds only enums, a public Idea
+// ID and a referring host: never setups, titles, names or identifiers.
+export const visitStorageKey = 'oddmeter-visits-v1';
+export const visitOptOutKey = 'oddmeter-visits-off';
+export const visitKinds = ['view', 'start', 'share', 'save'];
+export const visitOptOutHash = '#count-off';
+export const visitOptInHash = '#count-on';
+const visitDayPattern = /^\d{4}-\d{2}-\d{2}$/;
+
+export function isLocalVisitHost(hostname = '') {
+  const host = String(hostname).toLowerCase().replace(/^\[|\]$/g, '');
+  return host === '' || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.test') ||
+    host === '::1' || host === '0.0.0.0' || /^127\./.test(host) || /^10\./.test(host) ||
+    /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host);
+}
+
+export function visitPage(location) {
+  const params = new URLSearchParams(location?.search ?? '');
+  if (params.get('embed') === '1') return 'embed';
+  if (ideaIdPattern.test(params.get('p') ?? '')) return 'idea';
+  if (String(location?.hash ?? '').startsWith('#setup=')) return 'setup';
+  return 'home';
+}
+
+export function visitIdea(location) {
+  const id = new URLSearchParams(location?.search ?? '').get('p') ?? '';
+  return ideaIdPattern.test(id) ? id : '';
+}
+
+export function visitReferrer(referrer) {
+  try {
+    const host = new URL(referrer).hostname.toLowerCase().replace(/^www\./, '');
+    return /^[a-z0-9.-]{1,64}$/.test(host) ? host : '';
+  } catch {
+    return '';
+  }
+}
+
+export function visitDevice(win) {
+  let coarse = false;
+  try { coarse = Boolean(win?.matchMedia?.('(pointer: coarse)')?.matches); } catch { /* Treat as desktop. */ }
+  if (!coarse) return 'desktop';
+  const shortSide = Math.min(Number(win?.screen?.width) || 0, Number(win?.screen?.height) || 0);
+  return shortSide > 0 && shortSide < 600 ? 'phone' : 'tablet';
+}
+
+export function visitOs(navigator) {
+  const agent = String(navigator?.userAgent ?? '');
+  if (/android/i.test(agent)) return 'android';
+  if (/iphone|ipad|ipod/i.test(agent)) return 'ios';
+  // iPadOS reports a Mac user agent; a Mac with a touch screen is an iPad.
+  if (/macintosh/i.test(agent) && Number(navigator?.maxTouchPoints) > 1) return 'ios';
+  return 'other';
+}
+
+function readVisitState(storage, day) {
+  let state = null;
+  try { state = JSON.parse(storage?.getItem(visitStorageKey) ?? 'null'); } catch { /* Start fresh. */ }
+  const first = typeof state?.first === 'string' && visitDayPattern.test(state.first) && state.first <= day ? state.first : day;
+  const kinds = state?.day === day && Array.isArray(state.kinds) ? state.kinds.filter((kind) => visitKinds.includes(kind)) : [];
+  return { first, kinds };
+}
+
+// `location` should be the address as the page arrived, captured before the
+// app rewrites it to `#setup=…`; it defaults to the live window.location.
+export function createVisitLog({ cloud, win = globalThis.window, location = win?.location, enabled = true, now = () => Date.now() } = {}) {
+  const off = { enabled: false, log() {} };
+  // Disabled paths touch neither storage nor the network: local checks,
+  // jsdom, the homepage embed (it shares storage with the full app) and any
+  // cloud adapter without logVisit.
+  if (!enabled || !location || typeof cloud?.logVisit !== 'function') return off;
+  if (isLocalVisitHost(location.hostname)) return off;
+  const page = visitPage(location);
+  if (page === 'embed') return off;
+  let storage = null;
+  try { storage = win.localStorage; } catch { /* Storage is optional. */ }
+  if (location.hash === visitOptOutHash || location.hash === visitOptInHash) {
+    try {
+      if (location.hash === visitOptOutHash) storage?.setItem(visitOptOutKey, '1');
+      else storage?.removeItem(visitOptOutKey);
+    } catch { /* Storage is optional. */ }
+    // Clear the toggle at once so it can never travel inside a shared link.
+    try { win.history.replaceState(win.history.state, '', `${location.pathname}${location.search}`); } catch { /* Keep going. */ }
+  }
+  let optedOut = false;
+  try { optedOut = storage?.getItem(visitOptOutKey) === '1'; } catch { /* Count by default. */ }
+  if (optedOut) return off;
+  const context = {
+    page,
+    idea: visitIdea(location),
+    from: visitReferrer(win.document?.referrer),
+    device: visitDevice(win),
+    os: visitOs(win.navigator),
+  };
+  const sent = new Set();
+  return {
+    enabled: true,
+    log(kind) {
+      if (!visitKinds.includes(kind) || sent.has(kind)) return;
+      sent.add(kind);
+      const day = new Date(now()).toISOString().slice(0, 10);
+      const state = readVisitState(storage, day);
+      if (state.kinds.includes(kind)) return;
+      try {
+        storage?.setItem(visitStorageKey, JSON.stringify({ first: state.first, day, kinds: [...state.kinds, kind] }));
+      } catch { /* Storage is optional. */ }
+      const record = { kind, ...context, returning: state.first < day };
+      // Fire and forget: a blocked SDK, a denied write or an offline phone must
+      // never reach playback or the UI.
+      Promise.resolve().then(() => cloud.logVisit(record)).catch(() => {});
+    },
+  };
+}
+
 export function createFirebaseCloudAdapter({ sdkBase = `https://www.gstatic.com/firebasejs/${firebaseSdkVersion}` } = {}) {
   let readyPromise = null;
 
@@ -348,6 +463,14 @@ export function createFirebaseCloudAdapter({ sdkBase = `https://www.gstatic.com/
     async deleteIdea(id) {
       const { db, fsMod } = await ensureSdk();
       await fsMod.deleteDoc(fsMod.doc(db, 'ideas', id));
+    },
+    // Unauthenticated, create-only: counting a visit never signs anyone in.
+    async logVisit({ kind, page, idea, from, returning, device, os }) {
+      const { db, fsMod } = await ensureSdk();
+      await fsMod.addDoc(fsMod.collection(db, 'visits'), {
+        kind, page, idea, from, returning, device, os,
+        createdAt: fsMod.serverTimestamp(),
+      });
     },
   };
 }

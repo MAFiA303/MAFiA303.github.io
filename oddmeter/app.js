@@ -2,7 +2,7 @@ import { beatLayout, beatUnits, clampInt, compareFractions, formatBeatTrim, form
 import { pulseSoundOptions, soundOptions } from './sounds.js?v=audio1';
 import { tempoBeats, rhythmPresets, parseGrouping, groupStarts, groupingChoices, editRhythmLane, snapshotBeat, pasteBeat, pasteBeats, moveBeat, insertBeat, insertBeats, deleteBeats, QC_LIMITS, qcStorageKey, computeQuadCortexPlan, formatLoopDuration } from './practice.js?v=qc1';
 import { readSettings, storageKey, defaultVolume, setupLinkPrefix, encodeSetupSnapshot, decodeSetupSnapshot, makeSetupLink, readSetupLink, makeIdeaLink, readIdeaParam } from './settings.js?v=qc1';
-import { authorNameFromUser, createFirebaseCloudAdapter, createIdeaStore, defaultGuestName, isDefaultIdeaTitle, orderIdeasForDisplay, readSavedAuthor, readSavedTitle, writeSavedAuthor, writeSavedTitle } from './ideas.js?v=ideas-order3';
+import { authorNameFromUser, createFirebaseCloudAdapter, createIdeaStore, createVisitLog, defaultGuestName, isDefaultIdeaTitle, orderIdeasForDisplay, readSavedAuthor, readSavedTitle, writeSavedAuthor, writeSavedTitle } from './ideas.js?v=visits1';
 import { createDrummerStage, drummerStorageKey } from './drummer.js?v=drummer7';
 import { startLogoSwimIntro } from './logo.js?v=logo9';
 
@@ -78,6 +78,13 @@ const tempoSymbols = new Map([[1, '♩'], [0.5, '♪'], [1.5, '♩.'], [2, '𝅗
 const tempoBeatNames = new Map(tempoBeats);
 let saved;
 try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Storage is optional. */ }
+// The address as the page arrived, before any rewrite to `#setup=…`.
+const arrivalLocation = {
+  hostname: window.location.hostname,
+  pathname: window.location.pathname,
+  search: window.location.search,
+  hash: window.location.hash,
+};
 const initialIdeaParam = readIdeaParam(window.location.search);
 let pendingIdeaLoad = Boolean(initialIdeaParam);
 let activeIdea = null;
@@ -318,6 +325,7 @@ ui.shareCopy?.addEventListener('click', async () => {
   }
 });
 ui.share?.addEventListener('click', async () => {
+  visitLog?.log('share');
   if (isEmbed && !embedDirty) {
     embedDirty = true;
     syncEmbedState();
@@ -376,6 +384,8 @@ let loadingAudio;
 let starting = false;
 let startId = 0;
 let playing = false;
+// Anonymous visit counting (see createVisitLog); assigned once the cloud adapter exists.
+let visitLog = null;
 let previewId = 0;
 let clock = null;
 let timingId = 0;
@@ -734,6 +744,8 @@ async function start() {
     sendTiming(settings.countIn);
     animationFrame = requestAnimationFrame(paint);
     void keepAwake();
+    // Counted only once playback has really begun, never on the tap alone.
+    visitLog?.log('start');
   } catch (error) {
     if (id !== startId) return;
     stop();
@@ -3672,6 +3684,8 @@ document.querySelector('.tempo-dial').addEventListener('wheel', (event) => {
 const isJsdom = /jsdom/i.test(window.navigator?.userAgent ?? '');
 const cloudAdapter = window.__oddmeterCloud ?? (isJsdom ? null : createFirebaseCloudAdapter());
 const ideaStore = createIdeaStore({ storage: window.localStorage, cloud: cloudAdapter });
+visitLog = window.__oddmeterVisits ?? createVisitLog({ cloud: cloudAdapter, win: window, location: arrivalLocation, enabled: !isJsdom });
+window.setTimeout(() => visitLog?.log('view'), 0);
 let confirmDeleteId = '';
 let ideaUiInitialized = false;
 
@@ -3984,12 +3998,13 @@ ui.ideaForm?.addEventListener('submit', (event) => {
   const typedAuthor = ideaStore.state.account ? '' : (ui.ideaAuthor?.value ?? '');
   writeSavedTitle(window.localStorage, targetTitle);
   if (!ideaStore.state.account) writeSavedAuthor(window.localStorage, typedAuthor);
+  // Only an explicit Save counts; Share's automatic save is counted as a share.
   void saveCurrentIdea({
     title: targetTitle,
     authorName: typedAuthor,
     flashButton: true,
     closeDialog: true,
-  });
+  }).then((savedIdea) => { if (savedIdea) visitLog?.log('save'); });
 });
 ui.ideaUpdate?.addEventListener('click', async () => {
   if (!activeIdea || !canModifyIdea(activeIdea)) return;
