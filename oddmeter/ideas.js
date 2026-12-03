@@ -7,6 +7,7 @@ export const firebaseConfig = {
   storageBucket: 'oddmeter-mafium.firebasestorage.app',
   messagingSenderId: '784875736976',
   appId: '1:784875736976:web:d930478dcdace9dfc1ad15',
+  measurementId: 'G-Q7D6SCRXYG',
 };
 
 export const firestoreDatabaseId = 'oddmeter-db';
@@ -333,6 +334,75 @@ export function createVisitLog({ cloud, win = globalThis.window, location = win?
       // Fire and forget: a blocked SDK, a denied write or an offline phone must
       // never reach playback or the UI.
       Promise.resolve().then(() => cloud.logVisit(record)).catch(() => {});
+    },
+  };
+}
+
+export const gtagScriptOrigin = 'https://www.googletagmanager.com/gtag/js';
+
+export function createWebAnalytics({
+  measurementId = firebaseConfig.measurementId,
+  win = globalThis.window,
+  location = win?.location,
+  enabled = true,
+} = {}) {
+  const off = { enabled: false, event() {} };
+  if (!enabled || !measurementId || !location || !win?.document?.head) return off;
+  if (isLocalVisitHost(location.hostname)) return off;
+  if (visitPage(location) === 'embed') return off;
+
+  let storage = null;
+  try { storage = win.localStorage; } catch { /* Storage is optional. */ }
+  if (location.hash === visitOptOutHash || location.hash === visitOptInHash) {
+    try {
+      if (location.hash === visitOptOutHash) storage?.setItem(visitOptOutKey, '1');
+      else storage?.removeItem(visitOptOutKey);
+    } catch { /* Storage is optional. */ }
+    if (win.location?.hash === location.hash) {
+      try { win.history?.replaceState?.(win.history.state, '', `${location.pathname}${location.search}`); } catch { /* Keep going. */ }
+    }
+  }
+  let optedOut = location.hash === visitOptOutHash;
+  if (!optedOut) {
+    try { optedOut = storage?.getItem(visitOptOutKey) === '1'; } catch { /* Count by default. */ }
+  }
+  if (optedOut) {
+    try { win[`ga-disable-${measurementId}`] = true; } catch { /* Ignore. */ }
+    return off;
+  }
+
+  try { delete win[`ga-disable-${measurementId}`]; } catch { /* Ignore. */ }
+  if (!Array.isArray(win.dataLayer)) win.dataLayer = [];
+  if (typeof win.gtag !== 'function') {
+    win.gtag = function gtag() {
+      win.dataLayer.push(arguments);
+    };
+  }
+  const src = `${gtagScriptOrigin}?id=${encodeURIComponent(measurementId)}`;
+  const existing = typeof win.document.querySelector === 'function'
+    ? win.document.querySelector(`script[src="${src}"]`)
+    : null;
+  if (!existing) {
+    const protocol = location.protocol || win.location?.protocol || 'https:';
+    const host = location.host || win.location?.host || location.hostname;
+    const pageLocation = `${protocol}//${host}${location.pathname || '/'}${location.search || ''}`;
+    win.gtag('js', new Date());
+    win.gtag('config', measurementId, { page_location: pageLocation });
+    if (typeof win.document.createElement === 'function') {
+      const script = win.document.createElement('script');
+      script.async = true;
+      script.src = src;
+      script.setAttribute?.('fetchpriority', 'low');
+      if ('fetchPriority' in script) script.fetchPriority = 'low';
+      win.document.head.appendChild(script);
+    }
+  }
+
+  return {
+    enabled: true,
+    event(name, params = {}) {
+      if (typeof name !== 'string' || !name) return;
+      try { win.gtag?.('event', name, params); } catch { /* Analytics is non-critical. */ }
     },
   };
 }

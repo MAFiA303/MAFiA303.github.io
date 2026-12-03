@@ -2,7 +2,7 @@ import { beatLayout, beatUnits, clampInt, compareFractions, formatBeatTrim, form
 import { pulseSoundOptions, soundOptions } from './sounds.js?v=audio1';
 import { tempoBeats, rhythmPresets, parseGrouping, groupStarts, groupingChoices, editRhythmLane, snapshotBeat, pasteBeat, pasteBeats, moveBeat, insertBeat, insertBeats, deleteBeats, QC_LIMITS, qcStorageKey, computeQuadCortexPlan, formatLoopDuration } from './practice.js?v=qc1';
 import { readSettings, storageKey, defaultVolume, setupLinkPrefix, encodeSetupSnapshot, decodeSetupSnapshot, makeSetupLink, readSetupLink, makeIdeaLink, readIdeaParam } from './settings.js?v=qc1';
-import { authorNameFromUser, createFirebaseCloudAdapter, createIdeaStore, createVisitLog, defaultGuestName, isDefaultIdeaTitle, orderIdeasForDisplay, readSavedAuthor, readSavedTitle, writeSavedAuthor, writeSavedTitle } from './ideas.js?v=visits1';
+import { authorNameFromUser, createFirebaseCloudAdapter, createIdeaStore, createVisitLog, createWebAnalytics, defaultGuestName, isDefaultIdeaTitle, orderIdeasForDisplay, readSavedAuthor, readSavedTitle, visitPage, writeSavedAuthor, writeSavedTitle } from './ideas.js?v=visits2';
 import { createDrummerStage, drummerStorageKey } from './drummer.js?v=drummer7';
 import { startLogoSwimIntro } from './logo.js?v=logo9';
 
@@ -80,11 +80,14 @@ let saved;
 try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Storage is optional. */ }
 // The address as the page arrived, before any rewrite to `#setup=…`.
 const arrivalLocation = {
+  protocol: window.location.protocol,
+  host: window.location.host,
   hostname: window.location.hostname,
   pathname: window.location.pathname,
   search: window.location.search,
   hash: window.location.hash,
 };
+const arrivalPage = visitPage(arrivalLocation);
 const initialIdeaParam = readIdeaParam(window.location.search);
 let pendingIdeaLoad = Boolean(initialIdeaParam);
 let activeIdea = null;
@@ -326,6 +329,7 @@ ui.shareCopy?.addEventListener('click', async () => {
 });
 ui.share?.addEventListener('click', async () => {
   visitLog?.log('share');
+  webAnalytics?.event('idea_share', { page_type: arrivalPage });
   if (isEmbed && !embedDirty) {
     embedDirty = true;
     syncEmbedState();
@@ -384,8 +388,9 @@ let loadingAudio;
 let starting = false;
 let startId = 0;
 let playing = false;
-// Anonymous visit counting (see createVisitLog); assigned once the cloud adapter exists.
+// Anonymous visit counting (see createVisitLog) and Firebase/GA4 web analytics; assigned once the cloud adapter exists.
 let visitLog = null;
+let webAnalytics = null;
 let previewId = 0;
 let clock = null;
 let timingId = 0;
@@ -746,6 +751,7 @@ async function start() {
     void keepAwake();
     // Counted only once playback has really begun, never on the tap alone.
     visitLog?.log('start');
+    webAnalytics?.event('metronome_start', { page_type: arrivalPage });
   } catch (error) {
     if (id !== startId) return;
     stop();
@@ -3685,6 +3691,7 @@ const isJsdom = /jsdom/i.test(window.navigator?.userAgent ?? '');
 const cloudAdapter = window.__oddmeterCloud ?? (isJsdom ? null : createFirebaseCloudAdapter());
 const ideaStore = createIdeaStore({ storage: window.localStorage, cloud: cloudAdapter });
 visitLog = window.__oddmeterVisits ?? createVisitLog({ cloud: cloudAdapter, win: window, location: arrivalLocation, enabled: !isJsdom });
+webAnalytics = window.__oddmeterAnalytics ?? createWebAnalytics({ win: window, location: arrivalLocation, enabled: !isJsdom });
 window.setTimeout(() => visitLog?.log('view'), 0);
 let confirmDeleteId = '';
 let ideaUiInitialized = false;
@@ -4004,7 +4011,12 @@ ui.ideaForm?.addEventListener('submit', (event) => {
     authorName: typedAuthor,
     flashButton: true,
     closeDialog: true,
-  }).then((savedIdea) => { if (savedIdea) visitLog?.log('save'); });
+  }).then((savedIdea) => {
+    if (savedIdea) {
+      visitLog?.log('save');
+      webAnalytics?.event('idea_save', { page_type: arrivalPage });
+    }
+  });
 });
 ui.ideaUpdate?.addEventListener('click', async () => {
   if (!activeIdea || !canModifyIdea(activeIdea)) return;
