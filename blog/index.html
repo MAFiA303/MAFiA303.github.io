@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <meta name="description" content="Interactive essays, explainers, and technical notes on cryptography, AI, mathematics, science, and engineering by Saad MAFiA.">
+  <meta name="theme-color" content="#0b0a0d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f5f6" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://mafium.com/blog/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="mafium">
+  <meta property="og:title" content="Blog — mafium">
+  <meta property="og:description" content="Interactive essays, explainers, and technical notes on cryptography, AI, mathematics, science, and engineering.">
+  <meta property="og:url" content="https://mafium.com/blog/">
+  <meta property="og:image" content="https://mafium.com/images/brand/og-image.png?v=8">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Blog — mafium</title>
+  <link rel="icon" href="../images/brand/favicon-32.png?v=8" type="image/png" sizes="32x32">
+  <link rel="icon" href="../favicon.ico?v=8" sizes="48x48">
+  <link rel="apple-touch-icon" href="../images/brand/apple-touch-icon.png?v=8" sizes="180x180">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@300..700&family=Metamorphous&display=swap">
+  <link rel="stylesheet" href="./blog.css?v=1">
+  <script type="module" src="./theme.js?v=1"></script>
+  <script src="../js/analytics.js?v=1" defer fetchpriority="low"></script>
+</head>
+<body>
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="masthead-wrap">
+    <div class="masthead">
+      <a class="wordmark" href="../" aria-label="mafium home">
+        <span class="wordmark-mark" aria-hidden="true"></span>
+        <span>mafium</span>
+      </a>
+
+      <nav class="masthead-nav" aria-label="Site navigation">
+        <ul>
+          <li><a href="../">Home</a></li>
+          <li><a href="./" aria-current="page">Blog</a></li>
+          <li><a href="../oddmeter/">Oddmeter</a></li>
+          <li><a href="../zeta/">Zeta</a></li>
+        </ul>
+      </nav>
+
+      <button type="button" id="theme-toggle" class="theme-toggle">
+        <span class="theme-opt theme-opt-to-light">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span class="visually-hidden">Switch to light theme</span>
+        </span>
+        <span class="theme-opt theme-opt-to-dark">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path d="M12.6 10.2A5.2 5.2 0 0 1 5.8 3.4a5.4 5.4 0 1 0 6.8 6.8Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+          <span class="visually-hidden">Switch to dark theme</span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <main class="frame blog-main">
+    <section class="blog-hero" aria-label="Blog introduction">
+      <p class="blog-kicker">mafium · Notes &amp; Interactive Explainers</p>
+      <h1>Blog</h1>
+      <p>
+        Deep dives and interactive pages built for reading, testing ideas hands-on, and making sense of fast-moving shifts in cryptography, AI, mathematics, and engineering.
+      </p>
+    </section>
+
+    <div class="tag-bar" role="group" aria-label="Filter posts by topic">
+      <button type="button" class="pill-btn" data-tag="all" aria-pressed="true">All Posts</button>
+      <button type="button" class="pill-btn" data-tag="cryptography" aria-pressed="false">Cryptography</button>
+      <button type="button" class="pill-btn" data-tag="ai" aria-pressed="false">AI</button>
+      <button type="button" class="pill-btn" data-tag="math" aria-pressed="false">Math</button>
+      <button type="button" class="pill-btn" data-tag="interactive" aria-pressed="false">Interactive</button>
+    </div>
+
+    <section class="post-grid" aria-label="Published articles">
+      <article class="post-card" data-tags="cryptography,ai,math,interactive">
+        <div class="row-between">
+          <div class="post-meta">
+            <span class="badge tint-brand"><span class="badge-dot"></span>Featured Interactive Guide</span>
+            <time datetime="2026-12-07">Dec 7, 2026</time>
+            <span>~8 min read + labs</span>
+          </div>
+          <button type="button" class="pill-btn" data-share-btn aria-label="Share this blog">
+            <span data-share-label>Share ↗</span>
+          </button>
+        </div>
+
+        <div class="stack-sm">
+          <h2>
+            <a href="./2026-encryption-shift/">
+              The 2026 Encryption Shake-Up: AI, Math Papers, NSA Warnings &amp; Post-Quantum Security
+            </a>
+          </h2>
+          <p class="post-excerpt">
+            Between September and December 2026, AI-assisted GPU factoring (RSA-896), Anthropic's four Lean 4 lattice papers, private frontier-AI mathematical disclosures from OpenAI and Anthropic, and NSA Advisory PP-26-4956 collided—sparking viral rumors that internet encryption was broken. Unpack what really happened, compare the old classical stack against the new post-quantum target, and explore interactive labs on Harvest-Now-Decrypt-Later, 2D lattices, and Mosca's Theorem.
+          </p>
+        </div>
+
+        <div class="post-highlights" aria-label="Included interactive modules">
+          <span class="post-chip">Sept–Dec 2026 Timeline</span>
+          <span class="post-chip">OpenAI + Anthropic Annotated Letter</span>
+          <span class="post-chip">HNDL Simulator</span>
+          <span class="post-chip">2D Lattice Visualizer</span>
+          <span class="post-chip">Bank Risk Calculator</span>
+          <span class="post-chip">5-Question Quiz</span>
+        </div>
+
+        <div class="post-foot">
+          <a class="cta-pill" href="./2026-encryption-shift/">
+            <span>Read &amp; Explore</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <span class="mono" style="font-size: .78rem; color: var(--muted);">mafium.com/blog/2026-encryption-shift/</span>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="frame footer-inner">
+      <span class="footer-brand">
+        <span class="footer-mark" aria-hidden="true"></span>
+        <span>© Saad MAFiA · mafium.com</span>
+      </span>
+      <nav class="footer-links" aria-label="Site links">
+        <a href="../">Home</a>
+        <a href="./">Blog</a>
+        <a href="../oddmeter/">Oddmeter</a>
+        <a href="../zeta/">Zeta Shift Lab</a>
+        <a href="https://github.com/MAFiA303/" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module">
+    const tagBtns = [...document.querySelectorAll('[data-tag]')];
+    const cards = [...document.querySelectorAll('.post-card')];
+    for (const btn of tagBtns) {
+      btn.addEventListener('click', () => {
+        const tag = btn.dataset.tag || 'all';
+        for (const b of tagBtns) b.setAttribute('aria-pressed', String(b === btn));
+        for (const card of cards) {
+          const tags = (card.dataset.tags || '').split(',');
+          card.hidden = tag !== 'all' && !tags.includes(tag);
+        }
+      });
+    }
+  </script>
+</body>
+</html>

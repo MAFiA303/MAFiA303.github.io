@@ -1,0 +1,2248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <meta name="description" content="An interactive explainer covering late-2026 cryptography news—Anthropic's Lean 4 lattice papers, the Dec 5 OpenAI & Anthropic joint statement, NSA Advisory PP-26-4956, old vs. new post-quantum encryption, and live simulators.">
+  <meta name="theme-color" content="#0b0a0d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f5f6" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://mafium.com/blog/2026-encryption-shift/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="mafium">
+  <meta property="og:title" content="The 2026 Encryption Shake-Up: AI, Math Papers, NSA Warnings &amp; Post-Quantum Security">
+  <meta property="og:description" content="Interactive guide unpacking Anthropic's Lean 4 lattice papers, the OpenAI &amp; Anthropic joint letter, NSA Advisory PP-26-4956, and the shift from RSA/ECC to post-quantum encryption.">
+  <meta property="og:url" content="https://mafium.com/blog/2026-encryption-shift/">
+  <meta property="og:image" content="https://mafium.com/images/brand/og-image.png?v=8">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-07">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>The 2026 Encryption Shake-Up — mafium blog</title>
+  <link rel="icon" href="../../images/brand/favicon-32.png?v=8" type="image/png" sizes="32x32">
+  <link rel="icon" href="../../favicon.ico?v=8" sizes="48x48">
+  <link rel="apple-touch-icon" href="../../images/brand/apple-touch-icon.png?v=8" sizes="180x180">
+  <link rel="manifest" href="../../site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@300..700&family=Metamorphous&display=swap">
+  <link rel="stylesheet" href="../blog.css?v=1">
+  <script type="module" src="../theme.js?v=1"></script>
+  <script src="../../js/analytics.js?v=1" defer fetchpriority="low"></script>
+  <style>
+    .verdict-card {
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: grid;
+      gap: 4px;
+    }
+    .verdict-eyebrow {
+      font: 600 .72rem/1.2 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .verdict-title {
+      font: 700 .94rem/1.3 var(--display);
+      color: var(--ink);
+    }
+    .verdict-body {
+      margin: 0;
+      font-size: .82rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .myth-card {
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: var(--sheet);
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+    .myth-card:hover { border-color: color-mix(in oklab, var(--vermilion) 55%, var(--rule)); }
+    .myth-card.is-open { background: var(--well); }
+    .passage-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      background: var(--sheet);
+      color: var(--ink);
+      cursor: pointer;
+      display: grid;
+      gap: 7px;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+    .passage-btn:hover { border-color: color-mix(in oklab, var(--vermilion) 55%, var(--rule)); }
+    .passage-btn.is-selected {
+      border-color: var(--vermilion);
+      background: var(--well);
+    }
+    .passage-quote {
+      margin: 0;
+      font-size: .86rem;
+      line-height: 1.6;
+      font-style: italic;
+      color: var(--muted);
+    }
+    .sticky-note {
+      position: sticky;
+      top: 76px;
+    }
+    @media (max-width: 960px) {
+      .sticky-note { position: static; }
+    }
+    .scale-row {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      background: var(--sheet);
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    .scale-row:hover { border-color: color-mix(in oklab, var(--vermilion) 50%, var(--rule)); }
+    .scale-row.is-selected {
+      border-color: var(--vermilion);
+      background: var(--well);
+    }
+    .playbook-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      background: var(--well);
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    .playbook-item.is-done {
+      background: color-mix(in oklab, var(--emerald) 11%, var(--sheet));
+      border-color: color-mix(in oklab, var(--emerald) 38%, var(--rule));
+    }
+    .playbook-item input[type="checkbox"] {
+      margin-top: 3px;
+      inline-size: 18px;
+      block-size: 18px;
+      flex-shrink: 0;
+    }
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      background: var(--sheet);
+      color: var(--ink);
+      font: 400 .88rem/1.45 var(--sans);
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease, opacity 140ms ease;
+    }
+    .quiz-opt:hover { border-color: color-mix(in oklab, var(--vermilion) 55%, var(--rule)); }
+    .quiz-opt.is-dim { opacity: .55; }
+    .list-clean {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 7px;
+      font-size: .88rem;
+      line-height: 1.58;
+      color: var(--muted);
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      background: var(--well);
+    }
+    .slider-row input[type="range"] { flex: 1 1 auto; width: 100%; }
+    .divider-top {
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="masthead-wrap">
+    <div class="masthead">
+      <a class="wordmark" href="../../" aria-label="mafium home">
+        <span class="wordmark-mark" aria-hidden="true"></span>
+        <span>mafium</span>
+      </a>
+
+      <nav class="masthead-nav" aria-label="Site navigation">
+        <ul>
+          <li><a href="../../">Home</a></li>
+          <li><a href="../" aria-current="page">Blog</a></li>
+          <li><a href="../../oddmeter/">Oddmeter</a></li>
+          <li><a href="../../zeta/">Zeta</a></li>
+        </ul>
+      </nav>
+
+      <button type="button" id="theme-toggle" class="theme-toggle">
+        <span class="theme-opt theme-opt-to-light">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span class="visually-hidden">Switch to light theme</span>
+        </span>
+        <span class="theme-opt theme-opt-to-dark">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path d="M12.6 10.2A5.2 5.2 0 0 1 5.8 3.4a5.4 5.4 0 1 0 6.8 6.8Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+          <span class="visually-hidden">Switch to dark theme</span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <main class="frame blog-main stack-lg">
+    <div>
+      <a class="article-back" href="../">← All Blog Posts</a>
+
+      <!-- Article Hero Card -->
+      <header class="card stack-md">
+        <div class="row-between">
+          <div class="row-wrap">
+            <span class="badge tint-amber"><span class="badge-dot"></span>December 7, 2026 Briefing</span>
+            <span class="badge">Interactive Explainer</span>
+          </div>
+          <div class="row-wrap">
+            <div class="row-wrap" style="font-size: .78rem; color: var(--muted);">
+              <span>Explored:</span>
+              <span id="visited-count" class="mono" style="font-weight: 600; color: var(--ink);">1 / 5</span>
+              <div class="progress-track">
+                <div id="visited-bar" class="progress-fill" style="width: 20%"></div>
+              </div>
+            </div>
+            <button type="button" class="pill-btn" data-share-btn aria-label="Share this article">
+              <span data-share-label>Share ↗</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stack-sm">
+          <h1 class="article-title">
+            The 2026 Encryption Shake-Up: AI, Math Papers, NSA Warnings &amp; Post-Quantum Security
+          </h1>
+          <p class="article-lede">
+            In late November and early December 2026, AI-assisted math papers, private frontier-AI disclosures from OpenAI and Anthropic, and an urgent NSA advisory collided—sparking viral rumors that internet encryption had been broken. Explore what actually happened, how the old classical stack worked, what just changed, and the new post-quantum architecture banks and companies are racing toward.
+          </p>
+        </div>
+
+        <!-- Executive Verdict Strip -->
+        <div class="grid-3">
+          <div class="verdict-card tint-emerald">
+            <div class="verdict-eyebrow">Immediate Security</div>
+            <div class="verdict-title">Banking &amp; HTTPS Are NOT Broken</div>
+            <p class="verdict-body">RSA-2048, AES-256, and NIST post-quantum standards (ML-KEM, ML-DSA) remain safe today.</p>
+          </div>
+          <div class="verdict-card tint-amber">
+            <div class="verdict-eyebrow">What Actually Changed</div>
+            <div class="verdict-title">AI Compressed the Clock</div>
+            <p class="verdict-body">Unreleased AI models uncovered mathematical weaknesses in classical crypto &amp; sped up cryptanalysis.</p>
+          </div>
+          <div class="verdict-card tint-cobalt">
+            <div class="verdict-eyebrow">New Desired Status</div>
+            <div class="verdict-title">Hybrid PQC + Crypto-Agility</div>
+            <p class="verdict-body">NSA, NIST, and 9 tech giants now push accelerated migration (2027–2030) to NIST PQC / CNSA 2.0.</p>
+          </div>
+        </div>
+      </header>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav id="section-tabs" aria-label="Article sections" class="tab-strip" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="news" class="tab-btn">1. News &amp; Joint Letters</button>
+      <button role="tab" aria-selected="false" data-tab="oldvsnew" class="tab-btn">2. Old vs. New Encryption</button>
+      <button role="tab" aria-selected="false" data-tab="math" class="tab-btn">3. Math &amp; Papers Lab</button>
+      <button role="tab" aria-selected="false" data-tab="roadmap" class="tab-btn">4. Bank &amp; Company Roadmap</button>
+      <button role="tab" aria-selected="false" data-tab="quiz" class="tab-btn">5. Check Understanding</button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: NEWS, RUMOR CHECK & JOINT LETTERS                            -->
+    <!-- =================================================================== -->
+    <section id="panel-news" class="stack-lg fade-in">
+      <!-- Interactive Timeline -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <h2 class="sec-h2">How Three Separate Stories Collided (Sept – Dec 2026)</h2>
+            <p class="sec-sub">Tap each milestone to unpack the exact sequence behind the headlines, market jitters, and government advisories.</p>
+          </div>
+          <div class="row-wrap">
+            <button type="button" id="tl-prev" class="pill-btn">← Prev</button>
+            <button type="button" id="tl-next" class="pill-btn">Next →</button>
+          </div>
+        </div>
+
+        <div id="timeline-strip" class="grid-7"></div>
+        <div id="timeline-detail" class="well-box stack-sm"></div>
+      </div>
+
+      <!-- Three-Thread Decoder -->
+      <div class="card stack-md">
+        <div>
+          <h2 class="sec-h2">Why People Got Confused: The 3 Distinct Events</h2>
+          <p class="sec-sub">Social media mashed three very different developments into one scary headline. Here is how they separate cleanly:</p>
+        </div>
+        <div class="grid-3">
+          <div class="subcard stack-sm">
+            <div class="row-between">
+              <span class="badge tint-amber">Thread A · Sept 2026</span>
+              <span class="mono" style="font-size: .74rem; color: var(--muted);">Engineering</span>
+            </div>
+            <h3 class="sec-h3">AI-Assisted GPU Factoring (RSA-896)</h3>
+            <p class="muted-text">
+              Researchers used AI coding tools (Devin for RSA-260; Claude for RSA-896) to port classical factoring software (GNFS) onto GPU clusters and factor an 896-bit challenge number in ~10 days.
+            </p>
+            <p class="muted-text divider-top" style="font-size: .82rem;">
+              <strong style="color: var(--ink);">Real Impact:</strong> Obsolete <strong>RSA-1024</strong> keys are now dangerously weak. Modern <strong>RSA-2048</strong> is ~35 billion× harder and unaffected.
+            </p>
+          </div>
+
+          <div class="subcard stack-sm">
+            <div class="row-between">
+              <span class="badge tint-cobalt">Thread B · Nov 30, 2026</span>
+              <span class="mono" style="font-size: .74rem; color: var(--muted);">Public Papers</span>
+            </div>
+            <h3 class="sec-h3">Anthropic's 4 Lattice Papers (Lean 4)</h3>
+            <p class="muted-text">
+              Anthropic published 4 math papers (~500+ pages, verified in Lean 4). The lead paper describes a theoretical quantum algorithm for <em>structured</em> lattices (Module-LWE / NTRU), reviewed by the 21-member CIRG panel.
+            </p>
+            <p class="muted-text divider-top" style="font-size: .82rem;">
+              <strong style="color: var(--ink);">Real Impact:</strong> Strictly <strong>"galactic"</strong> (&gt;2¹⁰⁰⁰ quantum ops)—slower than known attacks on real keys. ML-KEM &amp; ML-DSA stay secure; Papers 2–4 strengthened unstructured lattice proofs.
+            </p>
+          </div>
+
+          <div class="subcard stack-sm">
+            <div class="row-between">
+              <span class="badge tint-crimson">Thread C · Dec 2–5, 2026</span>
+              <span class="mono" style="font-size: .74rem; color: var(--muted);">Gov &amp; AI Alerts</span>
+            </div>
+            <h3 class="sec-h3">Classical-Math Disclosures &amp; NSA Push</h3>
+            <p class="muted-text">
+              OpenAI &amp; Anthropic separately uncovered pre-existing weaknesses in the <em>underlying math of classical internet crypto</em> while testing unreleased models and privately alerted the U.S. government.
+            </p>
+            <p class="muted-text divider-top" style="font-size: .82rem;">
+              <strong style="color: var(--ink);">Real Impact:</strong> Not an immediate public break—and <strong>does NOT affect NIST PQC</strong>—but triggered NSA Advisory PP-26-4956, a 9-company Big Tech pledge, and faster migration timelines.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Source Interactive Reader: OpenAI + Anthropic Dec 5 & Coalition Dec 2 -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <div class="row-wrap" style="margin-bottom: 6px;">
+              <span class="badge tint-brand">Primary Source Spotlight</span>
+              <span class="mono" style="font-size: .76rem; color: var(--muted);">Annotated Reader</span>
+            </div>
+            <h2 class="sec-h2">The Joint Letters: OpenAI &amp; Anthropic (Dec 5) + 9 Tech Giants (Dec 2)</h2>
+            <p class="sec-sub">Switch between the two official statements and tap any passage to read the plain-English breakdown of what they disclosed and committed to.</p>
+          </div>
+          <div class="seg-group" role="group" aria-label="Select joint statement">
+            <button type="button" data-letter="oa" class="seg-btn letter-btn is-active">OpenAI + Anthropic (Dec 5)</button>
+            <button type="button" data-letter="coalition" class="seg-btn letter-btn">9 Tech Giants (Dec 2)</button>
+          </div>
+        </div>
+
+        <div class="split-12">
+          <div id="letter-passages" class="stack-sm"></div>
+          <div id="letter-annotation" class="well-box stack-sm sticky-note"></div>
+        </div>
+      </div>
+
+      <!-- Interactive Rumor vs Reality Cards -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <h2 class="sec-h2">Rumor vs. Reality Fact-Checker</h2>
+            <p class="sec-sub">Tap any viral claim to flip it and inspect the verified technical reality.</p>
+          </div>
+          <button type="button" id="reveal-all-myths" class="pill-btn">Reveal All Facts</button>
+        </div>
+        <div id="myth-grid" class="grid-2"></div>
+      </div>
+
+      <div class="step-pager">
+        <span></span>
+        <button type="button" class="cta-pill" data-jump-tab="oldvsnew">
+          <span>Next: Old vs. New Encryption</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: OLD VS NEW ENCRYPTION                                        -->
+    <!-- =================================================================== -->
+    <section id="panel-oldvsnew" class="stack-lg fade-in" hidden>
+      <!-- Era Switcher -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <h2 class="sec-h2">Evolution of Encryption: Old Status → Transition → Desired Status</h2>
+            <p class="sec-sub">Compare what protected banks before 2026, what's rolling out right now, and the long-term target architecture.</p>
+          </div>
+          <div class="seg-group" role="group" aria-label="Select encryption era">
+            <button type="button" data-era="old" class="seg-btn era-btn is-active">Old (Pre-2026)</button>
+            <button type="button" data-era="now" class="seg-btn era-btn">Shift (2026–2028)</button>
+            <button type="button" data-era="new" class="seg-btn era-btn">Desired (PQC Era)</button>
+          </div>
+        </div>
+        <div id="era-content" class="grid-3"></div>
+      </div>
+
+      <!-- Interactive HNDL Simulator -->
+      <div class="card stack-md">
+        <div>
+          <h2 class="sec-h2">Interactive Simulator: "Harvest Now, Decrypt Later" (HNDL)</h2>
+          <p class="sec-sub">Why must banks upgrade encryption <em>before</em> quantum computers arrive? Pick an encryption mode and slide the future year to see what happens to bank traffic recorded today.</p>
+        </div>
+
+        <div class="split-12" style="align-items: center;">
+          <div class="row-wrap">
+            <button type="button" data-sim-mode="classical" class="pill-btn sim-mode-btn is-active">Old: Classical TLS (RSA/ECDH)</button>
+            <button type="button" data-sim-mode="hybrid" class="pill-btn sim-mode-btn">Transition: Hybrid (X25519 + ML-KEM)</button>
+            <button type="button" data-sim-mode="cnsa" class="pill-btn sim-mode-btn">Desired: CNSA 2.0 (ML-KEM-1024)</button>
+          </div>
+          <div class="slider-row">
+            <label for="sim-year" style="font-size: .8rem; font-weight: 600; color: var(--muted); white-space: nowrap;">Future Year:</label>
+            <input id="sim-year" type="range" min="2026" max="2038" value="2026">
+            <span id="sim-year-label" class="mono" style="font-weight: 700; min-width: 44px; text-align: right;">2026</span>
+          </div>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="hndl-canvas" style="height: 256px;"></canvas>
+        </div>
+
+        <div id="hndl-explanation" class="verdict-card"></div>
+      </div>
+
+      <!-- Algorithm Explorer -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <h2 class="sec-h2">Cryptographic Algorithm Explorer (Old vs. New Standards)</h2>
+            <p class="sec-sub">Filter by role and click any row to inspect its mathematical basis, 2026 status, and replacement path.</p>
+          </div>
+          <div class="row-wrap" role="group" aria-label="Filter algorithms">
+            <button type="button" data-role="all" class="pill-btn algo-filter is-active">All</button>
+            <button type="button" data-role="Key Exchange" class="pill-btn algo-filter">Key Exchange</button>
+            <button type="button" data-role="Signatures" class="pill-btn algo-filter">Signatures</button>
+            <button type="button" data-role="Firmware" class="pill-btn algo-filter">Firmware</button>
+            <button type="button" data-role="Symmetric & Hash" class="pill-btn algo-filter">Symmetric &amp; Hash</button>
+          </div>
+        </div>
+
+        <div class="table-scroll-hint">← Scroll table horizontally for Status &amp; NIST details, or tap any row →</div>
+        <div class="table-scroll">
+          <table class="algo-table">
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Role</th>
+                <th>Math Family</th>
+                <th>2026 Status</th>
+                <th>NSA CNSA 2.0 / NIST</th>
+              </tr>
+            </thead>
+            <tbody id="algo-table-body"></tbody>
+          </table>
+        </div>
+
+        <div id="algo-inspector" class="well-box stack-sm"></div>
+      </div>
+
+      <div class="step-pager">
+        <button type="button" class="pill-btn" data-jump-tab="news">← Back: News &amp; Joint Letters</button>
+        <button type="button" class="cta-pill" data-jump-tab="math">
+          <span>Next: Math &amp; Papers Lab</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: MATH & PAPERS LAB                                            -->
+    <!-- =================================================================== -->
+    <section id="panel-math" class="stack-lg fade-in" hidden>
+      <!-- Plain English / Technical Toggle -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <h2 class="sec-h2">Understanding the Math Behind the Headlines</h2>
+            <p class="sec-sub">Toggle between an intuitive everyday explanation and the formal cryptographic math.</p>
+          </div>
+          <div class="seg-group" role="group" aria-label="Explanation depth">
+            <button type="button" data-depth="plain" class="seg-btn depth-btn is-active">Plain English</button>
+            <button type="button" data-depth="technical" class="seg-btn depth-btn">Technical &amp; Math</button>
+          </div>
+        </div>
+        <div id="math-cards" class="grid-2"></div>
+      </div>
+
+      <!-- Interactive 2D Lattice Visualizer -->
+      <div class="card stack-md">
+        <div>
+          <h2 class="sec-h2">Interactive Visualizer: How Lattice Cryptography Works</h2>
+          <p class="sec-sub">Lattice crypto hides a secret as a noisy point near a high-dimensional grid (512–1,024 dimensions in real life). Toggle the <strong>Private "Good" Basis</strong> vs. <strong>Public "Bad" Basis</strong>, adjust noise, and tap anywhere on the grid to move the ciphertext.</p>
+        </div>
+
+        <div class="row-between">
+          <div class="row-wrap">
+            <button type="button" id="lat-good" class="pill-btn is-active">Private Key ("Good" Basis)</button>
+            <button type="button" id="lat-bad" class="pill-btn">Public Key ("Bad" Basis)</button>
+            <button type="button" id="lat-both" class="pill-btn">Compare Both</button>
+          </div>
+          <label class="slider-row" style="padding: 6px 12px; gap: 10px;">
+            <span style="font-size: .78rem; color: var(--muted);">Noise (e):</span>
+            <input id="lat-noise" type="range" min="0" max="40" value="18" style="width: 100px;">
+            <span id="lat-noise-val" class="mono" style="font-size: .8rem; font-weight: 600;">18%</span>
+          </label>
+        </div>
+
+        <div class="split-12">
+          <div class="canvas-frame">
+            <canvas id="lattice-canvas" style="height: 296px; cursor: crosshair; touch-action: manipulation;"></canvas>
+          </div>
+          <div class="stack-sm">
+            <div class="well-box stack-sm">
+              <div class="verdict-eyebrow" style="color: var(--vermilion);">Why This Connects to Nov 30, 2026</div>
+              <p class="muted-text">
+                <strong style="color: var(--ink);">Unstructured lattices</strong> use totally random grids—very hard to attack, but keys bloat to megabytes.
+              </p>
+              <p class="muted-text">
+                <strong style="color: var(--ink);">Structured lattices</strong> (Module-LWE in ML-KEM &amp; ML-DSA) add algebraic symmetry so keys shrink to ~1 KB. Anthropic's lead paper exploited that symmetry asymptotically—yet its overhead stays strictly <em>galactic</em>.
+              </p>
+            </div>
+            <div class="subcard stack-sm">
+              <h3 class="sec-h3">Anthropic's 4 Lean 4 Papers at a Glance</h3>
+              <ul class="list-clean">
+                <li><strong>Paper 1 (Lead, ~283 pp):</strong> Galactic quasi-polynomial quantum algorithm for structured lattices (Module-LWE, Module-SIS, NTRU).</li>
+                <li><strong>Paper 2:</strong> Structural reductions among approximate SVP, SIS, SIVP, LWE, and GapSVP.</li>
+                <li><strong>Paper 3:</strong> Converse to dual attacks &amp; small-noise quantum equivalence (strengthens unstructured lattice confidence).</li>
+                <li><strong>Paper 4:</strong> Tighter classical reductions (e.g., GapSVP to decision LWE).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Galactic Scale Comparator -->
+      <div class="card stack-md">
+        <div>
+          <h2 class="sec-h2">What Does "Galactic Algorithm" Actually Mean? (Log₂ Operation Scale)</h2>
+          <p class="sec-sub">Every step right is exponentially larger. Tap any bar to see why Anthropic's paper doesn't threaten real ML-KEM keys—and why RSA-896 is nowhere near RSA-2048.</p>
+        </div>
+        <div id="scale-bars" class="stack-sm"></div>
+        <div id="scale-note" class="well-box body-text" style="font-size: .88rem;"></div>
+      </div>
+
+      <div class="step-pager">
+        <button type="button" class="pill-btn" data-jump-tab="oldvsnew">← Back: Old vs. New</button>
+        <button type="button" class="cta-pill" data-jump-tab="roadmap">
+          <span>Next: Bank &amp; Company Roadmap</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: BANK & COMPANY ROADMAP                                       -->
+    <!-- =================================================================== -->
+    <section id="panel-roadmap" class="stack-lg fade-in" hidden>
+      <!-- Accelerated Timelines -->
+      <div class="card stack-md">
+        <div>
+          <h2 class="sec-h2">Old Deadlines vs. Post-December 2026 Accelerated Reality</h2>
+          <p class="sec-sub">Enterprises once treated 2035 as the finish line. After NSA Advisory PP-26-4956, the OpenAI/Anthropic disclosure, and the Big Tech pledge, deadlines moved sharply forward.</p>
+        </div>
+        <div id="deadline-list" class="grid-3"></div>
+      </div>
+
+      <!-- Mosca's Theorem Risk Calculator -->
+      <div class="card stack-md">
+        <div>
+          <h2 class="sec-h2">Interactive Bank &amp; Enterprise Risk Calculator (Mosca's Theorem)</h2>
+          <p class="sec-sub">If <strong>Secret Shelf-Life (X) + Migration Time (Y) &gt; Threat Horizon (Z)</strong>, your encrypted traffic is already exposed to Harvest-Now-Decrypt-Later today. Try a preset or drag the sliders:</p>
+        </div>
+
+        <div class="row-wrap">
+          <button type="button" data-preset="bank" class="pill-btn preset-btn is-active">Major Bank (Long-Life Ledgers)</button>
+          <button type="button" data-preset="saas" class="pill-btn preset-btn">Cloud SaaS Company</button>
+          <button type="button" data-preset="defense" class="pill-btn preset-btn">Defense / Gov Contractor</button>
+          <button type="button" data-preset="retail" class="pill-btn preset-btn">Short-Lived E-Commerce</button>
+        </div>
+
+        <div class="split-6-6">
+          <div class="well-box stack-md">
+            <div class="stack-sm">
+              <div class="row-between" style="font-size: .84rem;">
+                <label for="mosca-x" style="font-weight: 600;">X — How long must data stay secret?</label>
+                <span id="mosca-x-val" class="mono" style="font-weight: 700;">15 yrs</span>
+              </div>
+              <input id="mosca-x" type="range" min="1" max="30" value="15" style="width: 100%;">
+              <span class="muted-text" style="font-size: .78rem;">Customer records, M&amp;A docs, private banking agreements</span>
+            </div>
+
+            <div class="stack-sm">
+              <div class="row-between" style="font-size: .84rem;">
+                <label for="mosca-y" style="font-weight: 600;">Y — Years needed to migrate systems</label>
+                <span id="mosca-y-val" class="mono" style="font-weight: 700;">4 yrs</span>
+              </div>
+              <input id="mosca-y" type="range" min="1" max="10" value="4" style="width: 100%;">
+              <span class="muted-text" style="font-size: .78rem;">CBOM inventory, HSM upgrades, vendor SDKs, TLS &amp; API rollout</span>
+            </div>
+
+            <div class="stack-sm">
+              <div class="row-between" style="font-size: .84rem;">
+                <label for="mosca-z" style="font-weight: 600;">Z — Years until classical crypto breaks</label>
+                <span id="mosca-z-val" class="mono" style="font-weight: 700;">8 yrs</span>
+              </div>
+              <input id="mosca-z" type="range" min="2" max="20" value="8" style="width: 100%;">
+              <span class="muted-text" style="font-size: .78rem;">Compressed by both quantum progress &amp; Dec 2026 AI warnings</span>
+            </div>
+          </div>
+
+          <div class="stack-sm">
+            <div id="mosca-result-card" class="verdict-card"></div>
+            <div class="subcard stack-sm">
+              <div class="verdict-eyebrow" style="color: var(--muted);">Visual Timeline Comparison</div>
+              <div class="stack-sm" style="font-size: .82rem;">
+                <div>
+                  <div class="row-between" style="margin-bottom: 5px;">
+                    <span>Vulnerability Window (X + Y)</span>
+                    <span id="mosca-xy-total" class="mono" style="font-weight: 700;">19 yrs</span>
+                  </div>
+                  <div class="bar-track">
+                    <div id="mosca-bar-x" style="height: 100%; background: var(--vermilion); transition: width 250ms ease;"></div>
+                    <div id="mosca-bar-y" style="height: 100%; background: var(--cobalt); transition: width 250ms ease;"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="row-between" style="margin-bottom: 5px;">
+                    <span>Threat Horizon (Z)</span>
+                    <span id="mosca-z-total" class="mono" style="font-weight: 700;">8 yrs</span>
+                  </div>
+                  <div class="bar-track">
+                    <div id="mosca-bar-z" style="height: 100%; background: var(--amber); transition: width 250ms ease;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Pillar NSA Playbook Checklist -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <h2 class="sec-h2">The NSA &amp; Banking 5-Pillar Migration Playbook</h2>
+            <p class="sec-sub">Based on NSA Advisory PP-26-4956 (Dec 2, 2026) and G7/BIS banking guidance. Progress saves locally on your device.</p>
+          </div>
+          <span id="checklist-score" class="badge tint-brand mono">0 / 5 Completed</span>
+        </div>
+        <div id="playbook-list" class="stack-sm"></div>
+      </div>
+
+      <div class="step-pager">
+        <button type="button" class="pill-btn" data-jump-tab="math">← Back: Math &amp; Papers Lab</button>
+        <button type="button" class="cta-pill" data-jump-tab="quiz">
+          <span>Next: Check Understanding</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: INTERACTIVE QUIZ                                             -->
+    <!-- =================================================================== -->
+    <section id="panel-quiz" class="stack-lg fade-in" hidden>
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <h2 class="sec-h2">5-Question Mastery Check</h2>
+            <p class="sec-sub">Test whether you can separate viral hype from the real cryptographic shift of late 2026.</p>
+          </div>
+          <div class="row-wrap">
+            <span id="quiz-score" class="badge tint-brand mono">Score: 0 / 5</span>
+            <button type="button" id="quiz-reset" class="pill-btn">Reset</button>
+          </div>
+        </div>
+        <div id="quiz-container" class="stack-md"></div>
+      </div>
+
+      <div class="step-pager">
+        <button type="button" class="pill-btn" data-jump-tab="roadmap">← Back: Bank Roadmap</button>
+        <a class="cta-pill" href="../">
+          <span>Back to All Blog Posts</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <p class="muted-text" style="font-size: .78rem; padding-top: 4px;">
+      Sources synthesized (Dec 7, 2026): NSA Advisory PP-26-4956, ONCD/CISA Joint Statement (Dec 2), Multi-Company Big Tech Statement (Dec 2–3), NIST Statement &amp; NIST IR 8547 (Dec 3), OpenAI &amp; Anthropic Joint Statement on Recent Advances in Cryptography (Dec 5), CIRG Initial Assessment, and Anthropic's Lean 4 Lattice Release (Nov 30).
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="frame footer-inner">
+      <span class="footer-brand">
+        <span class="footer-mark" aria-hidden="true"></span>
+        <span>© Saad MAFiA · mafium.com</span>
+      </span>
+      <nav class="footer-links" aria-label="Site links">
+        <a href="../../">Home</a>
+        <a href="../">Blog</a>
+        <a href="../../oddmeter/">Oddmeter</a>
+        <a href="../../zeta/">Zeta Shift Lab</a>
+        <a href="https://github.com/MAFiA303/" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { themeToken } from '../theme.js?v=1';
+
+    // =========================================================================
+    // TAB NAVIGATION, HASH DEEP-LINKING & READING PROGRESS
+    // =========================================================================
+    const visitedTabs = new Set(['news']);
+    const tabPanels = ['news', 'oldvsnew', 'math', 'roadmap', 'quiz'];
+
+    function switchTab(tabId, { scrollToTabs = false, updateHash = true } = {}) {
+      if (!tabPanels.includes(tabId)) tabId = 'news';
+      visitedTabs.add(tabId);
+      for (const id of tabPanels) {
+        const panel = document.getElementById('panel-' + id);
+        if (panel) panel.hidden = id !== tabId;
+      }
+      for (const btn of document.querySelectorAll('.tab-btn')) {
+        btn.setAttribute('aria-selected', String(btn.dataset.tab === tabId));
+      }
+      const count = visitedTabs.size;
+      document.getElementById('visited-count').textContent = `${count} / 5`;
+      document.getElementById('visited-bar').style.width = `${(count / 5) * 100}%`;
+
+      if (updateHash && window.location.hash !== `#${tabId}`) {
+        try { window.history.replaceState(null, '', `#${tabId}`); } catch {}
+      }
+      if (scrollToTabs) {
+        const anchor = document.getElementById('section-tabs');
+        if (anchor) {
+          const y = anchor.getBoundingClientRect().top + window.scrollY - 76;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        }
+      }
+      requestAnimationFrame(() => {
+        if (tabId === 'oldvsnew') drawHndlCanvas();
+        if (tabId === 'math') drawLatticeCanvas();
+      });
+    }
+
+    for (const btn of document.querySelectorAll('.tab-btn')) {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    }
+    for (const btn of document.querySelectorAll('[data-jump-tab]')) {
+      btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab, { scrollToTabs: true }));
+    }
+
+    // =========================================================================
+    // TAB 1: TIMELINE, PRIMARY SOURCE LETTERS & RUMOR CHECK
+    // =========================================================================
+    const timelineEvents = [
+      {
+        date: 'Sept 2026',
+        short: 'RSA-896 Factored',
+        badge: 'Engineering Milestone',
+        badgeClass: 'tint-amber',
+        title: 'AI Agents Help Factor RSA-260 & RSA-896 on GPU Clusters',
+        summary: 'Security researcher Stephen Weis used Anthropic\'s Claude to port classical General Number Field Sieve (GNFS) software onto GPUs, factoring RSA-896 (270 digits) in ~10 days—right after Cognition\'s Devin agents factored RSA-260 (862 bits).',
+        whyItMatters: 'No new math shortcut was invented, but AI drastically lowered the engineering cost of classical attacks. Obsolete RSA-1024 keys are now viewed as practically vulnerable to well-funded adversaries, while RSA-2048 remains ~35 billion× harder.',
+        impact: 'Warning shot for legacy keys (≤1024-bit); banking RSA-2048 unaffected.'
+      },
+      {
+        date: 'Nov 16, 2026',
+        short: 'Private Disclosure',
+        badge: 'Responsible Disclosure',
+        badgeClass: 'tint-cobalt',
+        title: 'Anthropic Privately Shares Lattice Drafts with U.S. Gov & CIRG',
+        summary: 'Before publishing publicly, Anthropic shared four AI-assisted mathematical manuscripts with the U.S. government and the newly formed Cryptography Incident Review Group (CIRG)—a 21-member panel of leading academic and industry cryptographers (including MIT, Stanford, and NUS).',
+        whyItMatters: 'Established a structured review protocol for AI-assisted cryptanalysis so independent experts could verify the real-world security margins before public release.',
+        impact: 'Prevented blind panic; enabled coordinated expert assessments.'
+      },
+      {
+        date: 'Nov 30, 2026',
+        short: '4 Lattice Papers',
+        badge: 'Math Publication',
+        badgeClass: 'tint-cobalt',
+        title: 'Anthropic Publishes 4 Formal Lattice Papers + Lean 4 Proofs',
+        summary: 'Anthropic released >500 pages of formal mathematics (132 main theorems verified in Lean 4) discovered with an unreleased Claude model. The lead paper (~283 pages) outlined a "galactic" quasi-polynomial quantum algorithm targeting structured lattices (Module-LWE, Module-SIS, NTRU).',
+        whyItMatters: 'Structured lattices underpin NIST\'s post-quantum standards ML-KEM and ML-DSA. However, CIRG, PQShield, and Cloudflare confirmed the attack needs >2¹⁰⁰⁰ quantum operations on real parameters—far slower than existing attacks. Papers 2–4 actually strengthened unstructured lattice theory.',
+        impact: 'ML-KEM & ML-DSA remain secure; proved frontier AI can do deep formal math.'
+      },
+      {
+        date: 'Late Nov–Dec 1',
+        short: 'Viral RSA Panic',
+        badge: 'Misinformation',
+        badgeClass: 'tint-crimson',
+        title: 'Social Media Rumors Falsely Claim "AI Broke RSA-2048"',
+        summary: 'Wild speculation on X/Twitter—amplified by high-profile tech figures—conflated the RSA-896 milestone, Anthropic\'s lattice release, and confidential government briefings into claims that RSA-2048 and internet banking encryption had been cracked.',
+        whyItMatters: 'Briefly triggered crypto sell-offs (Bitcoin dipped sharply), surged cybersecurity stocks, and prompted emergency checks by agencies like Germany\'s BSI before experts and UK NCSC confirmed RSA-2048 was uncompromised.',
+        impact: 'Showed how fast cryptographic rumors can rattle global financial markets.'
+      },
+      {
+        date: 'Dec 2, 2026',
+        short: 'NSA Advisory',
+        badge: 'Gov Directive',
+        badgeClass: 'tint-crimson',
+        title: 'NSA Issues PP-26-4956 + Joint ONCD / CISA Frontier-AI Statement',
+        summary: 'ONCD, NSA, and CISA revealed that frontier AI labs responsibly disclosed AI-solved mathematical advances affecting classical cryptography in wide use—assessing they "do not present an immediate and widespread threat." Simultaneously, NSA issued "Immediate Actions to Push Toward Post-Quantum" (PP-26-4956).',
+        whyItMatters: 'NSA urged National Security Systems (and signaled strongly to banks and critical infrastructure) to immediately inventory crypto, deploy TLS 1.3 with PQC/hybrid modes, secure firmware roots of trust, and enforce CNSA 2.0 in Jan 2027 acquisitions.',
+        impact: 'Turned PQC from a 2030s roadmap into an immediate board-level priority.'
+      },
+      {
+        date: 'Dec 2–3, 2026',
+        short: 'Big Tech & NIST',
+        badge: 'Industry Coalition',
+        badgeClass: 'tint-emerald',
+        title: '9 Tech Giants Back Acceleration; NIST Reviews 2030/2035 Deadlines',
+        summary: 'Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI, and Oracle released a rare joint statement backing urgent NIST PQC migration. Cloudflare pulled its full PQC deadline forward from 2029 to 2027. On Dec 3, NIST reaffirmed confidence in ML-KEM, ML-DSA, and SLH-DSA while announcing it is revising its IR 8547 deprecation schedule to move faster.',
+        whyItMatters: 'Major cloud, browser, and infrastructure providers are now driving PQC adoption across the entire internet and banking supply chain.',
+        impact: 'Multi-year roadmaps compressed into 2027–2028 targets.'
+      },
+      {
+        date: 'Dec 5, 2026',
+        short: 'OpenAI + Anthropic',
+        badge: 'Joint Lab Disclosure',
+        badgeClass: 'tint-brand',
+        title: 'OpenAI & Anthropic Publish Joint Statement on Classical-Math Weaknesses',
+        summary: 'In a joint blog post, OpenAI and Anthropic revealed that while testing unreleased models, researchers at both labs separately discovered pre-existing weaknesses in the underlying mathematics of some classical internet cryptography. They kept exploit details restricted and tightened safeguards.',
+        whyItMatters: 'Crucially, both labs confirmed these weaknesses do NOT affect NIST\'s post-quantum standards (which use completely different math) and are unrelated to Anthropic\'s lattice papers—yet both pulled their own internal PQC migrations up to H1 2027.',
+        impact: 'Confirmed AI is now permanently accelerating cryptanalysis of legacy RSA/ECC.'
+      }
+    ];
+
+    let activeEventIdx = 0;
+    function renderTimeline() {
+      const strip = document.getElementById('timeline-strip');
+      strip.innerHTML = timelineEvents.map((ev, idx) => `
+        <button type="button" data-idx="${idx}" class="tl-node ${idx === activeEventIdx ? 'is-active' : ''}">
+          <div class="tl-date">${ev.date}</div>
+          <div class="tl-short">${ev.short}</div>
+        </button>
+      `).join('');
+
+      const ev = timelineEvents[activeEventIdx];
+      document.getElementById('timeline-detail').innerHTML = `
+        <div class="row-between">
+          <div class="row-wrap">
+            <span class="badge ${ev.badgeClass}">${ev.badge}</span>
+            <span class="mono" style="font-size: .78rem; color: var(--muted);">${ev.date}</span>
+          </div>
+          <span class="mono" style="font-size: .76rem; color: var(--muted);">Event ${activeEventIdx + 1} / ${timelineEvents.length}</span>
+        </div>
+        <h3 class="sec-h3" style="font-size: 1.08rem;">${ev.title}</h3>
+        <p class="body-text">${ev.summary}</p>
+        <div class="grid-2 divider-top">
+          <div class="stack-sm" style="gap: 4px;">
+            <strong style="font-size: .82rem;">Why It Matters</strong>
+            <p class="muted-text" style="font-size: .84rem;">${ev.whyItMatters}</p>
+          </div>
+          <div class="stack-sm" style="gap: 4px;">
+            <strong style="font-size: .82rem;">Bottom-Line Impact</strong>
+            <p class="muted-text" style="font-size: .84rem;">${ev.impact}</p>
+          </div>
+        </div>
+      `;
+
+      for (const btn of strip.querySelectorAll('.tl-node')) {
+        btn.addEventListener('click', () => {
+          activeEventIdx = Number(btn.dataset.idx);
+          renderTimeline();
+        });
+      }
+    }
+
+    document.getElementById('tl-prev').addEventListener('click', () => {
+      activeEventIdx = (activeEventIdx - 1 + timelineEvents.length) % timelineEvents.length;
+      renderTimeline();
+    });
+    document.getElementById('tl-next').addEventListener('click', () => {
+      activeEventIdx = (activeEventIdx + 1) % timelineEvents.length;
+      renderTimeline();
+    });
+
+    // Primary Source Annotated Reader
+    const letterDocs = {
+      oa: {
+        title: 'Joint Statement from OpenAI and Anthropic on Recent Advances in Cryptography',
+        meta: 'Published Dec 5, 2026 · Jointly posted on OpenAI & Anthropic official blogs',
+        passages: [
+          {
+            label: '1. Independent Discovery in Classical Math',
+            badge: 'The Core Revelation',
+            badgeClass: 'tint-crimson',
+            quote: '"In recent months, while testing unreleased models, researchers at Anthropic and OpenAI separately found weaknesses in some of the cryptography that protects the internet. The weaknesses are in the underlying mathematics and have always existed."',
+            meaning: 'Both rival AI labs independently hit the same milestone using unreleased frontier models: AI is now strong enough to uncover latent mathematical flaws inside classical internet cryptography—weaknesses that existed on paper all along but had never been found by humans.'
+          },
+          {
+            label: '2. PQC Standards Safe & Unrelated to Lattice Papers',
+            badge: 'Key Reassurance',
+            badgeClass: 'tint-emerald',
+            quote: '"These findings do not affect NIST\'s post-quantum standards and they aren\'t an immediate threat to the public… We strongly support the government\'s call to speed up the move to post-quantum cryptography—the new standards rely on different math principles that do not share the same weaknesses. These weaknesses are also unrelated to Anthropic\'s recent papers on lattice cryptography."',
+            meaning: 'Crucial distinction: this joint blog is NOT about Anthropic\'s Nov 30 lattice papers! The newly found weaknesses target older classical crypto, whereas NIST\'s post-quantum algorithms (ML-KEM, ML-DSA, SLH-DSA) rely on completely different mathematical foundations and remain unaffected.'
+          },
+          {
+            label: '3. Why the Dec 2 U.S. Government Alert Happened',
+            badge: 'Gov Coordination',
+            badgeClass: 'tint-cobalt',
+            quote: '"We promptly reported these weaknesses to the US government and have been working closely with them since then, including close consultation on what to disclose and when… The government referred to these discoveries in its December 2 announcement."',
+            meaning: 'Connects the dots directly: when ONCD, NSA, and CISA released their Dec 2 warning citing frontier-AI mathematical disclosures—and NSA issued Advisory PP-26-4956—they were specifically acting on these private disclosures from OpenAI and Anthropic.'
+          },
+          {
+            label: '4. Global AI Race & Internal H1 2027 Deadline',
+            badge: 'Why Move Fast',
+            badgeClass: 'tint-amber',
+            quote: '"AI is advancing quickly, and American labs are not the only research labs. We and everyone else can address these challenges by taking the steps the NSA has laid out. Anthropic and OpenAI are aggressively bringing forward the migration of our own systems from several years out to the first half of 2027, with critical systems finishing migration earlier."',
+            meaning: 'Even if U.S. labs restrict their findings, foreign or adversarial labs building frontier AI can independently rediscover the same math. Both labs backed their warning with action—compressing their own multi-year PQC migrations down to H1 2027.'
+          },
+          {
+            label: '5. Defensive Testing, Shafi Goldwasser & Safeguards',
+            badge: 'Responsible Disclosure',
+            badgeClass: 'tint-brand',
+            quote: '"We test our models\' cryptographic capabilities to learn what they can do before we release them… As the Turing Award-winning cryptographer Shafi Goldwasser wrote this week, slowing legitimate research will not prevent adversaries from making similar discoveries. We have restricted access to these findings, tightened security around our most capable models, and are not publishing our methods or exact discovery timelines."',
+            meaning: 'Explains why exact technical methods are withheld: publishing exploits before banks and enterprises migrate would hand attackers a blueprint. Tightening safeguards and alerting defenders gives the internet time to adopt PQC first.'
+          }
+        ]
+      },
+      coalition: {
+        title: 'Multi-Company Joint Statement on Transition to Post-Quantum Cryptography',
+        meta: 'Dated Dec 2 / Published Dec 2–3, 2026 · Signatories: Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI, Oracle',
+        passages: [
+          {
+            label: '1. Unprecedented Industry Alignment',
+            badge: '9 Tech Giants',
+            badgeClass: 'tint-cobalt',
+            quote: '"We strongly support the guidance issued by the U.S. government urging organizations to move to the algorithms in the National Institute of Standards and Technology (NIST) Post-Quantum Cryptography (PQC) standards and to accelerate the migration as soon as possible."',
+            meaning: 'Direct competitors across cloud (AWS, Azure, Google Cloud, Oracle), OS & browsers (Apple, Google, Microsoft), AI (OpenAI, Anthropic, Meta), and internet infrastructure (Cloudflare) signed the exact same security statement simultaneously.'
+          },
+          {
+            label: '2. Ecosystem-Wide Rollout Commitment',
+            badge: 'Action Across the Web',
+            badgeClass: 'tint-emerald',
+            quote: '"We are working to support organizations and governments in implementing this change across the internet."',
+            meaning: 'Because these nine companies run the cloud platforms, CDNs, browsers, and operating systems that banks and enterprises rely on, their pledge accelerates default hybrid TLS and PQC certificates—demonstrated immediately when Cloudflare moved its full PQC deadline from 2029 up to 2027.'
+          }
+        ]
+      }
+    };
+
+    let activeLetter = 'oa';
+    let activePassageIdx = 0;
+
+    function renderLetterReader() {
+      const doc = letterDocs[activeLetter];
+      if (activePassageIdx >= doc.passages.length) activePassageIdx = 0;
+
+      for (const b of document.querySelectorAll('.letter-btn')) {
+        b.classList.toggle('is-active', b.dataset.letter === activeLetter);
+      }
+
+      const listEl = document.getElementById('letter-passages');
+      listEl.innerHTML = `
+        <div class="stack-sm" style="gap: 2px; padding-bottom: 4px;">
+          <div style="font-weight: 700; font-size: .94rem;">${doc.title}</div>
+          <div class="mono" style="font-size: .74rem; color: var(--muted);">${doc.meta}</div>
+        </div>
+        ${doc.passages.map((p, idx) => `
+          <button type="button" data-pidx="${idx}" class="passage-btn ${idx === activePassageIdx ? 'is-selected' : ''}">
+            <div class="row-between">
+              <span style="font-weight: 700; font-size: .84rem;">${p.label}</span>
+              <span class="badge ${p.badgeClass}">${p.badge}</span>
+            </div>
+            <p class="passage-quote">${p.quote}</p>
+          </button>
+        `).join('')}
+      `;
+
+      const cur = doc.passages[activePassageIdx];
+      document.getElementById('letter-annotation').innerHTML = `
+        <div class="row-between">
+          <span class="verdict-eyebrow" style="color: var(--vermilion);">Plain-English Takeaway</span>
+          <span class="mono" style="font-size: .74rem; color: var(--muted);">${activePassageIdx + 1} / ${doc.passages.length}</span>
+        </div>
+        <div style="font-weight: 700; font-size: 1rem;">${cur.label}</div>
+        <p class="body-text" style="font-size: .9rem;">${cur.meaning}</p>
+        <div class="divider-top stack-sm" style="gap: 6px;">
+          <strong style="font-size: .82rem;">Key Commitments From This Release</strong>
+          ${activeLetter === 'oa' ? `
+            <ul class="list-clean" style="font-size: .82rem;">
+              <li>Internal systems moving to PQC by <strong>H1 2027</strong> (critical systems even sooner).</li>
+              <li>Methods, affected algorithms &amp; exact discovery timelines remain restricted.</li>
+              <li>Stronger safeguards added to both commercial and internal AI models.</li>
+              <li>Explicit endorsement of NSA's PQC migration steps and NIST standards.</li>
+            </ul>
+          ` : `
+            <ul class="list-clean" style="font-size: .82rem;">
+              <li>All 9 tech giants aligned behind NIST PQC standards &amp; U.S. gov guidance.</li>
+              <li>Cloudflare pulled full PQC target forward from <strong>2029 → 2027</strong>.</li>
+              <li>Major cloud/browser vendors accelerating PQC defaults for enterprises and banks.</li>
+            </ul>
+          `}
+        </div>
+      `;
+
+      for (const btn of listEl.querySelectorAll('.passage-btn')) {
+        btn.addEventListener('click', () => {
+          activePassageIdx = Number(btn.dataset.pidx);
+          renderLetterReader();
+        });
+      }
+    }
+
+    for (const btn of document.querySelectorAll('.letter-btn')) {
+      btn.addEventListener('click', () => {
+        activeLetter = btn.dataset.letter;
+        activePassageIdx = 0;
+        renderLetterReader();
+      });
+    }
+
+    // Rumor vs Reality Cards
+    const myths = [
+      {
+        rumor: '"AI just cracked RSA-2048 — online banking and HTTPS are completely exposed right now!"',
+        verdict: 'FALSE',
+        verdictClass: 'tint-crimson',
+        reality: 'RSA-2048 was NOT broken. In Sept 2026, AI helped port factoring code to GPUs to factor RSA-896—a much smaller legacy size. Scaling that method to RSA-2048 requires ~35 billion times more computation. Both the U.S. government and UK NCSC confirmed banking encryption remains secure today.'
+      },
+      {
+        rumor: '"Anthropic\'s new papers broke NIST\'s post-quantum encryption (ML-KEM and ML-DSA)."',
+        verdict: 'MISLEADING / FALSE',
+        verdictClass: 'tint-amber',
+        reality: 'Anthropic\'s lead paper describes a theoretical "galactic" quantum algorithm that needs >2¹⁰⁰⁰ quantum operations on real ML-KEM/ML-DSA key sizes—making it vastly slower than existing attacks and physically impossible to run. NIST, NSA, and CIRG reaffirmed full confidence in ML-KEM and ML-DSA.'
+      },
+      {
+        rumor: '"It\'s all hype—companies and banks can comfortably wait until 2035 to upgrade."',
+        verdict: 'FALSE',
+        verdictClass: 'tint-crimson',
+        reality: 'OpenAI and Anthropic separately found pre-existing weaknesses in classical math using unreleased models, prompting NSA Advisory PP-26-4956 and NIST\'s decision to tighten its 2030/2035 timelines. Worse, "Harvest Now, Decrypt Later" means bank data stolen today can be decrypted in the future.'
+      },
+      {
+        rumor: '"Every type of encryption—including AES-256 and SHA-512—needs to be thrown out."',
+        verdict: 'FALSE',
+        verdictClass: 'tint-emerald',
+        reality: 'Only public-key (asymmetric) algorithms like RSA, Diffie-Hellman, and ECC are vulnerable to Shor\'s algorithm and the recent classical-math pressures. Symmetric encryption (AES-256) and strong hashing (SHA-384 / SHA-512) remain quantum-resistant and are core parts of NSA\'s CNSA 2.0.'
+      }
+    ];
+    const revealedMyths = new Set();
+
+    function renderMyths() {
+      const grid = document.getElementById('myth-grid');
+      grid.innerHTML = myths.map((m, idx) => {
+        const open = revealedMyths.has(idx);
+        return `
+          <div role="button" tabindex="0" data-myth="${idx}" class="myth-card ${open ? 'is-open' : ''}">
+            <div class="row-between">
+              <span class="mono" style="font-size: .74rem; color: var(--muted); text-transform: uppercase;">Viral Claim #${idx + 1}</span>
+              ${open
+                ? `<span class="badge ${m.verdictClass}">${m.verdict}</span>`
+                : `<span class="badge tint-brand">Tap to Fact-Check</span>`
+              }
+            </div>
+            <p class="body-text" style="font-weight: 600;">${m.rumor}</p>
+            ${open ? `
+              <p class="muted-text divider-top fade-in" style="font-size: .86rem;">
+                <strong style="color: var(--ink);">Reality: </strong>${m.reality}
+              </p>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      for (const card of grid.querySelectorAll('.myth-card')) {
+        const toggle = () => {
+          const i = Number(card.dataset.myth);
+          if (revealedMyths.has(i)) revealedMyths.delete(i);
+          else revealedMyths.add(i);
+          renderMyths();
+        };
+        card.addEventListener('click', toggle);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+        });
+      }
+    }
+
+    document.getElementById('reveal-all-myths').addEventListener('click', (e) => {
+      if (revealedMyths.size === myths.length) {
+        revealedMyths.clear();
+        e.currentTarget.textContent = 'Reveal All Facts';
+      } else {
+        myths.forEach((_, i) => revealedMyths.add(i));
+        e.currentTarget.textContent = 'Hide Facts';
+      }
+      renderMyths();
+    });
+
+    // =========================================================================
+    // TAB 2: OLD VS NEW STATUS, HNDL SIMULATOR & ALGORITHM EXPLORER
+    // =========================================================================
+    const eraData = {
+      old: [
+        {
+          title: 'Core Public-Key Stack',
+          tag: 'Vulnerable Long-Term',
+          tagClass: 'tint-amber',
+          points: [
+            'Key Exchange: RSA-2048/3072, Diffie-Hellman (DH), ECDH',
+            'Signatures: RSA, ECDSA, EdDSA',
+            'Math: Prime factoring & discrete logarithms',
+            'Symmetric/Hash: AES-128/256, SHA-256 (still solid at 256+ bits)'
+          ]
+        },
+        {
+          title: 'Security Assumptions',
+          tag: 'Pre-2026 Mindset',
+          tagClass: 'tint-cobalt',
+          points: [
+            'Assumed classical math attacks would evolve slowly over decades',
+            'Assumed fault-tolerant quantum computers were 15–20+ years away',
+            'Algorithms were hardcoded deep into apps, HSMs, and firmware',
+            'Migration viewed as a low-priority 2030–2035 IT refresh'
+          ]
+        },
+        {
+          title: 'Blind Spots Exposed in 2026',
+          tag: 'Why It Failed',
+          tagClass: 'tint-crimson',
+          points: [
+            'Harvest Now, Decrypt Later: traffic recorded today stays readable once classical keys fall',
+            'AI lowered GPU attack costs (RSA-896 fell in 10 days; RSA-1024 unsafe)',
+            'Unreleased AI models uncovered latent classical-math weaknesses',
+            'Lack of cryptographic inventory (many banks didn\'t know where every key lived)'
+          ]
+        }
+      ],
+      now: [
+        {
+          title: 'Hybrid Protection (Bridge Layer)',
+          tag: 'Deploy Immediately',
+          tagClass: 'tint-cobalt',
+          points: [
+            'TLS 1.3 Hybrid Key Exchange: X25519 + ML-KEM-768/1024',
+            'Double lock: an attacker must break BOTH classical AND post-quantum math',
+            'Cloudflare, Chrome, Apple, Google & AWS rolling out hybrid handshakes now',
+            'Immediately neutralizes Harvest Now, Decrypt Later on web/API traffic'
+          ]
+        },
+        {
+          title: 'Emergency Inventory & Triage',
+          tag: 'NSA PP-26-4956 Focus',
+          tagClass: 'tint-amber',
+          points: [
+            'Build a Cryptographic Bill of Materials (CBOM) across APIs, certs, HSMs, SDKs',
+            'Purge all legacy RSA-1024, weak DH groups, and TLS 1.2 endpoints',
+            'Protect long-shelf-life secrets first (banking ledgers, M&A, medical/gov records)',
+            'Isolate legacy hardware that cannot accept PQC patches'
+          ]
+        },
+        {
+          title: 'Accelerated Deadlines (2027–2028)',
+          tag: 'Timeline Compressed',
+          tagClass: 'tint-crimson',
+          points: [
+            'Jan 1, 2027: CNSA 2.0 mandatory for new U.S. NSS acquisitions',
+            'H1 2027: OpenAI & Anthropic targeting internal PQC transition',
+            '2027: Cloudflare full PQC target (pulled forward from 2029)',
+            'NIST revising IR 8547 to accelerate RSA/ECC deprecation ahead of 2030/2035'
+          ]
+        }
+      ],
+      new: [
+        {
+          title: 'Target Post-Quantum Stack',
+          tag: 'NIST PQC & CNSA 2.0',
+          tagClass: 'tint-emerald',
+          points: [
+            'Key Establishment: ML-KEM (FIPS 203; ML-KEM-1024 for CNSA 2.0) + HQC backup',
+            'General Signatures: ML-DSA (FIPS 204; ML-DSA-87 for CNSA 2.0)',
+            'Hash-Based Backup & Firmware: SLH-DSA (FIPS 205) & LMS/XMSS (firmware signing)',
+            'Symmetric & Hash: AES-256 + SHA-384 / SHA-512 (Grover-resistant)'
+          ]
+        },
+        {
+          title: 'Mathematical Diversity',
+          tag: 'Defense in Depth',
+          tagClass: 'tint-cobalt',
+          points: [
+            'Never put all global security on one math family again',
+            'Pair structured lattices (ML-KEM/ML-DSA) with hash-based (SLH-DSA/LMS) and code-based (HQC) backups',
+            'Anthropic\'s lattice paper proved why mathematical diversity is insurance against future breakthroughs',
+            'Hardware roots of trust & HSMs upgraded with quantum-safe firmware boot'
+          ]
+        },
+        {
+          title: 'Crypto-Agility Architecture',
+          tag: 'Desired End-State',
+          tagClass: 'tint-emerald',
+          points: [
+            'Encryption algorithms become configurable policies—never hardcoded',
+            'Automated certificate & key rotation across cloud, mobile, and banking rails',
+            'If a future AI or quantum discovery weakens an algorithm, enterprises swap it in weeks instead of a decade',
+            'Vendor contracts & fintech audits enforce continuous PQC compliance'
+          ]
+        }
+      ]
+    };
+
+    function renderEra(era) {
+      for (const b of document.querySelectorAll('.era-btn')) {
+        b.classList.toggle('is-active', b.dataset.era === era);
+      }
+      document.getElementById('era-content').innerHTML = eraData[era].map(card => `
+        <div class="subcard stack-sm fade-in">
+          <div class="row-between">
+            <h3 class="sec-h3">${card.title}</h3>
+            <span class="badge ${card.tagClass}">${card.tag}</span>
+          </div>
+          <ul class="list-clean">
+            ${card.points.map(p => `<li>${p}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+    for (const btn of document.querySelectorAll('.era-btn')) {
+      btn.addEventListener('click', () => renderEra(btn.dataset.era));
+    }
+
+    // Canvas Helpers
+    function palette() {
+      return {
+        paper: themeToken('paper') || '#0b0a0d',
+        sheet: themeToken('sheet') || '#131216',
+        well: themeToken('well') || '#0e0d11',
+        ink: themeToken('ink') || '#f2eef2',
+        muted: themeToken('muted') || '#9c96a4',
+        rule: themeToken('rule') || '#242129',
+        vermilion: themeToken('vermilion') || '#df2b68',
+        cobalt: themeToken('cobalt') || '#8d6be6',
+        emerald: themeToken('emerald') || '#34d399',
+        amber: themeToken('amber') || '#f59e0b',
+        crimson: themeToken('crimson') || '#fb7185',
+        cyan: themeToken('cyan') || '#38bdf8',
+      };
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // HNDL Simulator
+    let simMode = 'classical';
+    let simYear = 2026;
+
+    function drawHndlCanvas() {
+      const canvas = document.getElementById('hndl-canvas');
+      if (!canvas || canvas.offsetWidth === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.offsetWidth;
+      const h = 256;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const c = palette();
+      ctx.clearRect(0, 0, w, h);
+
+      const compact = w < 540;
+      const classicalWeak = simYear >= 2031;
+      const classicalBroken = simYear >= 2034;
+
+      const leftX = compact ? 14 : 36;
+      const boxW = compact ? 88 : 142;
+      const boxH = 66;
+      const midY = 48;
+      const rightX = w - leftX - boxW;
+      const centerX = w / 2;
+
+      // Wire line
+      ctx.strokeStyle = c.rule;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(leftX + boxW, midY + boxH / 2);
+      ctx.lineTo(rightX, midY + boxH / 2);
+      ctx.stroke();
+
+      // Encrypted packet
+      const packetColor = simMode === 'classical'
+        ? (classicalBroken ? c.crimson : classicalWeak ? c.amber : c.cobalt)
+        : c.emerald;
+
+      const pktW = compact ? Math.max(84, Math.min(120, w - 2 * (leftX + boxW) - 10)) : 176;
+      const pktH = 38;
+      ctx.fillStyle = c.sheet;
+      ctx.strokeStyle = packetColor;
+      ctx.lineWidth = 2;
+      roundRect(ctx, centerX - pktW / 2, midY + boxH / 2 - pktH / 2, pktW, pktH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = c.ink;
+      ctx.font = '600 12px "Lexend", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const pktLabel = compact
+        ? (simMode === 'classical' ? 'RSA/ECDH' : simMode === 'hybrid' ? 'Hybrid PQC' : 'CNSA 2.0')
+        : (simMode === 'classical' ? 'RSA / ECDH Packet' : simMode === 'hybrid' ? 'X25519 + ML-KEM' : 'ML-KEM-1024 + AES256');
+      ctx.fillText(pktLabel, centerX, midY + boxH / 2, pktW - 12);
+
+      // Sender & Receiver boxes
+      for (const [bx, title, sub] of [[leftX, 'Bank / User', 'Sent in 2026'], [rightX, 'Core Vault', '15-Yr Secret']]) {
+        ctx.fillStyle = c.sheet;
+        ctx.strokeStyle = c.rule;
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, bx, midY, boxW, boxH, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = c.ink;
+        ctx.font = '600 12.5px "Lexend", system-ui, sans-serif';
+        ctx.fillText(title, bx + boxW / 2, midY + 23, boxW - 10);
+        ctx.fillStyle = c.muted;
+        ctx.font = '400 11.5px "Lexend", system-ui, sans-serif';
+        ctx.fillText(sub, bx + boxW / 2, midY + 44, boxW - 10);
+      }
+
+      // Adversary tap line
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = c.amber;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(centerX, midY + boxH / 2 + pktH / 2);
+      ctx.lineTo(centerX, 152);
+      ctx.stroke();
+      ctx.restore();
+
+      // Adversary box
+      const advW = Math.min(w - 28, 490);
+      const advH = 78;
+      const advX = centerX - advW / 2;
+      const advY = 156;
+
+      let statusColor = c.emerald;
+      let statusTitle = '';
+      let statusSub = '';
+
+      if (simMode === 'classical') {
+        if (simYear < 2031) {
+          statusColor = c.amber;
+          statusTitle = compact ? `Year ${simYear}: Harvested (Locked Now)` : `Year ${simYear}: Harvested & Stored (Still Locked For Now)`;
+          statusSub = compact ? 'Recorded 2026 traffic waits for future breakthroughs.' : 'Adversary archives your encrypted 2026 bank traffic waiting for future breakthroughs.';
+        } else if (simYear < 2034) {
+          statusColor = c.crimson;
+          statusTitle = compact ? `Year ${simYear}: High Risk (Pressure)` : `Year ${simYear}: High Risk — Classical Math Under Severe Pressure`;
+          statusSub = compact ? 'AI cryptanalysis & quantum advances threaten 2026 keys.' : 'AI-accelerated cryptanalysis & early quantum advances threaten recorded RSA/ECDH sessions.';
+        } else {
+          statusColor = c.crimson;
+          statusTitle = `Year ${simYear}: RETROACTIVELY DECRYPTED!`;
+          statusSub = compact ? '2026 session key cracked; 15-yr secrets exposed.' : 'A cryptographically relevant quantum computer cracks the 2026 session key & exposes 15-year secrets.';
+        }
+      } else if (simMode === 'hybrid') {
+        statusColor = c.emerald;
+        statusTitle = compact ? `Year ${simYear}: Data Stays LOCKED (Hybrid)` : `Year ${simYear}: Harvested Data Stays LOCKED (Hybrid Defense)`;
+        statusSub = compact
+          ? 'Post-quantum ML-KEM layer keeps 2026 key safe.'
+          : (simYear >= 2034
+              ? 'Even after X25519 falls, the ML-KEM lattice layer keeps the 2026 session key unbreakable!'
+              : 'Adversary captures ciphertext, but cannot break both classical X25519 and post-quantum ML-KEM.');
+      } else {
+        statusColor = c.emerald;
+        statusTitle = compact ? `Year ${simYear}: CNSA 2.0 Quantum-Safe` : `Year ${simYear}: CNSA 2.0 Quantum-Safe (Category 5 Margin)`;
+        statusSub = compact ? 'ML-KEM-1024 + AES-256 protect data into the 2040s.' : 'ML-KEM-1024 key exchange + AES-256 symmetric encryption keep long-life data confidential into the 2040s.';
+      }
+
+      ctx.fillStyle = c.sheet;
+      ctx.strokeStyle = statusColor;
+      ctx.lineWidth = 2;
+      roundRect(ctx, advX, advY, advW, advH, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = statusColor;
+      ctx.font = '700 13px "Lexend", system-ui, sans-serif';
+      ctx.fillText(statusTitle, centerX, advY + 27, advW - 22);
+      ctx.fillStyle = c.muted;
+      ctx.font = '400 12px "Lexend", system-ui, sans-serif';
+      ctx.fillText(statusSub, centerX, advY + 52, advW - 22);
+
+      // Explanation banner
+      const exp = document.getElementById('hndl-explanation');
+      if (simMode === 'classical') {
+        exp.className = `verdict-card ${simYear >= 2031 ? 'tint-crimson' : 'tint-amber'}`;
+        exp.innerHTML = `<p class="body-text" style="font-size: .88rem;"><strong>Why NSA &amp; Banks Are Rushing:</strong> Even though classical TLS looks safe in 2026, an attacker recording encrypted bank traffic today can wait until ${simYear >= 2034 ? simYear : 'the 2030s'} to unlock it. Switching to Hybrid TLS today stops retroactively decryptable data from leaking onto the wire.</p>`;
+      } else if (simMode === 'hybrid') {
+        exp.className = 'verdict-card tint-emerald';
+        exp.innerHTML = `<p class="body-text" style="font-size: .88rem;"><strong>Why Hybrid Is Today's Best Practical Step:</strong> Combining X25519 with ML-KEM protects you even if a surprise flaw ever hits one of the two algorithms—and maintains smooth backward compatibility across browsers, CDNs, and banking APIs right now.</p>`;
+      } else {
+        exp.className = 'verdict-card tint-cobalt';
+        exp.innerHTML = `<p class="body-text" style="font-size: .88rem;"><strong>The CNSA 2.0 Gold Standard:</strong> For high-value banking cores, government systems, and defense infrastructure, ML-KEM-1024 + ML-DSA-87 + AES-256 + SHA-384/512 delivers the highest standardized quantum security margin.</p>`;
+      }
+    }
+
+    for (const btn of document.querySelectorAll('.sim-mode-btn')) {
+      btn.addEventListener('click', () => {
+        simMode = btn.dataset.simMode;
+        for (const b of document.querySelectorAll('.sim-mode-btn')) {
+          b.classList.toggle('is-active', b.dataset.simMode === simMode);
+        }
+        drawHndlCanvas();
+      });
+    }
+    document.getElementById('sim-year').addEventListener('input', (e) => {
+      simYear = Number(e.target.value);
+      document.getElementById('sim-year-label').textContent = simYear;
+      drawHndlCanvas();
+    });
+
+    // Algorithm Explorer
+    const algorithms = [
+      {
+        name: 'RSA-1024 (Legacy)',
+        role: 'Key Exchange',
+        math: 'Integer Factoring',
+        status: 'Unsafe — Retire Now',
+        statusClass: 'tint-crimson',
+        standard: 'Disallowed',
+        detail: 'Sept 2026 AI-assisted GPU factoring of RSA-896 proved that 1024-bit RSA is within practical reach of well-funded attackers today. Any remaining RSA-1024 key must be purged immediately.'
+      },
+      {
+        name: 'RSA-2048 / 3072',
+        role: 'Key Exchange',
+        math: 'Integer Factoring',
+        status: 'Phase Out (Deprecating)',
+        statusClass: 'tint-amber',
+        standard: 'NIST IR 8547: Deprecate ≤2030 (Under Review)',
+        detail: 'Still secure classically today (~35 billion× harder than RSA-896), but vulnerable to Shor\'s quantum algorithm and HNDL capture. Replace with ML-KEM (key exchange) and ML-DSA (signatures).'
+      },
+      {
+        name: 'ECDH / ECDSA / EdDSA',
+        role: 'Signatures',
+        math: 'Elliptic Curve Discrete Log',
+        status: 'Phase Out (Use Hybrid)',
+        statusClass: 'tint-amber',
+        standard: 'NIST IR 8547: Deprecate ≤2030 (Under Review)',
+        detail: 'Powers modern HTTPS, mobile banking, and Bitcoin/crypto wallets. Secure against classical GPUs today, but broken by future quantum computers and under long-term AI cryptanalysis pressure. Pair with ML-KEM in hybrid TLS today.'
+      },
+      {
+        name: 'ML-KEM (CRYSTALS-Kyber)',
+        role: 'Key Exchange',
+        math: 'Structured Module Lattices',
+        status: 'Primary PQC Standard',
+        statusClass: 'tint-emerald',
+        standard: 'NIST FIPS 203 · CNSA 2.0 (ML-KEM-1024)',
+        detail: 'NIST\'s primary standard for general encryption and key establishment. Reaffirmed secure in Dec 2026 after CIRG confirmed Anthropic\'s galactic quantum attack requires >2¹⁰⁰⁰ ops on real parameters.'
+      },
+      {
+        name: 'HQC',
+        role: 'Key Exchange',
+        math: 'Error-Correcting Codes',
+        status: 'Selected Backup KEM',
+        statusClass: 'tint-cobalt',
+        standard: 'Selected by NIST (March 2025, Drafting)',
+        detail: 'Non-lattice backup for key establishment! Chosen specifically so the internet has a completely different math foundation ready if lattice cryptography ever faces a practical break.'
+      },
+      {
+        name: 'ML-DSA (CRYSTALS-Dilithium)',
+        role: 'Signatures',
+        math: 'Structured Module Lattices',
+        status: 'Primary PQC Standard',
+        statusClass: 'tint-emerald',
+        standard: 'NIST FIPS 204 · CNSA 2.0 (ML-DSA-87)',
+        detail: 'Primary post-quantum replacement for RSA and ECDSA digital signatures, TLS certificates, and authentication. Fast, compact enough for the web, and reaffirmed secure by NIST & NSA in Dec 2026.'
+      },
+      {
+        name: 'SLH-DSA (SPHINCS+)',
+        role: 'Signatures',
+        math: 'Stateless Hash Functions',
+        status: 'Conservative Backup',
+        statusClass: 'tint-emerald',
+        standard: 'NIST FIPS 205 (Finalized)',
+        detail: 'Relies ONLY on cryptographic hash functions—zero lattice assumptions! Larger/slower signatures, making it ideal for high-assurance backup signing and long-term document integrity.'
+      },
+      {
+        name: 'FN-DSA (Falcon)',
+        role: 'Signatures',
+        math: 'NTRU Lattices (FFT)',
+        status: 'Draft Standard',
+        statusClass: 'tint-cobalt',
+        standard: 'NIST FIPS 206 (Pending Finalization)',
+        detail: 'Produces smaller signatures than ML-DSA for bandwidth-constrained applications, though floating-point implementation complexity has kept it on a slower standardization track.'
+      },
+      {
+        name: 'LMS / XMSS',
+        role: 'Firmware',
+        math: 'Stateful Hash Trees',
+        status: 'Mandatory for NSS Firmware',
+        statusClass: 'tint-emerald',
+        standard: 'NIST SP 800-208 · CNSA 2.0 Required',
+        detail: 'Explicitly mandated by NSA CNSA 2.0 for software and firmware signing (bootloaders, HSMs, hardware roots of trust), because hash security is battle-tested and hardware boots are hardest to patch later.'
+      },
+      {
+        name: 'AES-256 & SHA-384/512',
+        role: 'Symmetric & Hash',
+        math: 'Symmetric / Hash Primitives',
+        status: 'Quantum-Safe (Keep!)',
+        statusClass: 'tint-emerald',
+        standard: 'NIST FIPS 197 / 180-4 · CNSA 2.0',
+        detail: 'Grover\'s quantum search algorithm only provides a quadratic speedup (effectively halving bit strength). Moving from AES-128 to AES-256 and SHA-256 to SHA-384/512 keeps symmetric data encryption and hashing completely safe.'
+      }
+    ];
+
+    let activeAlgoRole = 'all';
+    let selectedAlgoName = 'ML-KEM (CRYSTALS-Kyber)';
+
+    function renderAlgoTable() {
+      const filtered = activeAlgoRole === 'all' ? algorithms : algorithms.filter(a => a.role === activeAlgoRole);
+      if (!filtered.some(a => a.name === selectedAlgoName) && filtered.length) {
+        selectedAlgoName = filtered[0].name;
+      }
+
+      const tbody = document.getElementById('algo-table-body');
+      tbody.innerHTML = filtered.map(a => `
+        <tr data-algo="${a.name}" class="algo-row ${a.name === selectedAlgoName ? 'is-selected' : ''}">
+          <td style="font-weight: 600;">${a.name}</td>
+          <td style="color: var(--muted);">${a.role}</td>
+          <td style="color: var(--muted);">${a.math}</td>
+          <td><span class="badge ${a.statusClass}">${a.status}</span></td>
+          <td class="mono" style="font-size: .76rem; color: var(--muted);">${a.standard}</td>
+        </tr>
+      `).join('');
+
+      const sel = algorithms.find(a => a.name === selectedAlgoName) || filtered[0];
+      document.getElementById('algo-inspector').innerHTML = `
+        <div class="row-between">
+          <strong style="font-size: .95rem;">Inspector: ${sel.name}</strong>
+          <span class="badge ${sel.statusClass}">${sel.status}</span>
+        </div>
+        <p class="body-text" style="font-size: .88rem;">${sel.detail}</p>
+        <div class="mono" style="font-size: .78rem; color: var(--muted);">Standard: ${sel.standard}</div>
+      `;
+
+      for (const row of tbody.querySelectorAll('.algo-row')) {
+        row.addEventListener('click', () => {
+          selectedAlgoName = row.dataset.algo;
+          renderAlgoTable();
+        });
+      }
+    }
+
+    for (const btn of document.querySelectorAll('.algo-filter')) {
+      btn.addEventListener('click', () => {
+        activeAlgoRole = btn.dataset.role;
+        for (const b of document.querySelectorAll('.algo-filter')) {
+          b.classList.toggle('is-active', b.dataset.role === activeAlgoRole);
+        }
+        renderAlgoTable();
+      });
+    }
+
+    // =========================================================================
+    // TAB 3: MATH LAB, LATTICE VISUALIZER & GALACTIC SCALE
+    // =========================================================================
+    const mathContent = {
+      plain: [
+        {
+          tag: 'Old Crypto (RSA & ECC)',
+          tagClass: 'tint-amber',
+          title: 'Like Mixing Paint — Easy Forward, Hard Backward (Unless You Have Quantum)',
+          body: 'Multiplying two giant prime numbers takes a computer a millisecond, but working backward to find the original primes takes millennia on normal PCs. However, a quantum computer running Shor\'s algorithm can hear the hidden "rhythm" (period) in that math and split the numbers cleanly. Now, AI labs have also discovered fresh classical shortcuts in related legacy math.'
+        },
+        {
+          tag: 'New Crypto (Lattices: ML-KEM / ML-DSA)',
+          tagClass: 'tint-emerald',
+          title: 'Finding the Closest Dot in a 1,000-Dimensional Foggy Maze',
+          body: 'Lattice encryption hides your secret by picking a point on a gigantic multi-dimensional grid and nudging it slightly with random static (noise). With the private key (short clean compass directions), finding the exact grid dot is effortless. Without it, even quantum computers get lost in the foggy maze.'
+        },
+        {
+          tag: 'Anthropic\'s Nov 30 Papers',
+          tagClass: 'tint-cobalt',
+          title: 'A Brilliant Theoretical Shortcut That Needs a Universe-Sized Computer',
+          body: 'To keep encryption keys small enough for phones and banks, ML-KEM uses grids with extra geometric symmetry ("structured lattices"). Anthropic\'s unreleased AI found a valid mathematical quantum shortcut using that symmetry—verified line-by-line by Lean 4 software—but the recipe requires far more steps than there are atoms in the universe for real key sizes.'
+        },
+        {
+          tag: 'Why Diversity Matters Now',
+          tagClass: 'tint-cyan',
+          title: 'Never Rely on Just One Lock Design',
+          body: 'Even though Anthropic\'s paper is harmless in practice, it proved AI can chip away at complex math faster than humans alone. That\'s why NIST standardized hash-based signatures (SLH-DSA) and selected code-based HQC as non-lattice backups—and why NSA stresses "crypto-agility."'
+        }
+      ],
+      technical: [
+        {
+          tag: 'Number-Theoretic Assumptions',
+          tagClass: 'tint-amber',
+          title: 'IFP & ECDLP vs. GNFS, Shor\'s Algorithm & AI Cryptanalysis',
+          body: 'Classical public-key crypto rests on the Integer Factorization Problem (RSA) and Elliptic Curve Discrete Logarithm Problem (ECDH/ECDSA). Sept 2026 GPU-ported GNFS factored RSA-896 (270 digits), shrinking safety margins for 1024-bit keys, while Shor\'s algorithm solves both in polynomial quantum time. In Dec 2026, OpenAI and Anthropic independently disclosed non-public mathematical weaknesses in classical primitives (unrelated to NIST PQC).'
+        },
+        {
+          tag: 'Module-LWE & Module-SIS',
+          tagClass: 'tint-emerald',
+          title: 'Algebraic Rings: R_q = Z_q[X]/(X^n + 1)',
+          body: 'ML-KEM (FIPS 203) and ML-DSA (FIPS 204) base hardness on Module Learning With Errors (M-LWE) and Module Short Integer Solution (M-SIS) over power-of-two cyclotomic rings. Given (A, b = As + e mod q), recovering secret s despite small error vector e is conjectured hard for both classical and quantum algorithms.'
+        },
+        {
+          tag: 'Anthropic\'s 4 Lean 4 Papers',
+          tagClass: 'tint-cobalt',
+          title: 'Asymptotic Quasi-Polynomial Quantum Attack vs. Concrete Security',
+          body: 'Lead paper ("Galactic quasi-polynomial quantum algorithms for integral and module lattices", ~283 pp, 132 main Lean 4 theorems) solves search Module-LWE, Module-SIS, and NTRU key recovery asymptotically in quasi-polynomial quantum time. Concrete cost on ML-KEM-512/1024 exceeds 2¹⁰⁰⁰ quantum operations—dramatically slower than classical/quantum BKZ lattice sieving. Papers 2–4 tighten SVP/SIS/SIVP/GapSVP/LWE reductions, bolstering unstructured lattice proofs.'
+        },
+        {
+          tag: 'Multi-Family PQC Portfolio',
+          tagClass: 'tint-cyan',
+          title: 'Lattices + Hashes + Error-Correcting Codes',
+          body: 'CNSA 2.0 pairs ML-KEM-1024 & ML-DSA-87 with stateful hash signatures LMS/XMSS (SP 800-208) for firmware, AES-256 (128-bit post-Grover security), and SHA-384/512. NIST complements this with stateless hash-based SLH-DSA (FIPS 205), code-based HQC (Hamming Quasi-Cyclic KEM), and draft FN-DSA (FIPS 206).'
+        }
+      ]
+    };
+
+    function renderMathCards(depth) {
+      for (const b of document.querySelectorAll('.depth-btn')) {
+        b.classList.toggle('is-active', b.dataset.depth === depth);
+      }
+      document.getElementById('math-cards').innerHTML = mathContent[depth].map(item => `
+        <div class="subcard stack-sm fade-in">
+          <span class="badge ${item.tagClass}" style="width: fit-content;">${item.tag}</span>
+          <h3 class="sec-h3">${item.title}</h3>
+          <p class="muted-text">${item.body}</p>
+        </div>
+      `).join('');
+    }
+    for (const btn of document.querySelectorAll('.depth-btn')) {
+      btn.addEventListener('click', () => renderMathCards(btn.dataset.depth));
+    }
+
+    // 2D Lattice Canvas
+    let latMode = 'good';
+    let latNoisePct = 18;
+    let targetLatticePt = { i: 2, j: 1 };
+
+    function drawLatticeCanvas() {
+      const canvas = document.getElementById('lattice-canvas');
+      if (!canvas || canvas.offsetWidth === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.offsetWidth;
+      const h = 296;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const c = palette();
+      ctx.clearRect(0, 0, w, h);
+
+      const ox = w * 0.34;
+      const oy = h * 0.68;
+      const b1 = { x: 54, y: -6 };
+      const b2 = { x: 10, y: -52 };
+      const g1 = { x: 2 * b1.x + b2.x, y: 2 * b1.y + b2.y };
+      const g2 = { x: 3 * b1.x + 2 * b2.x, y: 3 * b1.y + 2 * b2.y };
+
+      ctx.save();
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.24;
+      if (latMode === 'good' || latMode === 'both') {
+        ctx.strokeStyle = c.emerald;
+        for (let k = -8; k <= 8; k++) {
+          ctx.beginPath();
+          ctx.moveTo(ox + k * b1.x - 8 * b2.x, oy + k * b1.y - 8 * b2.y);
+          ctx.lineTo(ox + k * b1.x + 8 * b2.x, oy + k * b1.y + 8 * b2.y);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(ox - 8 * b1.x + k * b2.x, oy - 8 * b1.y + k * b2.y);
+          ctx.lineTo(ox + 8 * b1.x + k * b2.x, oy + 8 * b1.y + k * b2.y);
+          ctx.stroke();
+        }
+      }
+      if (latMode === 'bad' || latMode === 'both') {
+        ctx.strokeStyle = c.crimson;
+        for (let k = -8; k <= 8; k++) {
+          ctx.beginPath();
+          ctx.moveTo(ox + k * g1.x - 6 * g2.x, oy + k * g1.y - 6 * g2.y);
+          ctx.lineTo(ox + k * g1.x + 6 * g2.x, oy + k * g1.y + 6 * g2.y);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(ox - 6 * g1.x + k * g2.x, oy - 6 * g1.y + k * g2.y);
+          ctx.lineTo(ox + 6 * g1.x + k * g2.x, oy + 6 * g1.y + k * g2.y);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Lattice points
+      for (let i = -8; i <= 10; i++) {
+        for (let j = -8; j <= 8; j++) {
+          const px = ox + i * b1.x + j * b2.x;
+          const py = oy + i * b1.y + j * b2.y;
+          if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
+          ctx.beginPath();
+          ctx.arc(px, py, (i === 0 && j === 0) ? 5 : 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = (i === 0 && j === 0) ? c.ink : c.muted;
+          ctx.fill();
+        }
+      }
+
+      function drawArrow(x1, y1, x2, y2, color, label) {
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        const head = 9;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.font = '600 12px "Lexend", system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(label, x2 + 8, y2 - 6);
+      }
+
+      if (latMode === 'good' || latMode === 'both') {
+        drawArrow(ox, oy, ox + b1.x, oy + b1.y, c.emerald, 'b₁');
+        drawArrow(ox, oy, ox + b2.x, oy + b2.y, c.emerald, 'b₂');
+      }
+      if (latMode === 'bad' || latMode === 'both') {
+        drawArrow(ox, oy, ox + g1.x, oy + g1.y, c.crimson, 'g₁ (public)');
+        drawArrow(ox, oy, ox + g2.x, oy + g2.y, c.crimson, 'g₂');
+      }
+
+      const sx = ox + targetLatticePt.i * b1.x + targetLatticePt.j * b2.x;
+      const sy = oy + targetLatticePt.i * b1.y + targetLatticePt.j * b2.y;
+      const noiseRad = (latNoisePct / 100) * 32;
+      const nx = sx + noiseRad * 0.85;
+      const ny = sy - noiseRad * 0.55;
+
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.max(noiseRad, 4), 0, Math.PI * 2);
+      ctx.strokeStyle = c.amber;
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(nx, ny);
+      ctx.strokeStyle = c.amber;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+      ctx.fillStyle = c.cobalt;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(nx, ny, 6, 0, Math.PI * 2);
+      ctx.fillStyle = c.amber;
+      ctx.fill();
+
+      const legW = Math.min(w - 24, 350);
+      ctx.fillStyle = c.sheet;
+      ctx.strokeStyle = c.rule;
+      ctx.lineWidth = 1;
+      roundRect(ctx, 12, 12, legW, 50, 9);
+      ctx.fill();
+      ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = '600 12px "Lexend", system-ui, sans-serif';
+      ctx.fillStyle = c.ink;
+      const narrow = w < 400;
+      const headerTxt = latMode === 'good'
+        ? (narrow ? 'Private Key: Short square cells' : 'Private Key: Short, square cells → instant decoding')
+        : latMode === 'bad'
+        ? (narrow ? 'Public Key: Skewed cells (hard!)' : 'Public Key: Skewed skinny cells → attacker lost!')
+        : (narrow ? 'Same dots! Only ruler changes.' : 'Exact same dots! Only the ruler changes.');
+      ctx.fillText(headerTxt, 22, 28, legW - 20);
+      ctx.font = '400 11.5px "Lexend", system-ui, sans-serif';
+      ctx.fillStyle = c.muted;
+      ctx.fillText(narrow ? 'Violet = secret · Amber = noisy (tap)' : 'Violet = secret point · Amber = noisy ciphertext (tap grid)', 22, 47, legW - 20);
+    }
+
+    document.getElementById('lattice-canvas').addEventListener('pointerdown', (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const ox = rect.width * 0.34;
+      const oy = 296 * 0.68;
+      const b1 = { x: 54, y: -6 };
+      const b2 = { x: 10, y: -52 };
+      const det = b1.x * b2.y - b1.y * b2.x;
+      const dx = mx - ox;
+      const dy = my - oy;
+      const i = Math.round((dx * b2.y - dy * b2.x) / det);
+      const j = Math.round((b1.x * dy - b1.y * dx) / det);
+      targetLatticePt = { i: Math.max(-2, Math.min(5, i)), j: Math.max(-1, Math.min(3, j)) };
+      drawLatticeCanvas();
+    });
+
+    function setLatMode(mode) {
+      latMode = mode;
+      for (const m of ['good', 'bad', 'both']) {
+        document.getElementById('lat-' + m).classList.toggle('is-active', m === mode);
+      }
+      drawLatticeCanvas();
+    }
+    document.getElementById('lat-good').addEventListener('click', () => setLatMode('good'));
+    document.getElementById('lat-bad').addEventListener('click', () => setLatMode('bad'));
+    document.getElementById('lat-both').addEventListener('click', () => setLatMode('both'));
+    document.getElementById('lat-noise').addEventListener('input', (e) => {
+      latNoisePct = Number(e.target.value);
+      document.getElementById('lat-noise-val').textContent = latNoisePct + '%';
+      drawLatticeCanvas();
+    });
+
+    // Galactic Scale Bars
+    const scaleItems = [
+      {
+        label: 'RSA-896 (Factored Sept 2026)',
+        exp: 73,
+        display: '~2⁷³ classical ops',
+        colorVar: 'var(--crimson)',
+        note: 'Factored in ~10 days on GPUs using AI-ported GNFS software. Proved RSA-1024 is dangerously close to practical breaks.'
+      },
+      {
+        label: 'RSA-2048 (Classical GNFS)',
+        exp: 112,
+        display: '~2¹¹² classical ops',
+        colorVar: 'var(--amber)',
+        note: 'Roughly 35 billion× harder than RSA-896 classically! Safe against GPUs today, but vulnerable to future Shor\'s quantum computers and long-term AI math advances.'
+      },
+      {
+        label: 'AES-256 (Quantum Grover Bound)',
+        exp: 128,
+        display: '~2¹²⁸ quantum ops',
+        colorVar: 'var(--emerald)',
+        note: 'Even with a massive quantum computer running Grover\'s search, AES-256 keeps 128-bit effective security—completely unbreakable.'
+      },
+      {
+        label: 'ML-KEM-1024 (Best Known Attack)',
+        exp: 256,
+        display: '~2²⁵⁶ ops (Category 5)',
+        colorVar: 'var(--emerald)',
+        note: 'NSA CNSA 2.0 mandated key-establishment level. Vastly above classical or quantum feasibility.'
+      },
+      {
+        label: 'Reference: Atoms in Observable Universe',
+        exp: 266,
+        display: '≈ 2²⁶⁶ atoms (~10⁸⁰)',
+        colorVar: 'var(--cyan)',
+        note: 'Physical benchmark: even turning every atom in the observable universe into a quantum gate still doesn\'t come close to 2¹⁰⁰⁰.'
+      },
+      {
+        label: 'Anthropic Nov 30 Quantum Algorithm (on ML-KEM)',
+        exp: 1000,
+        display: '> 2¹⁰⁰⁰ quantum ops ("Galactic")',
+        colorVar: 'var(--vermilion)',
+        note: 'Asymptotically faster ONLY as key dimensions approach infinity! On real-world ML-KEM / ML-DSA sizes, it is astronomically slower than existing attacks—hence the term "galactic algorithm."'
+      }
+    ];
+    let activeScaleIdx = 5;
+
+    function renderScaleBars() {
+      const container = document.getElementById('scale-bars');
+      container.innerHTML = scaleItems.map((item, idx) => {
+        const pct = Math.max(8, Math.round((item.exp / 1000) * 100));
+        return `
+          <div role="button" tabindex="0" data-sidx="${idx}" class="scale-row ${idx === activeScaleIdx ? 'is-selected' : ''}">
+            <div class="row-between" style="font-size: .82rem; margin-bottom: 6px;">
+              <span style="font-weight: 600;">${item.label}</span>
+              <span class="mono" style="font-weight: 700;">${item.display}</span>
+            </div>
+            <div class="bar-track" style="height: 11px;">
+              <div style="width: ${pct}%; height: 100%; border-radius: 999px; background: ${item.colorVar}; transition: width 260ms ease;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const sel = scaleItems[activeScaleIdx];
+      document.getElementById('scale-note').innerHTML = `<strong>${sel.label}:</strong> ${sel.note}`;
+
+      for (const row of container.querySelectorAll('.scale-row')) {
+        const pick = () => { activeScaleIdx = Number(row.dataset.sidx); renderScaleBars(); };
+        row.addEventListener('click', pick);
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+        });
+      }
+    }
+
+    // =========================================================================
+    // TAB 4: ROADMAP, MOSCA CALCULATOR & PERSISTENT CHECKLIST
+    // =========================================================================
+    const deadlines = [
+      {
+        when: 'Jan 1, 2027',
+        who: 'NSA CNSA 2.0 Acquisitions',
+        badge: 'Hard Procurement Stop',
+        badgeClass: 'tint-crimson',
+        desc: 'All new U.S. National Security System acquisitions must natively support CNSA 2.0. Forces enterprise hardware & cloud vendors to ship PQC.'
+      },
+      {
+        when: 'H1 2027',
+        who: 'OpenAI & Anthropic Internal',
+        badge: 'Pulled Forward',
+        badgeClass: 'tint-brand',
+        desc: 'Both frontier AI labs accelerated their own internal infrastructure migrations to NIST post-quantum standards in their Dec 5 joint statement.'
+      },
+      {
+        when: '2027 (was 2029)',
+        who: 'Cloudflare Full PQC',
+        badge: '2 Years Earlier',
+        badgeClass: 'tint-cobalt',
+        desc: 'Major internet infrastructure providers pulled timelines forward aggressively after the Dec 2 NSA/Big Tech joint warnings.'
+      },
+      {
+        when: '2027 – 2028',
+        who: 'Banks & Critical Financial Rails',
+        badge: 'Priority Channels',
+        badgeClass: 'tint-amber',
+        desc: 'Leading financial institutions are compressing hybrid TLS, API, and long-life data migrations ahead of regulatory floors (G7 Cyber Expert Group / BIS).'
+      },
+      {
+        when: 'Dec 31, 2030 (Under Review)',
+        who: 'NIST IR 8547 & EO 14412',
+        badge: 'May Pull Earlier',
+        badgeClass: 'tint-crimson',
+        desc: 'Legacy RSA, ECDSA, EdDSA & DH deprecated; federal high-value assets must use PQC key exchange. On Dec 3, 2026, NIST announced a review to tighten this further.'
+      },
+      {
+        when: '2033 – 2035',
+        who: 'Full Ecosystem Sunset',
+        badge: 'Final Ceiling',
+        badgeClass: 'tint-emerald',
+        desc: 'CNSA 2.0 completes full ecosystem transition by 2033; legacy quantum-vulnerable algorithms officially disallowed by 2035 (or earlier under NIST\'s upcoming revision).'
+      }
+    ];
+
+    function renderDeadlines() {
+      document.getElementById('deadline-list').innerHTML = deadlines.map(d => `
+        <div class="subcard stack-sm" style="gap: 8px;">
+          <div class="row-between">
+            <span class="mono" style="font-size: .78rem; font-weight: 700;">${d.when}</span>
+            <span class="badge ${d.badgeClass}">${d.badge}</span>
+          </div>
+          <h3 class="sec-h3" style="font-size: .96rem;">${d.who}</h3>
+          <p class="muted-text" style="font-size: .84rem;">${d.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    const presets = {
+      bank: { x: 15, y: 4, z: 8 },
+      saas: { x: 5, y: 2, z: 8 },
+      defense: { x: 25, y: 5, z: 7 },
+      retail: { x: 2, y: 2, z: 9 }
+    };
+
+    function updateMosca() {
+      const x = Number(document.getElementById('mosca-x').value);
+      const y = Number(document.getElementById('mosca-y').value);
+      const z = Number(document.getElementById('mosca-z').value);
+      const xy = x + y;
+      const maxScale = Math.max(xy, z, 25);
+
+      document.getElementById('mosca-x-val').textContent = `${x} yrs`;
+      document.getElementById('mosca-y-val').textContent = `${y} yrs`;
+      document.getElementById('mosca-z-val').textContent = `${z} yrs`;
+      document.getElementById('mosca-xy-total').textContent = `${xy} yrs`;
+      document.getElementById('mosca-z-total').textContent = `${z} yrs`;
+
+      document.getElementById('mosca-bar-x').style.width = `${(x / maxScale) * 100}%`;
+      document.getElementById('mosca-bar-y').style.width = `${(y / maxScale) * 100}%`;
+      document.getElementById('mosca-bar-z').style.width = `${(z / maxScale) * 100}%`;
+
+      const gap = xy - z;
+      const card = document.getElementById('mosca-result-card');
+      if (gap > 0) {
+        card.className = 'verdict-card tint-crimson';
+        card.innerHTML = `
+          <div class="verdict-eyebrow">Action Overdue · X + Y &gt; Z by ${gap} years</div>
+          <div class="verdict-title" style="font-size: 1.02rem;">Harvest Now, Decrypt Later Risk Is Active Today</div>
+          <p class="body-text" style="font-size: .86rem; margin-top: 4px;">
+            Because your secrets must stay private for <strong>${x} years</strong> and migration takes <strong>${y} years</strong> (${xy} yrs total vs. ${z}-yr threat horizon), data transmitted over classical RSA/ECC today could be decrypted before its secrecy expires. Prioritize <strong>Hybrid TLS 1.3 (X25519 + ML-KEM)</strong> immediately.
+          </p>
+        `;
+      } else if (gap >= -2) {
+        card.className = 'verdict-card tint-amber';
+        card.innerHTML = `
+          <div class="verdict-eyebrow">Tight Margin · Only ${Math.abs(gap)} year(s) buffer</div>
+          <div class="verdict-title" style="font-size: 1.02rem;">Start Migration Planning &amp; CBOM Now</div>
+          <p class="body-text" style="font-size: .86rem; margin-top: 4px;">
+            Any unexpected AI math breakthrough or vendor delay will push you into active HNDL exposure. Complete cryptographic inventory and require PQC support from vendors in 2027 contracts.
+          </p>
+        `;
+      } else {
+        card.className = 'verdict-card tint-emerald';
+        card.innerHTML = `
+          <div class="verdict-eyebrow">Manageable Buffer · ${Math.abs(gap)} years of runway</div>
+          <div class="verdict-title" style="font-size: 1.02rem;">Orderly Upgrade &amp; Crypto-Agility Window</div>
+          <p class="body-text" style="font-size: .86rem; margin-top: 4px;">
+            Your short secret lifetime reduces immediate HNDL exposure, but you still need to upgrade authentication/signatures (ML-DSA) and enable hybrid TLS as browsers, cloud providers, and NIST deprecate RSA/ECC.
+          </p>
+        `;
+      }
+    }
+
+    for (const id of ['mosca-x', 'mosca-y', 'mosca-z']) {
+      document.getElementById(id).addEventListener('input', updateMosca);
+    }
+    for (const btn of document.querySelectorAll('.preset-btn')) {
+      btn.addEventListener('click', () => {
+        const p = presets[btn.dataset.preset];
+        document.getElementById('mosca-x').value = p.x;
+        document.getElementById('mosca-y').value = p.y;
+        document.getElementById('mosca-z').value = p.z;
+        for (const b of document.querySelectorAll('.preset-btn')) b.classList.toggle('is-active', b === btn);
+        updateMosca();
+      });
+    }
+
+    // Playbook Checklist (persisted in localStorage)
+    const PLAYBOOK_KEY = 'mafium-blog-pqc-checklist';
+    const playbookItems = [
+      {
+        title: '1. Build a Cryptographic Bill of Materials (CBOM)',
+        detail: 'Discover every RSA, ECC, and DH key, TLS certificate, API connection, HSM, and third-party SDK across IT, cloud, and banking rails. Flag all RSA-1024 and long-shelf-life data first.'
+      },
+      {
+        title: '2. Turn On Hybrid TLS 1.3 (X25519 + ML-KEM)',
+        detail: 'Enable post-quantum hybrid key exchange on customer-facing web portals, CDNs, mobile banking APIs, and inter-bank VPNs immediately to shut down Harvest Now, Decrypt Later.'
+      },
+      {
+        title: '3. Upgrade Firmware Signatures & Hardware Roots of Trust',
+        detail: 'Prioritize HSMs, secure boot, routers, and firmware signing (using hash-based LMS/XMSS per CNSA 2.0), since hardware roots of trust are the hardest to patch once deployed.'
+      },
+      {
+        title: '4. Enforce PQC / CNSA 2.0 in Vendor & Fintech Procurement',
+        detail: 'Mirror the NSA\'s Jan 1, 2027 acquisition rule: require every new SaaS, cloud, payment-rail, and hardware vendor to ship NIST PQC support and a clear roadmap.'
+      },
+      {
+        title: '5. Engineer for Crypto-Agility & Isolate Unpatchable Legacy Gear',
+        detail: 'Decouple cryptographic algorithms from business code so future updates take weeks, not years. Wrap legacy systems that cannot upgrade in quantum-safe network tunnels until retirement.'
+      }
+    ];
+    let checkedPlaybook = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(PLAYBOOK_KEY) || '[]');
+      if (Array.isArray(saved)) checkedPlaybook = new Set(saved);
+    } catch {}
+
+    function renderPlaybook() {
+      const list = document.getElementById('playbook-list');
+      list.innerHTML = playbookItems.map((item, idx) => {
+        const done = checkedPlaybook.has(idx);
+        return `
+          <label class="playbook-item ${done ? 'is-done' : ''}">
+            <input type="checkbox" data-pidx="${idx}" ${done ? 'checked' : ''}>
+            <div class="stack-sm" style="gap: 4px;">
+              <div style="font-weight: 700; font-size: .92rem; ${done ? 'text-decoration: line-through; opacity: .75;' : ''}">${item.title}</div>
+              <div class="muted-text" style="font-size: .84rem;">${item.detail}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('checklist-score').textContent = `${checkedPlaybook.size} / ${playbookItems.length} Completed`;
+
+      for (const cb of list.querySelectorAll('input[type="checkbox"]')) {
+        cb.addEventListener('change', () => {
+          const i = Number(cb.dataset.pidx);
+          if (cb.checked) checkedPlaybook.add(i);
+          else checkedPlaybook.delete(i);
+          try { localStorage.setItem(PLAYBOOK_KEY, JSON.stringify([...checkedPlaybook])); } catch {}
+          renderPlaybook();
+        });
+      }
+    }
+
+    // =========================================================================
+    // TAB 5: INTERACTIVE QUIZ
+    // =========================================================================
+    const quizQuestions = [
+      {
+        q: '1. Did Anthropic\'s November 30, 2026 lattice papers break NIST\'s post-quantum standards (ML-KEM and ML-DSA)?',
+        options: [
+          'Yes — ML-KEM and ML-DSA were immediately revoked by NIST.',
+          'No — the quantum algorithm is "galactic" (>2¹⁰⁰⁰ ops on real keys) and slower than known attacks.',
+          'Yes — it broke both RSA-2048 and ML-KEM on a laptop GPU.'
+        ],
+        correct: 1,
+        explain: 'Independent reviewers (CIRG, PQShield, Cloudflare) and NIST confirmed the lead algorithm is strictly asymptotic ("galactic") and poses zero practical threat to real-world ML-KEM/ML-DSA parameters.'
+      },
+      {
+        q: '2. What actually prompted the urgent Dec 2–5, 2026 NSA advisory and OpenAI/Anthropic joint statement?',
+        options: [
+          'Unreleased frontier AI models uncovered pre-existing mathematical weaknesses in classical internet cryptography, shortening safe timelines.',
+          'Someone built a 10-million-qubit quantum computer in November 2026.',
+          'AES-256 symmetric encryption was completely broken by a Lean 4 proof.'
+        ],
+        correct: 0,
+        explain: 'OpenAI and Anthropic separately found underlying math weaknesses in classical cryptography while testing unreleased models. They are not an immediate public threat and do NOT affect NIST PQC, but they proved AI is accelerating cryptanalysis.'
+      },
+      {
+        q: '3. Which widely used algorithms remain quantum-safe without needing a totally new math family?',
+        options: [
+          'RSA-2048 and ECDSA',
+          'AES-256 and SHA-384 / SHA-512',
+          'RSA-1024 and Diffie-Hellman'
+        ],
+        correct: 1,
+        explain: 'Symmetric encryption (AES-256) and strong hashing (SHA-384/512) are only mildly affected by Grover\'s algorithm and remain core parts of NSA\'s CNSA 2.0 suite.'
+      },
+      {
+        q: '4. Why are banks especially worried about "Harvest Now, Decrypt Later" (HNDL) right now?',
+        options: [
+          'Because bank servers cannot run TLS 1.3.',
+          'Because adversaries can record classical encrypted traffic today and decrypt it years later, while financial records must stay secret for 10–30 years.',
+          'Because banks only use RSA-896.'
+        ],
+        correct: 1,
+        explain: 'By Mosca\'s Theorem (X + Y > Z), data with a long confidentiality shelf-life (X) is already exposed to capture today unless protected by hybrid or post-quantum key exchange (ML-KEM).'
+      },
+      {
+        q: '5. What is the desired future architecture recommended by NSA Advisory PP-26-4956 and NIST?',
+        options: [
+          'Switch exclusively to RSA-4096 and never change again.',
+          'Pause all security upgrades until quantum computers are commercially sold.',
+          'Deploy NIST PQC / Hybrid TLS (ML-KEM, ML-DSA, hash-based firmware signing) with algorithm diversity and crypto-agility.'
+        ],
+        correct: 2,
+        explain: 'The goal is both adopting NIST PQC standards (with non-lattice backups like SLH-DSA, LMS/XMSS, and HQC) AND building crypto-agility so organizations can rapidly swap algorithms if math evolves again.'
+      }
+    ];
+    const quizAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      let correctCount = 0;
+
+      container.innerHTML = quizQuestions.map((item, qIdx) => {
+        const chosen = quizAnswers[qIdx];
+        const answered = chosen !== undefined;
+        if (answered && chosen === item.correct) correctCount++;
+
+        return `
+          <div class="subcard stack-sm">
+            <div style="font-weight: 700; font-size: .95rem;">${item.q}</div>
+            <div class="stack-sm" style="gap: 8px;">
+              ${item.options.map((opt, oIdx) => {
+                let cls = '';
+                if (answered) {
+                  if (oIdx === item.correct) cls = 'tint-emerald';
+                  else if (oIdx === chosen) cls = 'tint-crimson';
+                  else cls = 'is-dim';
+                }
+                return `<button type="button" data-q="${qIdx}" data-o="${oIdx}" class="quiz-opt ${cls}">${opt}</button>`;
+              }).join('')}
+            </div>
+            ${answered ? `
+              <p class="muted-text divider-top fade-in" style="font-size: .86rem;">
+                <strong style="color: var(--ink);">${chosen === item.correct ? 'Correct! ' : 'Not quite. '}</strong>${item.explain}
+              </p>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('quiz-score').textContent = `Score: ${correctCount} / ${quizQuestions.length}`;
+      for (const btn of container.querySelectorAll('.quiz-opt')) {
+        btn.addEventListener('click', () => {
+          quizAnswers[Number(btn.dataset.q)] = Number(btn.dataset.o);
+          renderQuiz();
+        });
+      }
+    }
+
+    document.getElementById('quiz-reset').addEventListener('click', () => {
+      for (const k of Object.keys(quizAnswers)) delete quizAnswers[k];
+      renderQuiz();
+    });
+
+    // =========================================================================
+    // INIT & LIVE THEME / RESIZE SYNC
+    // =========================================================================
+    renderTimeline();
+    renderLetterReader();
+    renderMyths();
+    renderEra('old');
+    renderAlgoTable();
+    renderMathCards('plain');
+    renderScaleBars();
+    renderDeadlines();
+    updateMosca();
+    renderPlaybook();
+    renderQuiz();
+
+    const initialHash = window.location.hash.replace(/^#/, '');
+    if (tabPanels.includes(initialHash)) {
+      switchTab(initialHash, { updateHash: false });
+    }
+
+    function redrawCanvases() {
+      drawHndlCanvas();
+      drawLatticeCanvas();
+    }
+    window.addEventListener('mafium:themechange', redrawCanvases);
+    window.addEventListener('resize', redrawCanvases);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(redrawCanvases);
+      for (const id of ['hndl-canvas', 'lattice-canvas']) {
+        const el = document.getElementById(id);
+        if (el?.parentElement) ro.observe(el.parentElement);
+      }
+    }
+  </script>
+</body>
+</html>

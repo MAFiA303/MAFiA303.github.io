@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..700&family=Metamorphous&display=swap">
-  <link rel="stylesheet" href="./home.css?v=23">
+  <link rel="stylesheet" href="./home.css?v=24">
   <script type="module" src="./home.js?v=23"></script>
   <script src="./js/analytics.js?v=1" defer fetchpriority="low"></script>
 </head>
@@ -55,6 +55,7 @@
           <li><a href="#science">Science</a></li>
           <li><a href="#games">Games</a></li>
           <li><a href="#photography">Photography</a></li>
+          <li><a href="./blog/">Blog</a></li>
           <li><a href="#about">About</a></li>
         </ul>
       </nav>
@@ -122,6 +123,7 @@
           <button type="button" class="filter-btn" data-filter="science" aria-pressed="false">Science</button>
           <button type="button" class="filter-btn" data-filter="games" aria-pressed="false">Games</button>
           <button type="button" class="filter-btn" data-filter="photography" aria-pressed="false">Photography</button>
+          <button type="button" class="filter-btn" data-filter="blog" aria-pressed="false">Blog</button>
         </div>
 
         <div class="view-switch" role="group" aria-label="View density">
@@ -413,6 +415,47 @@
             </div>
           </div>
         </section>
+
+        <!-- BLOG -->
+        <section id="blog" class="work-band" data-category="blog" tabindex="-1" aria-labelledby="heading-blog" style="view-transition-name: band-blog">
+          <div class="band-head">
+            <h2 id="heading-blog">Blog</h2>
+            <div class="band-links">
+              <a href="./blog/">All posts →</a>
+            </div>
+          </div>
+
+          <article class="studio-card entry entry-blog">
+            <div class="entry-copy">
+              <div class="entry-head">
+                <span class="entry-kicker">Interactive Guide · Dec 7, 2026</span>
+                <h3 class="entry-title"><a href="./blog/2026-encryption-shift/">The 2026 Encryption Shake-Up</a></h3>
+                <p class="entry-sub">AI, Math Papers, NSA Warnings &amp; Post-Quantum Security</p>
+              </div>
+              <div class="entry-actions">
+                <a class="cta-pill" href="./blog/2026-encryption-shift/">
+                  <span>Read</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="subtle-link" href="./blog/">All posts</a>
+              </div>
+            </div>
+
+            <div class="blog-preview">
+              <p class="blog-preview-lede">
+                How Anthropic's Lean 4 lattice papers, the Dec 5 OpenAI &amp; Anthropic joint statement, and NSA Advisory PP-26-4956 compressed the global shift from RSA/ECC to post-quantum encryption.
+              </p>
+              <div class="blog-preview-chips" aria-label="Interactive modules included">
+                <span>Sept–Dec 2026 Timeline</span>
+                <span>OpenAI + Anthropic Letter</span>
+                <span>HNDL Simulator</span>
+                <span>2D Lattice Lab</span>
+                <span>Bank Risk Calculator</span>
+                <span>Quiz</span>
+              </div>
+            </div>
+          </article>
+        </section>
       </div>
     </section>
 
@@ -457,6 +500,7 @@
         <span>© Saad MAFiA · mafium.com</span>
       </span>
       <nav class="footer-links" aria-label="Site links">
+        <a href="./blog/">Blog</a>
         <a href="./oddmeter/">Oddmeter</a>
         <a href="./zeta/">Zeta Shift Lab</a>
         <a href="https://play.google.com/store/apps/details?id=com.mafium.chainreaction" target="_blank" rel="noopener noreferrer">Fuzia</a>

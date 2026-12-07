@@ -951,18 +951,49 @@ section[tabindex="-1"]:focus { outline: none; }
   font: 500 .72rem/1 var(--sans);
 }
 
+/* Blog Feature Preview Panel */
+.blog-preview {
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  padding: clamp(22px, 3.2vw, 34px);
+  border-top: 1px solid var(--rule);
+  background: var(--well);
+}
+.blog-preview-lede {
+  margin: 0;
+  font: 400 .95rem/1.62 var(--sans);
+  color: var(--muted);
+  max-width: 58ch;
+}
+.blog-preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.blog-preview-chips span {
+  padding: 6px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--sheet) 78%, transparent);
+  color: var(--ink);
+  font: 500 .78rem/1.1 var(--sans);
+}
+
 /* Compact Mode */
 .work-stream[data-view="index"] {
   gap: 20px;
 }
 .work-stream[data-view="index"] .specimen-stage,
 .work-stream[data-view="index"] .game-shots-wrap,
+.work-stream[data-view="index"] .blog-preview,
 .work-stream[data-view="index"] .clip-grid,
 .work-stream[data-view="index"] .photo-gallery-3 {
   display: none;
 }
 .work-stream[data-view="index"] .entry,
-.work-stream[data-view="index"] .entry-games {
+.work-stream[data-view="index"] .entry-games,
+.work-stream[data-view="index"] .entry-blog {
   grid-template-columns: 1fr;
 }
 .work-stream[data-view="index"] .entry-copy {
@@ -991,8 +1022,12 @@ section[tabindex="-1"]:focus { outline: none; }
   .entry-games {
     grid-template-columns: minmax(250px, .56fr) minmax(0, 1.44fr);
   }
+  .entry-blog {
+    grid-template-columns: minmax(260px, .82fr) minmax(0, 1.18fr);
+  }
   .specimen-stage,
-  .game-shots-wrap {
+  .game-shots-wrap,
+  .blog-preview {
     border-top: 0;
     border-inline-start: 1px solid var(--rule);
   }
