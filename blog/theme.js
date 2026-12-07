@@ -178,13 +178,17 @@ export function initGlossary(dictionary) {
     trigger.classList.add('is-open');
 
     const el = ensurePopover();
+    const spokenText = (entry.summary + (entry.why ? ' ' + entry.why : '')).replace(/"/g, '&quot;');
     el.innerHTML = `
       <div class="glossary-head">
         <div>
           <div class="glossary-cat">${entry.category || 'Concept'}</div>
           <h4 class="glossary-title">${entry.title}</h4>
         </div>
-        <button type="button" class="glossary-close" aria-label="Close summary">✕</button>
+        <div class="glossary-actions">
+          <button type="button" class="tts-btn" data-tts-text="${spokenText}" aria-label="Listen to summary" title="Listen live (Aura-2 female voice)">${SPEAKER_SVG}</button>
+          <button type="button" class="glossary-close" aria-label="Close summary">✕</button>
+        </div>
       </div>
       <p class="glossary-summary">${entry.summary}</p>
       ${entry.why ? `<p class="glossary-why"><strong>Why it matters here:</strong> ${entry.why}</p>` : ''}
@@ -249,4 +253,302 @@ export function initGlossary(dictionary) {
   window.addEventListener('resize', () => {
     if (activeTrigger && pop && !pop.hidden) positionPopover(activeTrigger);
   });
+}
+
+// =========================================================================
+// REUSABLE LIVE PER-PARAGRAPH NEURAL TTS (CLOUDFLARE AURA-2 + BROWSER FALLBACK)
+// =========================================================================
+export const DEFAULT_TTS_ENDPOINT = 'https://mafium-tts.mafia303.workers.dev/speak';
+export const SPEAKER_SVG = `<svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true"><path d="M3.2 7.1h2.6l3.4-2.8v9.4L5.8 10.9H3.2a.7.7 0 0 1-.7-.7V7.8a.7.7 0 0 1 .7-.7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12.1 6.4a3.6 3.6 0 0 1 0 5.2M14.2 4.5a6.2 6.2 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+const STOP_SVG = `<svg viewBox="0 0 18 18" width="14" height="14" aria-hidden="true"><rect x="4.5" y="4.5" width="9" height="9" rx="2" fill="currentColor"/></svg>`;
+const LOAD_SVG = `<svg viewBox="0 0 18 18" width="14" height="14" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="22 14"><animateTransform attributeName="transform" type="rotate" from="0 9 9" to="360 9 9" dur="0.75s" repeatCount="indefinite"/></circle></svg>`;
+
+export function ttsButtonHtml(label = 'Listen to this paragraph', customText = '') {
+  const txtAttr = customText ? ` data-tts-text="${customText.replace(/"/g, '&quot;')}"` : '';
+  return `<button type="button" class="tts-btn"${txtAttr} aria-label="${label}" title="${label}">${SPEAKER_SVG}</button>`;
+}
+
+export function initParagraphTTS({
+  endpoint = DEFAULT_TTS_ENDPOINT,
+  defaultVoice = 'thalia',
+} = {}) {
+  const RATE_KEY = 'mafium-tts-rate';
+  const VOICE_KEY = 'mafium-tts-voice';
+  const RATES = [1, 1.25, 1.5, 0.9];
+  const FEMALE_VOICES = [
+    { id: 'thalia', label: 'Thalia' },
+    { id: 'asteria', label: 'Asteria' },
+    { id: 'helena', label: 'Helena' },
+  ];
+
+  let rate = 1;
+  let voiceId = defaultVoice;
+  try {
+    const savedRate = parseFloat(localStorage.getItem(RATE_KEY) || '1');
+    if (RATES.includes(savedRate)) rate = savedRate;
+    const savedVoice = localStorage.getItem(VOICE_KEY);
+    if (savedVoice && FEMALE_VOICES.some(v => v.id === savedVoice)) voiceId = savedVoice;
+  } catch {}
+
+  const blobUrlCache = new Map();
+  let currentAudio = null;
+  let currentAbort = null;
+  let currentBtn = null;
+  let currentHost = null;
+  let usingSpeech = false;
+  let isPaused = false;
+  let dock = null;
+
+  function currentVoiceLabel() {
+    return FEMALE_VOICES.find(v => v.id === voiceId)?.label || 'Thalia';
+  }
+
+  function pickNaturalFemaleVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const prefs = [
+      /Ava.*Natural|AvaMultilingual/i,
+      /Emma.*Natural|Aria.*Natural|Jenny.*Natural/i,
+      /Microsoft (Ava|Emma|Aria|Jenny)/i,
+      /Google US English/i,
+      /\b(Samantha|Ava|Allison|Nora|Karen|Victoria|Moira|Tessa)\b/i,
+      /female|woman/i,
+    ];
+    for (const rx of prefs) {
+      const match = voices.find(v => /^en/i.test(v.lang) && rx.test(v.name));
+      if (match) return match;
+    }
+    return voices.find(v => /^en-US/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) || null;
+  }
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+  }
+
+  function ensureDock() {
+    if (dock) return dock;
+    dock = document.createElement('div');
+    dock.className = 'tts-dock';
+    dock.hidden = true;
+    dock.innerHTML = `
+      <span class="tts-wave" aria-hidden="true"></span>
+      <button type="button" class="tts-dock-btn" data-dock-voice title="Switch female voice">${currentVoiceLabel()}</button>
+      <button type="button" class="tts-dock-btn" data-dock-toggle aria-label="Pause or resume">Pause</button>
+      <button type="button" class="tts-dock-btn" data-dock-rate aria-label="Playback speed">${rate}×</button>
+      <button type="button" class="tts-dock-btn" data-dock-stop aria-label="Stop audio">✕</button>
+    `;
+    document.body.appendChild(dock);
+
+    dock.querySelector('[data-dock-voice]').addEventListener('click', () => {
+      const idx = FEMALE_VOICES.findIndex(v => v.id === voiceId);
+      voiceId = FEMALE_VOICES[(idx + 1) % FEMALE_VOICES.length].id;
+      try { localStorage.setItem(VOICE_KEY, voiceId); } catch {}
+      const btnToReplay = currentBtn;
+      if (btnToReplay) {
+        stopAll();
+        playForButton(btnToReplay);
+      } else {
+        syncDock();
+      }
+    });
+
+    dock.querySelector('[data-dock-toggle]').addEventListener('click', () => {
+      if (currentAudio) {
+        if (currentAudio.paused) {
+          currentAudio.play().catch(() => {});
+          isPaused = false;
+        } else {
+          currentAudio.pause();
+          isPaused = true;
+        }
+        syncDock();
+      } else if (usingSpeech && 'speechSynthesis' in window) {
+        if (isPaused) {
+          window.speechSynthesis.resume();
+          isPaused = false;
+        } else {
+          window.speechSynthesis.pause();
+          isPaused = true;
+        }
+        syncDock();
+      }
+    });
+
+    dock.querySelector('[data-dock-rate]').addEventListener('click', () => {
+      const nextIdx = (RATES.indexOf(rate) + 1) % RATES.length;
+      rate = RATES[nextIdx];
+      try { localStorage.setItem(RATE_KEY, String(rate)); } catch {}
+      if (currentAudio) currentAudio.playbackRate = rate;
+      syncDock();
+    });
+
+    dock.querySelector('[data-dock-stop]').addEventListener('click', () => stopAll());
+    return dock;
+  }
+
+  function syncDock(customVoiceText) {
+    const el = ensureDock();
+    el.querySelector('[data-dock-voice]').textContent = customVoiceText || `${currentVoiceLabel()} · AI`;
+    el.querySelector('[data-dock-toggle]').textContent = isPaused ? 'Play' : 'Pause';
+    el.querySelector('[data-dock-rate]').textContent = `${rate}×`;
+    el.classList.toggle('is-paused', isPaused);
+  }
+
+  function clearActiveUi() {
+    if (currentBtn) {
+      currentBtn.classList.remove('is-playing', 'is-loading');
+      currentBtn.innerHTML = SPEAKER_SVG;
+      currentBtn.setAttribute('aria-pressed', 'false');
+    }
+    if (currentHost) currentHost.classList.remove('is-speaking');
+    currentBtn = null;
+    currentHost = null;
+    isPaused = false;
+    if (dock) dock.hidden = true;
+  }
+
+  function stopAll() {
+    if (currentAbort) {
+      try { currentAbort.abort(); } catch {}
+      currentAbort = null;
+    }
+    if (currentAudio) {
+      try {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      } catch {}
+      currentAudio = null;
+    }
+    if (usingSpeech && 'speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch {}
+    }
+    usingSpeech = false;
+    clearActiveUi();
+  }
+
+  function extractTextForBtn(btn) {
+    if (btn.dataset.ttsText) return btn.dataset.ttsText.trim();
+    const host = btn.closest('.speakable');
+    if (host) {
+      const clone = host.cloneNode(true);
+      clone.querySelectorAll('.tts-btn').forEach(el => el.remove());
+      return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+    return '';
+  }
+
+  function playWithBrowserFallback(btn, text) {
+    if (!('speechSynthesis' in window) || !text) {
+      clearActiveUi();
+      return;
+    }
+    try { window.speechSynthesis.cancel(); } catch {}
+    usingSpeech = true;
+    isPaused = false;
+    const utt = new SpeechSynthesisUtterance(text);
+    const voice = pickNaturalFemaleVoice();
+    if (voice) utt.voice = voice;
+    utt.lang = voice?.lang || 'en-US';
+    utt.rate = rate;
+    utt.onstart = () => {
+      if (currentBtn !== btn) return;
+      btn.classList.remove('is-loading');
+      btn.classList.add('is-playing');
+      btn.innerHTML = STOP_SVG;
+      btn.setAttribute('aria-pressed', 'true');
+      const el = ensureDock();
+      el.hidden = false;
+      syncDock(voice ? voice.name.split(' ').slice(0, 2).join(' ') : 'Browser Voice');
+    };
+    utt.onend = () => { if (currentBtn === btn) stopAll(); };
+    utt.onerror = () => { if (currentBtn === btn) stopAll(); };
+    window.speechSynthesis.speak(utt);
+  }
+
+  async function playForButton(btn) {
+    if (currentBtn === btn) {
+      stopAll();
+      return;
+    }
+    stopAll();
+    const text = extractTextForBtn(btn);
+    if (!text) return;
+
+    currentBtn = btn;
+    currentHost = btn.closest('.speakable');
+    if (currentHost) currentHost.classList.add('is-speaking');
+    btn.classList.add('is-loading');
+    btn.innerHTML = LOAD_SVG;
+
+    const spokenSlice = text.slice(0, 1180);
+    const cacheKey = `${voiceId}::${spokenSlice}`;
+
+    try {
+      let blobUrl = blobUrlCache.get(cacheKey);
+      if (!blobUrl) {
+        const controller = new AbortController();
+        currentAbort = controller;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: spokenSlice, voice: voiceId }),
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        if (currentBtn !== btn) return;
+        blobUrl = URL.createObjectURL(blob);
+        blobUrlCache.set(cacheKey, blobUrl);
+      }
+
+      if (currentBtn !== btn) return;
+      const audio = new Audio(blobUrl);
+      audio.playbackRate = rate;
+      currentAudio = audio;
+
+      audio.onended = () => { if (currentAudio === audio) stopAll(); };
+      audio.onerror = () => {
+        if (currentAudio === audio) {
+          currentAudio = null;
+          playWithBrowserFallback(btn, spokenSlice);
+        }
+      };
+
+      await audio.play();
+      if (currentBtn !== btn) return;
+      btn.classList.remove('is-loading');
+      btn.classList.add('is-playing');
+      btn.innerHTML = STOP_SVG;
+      btn.setAttribute('aria-pressed', 'true');
+      isPaused = false;
+      const el = ensureDock();
+      el.hidden = false;
+      syncDock();
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      if (currentBtn === btn) {
+        currentAudio = null;
+        playWithBrowserFallback(btn, spokenSlice);
+      }
+    }
+  }
+
+  // Auto-populate any empty .tts-btn elements with speaker icon
+  function hydrateButtons() {
+    for (const b of document.querySelectorAll('.tts-btn')) {
+      if (!b.innerHTML.trim()) b.innerHTML = SPEAKER_SVG;
+    }
+  }
+  hydrateButtons();
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest?.('.tts-btn');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    playForButton(btn);
+  });
+
+  window.addEventListener('beforeunload', stopAll);
+  return { stop: stopAll, hydrateButtons };
 }
