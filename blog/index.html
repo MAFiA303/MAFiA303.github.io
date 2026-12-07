@@ -86,14 +86,57 @@
 
     <div class="tag-bar" role="group" aria-label="Filter posts by topic">
       <button type="button" class="pill-btn" data-tag="all" aria-pressed="true">All Posts</button>
-      <button type="button" class="pill-btn" data-tag="cryptography" aria-pressed="false">Cryptography</button>
       <button type="button" class="pill-btn" data-tag="ai" aria-pressed="false">AI</button>
-      <button type="button" class="pill-btn" data-tag="math" aria-pressed="false">Math</button>
+      <button type="button" class="pill-btn" data-tag="security" aria-pressed="false">Security &amp; Hacks</button>
+      <button type="button" class="pill-btn" data-tag="cryptography" aria-pressed="false">Cryptography</button>
+      <button type="button" class="pill-btn" data-tag="math" aria-pressed="false">Math &amp; RSI</button>
       <button type="button" class="pill-btn" data-tag="interactive" aria-pressed="false">Interactive</button>
     </div>
 
     <section class="post-grid" aria-label="Published articles">
-      <article class="post-card" data-tags="cryptography,ai,math,interactive">
+      <article class="post-card" data-tags="ai,security,math,interactive">
+        <div class="row-between">
+          <div class="post-meta">
+            <span class="badge tint-brand"><span class="badge-dot"></span>Living Visual Map</span>
+            <time datetime="2026-12-07">Updated Dec 7, 2026</time>
+            <span>29 Verified Milestones · Weekly Collector</span>
+          </div>
+          <button type="button" class="pill-btn" data-share-btn aria-label="Share this blog">
+            <span data-share-label>Share ↗</span>
+          </button>
+        </div>
+
+        <div class="stack-sm">
+          <h2>
+            <a href="./ai-timeline/">
+              The Living AI Horizon: Breakthroughs, Frontier Models &amp; Cyber Incidents (2025–2026)
+            </a>
+          </h2>
+          <p class="post-excerpt">
+            A zoomable 4-lane visual swimlane map tracking Math, Science &amp; RSI papers (AlphaEvolve, Lean 4), US &amp; Chinese frontier models (GPT-6, Gemini 4, Claude Mythos, DeepSeek V4, Qwen4, Kimi K3), and real-world hacks &amp; escapes (OpenAI ExploitGym → Hugging Face breach, Europe &amp; Australia banking attacks, NSA PP-26-4956)—powered by a structured JSON database and automated weekly collector.
+          </p>
+        </div>
+
+        <div class="post-highlights" aria-label="Included interactive modules">
+          <span class="post-chip">4-Lane Zoomable Canvas</span>
+          <span class="post-chip">Causal Link Arcs</span>
+          <span class="post-chip">Anti-Clutter Clustering</span>
+          <span class="post-chip">US &amp; China Models</span>
+          <span class="post-chip">Hacks &amp; Sandbox Escapes</span>
+          <span class="post-chip">Automated Data Pipeline</span>
+          <span class="post-chip">Instant Ava Voice</span>
+        </div>
+
+        <div class="post-foot">
+          <a class="cta-pill" href="./ai-timeline/">
+            <span>Explore Living Map</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <span class="mono" style="font-size: .78rem; color: var(--muted);">mafium.com/blog/ai-timeline/</span>
+        </div>
+      </article>
+
+      <article class="post-card" data-tags="cryptography,security,ai,math,interactive">
         <div class="row-between">
           <div class="post-meta">
             <span class="badge tint-brand"><span class="badge-dot"></span>Featured Interactive Guide</span>
