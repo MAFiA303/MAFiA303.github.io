@@ -35,8 +35,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@300..700&family=Metamorphous&display=swap">
-  <link rel="stylesheet" href="../blog.css?v=3">
-  <script type="module" src="../theme.js?v=3"></script>
+  <link rel="stylesheet" href="../blog.css?v=4">
+  <script type="module" src="../theme.js?v=4"></script>
   <script src="../../js/analytics.js?v=1" defer fetchpriority="low"></script>
   <style>
     .verdict-card {
@@ -312,7 +312,7 @@
             <p class="article-lede">
               Travel step-by-step from the old classical internet to the late-2026 AI math papers, NSA advisories, and the post-quantum future—with hands-on visuals at every stop.
             </p>
-            <button type="button" class="tts-btn" aria-label="Listen to intro" title="Listen live (Aura-2 female voice)"></button>
+            <button type="button" class="tts-btn" data-tts-id="hero-lede" aria-label="Listen to intro" title="Listen (Ava Neural)"></button>
           </div>
         </div>
 
@@ -337,7 +337,7 @@
 
         <div class="hint-strip">
           <span class="badge tint-brand">Tips</span>
-          <span>Hover/tap any dotted term like <button type="button" class="term" data-term="gnfs">GNFS</button> or <button type="button" class="term" data-term="module-lwe">Module-LWE</button> for a quick summary &amp; Wikipedia link · Tap any <strong>speaker icon</strong> next to a paragraph to hear it read aloud live.</span>
+          <span>Hover/tap any dotted term like <button type="button" class="term" data-term="gnfs">GNFS</button> or <button type="button" class="term" data-term="module-lwe">Module-LWE</button> for a quick summary &amp; Wikipedia link · Tap any <strong>speaker icon</strong> next to a paragraph to listen instantly.</span>
         </div>
       </header>
     </div>
@@ -391,7 +391,7 @@
         <p class="stop-tldr">
           For decades, banks and websites relied on two kinds of math: <strong>Public-Key locks</strong> (<button type="button" class="term" data-term="rsa2048">RSA-2048</button> &amp; <button type="button" class="term" data-term="ecc">ECC</button>) to handshake keys, and <strong>Symmetric locks</strong> (<button type="button" class="term" data-term="aes256">AES-256</button>) to scramble data. Only the first kind is threatened by <button type="button" class="term" data-term="shor">Shor's Algorithm</button> and 2026 AI breakthroughs.
         </p>
-        <button type="button" class="tts-btn" aria-label="Listen to Stop 1 summary" title="Listen"></button>
+        <button type="button" class="tts-btn" data-tts-id="stop1-tldr" aria-label="Listen to Stop 1 summary" title="Listen"></button>
       </div>
 
       <!-- Visual Interactive Lock Comparator -->
@@ -453,7 +453,7 @@
               <li><strong>Hardcoded everywhere:</strong> RSA and ECC certificates were baked into legacy banking cores, hardware security modules (HSMs), firmware bootloaders, and vendor APIs without an easy swap mechanism.</li>
               <li><strong>The hidden blind spot:</strong> Even without a quantum computer today, adversaries can silently record classical encrypted traffic (<button type="button" class="term" data-term="hndl">HNDL</button>) and wait to unlock 15-year financial secrets later.</li>
             </ul>
-            <button type="button" class="tts-btn" aria-label="Listen to pre-2026 details" title="Listen"></button>
+            <button type="button" class="tts-btn" data-tts-id="stop1-more" aria-label="Listen to pre-2026 details" title="Listen"></button>
           </div>
         </div>
       </details>
@@ -485,7 +485,7 @@
         <p class="stop-tldr">
           In Sept 2026, AI coding tools ported the classical <button type="button" class="term" data-term="gnfs">GNFS</button> algorithm onto GPU clusters, factoring <button type="button" class="term" data-term="rsa260">RSA-260</button> (Devin) and <button type="button" class="term" data-term="rsa896">RSA-896</button> (Stephen Weis + Claude) in ~10 days. Obsolete <strong>RSA-1024</strong> is now dangerously weak—yet <button type="button" class="term" data-term="rsa2048">RSA-2048</button> is still <strong>~35 billion× harder</strong>.
         </p>
-        <button type="button" class="tts-btn" aria-label="Listen to Stop 2 summary" title="Listen"></button>
+        <button type="button" class="tts-btn" data-tts-id="stop2-tldr" aria-label="Listen to Stop 2 summary" title="Listen"></button>
       </div>
 
       <!-- Mode Switcher for RSA / GNFS Visual Lab -->
@@ -519,7 +519,7 @@
                 <strong>Takeaway for companies:</strong> Any lingering <strong>RSA-1024</strong> certificates or legacy hardware keys are now within practical reach of well-funded attackers and must be retired immediately. Modern <button type="button" class="term" data-term="rsa2048">RSA-2048</button> remains out of classical GPU reach—but this milestone set the stage for November's rumors.
               </p>
             </div>
-            <button type="button" class="tts-btn" aria-label="Listen to RSA-896 engineering story" title="Listen"></button>
+            <button type="button" class="tts-btn" data-tts-id="stop2-more" aria-label="Listen to RSA-896 engineering story" title="Listen"></button>
           </div>
         </div>
       </details>
@@ -551,7 +551,7 @@
         <p class="stop-tldr">
           Anthropic published 500+ pages of <button type="button" class="term" data-term="lean4">Lean 4</button>-verified math discovered by an unreleased Claude model, describing a <button type="button" class="term" data-term="galactic">Galactic Algorithm</button> targeting structured lattices (<button type="button" class="term" data-term="module-lwe">Module-LWE</button> / <button type="button" class="term" data-term="ntru">NTRU</button>). Independent reviewers (<button type="button" class="term" data-term="cirg">CIRG</button>) confirmed it needs <strong>&gt;2¹⁰⁰⁰ quantum ops</strong> on real keys—so <button type="button" class="term" data-term="ml-kem">ML-KEM</button> &amp; <button type="button" class="term" data-term="ml-dsa">ML-DSA</button> stay completely safe.
         </p>
-        <button type="button" class="tts-btn" aria-label="Listen to Stop 3 summary" title="Listen"></button>
+        <button type="button" class="tts-btn" data-tts-id="stop3-tldr" aria-label="Listen to Stop 3 summary" title="Listen"></button>
       </div>
 
       <!-- Lattice Lab Controls -->
@@ -608,7 +608,7 @@
                 <li><strong>Paper 4:</strong> Tighter classical reductions (GapSVP to decision LWE).</li>
               </ul>
             </div>
-            <button type="button" class="tts-btn" aria-label="Listen to Lean 4 papers breakdown" title="Listen"></button>
+            <button type="button" class="tts-btn" data-tts-id="stop3-more" aria-label="Listen to Lean 4 papers breakdown" title="Listen"></button>
           </div>
         </div>
       </details>
@@ -641,7 +641,7 @@
         <p class="stop-tldr">
           Social media blended <button type="button" class="term" data-term="rsa896">RSA-896</button>, Anthropic's lattice release, and confidential government briefings into viral headlines claiming "AI broke internet banking"—briefly dipping Bitcoin and spiking cyber stocks. <strong>Tap each claim to flip it:</strong>
         </p>
-        <button type="button" class="tts-btn" aria-label="Listen to Stop 4 summary" title="Listen"></button>
+        <button type="button" class="tts-btn" data-tts-id="stop4-tldr" aria-label="Listen to Stop 4 summary" title="Listen"></button>
       </div>
 
       <div id="myth-grid" class="grid-2"></div>
@@ -677,7 +677,7 @@
         <p class="stop-tldr">
           The real trigger behind <strong>NSA Advisory PP-26-4956</strong> wasn't the lattice paper—it was OpenAI &amp; Anthropic separately discovering pre-existing mathematical weaknesses in <em>classical</em> cryptography using unreleased models. <strong>Click any passage below</strong> for the plain-English takeaway:
         </p>
-        <button type="button" class="tts-btn" aria-label="Listen to Stop 5 summary" title="Listen"></button>
+        <button type="button" class="tts-btn" data-tts-id="stop5-tldr" aria-label="Listen to Stop 5 summary" title="Listen"></button>
       </div>
 
       <div class="split-12">
@@ -697,7 +697,7 @@
               <li><strong>NSA Advisory PP-26-4956 (Dec 2):</strong> Titled <em>"Immediate Actions to Push Toward Post-Quantum"</em>—instructs National Security Systems (and signals to banks &amp; critical infrastructure) to immediately map crypto dependencies (<button type="button" class="term" data-term="cbom">CBOM</button>), upgrade to hybrid <button type="button" class="term" data-term="tls13">TLS 1.3</button>, secure firmware roots of trust (<button type="button" class="term" data-term="lms">LMS/XMSS</button>), and enforce <button type="button" class="term" data-term="cnsa2">CNSA 2.0</button> in Jan 2027 acquisitions.</li>
               <li><strong>NIST Statement (Dec 3):</strong> Reaffirmed full confidence in <button type="button" class="term" data-term="ml-kem">ML-KEM</button>, <button type="button" class="term" data-term="ml-dsa">ML-DSA</button>, and <button type="button" class="term" data-term="slh-dsa">SLH-DSA</button>, and announced a review to tighten its <strong>NIST IR 8547</strong> deprecation deadlines (previously 2030/2035) even further.</li>
             </ul>
-            <button type="button" class="tts-btn" aria-label="Listen to NSA and NIST details" title="Listen"></button>
+            <button type="button" class="tts-btn" data-tts-id="stop5-more" aria-label="Listen to NSA and NIST details" title="Listen"></button>
           </div>
         </div>
       </details>
@@ -729,7 +729,7 @@
         <p class="stop-tldr">
           Even if classical crypto holds today, attackers can record encrypted bank traffic now (<button type="button" class="term" data-term="hndl">HNDL</button>) and unlock it years later. Pick an encryption mode and slide the future year to see why <strong>Hybrid <button type="button" class="term" data-term="tls13">TLS 1.3</button></strong> (classical + <button type="button" class="term" data-term="ml-kem">ML-KEM</button>) shuts this threat down today:
         </p>
-        <button type="button" class="tts-btn" aria-label="Listen to Stop 6 summary" title="Listen"></button>
+        <button type="button" class="tts-btn" data-tts-id="stop6-tldr" aria-label="Listen to Stop 6 summary" title="Listen"></button>
       </div>
 
       <div class="split-12" style="align-items: center;">
@@ -811,7 +811,7 @@
         <p class="stop-tldr">
           The end-state isn't just swapping RSA for <button type="button" class="term" data-term="ml-kem">ML-KEM</button> &amp; <button type="button" class="term" data-term="ml-dsa">ML-DSA</button> (with non-lattice backups <button type="button" class="term" data-term="slh-dsa">SLH-DSA</button>, <button type="button" class="term" data-term="hqc">HQC</button>, and <button type="button" class="term" data-term="lms">LMS/XMSS</button>)—it's <button type="button" class="term" data-term="crypto-agility">Crypto-Agility</button>. Test any company's urgency using <button type="button" class="term" data-term="mosca">Mosca's Theorem</button>:
         </p>
-        <button type="button" class="tts-btn" aria-label="Listen to Stop 7 summary" title="Listen"></button>
+        <button type="button" class="tts-btn" data-tts-id="stop7-tldr" aria-label="Listen to Stop 7 summary" title="Listen"></button>
       </div>
 
       <!-- Interactive Mosca's Theorem Calculator -->
@@ -942,7 +942,7 @@
   </footer>
 
   <script type="module">
-    import { themeToken, initGlossary, initParagraphTTS, ttsButtonHtml } from '../theme.js?v=3';
+    import { themeToken, initGlossary, initParagraphTTS, ttsButtonHtml } from '../theme.js?v=4';
 
     // =========================================================================
     // 1. INLINE GLOSSARY POPOVER DICTIONARY (HOVER ON DESKTOP / TAP ON MOBILE)
@@ -1290,10 +1290,10 @@
       const box = document.getElementById('old-lock-detail');
       if (selectedOldLock === 'asym') {
         box.className = 'verdict-card tint-amber';
-        box.innerHTML = `<div class="speakable"><p class="body-text" style="font-size: .88rem;"><strong>Why Public-Key Locks Are Changing:</strong> Every time you open a bank app, RSA or ECC sets up a secret session key. Because both rely on factoring or discrete logarithms, future quantum computers (<button type="button" class="term" data-term="shor">Shor's Algorithm</button>)—and now AI-accelerated classical cryptanalysis—put them on a countdown clock.</p>${ttsButtonHtml('Listen to public-key explanation')}</div>`;
+        box.innerHTML = `<div class="speakable"><p class="body-text" style="font-size: .88rem;"><strong>Why Public-Key Locks Are Changing:</strong> Every time you open a bank app, RSA or ECC sets up a secret session key. Because both rely on factoring or discrete logarithms, future quantum computers (<button type="button" class="term" data-term="shor">Shor's Algorithm</button>)—and now AI-accelerated classical cryptanalysis—put them on a countdown clock.</p>${ttsButtonHtml('stop1-asym', 'Listen to public-key explanation')}</div>`;
       } else {
         box.className = 'verdict-card tint-emerald';
-        box.innerHTML = `<div class="speakable"><p class="body-text" style="font-size: .88rem;"><strong>Why Symmetric Locks Stay:</strong> Once a session key is agreed, <button type="button" class="term" data-term="aes256">AES-256</button> scrambles the actual bank transfer. No quantum algorithm breaks AES-256 exponentially—so the NSA's <button type="button" class="term" data-term="cnsa2">CNSA 2.0</button> keeps AES-256 and SHA-384/512.</p>${ttsButtonHtml('Listen to symmetric explanation')}</div>`;
+        box.innerHTML = `<div class="speakable"><p class="body-text" style="font-size: .88rem;"><strong>Why Symmetric Locks Stay:</strong> Once a session key is agreed, <button type="button" class="term" data-term="aes256">AES-256</button> scrambles the actual bank transfer. No quantum algorithm breaks AES-256 exponentially—so the NSA's <button type="button" class="term" data-term="cnsa2">CNSA 2.0</button> keeps AES-256 and SHA-384/512.</p>${ttsButtonHtml('stop1-sym', 'Listen to symmetric explanation')}</div>`;
       }
     }
     for (const card of document.querySelectorAll('#old-lock-stage .lock-card')) {
@@ -1516,7 +1516,8 @@
           <div class="stat-box"><span class="stat-label">Relative Effort</span><span class="stat-val" style="font-size: .84rem;">${info.relativeWork}</span></div>
           <div class="stat-box"><span class="stat-label">2026 Status</span><span class="stat-val" style="color: var(--${info.statusColor}); font-size: .86rem;">${info.status}</span></div>
         `;
-        document.getElementById('rsa-caption').innerHTML = `<div class="speakable"><div>${info.caption}</div>${ttsButtonHtml('Listen to RSA scale caption')}</div>`;
+        const rsaClipMap = { rsa260: 'rsa-260', rsa896: 'rsa-896', rsa1024: 'rsa-1024', rsa2048: 'rsa-2048' };
+        document.getElementById('rsa-caption').innerHTML = `<div class="speakable"><div>${info.caption}</div>${ttsButtonHtml(rsaClipMap[selectedRsaKey] || '', 'Listen to RSA scale caption')}</div>`;
       } else {
         // Draw 4-Step GNFS Pipeline Diagram + Visual Stage
         const st = GNFS_STEPS[gnfsStep];
@@ -1714,7 +1715,7 @@
           <div class="stat-box"><span class="stat-label">AI Role (2026)</span><span class="stat-val" style="font-size: .84rem; color: var(--amber);">GPU Code Port</span></div>
           <div class="stat-box"><span class="stat-label">RSA-2048 Safe?</span><span class="stat-val" style="color: var(--emerald);">Yes (35B× gap)</span></div>
         `;
-        document.getElementById('rsa-caption').innerHTML = `<div class="speakable"><div>${st.desc}</div>${ttsButtonHtml('Listen to GNFS step explanation')}</div>`;
+        document.getElementById('rsa-caption').innerHTML = `<div class="speakable"><div>${st.desc}</div>${ttsButtonHtml('gnfs-' + gnfsStep, 'Listen to GNFS step explanation')}</div>`;
       }
     }
 
@@ -1979,9 +1980,9 @@
       // Update contextual explanation below canvas
       const fb = document.getElementById('lattice-feedback');
       if (latStruct === 'structured') {
-        fb.innerHTML = `<div class="speakable"><div><strong>Structured Ring (<button type="button" class="term" data-term="module-lwe">Module-LWE</button>):</strong> Dashed violet rings show rotational algebraic symmetry. That extra symmetry shrinks keys ~100× (ideal for banking &amp; phones), and it's what Anthropic's theoretical <button type="button" class="term" data-term="galactic">Galactic Algorithm</button> probed—yet real keys remain safe.</div>${ttsButtonHtml('Listen to structured lattice explanation')}</div>`;
+        fb.innerHTML = `<div class="speakable"><div><strong>Structured Ring (<button type="button" class="term" data-term="module-lwe">Module-LWE</button>):</strong> Dashed violet rings show rotational algebraic symmetry. That extra symmetry shrinks keys ~100× (ideal for banking &amp; phones), and it's what Anthropic's theoretical <button type="button" class="term" data-term="galactic">Galactic Algorithm</button> probed—yet real keys remain safe.</div>${ttsButtonHtml('lat-structured', 'Listen to structured lattice explanation')}</div>`;
       } else {
-        fb.innerHTML = `<div class="speakable"><div><strong>Unstructured Lattice:</strong> Totally random basis with no extra ring symmetry—hardest to attack, but keys bloat to megabytes. Anthropic's Papers 2–4 actually <em>strengthened</em> confidence in unstructured lattices! Try clicking <strong>▶ Animate Decode</strong> in <strong>Compare Both</strong> mode.</div>${ttsButtonHtml('Listen to unstructured lattice explanation')}</div>`;
+        fb.innerHTML = `<div class="speakable"><div><strong>Unstructured Lattice:</strong> Totally random basis with no extra ring symmetry—hardest to attack, but keys bloat to megabytes. Anthropic's Papers 2–4 actually <em>strengthened</em> confidence in unstructured lattices! Try clicking <strong>▶ Animate Decode</strong> in <strong>Compare Both</strong> mode.</div>${ttsButtonHtml('lat-unstructured', 'Listen to unstructured lattice explanation')}</div>`;
       }
     }
 
@@ -2099,7 +2100,7 @@
               ${open ? `<span class="badge ${m.verdictClass}">${m.verdict}</span>` : `<span class="badge tint-brand">Tap to Flip</span>`}
             </div>
             <p class="body-text" style="font-weight: 600;">${m.rumor}</p>
-            ${open ? `<div class="speakable divider-top fade-in"><p class="muted-text" style="font-size: .85rem;"><strong style="color: var(--ink);">Reality: </strong>${m.reality}</p>${ttsButtonHtml('Listen to fact-check')}</div>` : ''}
+            ${open ? `<div class="speakable divider-top fade-in"><p class="muted-text" style="font-size: .85rem;"><strong style="color: var(--ink);">Reality: </strong>${m.reality}</p>${ttsButtonHtml('myth-' + idx, 'Listen to fact-check')}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -2211,6 +2212,7 @@
       `;
 
       const cur = doc.passages[activePassageIdx];
+      const letterClipId = (activeLetter === 'oa' ? 'oa-' : 'coal-') + activePassageIdx;
       document.getElementById('letter-annotation').innerHTML = `
         <div class="row-between">
           <span class="verdict-eyebrow" style="color: var(--vermilion);">Plain-English Takeaway</span>
@@ -2219,7 +2221,7 @@
         <div style="font-weight: 700; font-size: .98rem;">${cur.label}</div>
         <div class="speakable">
           <p class="body-text" style="font-size: .88rem;">${cur.meaning}</p>
-          ${ttsButtonHtml('Listen to plain-English takeaway')}
+          ${ttsButtonHtml(letterClipId, 'Listen to plain-English takeaway')}
         </div>
       `;
 
@@ -2366,13 +2368,13 @@
       const exp = document.getElementById('hndl-explanation');
       if (simMode === 'classical') {
         exp.className = `verdict-card ${simYear >= 2031 ? 'tint-crimson' : 'tint-amber'}`;
-        exp.innerHTML = `<div class="speakable"><p class="body-text" style="font-size: .87rem;"><strong>Why NSA &amp; Banks Are Rushing:</strong> Even though classical TLS holds in 2026, traffic recorded today can be unlocked in ${simYear >= 2034 ? simYear : 'the 2030s'}. Turning on Hybrid <button type="button" class="term" data-term="tls13">TLS 1.3</button> today closes the <button type="button" class="term" data-term="hndl">HNDL</button> window immediately.</p>${ttsButtonHtml('Listen to HNDL explanation')}</div>`;
+        exp.innerHTML = `<div class="speakable"><p class="body-text" style="font-size: .87rem;"><strong>Why NSA &amp; Banks Are Rushing:</strong> Even though classical TLS holds in 2026, traffic recorded today can be unlocked in ${simYear >= 2034 ? simYear : 'the 2030s'}. Turning on Hybrid <button type="button" class="term" data-term="tls13">TLS 1.3</button> today closes the <button type="button" class="term" data-term="hndl">HNDL</button> window immediately.</p>${ttsButtonHtml('hndl-classical', 'Listen to HNDL explanation')}</div>`;
       } else if (simMode === 'hybrid') {
         exp.className = 'verdict-card tint-emerald';
-        exp.innerHTML = `<div class="speakable"><p class="body-text" style="font-size: .87rem;"><strong>Today's Best Bridge:</strong> Hybrid X25519 + <button type="button" class="term" data-term="ml-kem">ML-KEM</button> acts as a double lock—even if a surprise flaw hits one algorithm, the other still protects the session.</p>${ttsButtonHtml('Listen to hybrid TLS explanation')}</div>`;
+        exp.innerHTML = `<div class="speakable"><p class="body-text" style="font-size: .87rem;"><strong>Today's Best Bridge:</strong> Hybrid X25519 + <button type="button" class="term" data-term="ml-kem">ML-KEM</button> acts as a double lock—even if a surprise flaw hits one algorithm, the other still protects the session.</p>${ttsButtonHtml('hndl-hybrid', 'Listen to hybrid TLS explanation')}</div>`;
       } else {
         exp.className = 'verdict-card tint-cobalt';
-        exp.innerHTML = `<div class="speakable"><p class="body-text" style="font-size: .87rem;"><strong>The <button type="button" class="term" data-term="cnsa2">CNSA 2.0</button> Gold Standard:</strong> ML-KEM-1024 + ML-DSA-87 + <button type="button" class="term" data-term="aes256">AES-256</button> + SHA-384/512 delivers the highest standardized quantum margin.</p>${ttsButtonHtml('Listen to CNSA 2.0 explanation')}</div>`;
+        exp.innerHTML = `<div class="speakable"><p class="body-text" style="font-size: .87rem;"><strong>The <button type="button" class="term" data-term="cnsa2">CNSA 2.0</button> Gold Standard:</strong> ML-KEM-1024 + ML-DSA-87 + <button type="button" class="term" data-term="aes256">AES-256</button> + SHA-384/512 delivers the highest standardized quantum margin.</p>${ttsButtonHtml('hndl-cnsa', 'Listen to CNSA 2.0 explanation')}</div>`;
       }
     }
 
@@ -2627,7 +2629,7 @@
     // =========================================================================
     // INIT & LIVE THEME / RESIZE SYNC
     // =========================================================================
-    initParagraphTTS();
+    initParagraphTTS({ audioBase: './audio', voiceLabel: 'Ava Neural' });
     renderOldLockDetail();
     renderRsaControls();
     renderScaleBars();
