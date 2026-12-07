@@ -703,7 +703,8 @@
     let showFsReader = true;
     let activeView = 'map';
     let densityMode = 'stacked'; // 'stacked' | 'lag'
-    let selectedId = 'riemann-hypothesis-lean4';
+    let selectedId = null; // null = clean default overview (all dots vivid)
+    let readerId = 'riemann-hypothesis-lean4'; // milestone currently displayed in reader card
     let hoveredNode = null;
     let hoveredCluster = null;
 
@@ -1056,11 +1057,12 @@
         }
       }
 
-      // Playhead dimming helper (vivid before/on line, dimmed after line when Time Line is ON)
+      // Playhead dimming helper (vivid before/on white line, dimmed after white line)
       const isAfterPlayhead = (ts) => playheadOn && ts > playheadTs + 43200000;
+      const chainActive = !playheadOn && chainFocus && Boolean(focusId) && focusRelated.size > 0;
       const isChainDimmed = (ev) => {
         if (hoverOrigin && ev.region !== hoverOrigin) return true;
-        if (chainFocus && focusId && focusRelated.size > 0 && ev.id !== focusId && !focusRelated.has(ev.id)) return true;
+        if (chainActive && ev.id !== focusId && !focusRelated.has(ev.id)) return true;
         return false;
       };
 
@@ -1078,8 +1080,8 @@
 
           const other = db.events.find(x => x.id === relId);
           if (!other) continue;
-          const isFocused = ev.id === focusId || relId === focusId;
-          if (!isFocused && chainFocus && focusRelated.size > 0) continue;
+          const isFocused = Boolean(focusId) && (ev.id === focusId || relId === focusId);
+          if (!isFocused && chainActive) continue;
 
           // Order earlier -> later so directional arrow shows causal flow
           const [fromEv, fromP, toEv, toP] = evTs(ev) <= evTs(other) ? [ev, p1, other, p2] : [other, p2, ev, p1];
@@ -1126,7 +1128,7 @@
       // 5. Draw Cluster Bubbles
       for (const cl of screenClusters) {
         const col = catColor(cl.cat, c);
-        const dim = isAfterPlayhead(cl.ts) || (chainFocus && focusRelated.size > 0) || Boolean(hoverOrigin);
+        const dim = isAfterPlayhead(cl.ts) || chainActive || Boolean(hoverOrigin);
         ctx.save();
         ctx.globalAlpha = dim ? 0.24 : 1;
         ctx.beginPath();
@@ -1175,7 +1177,7 @@
         ctx.beginPath();
         ctx.arc(n.x, n.y, isSel ? n.r + 1.8 : n.r, 0, Math.PI * 2);
         ctx.fillStyle = (isSel || isHov || isRel) ? n.col : c.sheet;
-        ctx.strokeStyle = n.col;
+        ctx.strokeStyle = (isSel && playheadOn) ? c.ink : n.col;
         ctx.lineWidth = isSel ? 3 : isRel ? 2.5 : 2;
         ctx.fill();
         ctx.stroke();
@@ -1216,8 +1218,8 @@
         const isOriginHit = hoverOrigin && n.ev.region === hoverOrigin;
         const afterLine = isAfterPlayhead(n.ts);
 
-        // If Chain Focus is actively highlighting connections, keep unrelated labels clean & quiet
-        if (!isSel && !isHov && !isRel && !isOriginHit && chainFocus && focusRelated.size > 0) continue;
+        // If Chain Focus is actively highlighting connections (and not in Time Line mode), keep unrelated labels quiet
+        if (!isSel && !isHov && !isRel && !isOriginHit && chainActive) continue;
         const showLabel = isSel || isHov || isRel || isOriginHit || n.ev.significance >= 5 || spanDays < 210;
         if (!showLabel) continue;
 
@@ -1289,40 +1291,72 @@
         ctx.restore();
       }
 
-      // 7. Optional Draggable Time-Travel Playhead Line (Vivid Left / Dimmed Right)
+      // 7. Optional Crisp White Sliding Time Line (Vivid Left / Dimmed Right)
       playheadScreenX = null;
       if (playheadOn) {
         const px = Math.max(leftPad, Math.min(w - rightPad, toX(playheadTs)));
         playheadScreenX = px;
+        const lineCol = c.ink;
 
-        // Subtle cool veil over future region right of playhead
+        // Subtle veil over future region right of white line
         ctx.save();
         ctx.fillStyle = c.paper;
-        ctx.globalAlpha = 0.24;
+        ctx.globalAlpha = 0.34;
         ctx.fillRect(px, topPad, Math.max(0, w - rightPad - px), h - topPad - bottomPad);
         ctx.globalAlpha = 1;
 
-        // Glowing vertical hairline
-        ctx.strokeStyle = c.vermilion;
+        // Top horizontal progress rail showing slide progress from leftPad -> px
+        ctx.strokeStyle = c.ruleStrong;
         ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(leftPad, topPad - 5);
+        ctx.lineTo(w - rightPad, topPad - 5);
+        ctx.stroke();
+
+        ctx.strokeStyle = lineCol;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(leftPad, topPad - 5);
+        ctx.lineTo(px, topPad - 5);
+        ctx.stroke();
+
+        // Soft luminous outer halo around the white sliding line
+        ctx.strokeStyle = lineCol;
+        ctx.globalAlpha = 0.22;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(Math.round(px) + 0.5, topPad - 6);
+        ctx.lineTo(Math.round(px) + 0.5, h - bottomPad + 4);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Crisp white vertical sliding line
+        ctx.strokeStyle = lineCol;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(Math.round(px) + 0.5, topPad - 8);
         ctx.lineTo(Math.round(px) + 0.5, h - bottomPad + 4);
         ctx.stroke();
 
-        // Top draggable date handle pill
+        // Subtle white circular drag knob on the top rail intersection
+        ctx.beginPath();
+        ctx.arc(px, topPad - 5, 5, 0, Math.PI * 2);
+        ctx.fillStyle = lineCol;
+        ctx.fill();
+
+        // Top draggable white date pill
         const pillText = `◀ ${formatShortDate(playheadTs)} ▶`;
         ctx.font = '600 10px "IBM Plex Mono", monospace';
-        const pw = ctx.measureText(pillText).width + 14;
+        const pw = ctx.measureText(pillText).width + 16;
         const pCx = Math.max(leftPad + pw / 2, Math.min(w - rightPad - pw / 2, px));
-        ctx.fillStyle = c.vermilion;
+        ctx.fillStyle = lineCol;
         ctx.beginPath();
-        ctx.roundRect?.(pCx - pw / 2, 6, pw, 22, 11);
+        ctx.roundRect?.(pCx - pw / 2, 5, pw, 22, 11);
         ctx.fill();
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = c.paper;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(pillText, pCx, 17);
+        ctx.fillText(pillText, pCx, 16);
         ctx.restore();
       }
     }
@@ -1447,11 +1481,11 @@
         ctx.fillText('— Cyber/0-day shock', 124, 5);
       }
 
-      // Playhead marker on density chart if enabled
+      // White playhead marker on density chart if enabled
       if (playheadOn) {
         const phX = ((playheadTs - MIN_TS) / (MAX_TS - MIN_TS)) * w;
-        ctx.strokeStyle = c.vermilion;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = c.ink;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(phX, 0);
         ctx.lineTo(phX, h);
@@ -1512,25 +1546,41 @@
           <span class="hover-bar-hint">Click cluster to unpack</span>
         `;
       } else {
-        const sel = db.events.find(e => e.id === selectedId);
+        const sel = selectedId ? db.events.find(e => e.id === selectedId) : null;
         if (sel) {
           const connCount = getConnectedSet(sel.id).size;
-          hoverBar.style.setProperty('--hb-c', eventCssColor(sel));
+          hoverBar.style.setProperty('--hb-c', playheadOn ? 'var(--ink)' : eventCssColor(sel));
           hoverBar.innerHTML = `
             <div class="hover-bar-main">
               <span class="hover-bar-dot"></span>
               <span class="hover-bar-date">${playheadOn ? 'Time Line' : 'Selected'} · ${sel.dateLabel}</span>
               <span class="hover-bar-title">${sel.title}</span>
             </div>
-            <span class="hover-bar-hint">${connCount ? `${connCount} linked nodes labeled · ` : ''}Scroll to zoom · F fullscreen</span>
+            <span class="hover-bar-hint">${playheadOn ? 'Slide white line or use ← Prev / Next →' : (connCount ? `${connCount} linked nodes labeled · Click blank space to show all` : 'Click blank space to show all')}</span>
+          `;
+        } else {
+          hoverBar.style.setProperty('--hb-c', 'var(--muted)');
+          hoverBar.innerHTML = `
+            <div class="hover-bar-main">
+              <span class="hover-bar-dot"></span>
+              <span class="hover-bar-date">All ${getFilteredEvents().length}</span>
+              <span class="hover-bar-title">Click any dot to inspect its chain · Toggle Time Line to slide event by event</span>
+            </div>
+            <span class="hover-bar-hint">Scroll to zoom · F fullscreen</span>
           `;
         }
       }
     }
 
-    function hitTest(mx, my) {
-      if (playheadOn && playheadScreenX !== null && Math.abs(mx - playheadScreenX) <= 14) {
-        return { type: 'playhead' };
+    function hitTest(mx, my, rectW) {
+      if (playheadOn) {
+        const { leftPad, topPad } = getMapGeometry(rectW || mapCanvas.clientWidth || 800);
+        if (playheadScreenX !== null && Math.abs(mx - playheadScreenX) <= 18) {
+          return { type: 'playhead' };
+        }
+        if (my <= topPad + 6 && mx >= leftPad) {
+          return { type: 'ruler' };
+        }
       }
       for (const cl of screenClusters) {
         if (Math.hypot(mx - cl.x, my - cl.y) <= cl.r + 6) return { type: 'cluster', item: cl };
@@ -1542,37 +1592,64 @@
       return null;
     }
 
+    function scrubPlayheadToX(mx, rectW) {
+      const { leftPad, plotW } = getMapGeometry(rectW);
+      const ratio = Math.max(0, Math.min(1, (mx - leftPad) / plotW));
+      playheadTs = viewStart + ratio * (viewEnd - viewStart);
+      syncSelectionToPlayhead(playheadTs);
+      renderHoverBar();
+      drawMap();
+      drawDensity();
+    }
+
     function syncSelectionToPlayhead(ts) {
       const list = getFilteredEvents();
       if (!list.length) return;
-      // Pick the latest milestone reached at or before the Time Line
+      // Pick the latest milestone reached at or before the white Time Line
       let reached = null;
       for (const ev of list) {
         if (evTs(ev) <= ts + 43200000) reached = ev;
         else break;
       }
       if (!reached) reached = list[0];
-      if (reached && reached.id !== selectedId) {
+      if (reached && (reached.id !== selectedId || reached.id !== readerId)) {
         selectedId = reached.id;
+        readerId = reached.id;
         renderReaders(reached);
         if (activeView === 'feed') renderFeed();
         try { window.history.replaceState(null, '', `#${reached.id}`); } catch {}
       }
     }
 
+    function clearSelection() {
+      if (!selectedId) return;
+      selectedId = null;
+      renderHoverBar();
+      if (activeView === 'feed') renderFeed();
+      drawMap();
+      drawDensity();
+      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
+    }
+
     mapCanvas.addEventListener('pointerdown', (e) => {
       const rect = mapCanvas.getBoundingClientRect();
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
-      const hit = hitTest(mx, my);
+      const hit = hitTest(mx, my, rect.width);
+      const isScrub = hit?.type === 'playhead' || hit?.type === 'ruler';
       dragState = {
-        mode: hit?.type === 'playhead' ? 'playhead' : 'pan',
+        mode: isScrub ? 'playhead' : 'pan',
         startX: e.clientX,
+        startMx: mx,
+        rectW: rect.width,
         origStart: viewStart,
         origEnd: viewEnd,
         moved: false,
         hit,
       };
+      if (hit?.type === 'ruler') {
+        scrubPlayheadToX(mx, rect.width);
+      }
       mapCanvas.setPointerCapture?.(e.pointerId);
     });
 
@@ -1585,13 +1662,7 @@
         if (dragState.mode === 'playhead') {
           dragState.moved = true;
           mapCanvas.classList.add('is-scrubbing');
-          const { leftPad, plotW } = getMapGeometry(rect.width);
-          const ratio = Math.max(0, Math.min(1, (mx - leftPad) / plotW));
-          playheadTs = viewStart + ratio * (viewEnd - viewStart);
-          syncSelectionToPlayhead(playheadTs);
-          renderHoverBar();
-          drawMap();
-          drawDensity();
+          scrubPlayheadToX(mx, rect.width);
           return;
         }
         const dx = e.clientX - dragState.startX;
@@ -1613,9 +1684,9 @@
         }
       }
 
-      const hit = hitTest(mx, my);
-      mapCanvas.classList.toggle('is-scrubbing', hit?.type === 'playhead');
-      mapCanvas.classList.toggle('is-hovering', Boolean(hit && hit.type !== 'playhead'));
+      const hit = hitTest(mx, my, rect.width);
+      mapCanvas.classList.toggle('is-scrubbing', hit?.type === 'playhead' || hit?.type === 'ruler');
+      mapCanvas.classList.toggle('is-hovering', Boolean(hit && hit.type !== 'playhead' && hit.type !== 'ruler'));
       if (hit?.type === 'node') {
         const changed = hoveredNode?.ev?.id !== hit.item.ev.id;
         hoveredNode = hit.item;
@@ -1645,14 +1716,21 @@
     mapCanvas.addEventListener('pointerup', () => {
       if (!dragState) return;
       mapCanvas.classList.remove('is-dragging', 'is-scrubbing');
-      if (!dragState.moved && dragState.hit) {
-        if (dragState.hit.type === 'node') {
+      if (!dragState.moved) {
+        if (dragState.hit?.type === 'node') {
           selectEvent(dragState.hit.item.ev.id);
-        } else if (dragState.hit.type === 'cluster') {
+        } else if (dragState.hit?.type === 'cluster') {
           const cl = dragState.hit.item;
           const pad = 86400000 * 32;
           clearActiveWinBtn();
           animateWindowTo(cl.minD - pad, cl.maxD + pad);
+        } else if (!dragState.hit) {
+          // Clicking outside any data point resets to default all-visible view (or moves white line if Time Line is ON)
+          if (playheadOn) {
+            scrubPlayheadToX(dragState.startMx, dragState.rectW);
+          } else {
+            clearSelection();
+          }
         }
       }
       dragState = null;
@@ -1755,6 +1833,7 @@
       const ev = db.events.find(e => e.id === id);
       if (!ev) return;
       selectedId = id;
+      readerId = id;
       if (playheadOn) playheadTs = evTs(ev);
 
       if (ensureVisible) {
@@ -1985,8 +2064,11 @@
 
     function refreshViews() {
       const filtered = getFilteredEvents();
-      if (filtered.length && !filtered.some(e => e.id === selectedId)) {
-        selectedId = filtered[filtered.length - 1].id;
+      if (selectedId && filtered.length && !filtered.some(e => e.id === selectedId)) {
+        selectedId = null;
+      }
+      if (filtered.length && !filtered.some(e => e.id === readerId)) {
+        readerId = filtered[filtered.length - 1].id;
         renderReaders(filtered[filtered.length - 1]);
       }
       renderHoverBar();
@@ -2038,8 +2120,12 @@
       e.currentTarget.setAttribute('aria-pressed', String(playheadOn));
       e.currentTarget.classList.toggle('is-active', playheadOn);
       if (playheadOn) {
-        const sel = db.events.find(x => x.id === selectedId);
-        if (sel) playheadTs = evTs(sel);
+        const sel = selectedId ? db.events.find(x => x.id === selectedId) : null;
+        // Start at selected event if pinned, else mid-window so vivid left + dimmed right is immediately visible
+        playheadTs = sel ? evTs(sel) : Math.round((viewStart + viewEnd) / 2);
+        syncSelectionToPlayhead(playheadTs);
+      } else {
+        selectedId = null;
       }
       renderHoverBar();
       drawMap();
@@ -2123,8 +2209,8 @@
     function stepSelected(delta) {
       const list = getFilteredEvents();
       if (!list.length) return;
-      const curIdx = list.findIndex(e => e.id === selectedId);
-      const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + list.length) % list.length;
+      const curIdx = list.findIndex(e => e.id === (selectedId || readerId));
+      const nextIdx = curIdx === -1 ? (delta > 0 ? 0 : list.length - 1) : (curIdx + delta + list.length) % list.length;
       selectEvent(list[nextIdx].id, { ensureVisible: true });
     }
     document.getElementById('ev-prev').addEventListener('click', () => stepSelected(-1));
@@ -2136,8 +2222,9 @@
       else if (e.key === 'ArrowLeft') stepSelected(-1);
       else if (e.key === 'f' || e.key === 'F') {
         if (activeView === 'map') setFullscreen(!isFullscreen);
-      } else if (e.key === 'Escape' && isFullscreen) {
-        setFullscreen(false);
+      } else if (e.key === 'Escape') {
+        if (isFullscreen) setFullscreen(false);
+        else if (selectedId && !playheadOn) clearSelection();
       }
     });
 
@@ -2172,10 +2259,12 @@
       const hashId = window.location.hash.replace(/^#/, '');
       const hashEv = db.events.find(e => e.id === hashId);
       const initialList = getFilteredEvents();
-      const initial = hashEv || db.events.find(e => e.id === 'riemann-hypothesis-lean4') || initialList[initialList.length - 1];
-      selectedId = initial.id;
-      playheadTs = evTs(initial);
-      renderReaders(initial);
+      const initialReader = hashEv || db.events.find(e => e.id === 'riemann-hypothesis-lean4') || initialList[initialList.length - 1];
+      // Start in clean all-visible default view unless opened with a direct #event-id hash
+      selectedId = hashEv ? hashEv.id : null;
+      readerId = initialReader.id;
+      playheadTs = Math.round((MIN_TS + MAX_TS) / 2);
+      renderReaders(initialReader);
       renderHoverBar();
       drawMap();
       drawDensity();
