@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@300..700&family=Metamorphous&display=swap">
   <link rel="stylesheet" href="../blog.css?v=7">
-  <script type="module" src="../theme.js?v=5"></script>
+  <script type="module" src="../theme.js?v=6"></script>
   <script src="../../js/analytics.js?v=1" defer fetchpriority="low"></script>
   <style>
     .wide-frame {
@@ -476,7 +476,7 @@
   </footer>
 
   <script type="module">
-    import { themeToken, initGlossary, initParagraphTTS, ttsButtonHtml } from '../theme.js?v=5';
+    import { themeToken, initGlossary, initParagraphTTS, ttsButtonHtml } from '../theme.js?v=6';
 
     // =========================================================================
     // INLINE GLOSSARY POPOVERS
@@ -1234,7 +1234,7 @@
               <ul class="list-clean" style="margin: 0; padding-left: 18px; display: grid; gap: 7px; font-size: .88rem; color: var(--muted);">
                 ${ev.details.map(d => `<li>${d}</li>`).join('')}
               </ul>
-              ${ttsButtonHtml('', 'Listen to deep dive notes')}
+              ${ttsButtonHtml(ev.id + '-details', 'Listen to deep dive notes')}
             </div>
           </div>
         </details>

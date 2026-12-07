@@ -305,26 +305,43 @@ export function initParagraphTTS({
   let isPaused = false;
   let dock = null;
 
+  let cachedVoices = [];
+  function refreshVoices() {
+    if (!('speechSynthesis' in window)) return [];
+    const list = window.speechSynthesis.getVoices() || [];
+    if (list.length) cachedVoices = list;
+    return cachedVoices;
+  }
+
   function pickNaturalFemaleVoice() {
-    if (!('speechSynthesis' in window)) return null;
-    const voices = window.speechSynthesis.getVoices() || [];
+    const voices = refreshVoices();
+    if (!voices.length) return null;
+    const enVoices = voices.filter(v => /^en/i.test(v.lang));
+    const pool = enVoices.length ? enVoices : voices;
+    const isMale = /\b(david|mark|guy|george|daniel|james|richard|sean|ryan|christopher|andrew|brian|roger|steffan|eric|davis|tony|jason|liam|connor|william|thomas|ravi|prabhat|male)\b/i;
     const prefs = [
       /Ava.*Natural|AvaMultilingual/i,
-      /Emma.*Natural|Aria.*Natural|Jenny.*Natural/i,
-      /Microsoft (Ava|Emma|Aria|Jenny)/i,
+      /Emma.*Natural|Aria.*Natural|Jenny.*Natural|Sonia.*Natural/i,
+      /Microsoft (Ava|Emma|Aria|Jenny|Sonia|Libby|Natasha|Clara|Zira|Hazel|Susan|Linda)/i,
       /Google US English/i,
-      /\b(Samantha|Ava|Allison|Nora|Karen|Victoria|Moira|Tessa)\b/i,
+      /Google UK English Female/i,
+      /\b(Samantha|Ava|Allison|Nora|Karen|Victoria|Moira|Tessa|Zira|Fiona|Serena|Catherine|Martha)\b/i,
       /female|woman/i,
     ];
     for (const rx of prefs) {
-      const match = voices.find(v => /^en/i.test(v.lang) && rx.test(v.name));
+      const match = pool.find(v => rx.test(v.name) && !isMale.test(v.name));
       if (match) return match;
     }
-    return voices.find(v => /^en-US/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) || null;
+    const nonMale = pool.find(v => /^en-US/i.test(v.lang) && !isMale.test(v.name))
+      || pool.find(v => !isMale.test(v.name));
+    return nonMale || pool[0] || null;
   }
 
   if ('speechSynthesis' in window) {
-    window.speechSynthesis.getVoices();
+    refreshVoices();
+    try {
+      window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
+    } catch {}
   }
 
   function ensureDock() {
@@ -474,16 +491,22 @@ export function initParagraphTTS({
         audioCache.set(url, audio);
       }
       currentAudio = audio;
-      audio.currentTime = 0;
+      if (audio.readyState > 0) {
+        try { audio.currentTime = 0; } catch {}
+      }
       audio.playbackRate = rate;
 
-      audio.onended = () => { if (currentAudio === audio) stopAll(); };
-      audio.onerror = () => {
-        if (currentAudio === audio) {
-          currentAudio = null;
-          playWithBrowserFallback(btn, fallbackText);
-        }
+      let fellBack = false;
+      const triggerFallback = () => {
+        if (fellBack || currentBtn !== btn) return;
+        fellBack = true;
+        audioCache.delete(url);
+        if (currentAudio === audio) currentAudio = null;
+        playWithBrowserFallback(btn, fallbackText);
       };
+
+      audio.onended = () => { if (currentAudio === audio) stopAll(); };
+      audio.onerror = triggerFallback;
 
       const startPlay = audio.play();
       if (startPlay && typeof startPlay.then === 'function') {
@@ -497,11 +520,9 @@ export function initParagraphTTS({
           const el = ensureDock();
           el.hidden = false;
           syncDock(voiceLabel);
-        }).catch(() => {
-          if (currentBtn === btn) {
-            currentAudio = null;
-            playWithBrowserFallback(btn, fallbackText);
-          }
+        }).catch((err) => {
+          if (err && err.name === 'AbortError' && currentBtn !== btn) return;
+          triggerFallback();
         });
       }
     } else {
