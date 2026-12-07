@@ -1,8 +1,26 @@
+import { startLogoSwimIntro } from '../js/logo-swim.js?v=8';
+
 // Shared controller for mafium.com/blog:
 // - Syncs light/dark theme toggle with homepage via localStorage('color-scheme')
+// - Runs the living Mafium skull-octopus tentacle animation on masthead wordmark
 // - Dispatches 'mafium:themechange' so interactive canvases redraw seamlessly
 // - Provides scroll-progress fallback, native Share / Copy Link button
 // - Provides reusable hover (desktop) & tap (mobile) inline concept popover engine: initGlossary(dict)
+
+const wmMark = document.querySelector('.wordmark-mark');
+const wmLink = wmMark?.closest('.wordmark') ?? wmMark;
+if (wmMark) {
+  startLogoSwimIntro({
+    container: wmMark,
+    trigger: wmLink,
+    keyBg: [11, 10, 13],
+    fillBg: '#0b0a0d',
+    cacheKey: 'mafium-blog-wm',
+    contentScale: 0.935,
+    clipToBox: true,
+    canvasClass: 'logo-swim-canvas',
+  });
+}
 
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');

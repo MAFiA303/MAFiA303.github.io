@@ -35,8 +35,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@300..700&family=Metamorphous&display=swap">
-  <link rel="stylesheet" href="../blog.css?v=5">
-  <script type="module" src="../theme.js?v=4"></script>
+  <link rel="stylesheet" href="../blog.css?v=7">
+  <script type="module" src="../theme.js?v=5"></script>
   <script src="../../js/analytics.js?v=1" defer fetchpriority="low"></script>
   <style>
     .wide-frame {
@@ -321,15 +321,10 @@
       <!-- Compact Hero -->
       <header class="card stack-sm">
         <div class="row-between">
-          <div class="row-wrap">
-            <span class="badge tint-brand"><span class="badge-dot"></span>Living Interactive Map</span>
-            <span id="db-updated-badge" class="badge mono">Updated Dec 7, 2026</span>
-          </div>
-          <div class="row-wrap">
-            <button type="button" class="pill-btn" data-share-btn aria-label="Share timeline">
-              <span data-share-label>Share ↗</span>
-            </button>
-          </div>
+          <span id="db-updated-badge" class="badge mono">Dec 7, 2026 · 71 Events</span>
+          <button type="button" class="pill-btn" data-share-btn aria-label="Share timeline">
+            <span data-share-label>Share ↗</span>
+          </button>
         </div>
 
         <h1 class="article-title">
@@ -338,7 +333,7 @@
 
         <div class="speakable">
           <p class="article-lede">
-            Explore how <button type="button" class="term" data-term="rsi">RSI</button> &amp; <button type="button" class="term" data-term="lean4">Lean 4</button> math papers, US &amp; Chinese frontier model launches, and real-world AI hacks (Hugging Face, OpenAI sandbox escapes, European &amp; Australian banks, and NSA alerts) collide across time. Click any glowing node—or drag &amp; zoom the swimlane map.
+            71 verified 2025–2026 milestones across <button type="button" class="term" data-term="rsi">RSI</button> &amp; <button type="button" class="term" data-term="lean4">Lean 4</button> math breakthroughs, US &amp; Chinese frontier models, and major cyber incidents. Click any node or zoom in.
           </p>
           <button type="button" class="tts-btn" data-tts-id="intro" aria-label="Listen to intro" title="Listen (Ava Neural)"></button>
         </div>
@@ -360,7 +355,7 @@
             <button type="button" data-view="map" class="seg-btn view-btn is-active">Visual Map</button>
             <button type="button" data-view="feed" class="seg-btn view-btn">Feed</button>
           </div>
-          <input id="search-input" class="search-input" type="search" placeholder="Search (Australia, HF, Lean 4)…" aria-label="Filter timeline events">
+          <input id="search-input" class="search-input" type="search" placeholder="Search (Riemann, Binance, Knuth)…" aria-label="Filter timeline events">
         </div>
       </div>
 
@@ -371,13 +366,13 @@
           <button type="button" data-region="US" class="zoom-chip reg-btn">US</button>
           <button type="button" data-region="China" class="zoom-chip reg-btn">China</button>
           <button type="button" data-region="Europe" class="zoom-chip reg-btn">Europe</button>
-          <button type="button" data-region="Australia" class="zoom-chip reg-btn">Australia</button>
           <button type="button" data-region="Global" class="zoom-chip reg-btn">Global</button>
         </div>
 
         <div class="row-wrap">
           <div class="seg-group" role="group" aria-label="Plot density">
-            <button type="button" data-minsig="4" class="seg-btn sig-btn is-active" title="Show only major landmarks so the plot stays clean">★4–5 Landmarks</button>
+            <button type="button" data-minsig="5" class="seg-btn sig-btn is-active" title="Show only historic Tier-5 paradigm shifts so the full overview stays crisp">★5 Historic</button>
+            <button type="button" data-minsig="4" class="seg-btn sig-btn" title="Show major Tier 4–5 breakthroughs and hacks">★4–5 Major</button>
             <button type="button" data-minsig="1" class="seg-btn sig-btn" title="Show every tracked milestone">All Events</button>
           </div>
           <button type="button" id="toggle-arcs" class="zoom-chip is-active" aria-pressed="true" title="Show cause-and-effect links between events">Causal Arcs: ON</button>
@@ -481,7 +476,7 @@
   </footer>
 
   <script type="module">
-    import { themeToken, initGlossary, initParagraphTTS, ttsButtonHtml } from '../theme.js?v=4';
+    import { themeToken, initGlossary, initParagraphTTS, ttsButtonHtml } from '../theme.js?v=5';
 
     // =========================================================================
     // INLINE GLOSSARY POPOVERS
@@ -543,11 +538,11 @@
 
     const activeCategories = new Set(LANE_ORDER);
     let activeRegion = 'ALL';
-    let minSignificance = 4; // Clean default: landmarks only!
+    let minSignificance = 5; // Clean default: historic Tier-5 landmarks (switch to ★4–5 or All anytime)
     let searchQuery = '';
     let showArcs = true;
     let activeView = 'map';
-    let selectedId = 'nsa-cnsa-dec2026';
+    let selectedId = 'riemann-hypothesis-lean4';
     let hoveredNode = null;
 
     // Viewport time bounds [viewStart, viewEnd]
@@ -775,12 +770,12 @@
         const staggerOff = Math.min(20, laneH * 0.24);
         let i = 0;
         while (i < laneEvs.length) {
-          // Group tightly overlapping items (<22px apart when zoomed far out)
+          // Group tightly overlapping items (<20px apart when zoomed out)
           let j = i + 1;
-          while (j < laneEvs.length && laneEvs[j].x - laneEvs[i].x < 22) j++;
+          while (j < laneEvs.length && laneEvs[j].x - laneEvs[i].x < 20) j++;
           const group = laneEvs.slice(i, j);
 
-          if (group.length >= 3 && spanDays > 220) {
+          if (group.length >= 3 && spanDays > 160) {
             // Render crisp clickable cluster bubble (zooms right into it on click!)
             const avgX = group.reduce((s, g) => s + g.x, 0) / group.length;
             const minD = Date.parse(group[0].ev.date + 'T00:00:00Z');
@@ -1258,12 +1253,9 @@
           </div>
         ` : ''}
 
-        <div class="row-between" style="padding-top: 8px; border-top: 1px solid var(--rule);">
-          <div class="row-wrap">
-            ${ev.sources.map(s => `<a class="rel-chip" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label} ↗</a>`).join('')}
-            ${ev.internalLink ? `<a class="cta-pill" href="${ev.internalLink}" style="min-block-size: 34px; padding: 0 14px; font-size: .8rem;"><span>Open Interactive Lab</span><span class="arrow">→</span></a>` : ''}
-          </div>
-          <span class="mono" style="font-size: .74rem; color: var(--muted);">ID: ${ev.id} · Verified ✓</span>
+        <div class="row-wrap" style="padding-top: 8px; border-top: 1px solid var(--rule);">
+          ${ev.sources.map(s => `<a class="rel-chip" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label} ↗</a>`).join('')}
+          ${ev.internalLink ? `<a class="cta-pill" href="${ev.internalLink}" style="min-block-size: 34px; padding: 0 14px; font-size: .8rem;"><span>Open Lab</span><span class="arrow">→</span></a>` : ''}
         </div>
       `;
 
@@ -1468,8 +1460,8 @@
     // =========================================================================
     async function boot() {
       const [evRes, candRes] = await Promise.all([
-        fetch('./data/events.json?v=1'),
-        fetch('./data/candidates.json?v=1').catch(() => null),
+        fetch('./data/events.json?v=2'),
+        fetch('./data/candidates.json?v=2').catch(() => null),
       ]);
       db = await evRes.json();
       if (candRes?.ok) {
@@ -1477,11 +1469,17 @@
         candidatesCount = Array.isArray(cdoc?.candidates) ? cdoc.candidates.length : 0;
       }
 
-      document.getElementById('db-updated-badge').textContent = `DB Updated ${db.updated_at} · ${db.events.length} Events`;
+      document.getElementById('db-updated-badge').textContent = `${db.updated_at} · ${db.events.length} Events`;
       renderInfraStats();
 
       const hashId = window.location.hash.replace(/^#/, '');
-      const initial = db.events.find(e => e.id === hashId) || db.events[db.events.length - 1];
+      const hashEv = db.events.find(e => e.id === hashId);
+      if (hashEv && hashEv.significance < minSignificance) {
+        minSignificance = hashEv.significance >= 4 ? 4 : 1;
+        syncFilterUi();
+      }
+      const initialList = getFilteredEvents();
+      const initial = hashEv || initialList[initialList.length - 1] || db.events[db.events.length - 1];
       selectedId = initial.id;
       renderSpotlight(initial);
       drawMap();

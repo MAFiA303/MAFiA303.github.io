@@ -35,8 +35,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@300..700&family=Metamorphous&display=swap">
-  <link rel="stylesheet" href="../blog.css?v=5">
-  <script type="module" src="../theme.js?v=4"></script>
+  <link rel="stylesheet" href="../blog.css?v=7">
+  <script type="module" src="../theme.js?v=5"></script>
   <script src="../../js/analytics.js?v=1" defer fetchpriority="low"></script>
   <style>
     .verdict-card {
@@ -285,13 +285,9 @@
       <!-- Compact, Spoon-Fed Hero -->
       <header class="card stack-md">
         <div class="row-between">
-          <div class="row-wrap">
-            <span class="badge tint-amber"><span class="badge-dot"></span>Dec 7, 2026</span>
-            <span class="badge tint-cobalt">Interactive Visual Timeline</span>
-          </div>
+          <span class="badge mono">Dec 7, 2026</span>
           <div class="row-wrap">
             <div class="row-wrap" style="font-size: .78rem; color: var(--muted);">
-              <span>Explored:</span>
               <span id="visited-count" class="mono" style="font-weight: 600; color: var(--ink);">1 / 7</span>
               <div class="progress-track">
                 <div id="visited-bar" class="progress-fill" style="width: 14%"></div>
@@ -942,7 +938,7 @@
   </footer>
 
   <script type="module">
-    import { themeToken, initGlossary, initParagraphTTS, ttsButtonHtml } from '../theme.js?v=4';
+    import { themeToken, initGlossary, initParagraphTTS, ttsButtonHtml } from '../theme.js?v=5';
 
     // =========================================================================
     // 1. INLINE GLOSSARY POPOVER DICTIONARY (HOVER ON DESKTOP / TAP ON MOBILE)

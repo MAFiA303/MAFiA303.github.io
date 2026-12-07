@@ -34,8 +34,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@300..700&family=Metamorphous&display=swap">
-  <link rel="stylesheet" href="./blog.css?v=5">
-  <script type="module" src="./theme.js?v=4"></script>
+  <link rel="stylesheet" href="./blog.css?v=7">
+  <script type="module" src="./theme.js?v=5"></script>
   <script src="../js/analytics.js?v=1" defer fetchpriority="low"></script>
 </head>
 <body>
@@ -76,146 +76,81 @@
 
   <main class="frame blog-main">
     <section class="blog-hero" aria-label="Blog introduction">
-      <p class="blog-kicker">mafium · Notes &amp; Interactive Explainers</p>
       <h1>Blog</h1>
-      <p>
-        Deep dives and interactive pages built for reading, testing ideas hands-on, and making sense of fast-moving shifts in cryptography, AI, mathematics, and engineering.
-      </p>
+      <p>Interactive math, AI, and security explainers.</p>
     </section>
 
     <div class="tag-bar" role="group" aria-label="Filter posts by topic">
-      <button type="button" class="pill-btn" data-tag="all" aria-pressed="true">All Posts</button>
+      <button type="button" class="pill-btn" data-tag="all" aria-pressed="true">All</button>
       <button type="button" class="pill-btn" data-tag="ai" aria-pressed="false">AI</button>
-      <button type="button" class="pill-btn" data-tag="security" aria-pressed="false">Security &amp; Hacks</button>
+      <button type="button" class="pill-btn" data-tag="security" aria-pressed="false">Security</button>
       <button type="button" class="pill-btn" data-tag="cryptography" aria-pressed="false">Cryptography</button>
-      <button type="button" class="pill-btn" data-tag="math" aria-pressed="false">Math &amp; RSI</button>
-      <button type="button" class="pill-btn" data-tag="interactive" aria-pressed="false">Interactive</button>
+      <button type="button" class="pill-btn" data-tag="math" aria-pressed="false">Math</button>
     </div>
 
     <section class="post-grid" aria-label="Published articles">
-      <article class="post-card" data-tags="ai,security,math,interactive">
-        <div class="row-between">
-          <div class="post-meta">
-            <span class="badge tint-brand"><span class="badge-dot"></span>Living Visual Map</span>
-            <time datetime="2026-12-07">Updated Dec 7, 2026</time>
-            <span>29 Verified Milestones · Weekly Collector</span>
+      <article class="post-card" data-tags="ai,security,math">
+        <div class="post-body">
+          <div class="stack-sm">
+            <div class="post-meta">
+              <time datetime="2026-12-07">Dec 7, 2026</time>
+              <span>71 milestones</span>
+            </div>
+            <h2><a href="./ai-timeline/">The Living AI Horizon</a></h2>
+            <p class="post-excerpt">Math &amp; RSI proofs, US/China frontier models, and major cyber incidents mapped across time.</p>
           </div>
-          <button type="button" class="pill-btn" data-share-btn aria-label="Share this blog">
-            <span data-share-label>Share ↗</span>
-          </button>
-        </div>
-
-        <div class="stack-sm">
-          <h2>
-            <a href="./ai-timeline/">
-              The Living AI Horizon: Breakthroughs, Frontier Models &amp; Cyber Incidents (2025–2026)
+          <div>
+            <a class="cta-pill" href="./ai-timeline/">
+              <span>Explore</span>
+              <span class="arrow" aria-hidden="true">→</span>
             </a>
-          </h2>
-          <p class="post-excerpt">
-            A zoomable 4-lane visual swimlane map tracking Math, Science &amp; RSI papers (AlphaEvolve, Lean 4), US &amp; Chinese frontier models (GPT-6, Gemini 4, Claude Mythos, DeepSeek V4, Qwen4, Kimi K3), and real-world hacks &amp; escapes (OpenAI ExploitGym → Hugging Face breach, Europe &amp; Australia banking attacks, NSA PP-26-4956)—powered by a structured JSON database and automated weekly collector.
-          </p>
+          </div>
         </div>
-
-        <div class="post-highlights" aria-label="Included interactive modules">
-          <span class="post-chip">4-Lane Zoomable Canvas</span>
-          <span class="post-chip">Causal Link Arcs</span>
-          <span class="post-chip">Anti-Clutter Clustering</span>
-          <span class="post-chip">US &amp; China Models</span>
-          <span class="post-chip">Hacks &amp; Sandbox Escapes</span>
-          <span class="post-chip">Automated Data Pipeline</span>
-          <span class="post-chip">Instant Ava Voice</span>
-        </div>
-
-        <div class="post-foot">
-          <a class="cta-pill" href="./ai-timeline/">
-            <span>Explore Living Map</span>
-            <span class="arrow" aria-hidden="true">→</span>
-          </a>
-          <span class="mono" style="font-size: .78rem; color: var(--muted);">mafium.com/blog/ai-timeline/</span>
-        </div>
+        <a class="post-visual" href="./ai-timeline/" aria-label="Open The Living AI Horizon interactive map">
+          <canvas data-preview="ai-timeline" aria-hidden="true"></canvas>
+        </a>
       </article>
 
-      <article class="post-card" data-tags="cryptography,security,ai,math,interactive">
-        <div class="row-between">
-          <div class="post-meta">
-            <span class="badge tint-brand"><span class="badge-dot"></span>Featured Interactive Guide</span>
-            <time datetime="2026-12-07">Dec 7, 2026</time>
-            <span>~8 min read + labs</span>
+      <article class="post-card" data-tags="cryptography,security,ai,math">
+        <div class="post-body">
+          <div class="stack-sm">
+            <div class="post-meta">
+              <time datetime="2026-12-07">Dec 7, 2026</time>
+            </div>
+            <h2><a href="./2026-encryption-shift/">The 2026 Encryption Shake-Up</a></h2>
+            <p class="post-excerpt">RSA-896, Lean 4 lattice papers, NSA PP-26-4956, and the shift to post-quantum security.</p>
           </div>
-          <button type="button" class="pill-btn" data-share-btn aria-label="Share this blog">
-            <span data-share-label>Share ↗</span>
-          </button>
-        </div>
-
-        <div class="stack-sm">
-          <h2>
-            <a href="./2026-encryption-shift/">
-              The 2026 Encryption Shake-Up: AI, Math Papers, NSA Warnings &amp; Post-Quantum Security
+          <div>
+            <a class="cta-pill" href="./2026-encryption-shift/">
+              <span>Read</span>
+              <span class="arrow" aria-hidden="true">→</span>
             </a>
-          </h2>
-          <p class="post-excerpt">
-            Between September and December 2026, AI-assisted GPU factoring (RSA-896), Anthropic's four Lean 4 lattice papers, private frontier-AI mathematical disclosures from OpenAI and Anthropic, and NSA Advisory PP-26-4956 collided—sparking viral rumors that internet encryption was broken. Unpack what really happened, compare the old classical stack against the new post-quantum target, and explore interactive labs on Harvest-Now-Decrypt-Later, 2D lattices, and Mosca's Theorem.
-          </p>
+          </div>
         </div>
-
-        <div class="post-highlights" aria-label="Included interactive modules">
-          <span class="post-chip">Past → Future Timeline</span>
-          <span class="post-chip">RSA-260 / 896 &amp; GNFS Lab</span>
-          <span class="post-chip">Animated 2D Lattice Lab</span>
-          <span class="post-chip">Hover/Tap Wiki Summaries</span>
-          <span class="post-chip">Live AI Voice Reader</span>
-          <span class="post-chip">OpenAI + Anthropic Letter</span>
-          <span class="post-chip">HNDL &amp; Mosca Simulators</span>
-        </div>
-
-        <div class="post-foot">
-          <a class="cta-pill" href="./2026-encryption-shift/">
-            <span>Read &amp; Explore</span>
-            <span class="arrow" aria-hidden="true">→</span>
-          </a>
-          <span class="mono" style="font-size: .78rem; color: var(--muted);">mafium.com/blog/2026-encryption-shift/</span>
-        </div>
+        <a class="post-visual" href="./2026-encryption-shift/" aria-label="Open The 2026 Encryption Shake-Up interactive guide">
+          <canvas data-preview="encryption-shift" aria-hidden="true"></canvas>
+        </a>
       </article>
 
-      <article class="post-card" data-tags="math,interactive">
-        <div class="row-between">
-          <div class="post-meta">
-            <span class="badge tint-cobalt"><span class="badge-dot"></span>Interactive Math Lab</span>
-            <time datetime="2026-10-23">Oct 23, 2026</time>
-            <span>Live Browser Computation · s = w + c</span>
+      <article class="post-card" data-tags="math">
+        <div class="post-body">
+          <div class="stack-sm">
+            <div class="post-meta">
+              <time datetime="2026-10-23">Oct 23, 2026</time>
+            </div>
+            <h2><a href="./zeta-shift-lab/">Zeta Shift Lab</a></h2>
+            <p class="post-excerpt">Centering the Riemann critical line on the imaginary axis with live Hardy Z(t) zeros.</p>
           </div>
-          <button type="button" class="pill-btn" data-share-btn aria-label="Share this blog">
-            <span data-share-label>Share ↗</span>
-          </button>
-        </div>
-
-        <div class="stack-sm">
-          <h2>
-            <a href="./zeta-shift-lab/">
-              Zeta Shift Lab: Centering the Riemann Critical Line
+          <div>
+            <a class="cta-pill" href="./zeta-shift-lab/">
+              <span>Open</span>
+              <span class="arrow" aria-hidden="true">→</span>
             </a>
-          </h2>
-          <p class="post-excerpt">
-            Slide the input of the Riemann zeta function by c = ½ so the critical line lands straight on the imaginary axis, morph the complex grid into the output in real time, trace Hardy's Z(t) across non-trivial zeros, and check live double-precision values against published Odlyzko tables.
-          </p>
+          </div>
         </div>
-
-        <div class="post-highlights" aria-label="Included interactive modules">
-          <span class="post-chip">Complex Plane Grid Morph</span>
-          <span class="post-chip">Phase Portrait (ζ &amp; ξ)</span>
-          <span class="post-chip">Hardy Z(t) Zero Explorer</span>
-          <span class="post-chip">Custom Lines &amp; Regions</span>
-          <span class="post-chip">Live Numerical Verification</span>
-          <span class="post-chip">Instant Ava Voice</span>
-        </div>
-
-        <div class="post-foot">
-          <a class="cta-pill" href="./zeta-shift-lab/">
-            <span>Open Math Lab</span>
-            <span class="arrow" aria-hidden="true">→</span>
-          </a>
-          <span class="mono" style="font-size: .78rem; color: var(--muted);">mafium.com/blog/zeta-shift-lab/</span>
-        </div>
+        <a class="post-visual" href="./zeta-shift-lab/" aria-label="Open Zeta Shift Lab">
+          <canvas data-preview="zeta-shift" aria-hidden="true"></canvas>
+        </a>
       </article>
     </section>
   </main>
@@ -237,6 +172,9 @@
   </footer>
 
   <script type="module">
+    import { initBlogPreviews, renderAllBlogPreviews } from './previews.js?v=1';
+    initBlogPreviews();
+
     const tagBtns = [...document.querySelectorAll('[data-tag]')];
     const cards = [...document.querySelectorAll('.post-card')];
     for (const btn of tagBtns) {
@@ -247,6 +185,7 @@
           const tags = (card.dataset.tags || '').split(',');
           card.hidden = tag !== 'all' && !tags.includes(tag);
         }
+        requestAnimationFrame(renderAllBlogPreviews);
       });
     }
   </script>

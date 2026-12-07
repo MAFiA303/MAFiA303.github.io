@@ -38,9 +38,9 @@ FEEDS = [
 ]
 
 HIGH_SIGNAL_PATTERNS = [
-    (r"\b(gpt-[567]|claude\s*[456]|gemini\s*[345]|grok\s*[45]|llama\s*[45]|deepseek|qwen\s*[34]|kimi\s*k[234])\b", 2),
-    (r"\b(lean\s*4|formal\s*proof|theorem\s*prov|recursive\s*self[- ]improv|alphaevolve|imo\s*gold|lattice|post[- ]quantum|ml-kem|cnsa)\b", 2),
-    (r"\b(sandbox\s*escape|autonomous\s*(hack|cyber|attack)|zero[- ]day|nsa\s*advisory|bank|payment|breach|apra|european\s*commission|hugging\s*face)\b", 2),
+    (r"\b(gpt-[567]|claude\s*[456]|gemini\s*[345]|grok\s*[45]|llama\s*[45]|deepseek|qwen\s*[34]|kimi\s*k[234]|glm-[456])\b", 2),
+    (r"\b(lean\s*4|formal\s*proof|theorem\s*prov|recursive\s*self[- ]improv|alphaevolve|alphaproof|riemann|navier[- ]stokes|yang[- ]mills|erdos|erdős|vp\s*vs\s*vnp|millennium\s*prize|imo\s*gold|lattice|post[- ]quantum|ml-kem|cnsa)\b", 2),
+    (r"\b(sandbox\s*escape|autonomous\s*(hack|cyber|attack)|zero[- ]day|supply[- ]chain|heist|nsa\s*advisory|fincen|bank|payment|breach|openclaw|litellm|artex|hugging\s*face)\b", 2),
     (r"\b(release|unveil|launch|disclos|advisory|breakthrough|paper|benchmark)\b", 1),
 ]
 

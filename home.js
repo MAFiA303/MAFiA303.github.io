@@ -1,4 +1,5 @@
 import { startLogoSwimIntro } from './js/logo-swim.js?v=8';
+import { renderAllBlogPreviews } from './blog/previews.js?v=1';
 
 // Dynamic single-page controller:
 // - Scrollspy (native scroll-target-group + IntersectionObserver fallback)
@@ -407,6 +408,7 @@ function initBrandLogoAnimation() {
 
 initBrandLogoAnimation();
 initOddmeterEmbed();
+redraws.add(renderAllBlogPreviews);
 
 window.addEventListener('resize', triggerRedraws);
 darkQuery.addEventListener('change', triggerRedraws);
