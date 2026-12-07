@@ -29,6 +29,7 @@ def main() -> int:
     p.add_argument("--sig", type=int, default=4)
     p.add_argument("--category", default=None)
     p.add_argument("--region", default=None)
+    p.add_argument("--country", default=None)
     p.add_argument("--tldr", default=None)
     args = p.parse_args()
 
@@ -52,6 +53,7 @@ def main() -> int:
         "shortTitle": args.short_title[:28],
         "category": args.category or cand["suggested_category"],
         "region": args.region or cand["suggested_region"],
+        **({"country": args.country} if args.country else {}),
         "org": args.org,
         "significance": args.sig,
         "tldr": tldr,

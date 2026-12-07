@@ -12,14 +12,14 @@
       }
     } catch {}
   </script>
-  <meta name="description" content="Interactive visual swimlane timeline tracking AI breakthroughs in math, science & RSI, US & Chinese frontier model releases, and major cyber incidents (NSA, banks, Europe, Australia, Hugging Face, OpenAI sandbox).">
+  <meta name="description" content="Interactive 3-lane visual timeline tracking 102 verified 2025–2026 milestones across AI math/Lean 4/RSI breakthroughs, global frontier & sovereign models (US, China, Gulf, EU, India, Russia, Korea, Canada), and major cyber incidents.">
   <meta name="theme-color" content="#0b0a0d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f7f5f6" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="https://mafium.com/blog/ai-timeline/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="mafium">
-  <meta property="og:title" content="The Living AI Horizon — Interactive Visual Timeline (2025–2026)">
-  <meta property="og:description" content="Zoomable multi-lane visual map of AI math/RSI breakthroughs, US & Chinese model launches, sandbox escapes, and global banking/security incidents.">
+  <meta property="og:title" content="The Living AI Horizon — Global AI & Cyber Trend Map (2025–2026)">
+  <meta property="og:description" content="Zoomable 3-lane trend map of AI math/RSI breakthroughs, 11-nation frontier models, sandbox escapes, and global cyber shockwaves.">
   <meta property="og:url" content="https://mafium.com/blog/ai-timeline/">
   <meta property="og:image" content="https://mafium.com/images/brand/og-image.png?v=8">
   <meta property="og:image:type" content="image/png">
@@ -40,15 +40,33 @@
   <script src="../../js/analytics.js?v=1" defer fetchpriority="low"></script>
   <style>
     .wide-frame {
-      width: min(1220px, calc(100% - clamp(20px, 4vw, 56px)));
+      width: min(1240px, calc(100% - clamp(20px, 4vw, 56px)));
       margin-inline: auto;
     }
 
-    /* Filter & Control Toolbar */
+    /* Live Forecast / Trend Signal Strip */
+    .trend-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .trend-card {
+      padding: 10px 14px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--rule);
+      background: var(--sheet);
+      display: grid;
+      gap: 2px;
+    }
+    .trend-k { font: 600 .66rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .trend-v { font: 700 1.05rem/1.2 var(--mono); color: var(--ink); }
+    .trend-s { font: 400 .73rem/1.25 var(--sans); color: var(--muted); }
+
+    /* Compact Filter Bar */
     .tl-toolbar {
       display: grid;
-      gap: 12px;
-      padding: 16px clamp(14px, 2.5vw, 22px);
+      gap: 10px;
+      padding: 12px clamp(14px, 2vw, 18px);
       border: 1px solid var(--rule);
       border-radius: var(--radius-xl);
       background: var(--sheet);
@@ -58,19 +76,19 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      min-block-size: 34px;
-      padding: 5px 12px;
+      min-block-size: 32px;
+      padding: 4px 11px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--rule);
       background: var(--well);
       color: var(--muted);
-      font: 600 .78rem/1 var(--sans);
+      font: 600 .77rem/1 var(--sans);
       cursor: pointer;
       transition: all 150ms ease;
     }
     .cat-pill .c-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--pill-c, var(--vermilion));
       flex-shrink: 0;
@@ -80,24 +98,31 @@
       border-color: color-mix(in oklab, var(--pill-c, var(--vermilion)) 50%, var(--rule));
       color: var(--ink);
     }
-    .cat-pill[aria-pressed="false"] {
-      opacity: .52;
-    }
+    .cat-pill[aria-pressed="false"] { opacity: .48; }
     .cat-pill:hover { opacity: 1; }
 
     .search-input {
-      min-block-size: 34px;
-      padding: 5px 12px;
+      min-block-size: 32px;
+      padding: 4px 12px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--rule);
       background: var(--well);
       color: var(--ink);
-      font: 400 .82rem/1.2 var(--sans);
-      width: min(255px, 100%);
+      font: 400 .8rem/1.2 var(--sans);
+      width: min(230px, 100%);
     }
     .search-input::placeholder { color: var(--muted); }
 
-    /* Visual Swimlane Stage */
+    .reg-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* Visual Swimlane Stage (+ Fullscreen Focus Mode) */
     .map-stage-card {
       position: relative;
       border: 1px solid var(--rule);
@@ -105,14 +130,33 @@
       background: var(--sheet);
       overflow: hidden;
       box-shadow: 0 22px 54px -32px rgb(0 0 0 / 0.55);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto auto;
+      max-width: 100%;
+    }
+    .map-stage-card > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .map-stage-card.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      border-radius: 0;
+      border: 0;
+      width: 100vw;
+      max-width: 100vw;
+      height: 100dvh;
+      box-shadow: none;
     }
     .map-hud {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px 14px;
-      padding: 12px 16px;
+      gap: 6px 10px;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--rule);
       background: color-mix(in oklab, var(--well) 70%, var(--sheet));
     }
@@ -121,10 +165,11 @@
       background: var(--sheet);
       color: var(--muted);
       border-radius: var(--radius-pill);
-      padding: 5px 11px;
-      font: 600 .75rem/1 var(--mono);
+      padding: 5px 10px;
+      font: 600 .73rem/1 var(--mono);
       cursor: pointer;
       transition: all 140ms ease;
+      white-space: nowrap;
     }
     .zoom-chip:hover { color: var(--ink); border-color: var(--vermilion); }
     .zoom-chip.is-active {
@@ -132,107 +177,212 @@
       color: var(--paper);
       border-color: var(--ink);
     }
+    .zoom-chip.is-accent {
+      border-color: color-mix(in oklab, var(--vermilion) 55%, var(--rule));
+      background: color-mix(in oklab, var(--vermilion) 14%, var(--sheet));
+      color: var(--ink);
+    }
 
+    /* Stage Body: Canvas + Optional Fullscreen Side Reader */
+    .stage-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      min-width: 0;
+      min-height: 0;
+      background: var(--well);
+      overflow: hidden;
+    }
+    .map-stage-card.is-fullscreen .stage-body.has-reader {
+      grid-template-columns: minmax(0, 1fr) 390px;
+    }
     .canvas-stage-wrap {
       position: relative;
       background: var(--well);
+      min-width: 0;
+      min-height: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
     #timeline-canvas {
       display: block;
       width: 100%;
-      height: 410px;
+      max-width: 100%;
+      height: 430px;
       cursor: grab;
       touch-action: pan-y;
     }
+    .map-stage-card.is-fullscreen #timeline-canvas {
+      height: 100%;
+      min-height: 0;
+    }
     #timeline-canvas.is-dragging { cursor: grabbing; }
     #timeline-canvas.is-hovering { cursor: pointer; }
+    #timeline-canvas.is-scrubbing { cursor: ew-resize; }
 
+    /* Fullscreen Side Reader Drawer */
+    .fs-reader {
+      display: none;
+      min-width: 0;
+      max-width: 100%;
+      border-left: 1px solid var(--rule);
+      background: var(--sheet);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 18px;
+    }
+    .map-stage-card.is-fullscreen .stage-body.has-reader .fs-reader {
+      display: block;
+    }
+    .fs-only { display: none; }
+    .map-stage-card.is-fullscreen .fs-only { display: inline-flex; }
+
+    /* Non-overlapping Docked Hover Inspector Bar */
+    .hover-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      min-block-size: 40px;
+      padding: 7px 16px;
+      border-top: 1px solid var(--rule);
+      background: color-mix(in oklab, var(--well) 82%, var(--sheet));
+      font: 500 .78rem/1.25 var(--sans);
+      color: var(--muted);
+    }
+    .hover-bar-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .hover-bar-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--hb-c, var(--muted));
+      flex-shrink: 0;
+    }
+    .hover-bar-date {
+      font: 600 .72rem/1 var(--mono);
+      color: var(--hb-c, var(--muted));
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hover-bar-title {
+      font: 600 .82rem/1.2 var(--display);
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hover-bar-hint {
+      font: 500 .71rem/1 var(--mono);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Dual-Mode Acceleration & Brush Scrubber */
     .density-wrap {
       border-top: 1px solid var(--rule);
       background: var(--sheet);
       padding: 8px 14px 10px;
       display: grid;
-      gap: 4px;
+      gap: 5px;
     }
     #density-canvas {
       display: block;
       width: 100%;
-      height: 46px;
+      max-width: 100%;
+      height: 62px;
       cursor: pointer;
+      touch-action: none;
     }
     .density-meta {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      font: 500 .72rem/1.2 var(--mono);
+      gap: 6px 12px;
+      font: 500 .71rem/1.2 var(--mono);
       color: var(--muted);
     }
-
-    /* Floating Hover Tooltip inside Map */
-    .map-tooltip {
-      position: absolute;
-      z-index: 20;
-      pointer-events: none;
-      max-width: 280px;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--rule-strong);
-      background: color-mix(in oklab, var(--sheet) 95%, transparent);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 16px 34px -14px rgb(0 0 0 / 0.55);
-      display: grid;
-      gap: 3px;
-    }
-    .map-tooltip-date { font: 600 .7rem/1.1 var(--mono); color: var(--vermilion); }
-    .map-tooltip-title { font: 700 .84rem/1.25 var(--display); color: var(--ink); }
-    .map-tooltip-sub { font: 400 .75rem/1.3 var(--sans); color: var(--muted); }
 
     /* Selected Event Spotlight Card */
     .spotlight-card {
       border: 1px solid var(--rule);
       border-radius: var(--radius-xl);
       background: var(--sheet);
-      padding: clamp(18px, 3vw, 28px);
+      padding: clamp(18px, 3vw, 26px);
       box-shadow: 0 18px 42px -30px rgb(0 0 0 / 0.45);
       display: grid;
-      gap: 15px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
       border-top: 3px solid var(--spot-accent, var(--vermilion));
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
-    .stars {
-      font: 600 .8rem/1 var(--mono);
-      letter-spacing: 1px;
-      color: var(--amber);
+    .spot-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      min-width: 0;
+    }
+    .causal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: 10px;
+      min-width: 0;
+    }
+    .causal-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      background: var(--well);
+      display: grid;
+      gap: 7px;
+      align-content: start;
+    }
+    .causal-head {
+      font: 600 .68rem/1.1 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
     }
     .rel-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--rule);
-      background: var(--well);
+      background: var(--sheet);
       color: var(--ink);
-      font: 500 .78rem/1.1 var(--sans);
+      font: 500 .76rem/1.15 var(--sans);
       cursor: pointer;
       text-decoration: none;
       transition: border-color 140ms ease, color 140ms ease;
+      text-align: left;
     }
     .rel-chip:hover {
       border-color: var(--vermilion);
       color: var(--vermilion);
     }
+    .rel-meta {
+      font: 500 .68rem/1 var(--mono);
+      color: var(--muted);
+    }
 
     /* Chronological Feed Mode */
     .feed-list {
       display: grid;
-      gap: 12px;
+      gap: 10px;
     }
     .feed-card {
       display: grid;
-      gap: 8px;
-      padding: 15px 18px;
+      gap: 7px;
+      padding: 14px 18px;
       border-radius: var(--radius-lg);
       border: 1px solid var(--rule);
       border-left: 4px solid var(--feed-c, var(--vermilion));
@@ -246,35 +396,45 @@
       background: var(--well);
     }
 
-    /* Pipeline Info Cards */
-    .pipe-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-    }
+    /* Subtle Footer Data Drawer */
     .stat-row {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
+      gap: 8px;
     }
     .mini-stat {
-      padding: 11px 13px;
+      padding: 10px 12px;
       border-radius: var(--radius-md);
       border: 1px solid var(--rule);
       background: var(--sheet);
       display: grid;
-      gap: 3px;
+      gap: 2px;
     }
-    .mini-stat-label { font: 600 .68rem/1.2 var(--mono); text-transform: uppercase; color: var(--muted); }
-    .mini-stat-val { font: 700 1.08rem/1.2 var(--mono); color: var(--ink); }
+    .mini-stat-label { font: 600 .66rem/1.2 var(--mono); text-transform: uppercase; color: var(--muted); }
+    .mini-stat-val { font: 700 1.02rem/1.2 var(--mono); color: var(--ink); }
 
-    @media (max-width: 900px) {
-      .pipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.has-fs-map { overflow: hidden; }
+
+    @media (max-width: 960px) {
       .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .trend-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .map-stage-card.is-fullscreen .stage-body.has-reader {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(220px, 1fr) minmax(170px, 38dvh);
+      }
+      .map-stage-card.is-fullscreen .fs-reader {
+        border-left: 0;
+        border-top: 1px solid var(--rule);
+        padding: 14px;
+      }
     }
     @media (max-width: 620px) {
-      #timeline-canvas { height: 360px; }
-      .pipe-grid { grid-template-columns: 1fr; }
+      #timeline-canvas { height: 355px; }
+      .hover-bar-hint { display: none; }
+      .map-hud { padding: 8px 10px; gap: 6px; }
+      .zoom-chip { padding: 4px 8px; font-size: .69rem; }
+      .density-wrap { padding: 6px 10px 8px; }
+      #density-canvas { height: 50px; }
     }
   </style>
 </head>
@@ -321,139 +481,135 @@
       <!-- Compact Hero -->
       <header class="card stack-sm">
         <div class="row-between">
-          <span id="db-updated-badge" class="badge mono">Dec 7, 2026 · 71 Events</span>
+          <span id="db-updated-badge" class="badge mono">Dec 7, 2026 · 102 Events</span>
           <button type="button" class="pill-btn" data-share-btn aria-label="Share timeline">
             <span data-share-label>Share ↗</span>
           </button>
         </div>
 
         <h1 class="article-title">
-          The Living AI Horizon: Breakthroughs, Frontier Models &amp; Cyber Incidents
+          The Living AI Horizon: Breakthroughs, Global Models &amp; Cyber Shockwaves
         </h1>
 
         <div class="speakable">
           <p class="article-lede">
-            71 verified 2025–2026 milestones across <button type="button" class="term" data-term="rsi">RSI</button> &amp; <button type="button" class="term" data-term="lean4">Lean 4</button> math breakthroughs, US &amp; Chinese frontier models, and major cyber incidents. Click any node or zoom in.
+            102 verified 2025–2026 milestones across <button type="button" class="term" data-term="rsi">RSI</button> &amp; <button type="button" class="term" data-term="lean4">Lean 4</button> math breakthroughs, 11-nation frontier models, and major cyber incidents. Click any node or zoom in.
           </p>
           <button type="button" class="tts-btn" data-tts-id="intro" aria-label="Listen to intro" title="Listen (Ava Neural)"></button>
         </div>
       </header>
     </div>
 
-    <!-- Filter & Anti-Clutter Control Deck -->
-    <section class="tl-toolbar" aria-label="Timeline filters and density controls">
+    <!-- Live Trend Signal Strip -->
+    <section id="trend-strip" class="trend-strip" aria-label="Live AI trend signals"></section>
+
+    <!-- Compact Filter Bar -->
+    <section class="tl-toolbar" aria-label="Timeline filters">
       <div class="row-between">
         <div class="row-wrap" role="group" aria-label="Filter lanes">
-          <button type="button" class="cat-pill" data-cat="math-rsi" aria-pressed="true" style="--pill-c: var(--cyan);"><span class="c-dot"></span>Math, Science &amp; RSI</button>
-          <button type="button" class="cat-pill" data-cat="us-models" aria-pressed="true" style="--pill-c: var(--cobalt);"><span class="c-dot"></span>US Models</button>
-          <button type="button" class="cat-pill" data-cat="cn-models" aria-pressed="true" style="--pill-c: var(--amber);"><span class="c-dot"></span>Chinese Models</button>
-          <button type="button" class="cat-pill" data-cat="security" aria-pressed="true" style="--pill-c: var(--vermilion);"><span class="c-dot"></span>Hacks &amp; Security</button>
+          <button type="button" class="cat-pill" data-cat="math-rsi" aria-pressed="true" style="--pill-c: var(--cyan);"><span class="c-dot"></span>Math &amp; RSI</button>
+          <button type="button" class="cat-pill" data-cat="models" aria-pressed="true" style="--pill-c: var(--cobalt);"><span class="c-dot"></span>Global Models</button>
+          <button type="button" class="cat-pill" data-cat="security" aria-pressed="true" style="--pill-c: var(--vermilion);"><span class="c-dot"></span>Hacks &amp; Cyber</button>
         </div>
 
         <div class="row-wrap">
           <div class="seg-group" role="group" aria-label="View mode">
-            <button type="button" data-view="map" class="seg-btn view-btn is-active">Visual Map</button>
+            <button type="button" data-view="map" class="seg-btn view-btn is-active">Map</button>
             <button type="button" data-view="feed" class="seg-btn view-btn">Feed</button>
           </div>
-          <input id="search-input" class="search-input" type="search" placeholder="Search (Riemann, Binance, Knuth)…" aria-label="Filter timeline events">
+          <input id="search-input" class="search-input" type="search" placeholder="Search (Riemann, Jais, GLM)…" aria-label="Filter timeline events">
         </div>
       </div>
 
-      <div class="row-between" style="padding-top: 8px; border-top: 1px solid var(--rule);">
-        <div class="row-wrap" role="group" aria-label="Filter by region">
-          <span class="mono" style="font-size: .72rem; color: var(--muted);">Region:</span>
-          <button type="button" data-region="ALL" class="zoom-chip reg-btn is-active">All</button>
-          <button type="button" data-region="US" class="zoom-chip reg-btn">US</button>
-          <button type="button" data-region="China" class="zoom-chip reg-btn">China</button>
-          <button type="button" data-region="Europe" class="zoom-chip reg-btn">Europe</button>
-          <button type="button" data-region="Global" class="zoom-chip reg-btn">Global</button>
-        </div>
-
-        <div class="row-wrap">
-          <div class="seg-group" role="group" aria-label="Plot density">
-            <button type="button" data-minsig="5" class="seg-btn sig-btn is-active" title="Show only historic Tier-5 paradigm shifts so the full overview stays crisp">★5 Historic</button>
-            <button type="button" data-minsig="4" class="seg-btn sig-btn" title="Show major Tier 4–5 breakthroughs and hacks">★4–5 Major</button>
-            <button type="button" data-minsig="1" class="seg-btn sig-btn" title="Show every tracked milestone">All Events</button>
-          </div>
-          <button type="button" id="toggle-arcs" class="zoom-chip is-active" aria-pressed="true" title="Show cause-and-effect links between events">Causal Arcs: ON</button>
-        </div>
+      <div class="row-wrap" style="padding-top: 7px; border-top: 1px solid var(--rule);" role="group" aria-label="Filter or hover by origin">
+        <button type="button" data-region="ALL" class="zoom-chip reg-btn is-active">All Origins</button>
+        <button type="button" data-region="US" class="zoom-chip reg-btn"><span class="reg-dot" style="background: var(--cobalt);"></span>US</button>
+        <button type="button" data-region="China" class="zoom-chip reg-btn"><span class="reg-dot" style="background: var(--amber);"></span>China</button>
+        <button type="button" data-region="Gulf" class="zoom-chip reg-btn"><span class="reg-dot" style="background: var(--emerald);"></span>Gulf</button>
+        <button type="button" data-region="Europe" class="zoom-chip reg-btn"><span class="reg-dot" style="background: #60a5fa;"></span>Europe</button>
+        <button type="button" data-region="India" class="zoom-chip reg-btn"><span class="reg-dot" style="background: #2dd4bf;"></span>India</button>
+        <button type="button" data-region="Russia" class="zoom-chip reg-btn"><span class="reg-dot" style="background: var(--crimson);"></span>Russia</button>
+        <button type="button" data-region="Asia" class="zoom-chip reg-btn"><span class="reg-dot" style="background: #14b8a6;"></span>Asia</button>
+        <button type="button" data-region="Canada" class="zoom-chip reg-btn"><span class="reg-dot" style="background: #a78bfa;"></span>Canada</button>
       </div>
     </section>
 
-    <!-- VISUAL SWIMLANE MAP STAGE -->
-    <section id="map-stage" class="map-stage-card" aria-label="Interactive multi-lane visual timeline">
+    <!-- VISUAL SWIMLANE MAP STAGE (SUPPORTS FULLSCREEN + TIME-LINE SCRUBBER + SIDE READER) -->
+    <section id="map-stage" class="map-stage-card" aria-label="Interactive 3-lane visual timeline">
       <div class="map-hud">
         <div class="row-wrap" role="group" aria-label="Time zoom presets">
-          <span class="mono" style="font-size: .72rem; color: var(--muted);">Window:</span>
-          <button type="button" data-win="all" class="zoom-chip win-btn is-active">All (2025–2026)</button>
+          <button type="button" data-win="all" class="zoom-chip win-btn is-active">2025–26</button>
           <button type="button" data-win="2025" class="zoom-chip win-btn">2025</button>
-          <button type="button" data-win="2026-h1" class="zoom-chip win-btn">H1 2026</button>
-          <button type="button" data-win="2026-surge" class="zoom-chip win-btn">Late 2026 Surge (Jul–Dec)</button>
+          <button type="button" data-win="2026-h1" class="zoom-chip win-btn">H1 26</button>
+          <button type="button" data-win="2026-surge" class="zoom-chip win-btn">Late 26</button>
+          <span id="visible-count" class="mono" style="font-size: .72rem; color: var(--muted); padding-left: 4px;">102 events</span>
         </div>
+
         <div class="row-wrap">
-          <span id="visible-count" class="mono" style="font-size: .75rem; color: var(--muted);">Showing 0 events</span>
-          <button type="button" id="zoom-out" class="zoom-chip" aria-label="Zoom out">−</button>
-          <button type="button" id="zoom-in" class="zoom-chip" aria-label="Zoom in">+</button>
+          <button type="button" id="toggle-chain" class="zoom-chip is-active" aria-pressed="true" title="Highlight & label all milestones connected to the selected node">Chain Focus</button>
+          <button type="button" id="toggle-playhead" class="zoom-chip" aria-pressed="false" title="Toggle draggable Time Line: vivid before the line, dimmed after">Time Line</button>
           <button type="button" id="ev-prev" class="zoom-chip" aria-label="Previous event">← Prev</button>
           <button type="button" id="ev-next" class="zoom-chip" aria-label="Next event">Next →</button>
+          <button type="button" id="zoom-out" class="zoom-chip" aria-label="Zoom out">−</button>
+          <button type="button" id="zoom-in" class="zoom-chip" aria-label="Zoom in">+</button>
+          <button type="button" id="toggle-fs-reader" class="zoom-chip fs-only is-active" aria-pressed="true">Reader</button>
+          <button type="button" id="toggle-fs" class="zoom-chip is-accent" aria-pressed="false" title="Fullscreen map (F)">⤢ Fullscreen</button>
         </div>
       </div>
 
-      <div class="canvas-stage-wrap">
-        <canvas id="timeline-canvas" aria-label="Interactive 4-lane chronological AI timeline"></canvas>
-        <div id="map-tooltip" class="map-tooltip" hidden></div>
+      <div id="stage-body" class="stage-body has-reader">
+        <div class="canvas-stage-wrap">
+          <canvas id="timeline-canvas" aria-label="Interactive 3-lane chronological AI timeline"></canvas>
+        </div>
+        <aside id="fs-reader" class="fs-reader" aria-label="Selected milestone reader"></aside>
+      </div>
+
+      <div id="hover-bar" class="hover-bar" aria-live="polite">
+        <div class="hover-bar-main">
+          <span class="hover-bar-dot"></span>
+          <span class="hover-bar-date">Preview</span>
+          <span class="hover-bar-title">Hover any node to preview without blocking neighbors</span>
+        </div>
+        <span class="hover-bar-hint">Click node for chain · Scroll to zoom</span>
       </div>
 
       <div class="density-wrap">
-        <canvas id="density-canvas" aria-label="Monthly event velocity sparkline and viewport scrubber"></canvas>
+        <canvas id="density-canvas" aria-label="Monthly acceleration chart and draggable zoom scrubber"></canvas>
         <div class="density-meta">
-          <span>Monthly event acceleration (Jan 2025 → Dec 2026) · Click sparkline to jump · Drag main map to pan · Scroll to zoom</span>
+          <div class="row-wrap" style="gap: 8px;">
+            <div class="seg-group" role="group" aria-label="Trend chart mode">
+              <button type="button" data-dmode="stacked" class="seg-btn dmode-btn is-active" style="padding: 3px 9px; font-size: .7rem;">Velocity</button>
+              <button type="button" data-dmode="lag" class="seg-btn dmode-btn" style="padding: 3px 9px; font-size: .7rem;">Math → Cyber Lag</button>
+            </div>
+            <span>Drag box edges to resize window · Click to jump</span>
+          </div>
           <span id="window-range-label">Jan 2025 – Dec 2026</span>
         </div>
       </div>
     </section>
 
-    <!-- CHRONOLOGICAL FEED VIEW (OPTIONAL ALTERNATIVE FOR THUMB SCROLLING) -->
+    <!-- CHRONOLOGICAL FEED VIEW -->
     <section id="feed-stage" class="feed-list" hidden aria-label="Chronological event feed"></section>
 
-    <!-- SELECTED EVENT SPOON-FED SPOTLIGHT CARD -->
+    <!-- SELECTED EVENT SPOTLIGHT CARD (NORMAL VIEW) -->
     <article id="spotlight" class="spotlight-card fade-in" aria-live="polite"></article>
 
-    <!-- DATA COLLECTION & AUTO-UPDATE INFRASTRUCTURE PANEL -->
+    <!-- SUBTLE COLLAPSED DATA & DAILY PIPELINE DRAWER -->
     <details class="more-drawer">
       <summary>
-        <span>How This Timeline Stays Alive (Database, Feed Collector &amp; Anti-Clutter Pipeline)</span>
-        <span class="drawer-chev">Inspect Infra</span>
+        <span>Data Sources &amp; Daily Auto-Update Pipeline (30 primary feeds · 06:00 UTC)</span>
+        <span class="drawer-chev">Inspect</span>
       </summary>
       <div class="drawer-body">
         <div id="infra-stats" class="stat-row"></div>
-        <div class="pipe-grid">
-          <div class="subcard stack-sm" style="gap: 5px;">
-            <span class="badge tint-cyan" style="width: fit-content;">1. Primary Feeds</span>
-            <strong style="font-size: .88rem;">Labs, arXiv &amp; CISA</strong>
-            <p class="muted-text" style="font-size: .8rem;">Weekly GitHub Action polls official lab RSS feeds (OpenAI, DeepMind, HF), arXiv math/crypto, CISA advisories, and DeepSeek/Qwen releases.</p>
-          </div>
-          <div class="subcard stack-sm" style="gap: 5px;">
-            <span class="badge tint-amber" style="width: fit-content;">2. Anti-Clutter Filter</span>
-            <strong style="font-size: .88rem;">Signal Scoring &amp; Dedup</strong>
-            <p class="muted-text" style="font-size: .8rem;"><code>collect_feeds.py</code> strips noise, deduplicates URLs/titles, and scores significance (1–5) into <code>candidates.json</code>—never auto-dumping raw spam.</p>
-          </div>
-          <div class="subcard stack-sm" style="gap: 5px;">
-            <span class="badge tint-cobalt" style="width: fit-content;">3. Weekly Review PR</span>
-            <strong style="font-size: .88rem;">Human / Agent Curation</strong>
-            <p class="muted-text" style="font-size: .8rem;">GitHub Actions opens a weekly review PR with staged candidates; <code>promote_candidate.py</code> + <code>validate_db.py</code> enforce strict schema &amp; monthly density caps.</p>
-          </div>
-          <div class="subcard stack-sm" style="gap: 5px;">
-            <span class="badge tint-emerald" style="width: fit-content;">4. Live Static JSON</span>
-            <strong style="font-size: .88rem;">Zero-Cost Instant UI</strong>
-            <p class="muted-text" style="font-size: .8rem;">This page renders directly from <code>data/events.json</code> on GitHub Pages—\$0 hosting, \$0 pre-rendered Ava Neural audio, and automatic zoom clustering.</p>
-          </div>
-        </div>
+        <p class="muted-text" style="font-size: .82rem;">
+          Polls 30 primary feeds daily via GitHub Actions (OpenAI, DeepMind, Anthropic, Epoch AI, METR, Terence Tao, arXiv cs.LO/AI/CR, Project Zero, Mandiant, Krebs, BleepingComputer, The Record, vLLM Day-0 &amp; top analysts), stages vetted candidates into a rolling daily PR, and validates schema &amp; causal links before live publish.
+        </p>
         <div class="row-wrap" style="font-size: .78rem;">
-          <a class="rel-chip" href="./data/events.json" target="_blank" rel="noopener noreferrer">View Live events.json ↗</a>
-          <a class="rel-chip" href="./data/schema.json" target="_blank" rel="noopener noreferrer">View JSON Schema ↗</a>
-          <a class="rel-chip" href="./data/candidates.json" target="_blank" rel="noopener noreferrer">View Staging Queue ↗</a>
-          <a class="rel-chip" href="https://github.com/MAFiA303/MAFiA303.github.io/tree/master/scripts/ai-timeline" target="_blank" rel="noopener noreferrer">Collector Scripts on GitHub ↗</a>
+          <a class="rel-chip" href="./data/events.json" target="_blank" rel="noopener noreferrer">events.json ↗</a>
+          <a class="rel-chip" href="./data/schema.json" target="_blank" rel="noopener noreferrer">schema.json ↗</a>
+          <a class="rel-chip" href="./data/candidates.json" target="_blank" rel="noopener noreferrer">Staging Queue ↗</a>
+          <a class="rel-chip" href="https://github.com/MAFiA303/MAFiA303.github.io/tree/master/scripts/ai-timeline" target="_blank" rel="noopener noreferrer">Daily Collector Scripts ↗</a>
         </div>
       </div>
     </details>
@@ -468,9 +624,8 @@
       <nav class="footer-links" aria-label="Site links">
         <a href="../../">Home</a>
         <a href="../">Blog</a>
-        <a href="../2026-encryption-shift/">2026 Encryption Guide</a>
-        <a href="../zeta-shift-lab/">Zeta Shift Lab</a>
         <a href="../../oddmeter/">Oddmeter</a>
+        <a href="mailto:saad@mafium.com">saad@mafium.com</a>
       </nav>
     </div>
   </footer>
@@ -485,24 +640,24 @@
       rsi: {
         category: 'AI Paradigm',
         title: 'RSI (Recursive Self-Improvement)',
-        summary: 'A feedback loop where an AI system improves its own algorithms, training kernels, or codebase—making the next generation smarter and faster at improving itself.',
-        why: 'Google DeepMind\'s AlphaEvolve (2025) and Sakana\'s Darwin Gödel Machine turned RSI from theory into real engineering loops.',
+        summary: 'AI systems that autonomously discover faster algorithms, kernels, or training setups that accelerate the next generation of AI.',
+        why: 'AlphaEvolve and Darwin Gödel in 2025 showed closed-loop self-optimization working on real production compute and open math problems.',
         url: 'https://en.wikipedia.org/wiki/Recursive_self-improvement',
         linkLabel: 'Recursive self-improvement — Wikipedia'
       },
       lean4: {
         category: 'Formal Proof Assistant',
         title: 'Lean 4',
-        summary: 'A mathematical proof assistant whose kernel mechanically checks every logical step—eliminating subtle reasoning bugs.',
-        why: 'Powered both Anthropic\'s Nov 30 lattice papers and DeepMind\'s Dec 2026 "Formal Papers" corpus of zero-sorry verified research.',
+        summary: 'A programming language and theorem prover whose kernel mathematically verifies every logical step of a proof with zero hallucinations.',
+        why: 'Powers Gauss, Seed-Prover, IMO 2026 6/6 sweeps, the Riemann Hypothesis & Yang–Mills proofs, and DeepMind\'s Formal Papers.',
         url: 'https://en.wikipedia.org/wiki/Lean_(proof_assistant)',
         linkLabel: 'Lean (proof assistant) — Wikipedia'
       },
       moe: {
         category: 'Model Architecture',
-        title: 'MoE (Mixture of Experts)',
-        summary: 'A neural architecture that routes each token through only a small fraction of specialized sub-networks, allowing trillion-parameter scale at fast inference speeds.',
-        why: 'Powers DeepSeek, Qwen 3/4, Kimi K2/K3, and Llama 4.',
+        title: 'MoE (Mixture-of-Experts)',
+        summary: 'A sparse neural network architecture that holds massive total parameters but activates only a small subset per token.',
+        why: 'Lets models like DeepSeek, Qwen4, Kimi K3, GLM-5, Jais 3, and GigaChat 4 scale up to 2.8T parameters efficiently.',
         url: 'https://en.wikipedia.org/wiki/Mixture_of_experts',
         linkLabel: 'Mixture of experts — Wikipedia'
       },
@@ -527,23 +682,30 @@
     initParagraphTTS({ audioBase: './audio', voiceLabel: 'Ava Neural' });
 
     // =========================================================================
-    // STATE & DATA LOADING
+    // STATE & DATA (3 CAUSAL LANES · ZERO SUBJECTIVE RATINGS · BIDIRECTIONAL CHAINS)
     // =========================================================================
-    const LANE_ORDER = ['math-rsi', 'us-models', 'cn-models', 'security'];
+    const LANE_ORDER = ['math-rsi', 'models', 'security'];
     const MIN_TS = Date.parse('2024-12-20T00:00:00Z');
     const MAX_TS = Date.parse('2027-01-05T00:00:00Z');
 
     let db = { categories: {}, events: [] };
     let candidatesCount = 0;
+    const connectedMap = new Map(); // bidirectional id -> Set<id>
 
     const activeCategories = new Set(LANE_ORDER);
     let activeRegion = 'ALL';
-    let minSignificance = 5; // Clean default: historic Tier-5 landmarks (switch to ★4–5 or All anytime)
+    let hoverOrigin = null; // temporary hover highlight on origin chips
     let searchQuery = '';
-    let showArcs = true;
+    let chainFocus = true; // highlight & force-label connected milestones on click
+    let playheadOn = false; // opt-in vertical Time Line scrubber
+    let playheadTs = Date.parse('2026-11-20T12:00:00Z');
+    let isFullscreen = false;
+    let showFsReader = true;
     let activeView = 'map';
+    let densityMode = 'stacked'; // 'stacked' | 'lag'
     let selectedId = 'riemann-hypothesis-lean4';
     let hoveredNode = null;
+    let hoveredCluster = null;
 
     // Viewport time bounds [viewStart, viewEnd]
     let viewStart = MIN_TS;
@@ -553,9 +715,10 @@
     let zoomAnimRaf = null;
     let pulseRaf = null;
 
-    // Computed node screen positions for hit-testing
+    // Computed node screen positions & playhead X for hit-testing
     let screenNodes = [];
     let screenClusters = [];
+    let playheadScreenX = null;
 
     function palette() {
       return {
@@ -572,6 +735,9 @@
         amber: themeToken('amber') || '#f59e0b',
         crimson: themeToken('crimson') || '#fb7185',
         cyan: themeToken('cyan') || '#38bdf8',
+        sky: '#60a5fa',
+        teal: '#2dd4bf',
+        violet: '#a78bfa',
       };
     }
 
@@ -585,14 +751,59 @@
       return `var(--${token})`;
     }
 
+    function originColor(region, c) {
+      switch (region) {
+        case 'US': return c.cobalt;
+        case 'China': return c.amber;
+        case 'Gulf': return c.emerald;
+        case 'Europe': return c.sky;
+        case 'India': return c.teal;
+        case 'Russia': return c.crimson;
+        case 'Asia': return '#14b8a6';
+        case 'Canada': return c.violet;
+        default: return c.cobalt;
+      }
+    }
+
+    function originCssColor(region) {
+      switch (region) {
+        case 'US': return 'var(--cobalt)';
+        case 'China': return 'var(--amber)';
+        case 'Gulf': return 'var(--emerald)';
+        case 'Europe': return '#60a5fa';
+        case 'India': return '#2dd4bf';
+        case 'Russia': return 'var(--crimson)';
+        case 'Asia': return '#14b8a6';
+        case 'Canada': return '#a78bfa';
+        default: return 'var(--cobalt)';
+      }
+    }
+
+    function eventColor(ev, c) {
+      if (ev.category === 'models') return originColor(ev.region, c);
+      return catColor(ev.category, c);
+    }
+
+    function eventCssColor(ev) {
+      if (ev.category === 'models') return originCssColor(ev.region);
+      return catCssVar(ev.category);
+    }
+
+    function evTs(ev) {
+      return Date.parse(ev.date + 'T12:00:00Z');
+    }
+
+    function getConnectedSet(id) {
+      return connectedMap.get(id) || new Set();
+    }
+
     function getFilteredEvents() {
       const q = searchQuery.trim().toLowerCase();
       return db.events.filter(ev => {
         if (!activeCategories.has(ev.category)) return false;
         if (activeRegion !== 'ALL' && ev.region !== activeRegion) return false;
-        if (ev.significance < minSignificance && !q) return false;
         if (q) {
-          const hay = `${ev.title} ${ev.shortTitle} ${ev.org} ${ev.region} ${ev.tldr} ${(ev.tags || []).join(' ')}`.toLowerCase();
+          const hay = `${ev.title} ${ev.shortTitle} ${ev.org} ${ev.region} ${ev.country || ''} ${ev.tldr} ${(ev.tags || []).join(' ')}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -602,15 +813,15 @@
     function animateWindowTo(newStart, newEnd) {
       targetStart = Math.max(MIN_TS, newStart);
       targetEnd = Math.min(MAX_TS, newEnd);
-      if (targetEnd - targetStart < 1000 * 60 * 60 * 24 * 25) {
+      if (targetEnd - targetStart < 86400000 * 24) {
         const mid = (targetStart + targetEnd) / 2;
-        targetStart = mid - 1000 * 60 * 60 * 24 * 12.5;
-        targetEnd = mid + 1000 * 60 * 60 * 24 * 12.5;
+        targetStart = Math.max(MIN_TS, mid - 86400000 * 12);
+        targetEnd = Math.min(MAX_TS, mid + 86400000 * 12);
       }
       if (zoomAnimRaf) cancelAnimationFrame(zoomAnimRaf);
       function step() {
-        viewStart += (targetStart - viewStart) * 0.22;
-        viewEnd += (targetEnd - viewEnd) * 0.22;
+        viewStart += (targetStart - viewStart) * 0.24;
+        viewEnd += (targetEnd - viewEnd) * 0.24;
         drawMap();
         drawDensity();
         if (Math.abs(targetStart - viewStart) > 1e6 || Math.abs(targetEnd - viewEnd) > 1e6) {
@@ -630,15 +841,30 @@
       return new Date(ts).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
     }
 
+    function formatShortDate(ts) {
+      return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    }
+
+    function getMapGeometry(rectW) {
+      const compact = rectW < 640;
+      const leftPad = compact ? 14 : 144;
+      const rightPad = 24;
+      const topPad = 40;
+      const bottomPad = 24;
+      const plotW = Math.max(120, rectW - leftPad - rightPad);
+      return { compact, leftPad, rightPad, topPad, bottomPad, plotW };
+    }
+
     // =========================================================================
-    // MAIN 4-LANE VISUAL SWIMLANE CANVAS RENDERER
+    // MAIN 3-LANE VISUAL SWIMLANE CANVAS RENDERER
     // =========================================================================
     function drawMap() {
       const canvas = document.getElementById('timeline-canvas');
-      if (!canvas || canvas.offsetWidth === 0) return;
+      const wrap = canvas?.parentElement;
+      if (!canvas || !wrap || wrap.clientWidth === 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = canvas.offsetWidth;
-      const h = canvas.offsetHeight || 410;
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight || 430;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       const ctx = canvas.getContext('2d');
@@ -647,12 +873,7 @@
       const c = palette();
       ctx.clearRect(0, 0, w, h);
 
-      const compact = w < 640;
-      const leftPad = compact ? 14 : 148;
-      const rightPad = 24;
-      const topPad = 38;
-      const bottomPad = 26;
-      const plotW = Math.max(120, w - leftPad - rightPad);
+      const { compact, leftPad, rightPad, topPad, bottomPad, plotW } = getMapGeometry(w);
       const plotH = h - topPad - bottomPad;
 
       const visibleLanes = LANE_ORDER.filter(cat => activeCategories.has(cat));
@@ -663,7 +884,7 @@
 
       // 1. Subtle Time Grid & Month/Quarter Ticks
       const spanDays = (viewEnd - viewStart) / 86400000;
-      const stepMonths = spanDays > 480 ? 3 : spanDays > 160 ? 1 : 1;
+      const stepMonths = spanDays > 480 ? 3 : 1;
       const d = new Date(Date.UTC(2025, 0, 1));
       ctx.font = '500 11px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
@@ -685,7 +906,7 @@
           const lbl = isJan
             ? String(d.getUTCFullYear())
             : d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
-          ctx.fillText(lbl, x, 12);
+          ctx.fillText(lbl, x, 13);
         }
         d.setUTCMonth(d.getUTCMonth() + stepMonths);
       }
@@ -698,7 +919,6 @@
         laneCenterY[cat] = cy;
         const col = catColor(cat, c);
 
-        // Alternating gentle lane tint
         if (idx % 2 === 1) {
           ctx.fillStyle = c.sheet;
           ctx.globalAlpha = 0.35;
@@ -706,7 +926,6 @@
           ctx.globalAlpha = 1;
         }
 
-        // Horizontal lane divider
         ctx.strokeStyle = c.rule;
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -714,9 +933,8 @@
         ctx.lineTo(w, Math.round(y0) + 0.5);
         ctx.stroke();
 
-        // Central faint guide rail inside lane
         ctx.strokeStyle = col;
-        ctx.globalAlpha = 0.22;
+        ctx.globalAlpha = 0.2;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(leftPad, cy);
@@ -724,18 +942,22 @@
         ctx.stroke();
         ctx.globalAlpha = 1;
 
-        // Lane label
         const label = db.categories[cat]?.short || cat;
         if (!compact) {
           ctx.fillStyle = col;
           ctx.beginPath();
-          ctx.arc(18, cy, 4.5, 0, Math.PI * 2);
+          ctx.arc(18, cat === 'models' ? cy - 8 : cy, 4.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = c.ink;
           ctx.font = '600 12px "Lexend", system-ui, sans-serif';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
-          ctx.fillText(label, 30, cy, leftPad - 38);
+          ctx.fillText(label, 30, cat === 'models' ? cy - 8 : cy, leftPad - 36);
+          if (cat === 'models') {
+            ctx.font = '500 9.5px "IBM Plex Mono", monospace';
+            ctx.fillStyle = c.muted;
+            ctx.fillText('Color = origin', 30, cy + 9, leftPad - 34);
+          }
         } else {
           ctx.fillStyle = col;
           ctx.font = '600 10.5px "IBM Plex Mono", monospace';
@@ -745,219 +967,298 @@
         }
       });
 
-      // 3. Layout Visible Events + Smart Anti-Clutter Clustering / Staggering
+      // Focus set (hovered or selected node + ALL bidirectional connected nodes!)
+      const focusId = hoveredNode?.ev?.id || selectedId;
+      const focusRelated = getConnectedSet(focusId);
+      const mustUnpack = new Set([focusId, ...focusRelated]);
+
+      // 3. Layout Visible Events + Geometric Burst Clustering (NEVER hides connected nodes!)
       const filtered = getFilteredEvents();
       const inWindow = filtered.filter(ev => {
-        const ts = Date.parse(ev.date + 'T12:00:00Z');
+        const ts = evTs(ev);
         return ts >= viewStart - 86400000 * 10 && ts <= viewEnd + 86400000 * 10;
       });
 
-      document.getElementById('visible-count').textContent = `Showing ${filtered.length} of ${db.events.length} milestones`;
+      document.getElementById('visible-count').textContent = `${filtered.length} events`;
       document.getElementById('window-range-label').textContent = `${formatMonthYear(viewStart)} – ${formatMonthYear(viewEnd)}`;
 
       screenNodes = [];
       screenClusters = [];
       const posById = new Map();
 
-      // Place per lane with collision staggering (or cluster if >2 collide within 24px!)
+      const clusterPx = spanDays > 420 ? 22 : spanDays > 210 ? 18 : 0;
+
       for (const cat of lanes) {
         const cy = laneCenterY[cat];
         const laneEvs = inWindow
           .filter(e => e.category === cat)
-          .map(e => ({ ev: e, x: toX(Date.parse(e.date + 'T12:00:00Z')) }))
+          .map(e => ({ ev: e, ts: evTs(e), x: toX(evTs(e)) }))
           .sort((a, b) => a.x - b.x);
 
-        const staggerOff = Math.min(20, laneH * 0.24);
+        const staggerOff = Math.min(28, laneH * 0.28);
+
+        const placeStandalone = (items) => {
+          items.forEach((g, idxInGroup) => {
+            let dy = 0;
+            if (cat === 'models') {
+              if (g.ev.region === 'US') dy = -staggerOff * 0.82;
+              else if (g.ev.region === 'China') dy = 0;
+              else dy = staggerOff * 0.86;
+            } else {
+              const slots = [-staggerOff * 0.78, staggerOff * 0.78, 0];
+              dy = items.length === 1 ? 0 : slots[idxInGroup % slots.length];
+            }
+            const prev = screenNodes.filter(n => n.ev.category === cat).at(-1);
+            if (prev && Math.abs(g.x - prev.x) < 62 && Math.abs((cy + dy) - prev.y) < 16) {
+              dy = prev.y <= cy ? staggerOff * 0.85 : -staggerOff * 0.85;
+            }
+            const isKey = g.ev.id === focusId || focusRelated.has(g.ev.id);
+            const r = isKey ? 8 : (g.ev.significance >= 5 ? 7.2 : 5.8);
+            const node = { ev: g.ev, ts: g.ts, x: g.x, y: cy + dy, r, col: eventColor(g.ev, c) };
+            screenNodes.push(node);
+            posById.set(g.ev.id, { x: node.x, y: node.y });
+          });
+        };
+
         let i = 0;
         while (i < laneEvs.length) {
-          // Group tightly overlapping items (<20px apart when zoomed out)
           let j = i + 1;
-          while (j < laneEvs.length && laneEvs[j].x - laneEvs[i].x < 20) j++;
+          while (clusterPx > 0 && j < laneEvs.length && laneEvs[j].x - laneEvs[i].x < clusterPx) j++;
           const group = laneEvs.slice(i, j);
 
-          if (group.length >= 3 && spanDays > 160) {
-            // Render crisp clickable cluster bubble (zooms right into it on click!)
-            const avgX = group.reduce((s, g) => s + g.x, 0) / group.length;
-            const minD = Date.parse(group[0].ev.date + 'T00:00:00Z');
-            const maxD = Date.parse(group[group.length - 1].ev.date + 'T00:00:00Z');
-            screenClusters.push({ x: avgX, y: cy, r: 15, cat, count: group.length, minD, maxD, events: group.map(g => g.ev) });
-            for (const g of group) posById.set(g.ev.id, { x: avgX, y: cy });
-          } else {
-            group.forEach((g, idxInGroup) => {
-              let dy = 0;
-              if (group.length === 2) dy = idxInGroup === 0 ? -staggerOff * 0.72 : staggerOff * 0.72;
-              else if (idxInGroup % 2 === 1) dy = staggerOff * 0.75;
-              // Check previous placed node in this lane to prevent label collision
-              const prev = screenNodes.filter(n => n.ev.category === cat).at(-1);
-              if (prev && Math.abs(g.x - prev.x) < 74 && Math.abs((cy + dy) - prev.y) < 16) {
-                dy = prev.y <= cy ? staggerOff * 0.85 : -staggerOff * 0.85;
-              }
-              const r = g.ev.significance === 5 ? 8.5 : g.ev.significance === 4 ? 6.8 : 5.2;
-              const node = { ev: g.ev, x: g.x, y: cy + dy, r, col: catColor(cat, c) };
-              screenNodes.push(node);
-              posById.set(g.ev.id, { x: node.x, y: node.y });
+          // Always pull focus + connected milestones OUT of clusters so user sees every connection!
+          const pinnedOut = group.filter(g => mustUnpack.has(g.ev.id));
+          const rest = group.filter(g => !mustUnpack.has(g.ev.id));
+
+          if (pinnedOut.length) placeStandalone(pinnedOut);
+
+          if (rest.length >= 3 && clusterPx > 0) {
+            const avgX = rest.reduce((s, g) => s + g.x, 0) / rest.length;
+            const minD = Date.parse(rest[0].ev.date + 'T00:00:00Z');
+            const maxD = Date.parse(rest[rest.length - 1].ev.date + 'T00:00:00Z');
+            const avgTs = rest.reduce((s, g) => s + g.ts, 0) / rest.length;
+            screenClusters.push({
+              x: avgX,
+              y: cy + (pinnedOut.length ? staggerOff * 0.55 : 0),
+              r: 14,
+              cat,
+              ts: avgTs,
+              count: rest.length,
+              minD,
+              maxD,
+              events: rest.map(g => g.ev),
             });
+            for (const g of rest) posById.set(g.ev.id, { x: avgX, y: cy });
+          } else if (rest.length) {
+            placeStandalone(rest);
           }
           i = j;
         }
       }
 
-      // 4. Draw Causal Connection Arcs Behind Nodes
-      if (showArcs) {
-        const focusId = hoveredNode?.ev?.id || selectedId;
-        const drawnPairs = new Set();
+      // Playhead dimming helper (vivid before/on line, dimmed after line when Time Line is ON)
+      const isAfterPlayhead = (ts) => playheadOn && ts > playheadTs + 43200000;
+      const isChainDimmed = (ev) => {
+        if (hoverOrigin && ev.region !== hoverOrigin) return true;
+        if (chainFocus && focusId && focusRelated.size > 0 && ev.id !== focusId && !focusRelated.has(ev.id)) return true;
+        return false;
+      };
 
-        for (const ev of inWindow) {
-          const p1 = posById.get(ev.id);
-          if (!p1) continue;
-          for (const relId of ev.related || []) {
-            const p2 = posById.get(relId);
-            if (!p2) continue;
-            const pairKey = [ev.id, relId].sort().join('::');
-            if (drawnPairs.has(pairKey)) continue;
-            drawnPairs.add(pairKey);
+      // 4. Draw Causal Connection Arcs Behind Nodes (with Directional Arrows on Active Chain!)
+      const drawnPairs = new Set();
+      for (const ev of inWindow) {
+        const p1 = posById.get(ev.id);
+        if (!p1) continue;
+        for (const relId of getConnectedSet(ev.id)) {
+          const p2 = posById.get(relId);
+          if (!p2) continue;
+          const pairKey = [ev.id, relId].sort().join('::');
+          if (drawnPairs.has(pairKey)) continue;
+          drawnPairs.add(pairKey);
 
-            const isFocused = ev.id === focusId || relId === focusId;
-            ctx.save();
-            ctx.beginPath();
-            const midX = (p1.x + p2.x) / 2;
-            const curveBend = Math.abs(p1.y - p2.y) < 10 ? -36 : (p1.y < p2.y ? -22 : 22);
-            const midY = (p1.y + p2.y) / 2 + curveBend;
-            ctx.moveTo(p1.x, p1.y);
-            ctx.quadraticCurveTo(midX, midY, p2.x, p2.y);
+          const other = db.events.find(x => x.id === relId);
+          if (!other) continue;
+          const isFocused = ev.id === focusId || relId === focusId;
+          if (!isFocused && chainFocus && focusRelated.size > 0) continue;
 
-            if (isFocused) {
-              ctx.strokeStyle = catColor(ev.category, c);
-              ctx.lineWidth = 2.2;
-              ctx.globalAlpha = 0.85;
-            } else {
-              ctx.strokeStyle = c.muted;
-              ctx.lineWidth = 1;
-              ctx.globalAlpha = focusId ? 0.12 : 0.22;
-            }
+          // Order earlier -> later so directional arrow shows causal flow
+          const [fromEv, fromP, toEv, toP] = evTs(ev) <= evTs(other) ? [ev, p1, other, p2] : [other, p2, ev, p1];
+          const futureArc = isAfterPlayhead(evTs(toEv));
+
+          ctx.save();
+          ctx.beginPath();
+          const midX = (fromP.x + toP.x) / 2;
+          const curveBend = Math.abs(fromP.y - toP.y) < 12 ? -34 : (fromP.y < toP.y ? -22 : 22);
+          const midY = (fromP.y + toP.y) / 2 + curveBend;
+          ctx.moveTo(fromP.x, fromP.y);
+          ctx.quadraticCurveTo(midX, midY, toP.x, toP.y);
+
+          if (isFocused) {
+            ctx.strokeStyle = eventColor(toEv, c);
+            ctx.lineWidth = 2.3;
+            ctx.globalAlpha = futureArc ? 0.25 : 0.88;
             ctx.stroke();
-            ctx.restore();
+
+            // Directional arrowhead near destination node (t=0.84 along quadratic Bezier)
+            const t = 0.84;
+            const ax = (1 - t) * (1 - t) * fromP.x + 2 * (1 - t) * t * midX + t * t * toP.x;
+            const ay = (1 - t) * (1 - t) * fromP.y + 2 * (1 - t) * t * midY + t * t * toP.y;
+            const dx = 2 * (1 - t) * (midX - fromP.x) + 2 * t * (toP.x - midX);
+            const dy = 2 * (1 - t) * (midY - fromP.y) + 2 * t * (toP.y - midY);
+            const ang = Math.atan2(dy, dx);
+            ctx.fillStyle = eventColor(toEv, c);
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(ax - 7 * Math.cos(ang - 0.48), ay - 7 * Math.sin(ang - 0.48));
+            ctx.lineTo(ax - 7 * Math.cos(ang + 0.48), ay - 7 * Math.sin(ang + 0.48));
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.strokeStyle = c.muted;
+            ctx.lineWidth = 1;
+            ctx.globalAlpha = futureArc ? 0.08 : 0.16;
+            ctx.stroke();
           }
+          ctx.restore();
         }
       }
 
       // 5. Draw Cluster Bubbles
       for (const cl of screenClusters) {
         const col = catColor(cl.cat, c);
+        const dim = isAfterPlayhead(cl.ts) || (chainFocus && focusRelated.size > 0) || Boolean(hoverOrigin);
         ctx.save();
+        ctx.globalAlpha = dim ? 0.24 : 1;
         ctx.beginPath();
         ctx.arc(cl.x, cl.y, cl.r, 0, Math.PI * 2);
         ctx.fillStyle = c.sheet;
         ctx.strokeStyle = col;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.2;
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = col;
-        ctx.font = '700 11px "IBM Plex Mono", monospace';
+        ctx.font = '700 10.5px "IBM Plex Mono", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(`+${cl.count}`, cl.x, cl.y);
         ctx.restore();
       }
 
-      // 6. Draw Event Nodes (Pass A) & Collision-Free Labels (Pass B)
+      // 6. Draw Event Nodes (Pass A) & Collision-Free + Guaranteed Connected Labels (Pass B)
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 520);
-      const focusId = hoveredNode?.ev?.id || selectedId;
-      const focusEv = db.events.find(e => e.id === focusId);
-      const focusRelated = new Set(focusEv?.related || []);
-
-      // Sort so selected/hovered render last (on top)
       const orderedNodes = [...screenNodes].sort((a, b) => {
-        const pa = a.ev.id === selectedId ? 2 : a.ev.id === hoveredNode?.ev?.id ? 1 : 0;
-        const pb = b.ev.id === selectedId ? 2 : b.ev.id === hoveredNode?.ev?.id ? 1 : 0;
-        return pa - pb;
+        const score = (n) => (n.ev.id === selectedId ? 4 : n.ev.id === hoveredNode?.ev?.id ? 3 : focusRelated.has(n.ev.id) ? 2 : 0);
+        return score(a) - score(b);
       });
 
-      // Pass 6A: Draw all halos & circles first so no circle ever covers a label
+      // Pass 6A: All halos & circles first
       for (const n of orderedNodes) {
         const isSel = n.ev.id === selectedId;
         const isHov = n.ev.id === hoveredNode?.ev?.id;
         const isRel = focusRelated.has(n.ev.id);
+        const afterLine = isAfterPlayhead(n.ts);
+        const dimmed = afterLine || isChainDimmed(n.ev);
 
-        if (isSel || isHov || n.ev.significance === 5) {
+        ctx.save();
+        ctx.globalAlpha = (isSel || isHov) ? (afterLine ? 0.55 : 1) : (dimmed ? 0.22 : 1);
+
+        if (isSel || isHov || isRel) {
           ctx.beginPath();
-          const haloR = n.r + (isSel ? 7 + pulse * 3 : isHov ? 6 : 4);
+          const haloR = n.r + (isSel ? 7 + pulse * 3 : isHov ? 6 : 4.5);
           ctx.arc(n.x, n.y, haloR, 0, Math.PI * 2);
           ctx.fillStyle = n.col;
-          ctx.globalAlpha = isSel ? 0.28 : isHov ? 0.24 : 0.12;
+          ctx.globalAlpha *= (isSel ? 0.3 : isHov ? 0.26 : 0.2);
           ctx.fill();
-          ctx.globalAlpha = 1;
+          ctx.globalAlpha = (isSel || isHov) ? (afterLine ? 0.55 : 1) : (dimmed ? 0.22 : 1);
         }
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, isSel ? n.r + 1.8 : n.r, 0, Math.PI * 2);
         ctx.fillStyle = (isSel || isHov || isRel) ? n.col : c.sheet;
         ctx.strokeStyle = n.col;
-        ctx.lineWidth = isSel ? 3 : 2.2;
+        ctx.lineWidth = isSel ? 3 : isRel ? 2.5 : 2;
         ctx.fill();
         ctx.stroke();
 
-        if (!isSel && !isHov && n.ev.significance === 5) {
+        if (!isSel && !isHov && !isRel && n.ev.significance >= 5) {
           ctx.beginPath();
-          ctx.arc(n.x, n.y, 3, 0, Math.PI * 2);
+          ctx.arc(n.x, n.y, 2.6, 0, Math.PI * 2);
           ctx.fillStyle = n.col;
           ctx.fill();
         }
+        ctx.restore();
       }
 
-      // Pass 6B: Priority-ordered, obstacle-aware, edge-clamped labels
+      // Pass 6B: Priority-ordered, obstacle-aware labels — GUARANTEED pill labels for Selected + ALL Connected Nodes!
       const occupiedLabels = [];
       const nodeObstacles = [
-        ...screenNodes.map(n => ({ id: n.ev.id, x1: n.x - n.r - 5, x2: n.x + n.r + 5, y1: n.y - n.r - 4, y2: n.y + n.r + 4 })),
-        ...screenClusters.map(cl => ({ id: null, x1: cl.x - cl.r - 5, x2: cl.x + cl.r + 5, y1: cl.y - cl.r - 4, y2: cl.y + cl.r + 4 })),
+        ...screenNodes.map(n => ({ id: n.ev.id, x1: n.x - n.r - 4, x2: n.x + n.r + 4, y1: n.y - n.r - 4, y2: n.y + n.r + 4 })),
+        ...screenClusters.map(cl => ({ id: null, x1: cl.x - cl.r - 4, x2: cl.x + cl.r + 4, y1: cl.y - cl.r - 4, y2: cl.y + cl.r + 4 })),
       ];
       const rectsOverlap = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
 
-      // Reserve priority: hovered & selected first, then Tier-5 landmarks, then Tier-4, etc.
       const labelQueue = [...screenNodes].sort((a, b) => {
-        const pa = a.ev.id === hoveredNode?.ev?.id ? 40 : a.ev.id === selectedId ? 30 : (focusRelated.has(a.ev.id) ? 15 : 0) + a.ev.significance * 2;
-        const pb = b.ev.id === hoveredNode?.ev?.id ? 40 : b.ev.id === selectedId ? 30 : (focusRelated.has(b.ev.id) ? 15 : 0) + b.ev.significance * 2;
-        return pb - pa;
+        const prio = (n) => {
+          if (n.ev.id === hoveredNode?.ev?.id) return 100;
+          if (n.ev.id === selectedId) return 90;
+          if (focusRelated.has(n.ev.id)) return 70;
+          if (hoverOrigin && n.ev.region === hoverOrigin) return 50;
+          return n.ev.significance * 4;
+        };
+        return prio(b) - prio(a);
       });
 
       const placedToDraw = [];
       for (const n of labelQueue) {
         const isSel = n.ev.id === selectedId;
         const isHov = n.ev.id === hoveredNode?.ev?.id;
-        const showLabel = isSel || isHov || n.ev.significance >= 4 || spanDays < 200;
+        const isRel = focusRelated.has(n.ev.id);
+        const isOriginHit = hoverOrigin && n.ev.region === hoverOrigin;
+        const afterLine = isAfterPlayhead(n.ts);
+
+        // If Chain Focus is actively highlighting connections, keep unrelated labels clean & quiet
+        if (!isSel && !isHov && !isRel && !isOriginHit && chainFocus && focusRelated.size > 0) continue;
+        const showLabel = isSel || isHov || isRel || isOriginHit || n.ev.significance >= 5 || spanDays < 210;
         if (!showLabel) continue;
 
         const font = (isSel || isHov)
           ? '700 11.5px "Lexend", system-ui, sans-serif'
-          : '500 10.5px "Lexend", system-ui, sans-serif';
+          : isRel
+            ? '600 10.8px "Lexend", system-ui, sans-serif'
+            : '500 10.2px "Lexend", system-ui, sans-serif';
         ctx.font = font;
         const tw = ctx.measureText(n.ev.shortTitle).width + 12;
         const minCx = leftPad + tw / 2 + 4;
         const maxCx = w - rightPad - tw / 2 + 12;
-        const lx = Math.max(minCx, Math.min(maxCx, n.x));
+        const baseLx = Math.max(minCx, Math.min(maxCx, n.x));
 
         const preferAbove = n.y <= laneCenterY[n.ev.category];
-        const yAbove = n.y - n.r - 13;
-        const yBelow = n.y + n.r + 13;
-        const candidateYs = preferAbove ? [yAbove, yBelow] : [yBelow, yAbove];
+        const ySlots = preferAbove
+          ? [n.y - n.r - 13, n.y + n.r + 13, n.y - n.r - 31, n.y + n.r + 31]
+          : [n.y + n.r + 13, n.y - n.r - 13, n.y + n.r + 31, n.y - n.r - 31];
+        const xShifts = (isSel || isHov || isRel) ? [0, -28, 28] : [0];
 
         let chosen = null;
-        for (const ly of candidateYs) {
+        outer:
+        for (const ly of ySlots) {
           if (ly < topPad + 7 || ly > h - bottomPad - 7) continue;
-          const box = { x1: lx - tw / 2, x2: lx + tw / 2, y1: ly - 9, y2: ly + 9 };
-          const hitsLabel = occupiedLabels.some(b => rectsOverlap(box, b));
-          const hitsOtherNode = nodeObstacles.some(ob => ob.id !== n.ev.id && rectsOverlap(box, ob));
-          if (!hitsLabel && !hitsOtherNode) {
-            chosen = { lx, ly, box, tw, font, n, isSel, isHov };
-            break;
+          for (const dx of xShifts) {
+            const lx = Math.max(minCx, Math.min(maxCx, baseLx + dx));
+            const box = { x1: lx - tw / 2, x2: lx + tw / 2, y1: ly - 9, y2: ly + 9 };
+            const hitsLabel = occupiedLabels.some(b => rectsOverlap(box, b));
+            const hitsOtherNode = nodeObstacles.some(ob => ob.id !== n.ev.id && rectsOverlap(box, ob));
+            if (!hitsLabel && !hitsOtherNode) {
+              chosen = { lx, ly, box, tw, font, n, isSel, isHov, isRel, afterLine };
+              break outer;
+            }
           }
         }
 
-        // Selected or hovered node always gets a crisp pill label on its cleanest slot
-        if (!chosen && (isSel || isHov)) {
-          const ly = (preferAbove && yAbove >= topPad + 7) ? yAbove : (yBelow <= h - bottomPad - 7 ? yBelow : yAbove);
-          const box = { x1: lx - tw / 2, x2: lx + tw / 2, y1: ly - 9, y2: ly + 9 };
-          chosen = { lx, ly, box, tw, font, n, isSel, isHov };
+        // Selected, hovered, or connected milestones ALWAYS get their text pill!
+        if (!chosen && (isSel || isHov || isRel)) {
+          const ly = (preferAbove && ySlots[0] >= topPad + 7) ? ySlots[0] : (ySlots[1] <= h - bottomPad - 7 ? ySlots[1] : ySlots[0]);
+          const box = { x1: baseLx - tw / 2, x2: baseLx + tw / 2, y1: ly - 9, y2: ly + 9 };
+          chosen = { lx: baseLx, ly, box, tw, font, n, isSel, isHov, isRel, afterLine };
         }
 
         if (chosen) {
@@ -966,36 +1267,77 @@
         }
       }
 
-      // Draw regular labels first, then selected/hovered pills on top
-      placedToDraw.sort((a, b) => ((a.isSel || a.isHov) ? 1 : 0) - ((b.isSel || b.isHov) ? 1 : 0));
+      placedToDraw.sort((a, b) => ((a.isSel || a.isHov) ? 2 : a.isRel ? 1 : 0) - ((b.isSel || b.isHov) ? 2 : b.isRel ? 1 : 0));
       for (const item of placedToDraw) {
-        const { lx, ly, box, tw, font, n, isSel, isHov } = item;
+        const { lx, ly, box, tw, font, n, isSel, isHov, isRel, afterLine } = item;
+        ctx.save();
+        ctx.globalAlpha = (isSel || isHov) ? 1 : (afterLine ? 0.35 : 1);
         ctx.font = font;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        if (isSel || isHov) {
+        if (isSel || isHov || isRel) {
           ctx.fillStyle = c.sheet;
           ctx.strokeStyle = n.col;
-          ctx.lineWidth = 1.4;
+          ctx.lineWidth = (isSel || isHov) ? 1.6 : 1.1;
           ctx.beginPath();
           ctx.roundRect?.(box.x1 - 2, box.y1 - 1, tw + 4, 20, 6);
           ctx.fill();
           ctx.stroke();
         }
-        ctx.fillStyle = (isSel || isHov) ? c.ink : c.muted;
+        ctx.fillStyle = (isSel || isHov || isRel) ? c.ink : c.muted;
         ctx.fillText(n.ev.shortTitle, lx, ly);
+        ctx.restore();
+      }
+
+      // 7. Optional Draggable Time-Travel Playhead Line (Vivid Left / Dimmed Right)
+      playheadScreenX = null;
+      if (playheadOn) {
+        const px = Math.max(leftPad, Math.min(w - rightPad, toX(playheadTs)));
+        playheadScreenX = px;
+
+        // Subtle cool veil over future region right of playhead
+        ctx.save();
+        ctx.fillStyle = c.paper;
+        ctx.globalAlpha = 0.24;
+        ctx.fillRect(px, topPad, Math.max(0, w - rightPad - px), h - topPad - bottomPad);
+        ctx.globalAlpha = 1;
+
+        // Glowing vertical hairline
+        ctx.strokeStyle = c.vermilion;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.round(px) + 0.5, topPad - 8);
+        ctx.lineTo(Math.round(px) + 0.5, h - bottomPad + 4);
+        ctx.stroke();
+
+        // Top draggable date handle pill
+        const pillText = `◀ ${formatShortDate(playheadTs)} ▶`;
+        ctx.font = '600 10px "IBM Plex Mono", monospace';
+        const pw = ctx.measureText(pillText).width + 14;
+        const pCx = Math.max(leftPad + pw / 2, Math.min(w - rightPad - pw / 2, px));
+        ctx.fillStyle = c.vermilion;
+        ctx.beginPath();
+        ctx.roundRect?.(pCx - pw / 2, 6, pw, 22, 11);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pillText, pCx, 17);
+        ctx.restore();
       }
     }
 
     // =========================================================================
-    // MONTHLY VELOCITY SPARKLINE & VIEWPORT SCRUBBER
+    // DUAL-MODE ACCELERATION CHART + TRADINGVIEW-STYLE BRUSH SCRUBBER
     // =========================================================================
     function drawDensity() {
       const canvas = document.getElementById('density-canvas');
-      if (!canvas || canvas.offsetWidth === 0) return;
+      const wrap = canvas?.parentElement;
+      if (!canvas || !wrap || wrap.clientWidth === 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = canvas.offsetWidth;
-      const h = 46;
+      const cs = getComputedStyle(wrap);
+      const w = Math.max(120, wrap.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0));
+      const h = canvas.clientHeight || 62;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       const ctx = canvas.getContext('2d');
@@ -1004,45 +1346,192 @@
       const c = palette();
       ctx.clearRect(0, 0, w, h);
 
-      // Build 24 monthly buckets (Jan 2025 .. Dec 2026)
-      const buckets = new Array(24).fill(0);
+      const byLane = {
+        'math-rsi': new Array(24).fill(0),
+        models: new Array(24).fill(0),
+        security: new Array(24).fill(0),
+      };
       const filtered = getFilteredEvents();
       for (const ev of filtered) {
         const dt = new Date(ev.date + 'T12:00:00Z');
         const idx = (dt.getUTCFullYear() - 2025) * 12 + dt.getUTCMonth();
-        if (idx >= 0 && idx < 24) buckets[idx]++;
+        if (idx >= 0 && idx < 24 && byLane[ev.category]) byLane[ev.category][idx]++;
       }
-      const maxB = Math.max(1, ...buckets);
+      const totals = Array.from({ length: 24 }, (_, i) => byLane['math-rsi'][i] + byLane.models[i] + byLane.security[i]);
       const barW = w / 24;
 
-      for (let i = 0; i < 24; i++) {
-        const bh = Math.max(3, (buckets[i] / maxB) * (h - 10));
-        ctx.fillStyle = buckets[i] >= 3 ? c.vermilion : c.cobalt;
-        ctx.globalAlpha = buckets[i] > 0 ? 0.65 : 0.16;
-        ctx.fillRect(i * barW + 2, h - bh - 2, Math.max(2, barW - 4), bh);
-      }
-      ctx.globalAlpha = 1;
+      if (densityMode === 'stacked') {
+        const maxT = Math.max(1, ...totals);
+        const usableH = h - 12;
 
-      // Active viewport highlight box
+        for (let i = 0; i < 24; i++) {
+          let yCursor = h - 3;
+          const x = i * barW + 2;
+          const bw = Math.max(2, barW - 4);
+          if (totals[i] === 0) {
+            ctx.fillStyle = c.ruleStrong;
+            ctx.globalAlpha = 0.25;
+            ctx.fillRect(x, h - 5, bw, 2);
+            ctx.globalAlpha = 1;
+            continue;
+          }
+          for (const [key, col] of [['math-rsi', c.cyan], ['models', c.cobalt], ['security', c.vermilion]]) {
+            const val = byLane[key][i];
+            if (!val) continue;
+            const sh = Math.max(2, (val / maxT) * usableH);
+            ctx.fillStyle = col;
+            ctx.globalAlpha = 0.72;
+            ctx.fillRect(x, yCursor - sh, bw, sh);
+            yCursor -= sh;
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        const ma = totals.map((_, i) => {
+          const slice = totals.slice(Math.max(0, i - 2), i + 1);
+          return slice.reduce((a, b) => a + b, 0) / slice.length;
+        });
+        ctx.save();
+        ctx.strokeStyle = c.ink;
+        ctx.lineWidth = 1.6;
+        ctx.globalAlpha = 0.75;
+        ctx.beginPath();
+        ma.forEach((v, i) => {
+          const px = (i + 0.5) * barW;
+          const py = h - 4 - (v / maxT) * usableH;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        const smooth = (arr) => arr.map((_, i) => {
+          const s = arr.slice(Math.max(0, i - 2), i + 1);
+          return s.reduce((a, b) => a + b, 0) / s.length;
+        });
+        const mCurve = smooth(byLane['math-rsi']);
+        const sCurve = smooth(byLane.security);
+        const maxC = Math.max(1, ...mCurve, ...sCurve);
+        const usableH = h - 14;
+
+        const drawCurve = (vals, col, fillAlpha) => {
+          ctx.save();
+          ctx.beginPath();
+          vals.forEach((v, i) => {
+            const px = (i + 0.5) * barW;
+            const py = h - 5 - (v / maxC) * usableH;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.lineTo(w - barW * 0.5, h - 4);
+          ctx.lineTo(barW * 0.5, h - 4);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.globalAlpha = fillAlpha;
+          ctx.fill();
+          ctx.restore();
+        };
+
+        drawCurve(mCurve, c.cyan, 0.16);
+        drawCurve(sCurve, c.vermilion, 0.16);
+
+        ctx.font = '600 9.5px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = c.cyan;
+        ctx.fillText('— Math/RSI surge', 8, 5);
+        ctx.fillStyle = c.vermilion;
+        ctx.fillText('— Cyber/0-day shock', 124, 5);
+      }
+
+      // Playhead marker on density chart if enabled
+      if (playheadOn) {
+        const phX = ((playheadTs - MIN_TS) / (MAX_TS - MIN_TS)) * w;
+        ctx.strokeStyle = c.vermilion;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(phX, 0);
+        ctx.lineTo(phX, h);
+        ctx.stroke();
+      }
+
+      // Active viewport highlight box + left/right resize handles
       const x1 = Math.max(0, ((viewStart - MIN_TS) / (MAX_TS - MIN_TS)) * w);
       const x2 = Math.min(w, ((viewEnd - MIN_TS) / (MAX_TS - MIN_TS)) * w);
+      const boxW = Math.max(14, x2 - x1);
       ctx.fillStyle = c.vermilion;
-      ctx.globalAlpha = 0.14;
-      ctx.fillRect(x1, 0, Math.max(8, x2 - x1), h);
+      ctx.globalAlpha = 0.11;
+      ctx.fillRect(x1, 0, boxW, h);
       ctx.globalAlpha = 1;
       ctx.strokeStyle = c.vermilion;
       ctx.lineWidth = 1.6;
-      ctx.strokeRect(x1 + 0.5, 0.5, Math.max(8, x2 - x1) - 1, h - 1);
+      ctx.strokeRect(x1 + 0.5, 0.5, boxW - 1, h - 1);
+
+      // Left & right brush grab bars
+      ctx.fillStyle = c.vermilion;
+      ctx.fillRect(x1, h / 2 - 11, 4, 22);
+      ctx.fillRect(Math.min(w - 4, x1 + boxW - 4), h / 2 - 11, 4, 22);
     }
 
     // =========================================================================
-    // CANVAS INTERACTION (HOVER, CLICK, DRAG PAN, WHEEL ZOOM)
+    // DOCKED HOVER BAR & CANVAS INTERACTION (PAN · ZOOM · TIME-LINE SCRUB)
     // =========================================================================
     const mapCanvas = document.getElementById('timeline-canvas');
-    const tooltip = document.getElementById('map-tooltip');
+    const densityCanvas = document.getElementById('density-canvas');
+    const hoverBar = document.getElementById('hover-bar');
     let dragState = null;
 
+    function renderHoverBar() {
+      if (!hoverBar) return;
+      if (hoveredNode?.ev) {
+        const ev = hoveredNode.ev;
+        const col = eventCssColor(ev);
+        const loc = ev.country || ev.region;
+        const connCount = getConnectedSet(ev.id).size;
+        hoverBar.style.setProperty('--hb-c', col);
+        hoverBar.innerHTML = `
+          <div class="hover-bar-main">
+            <span class="hover-bar-dot"></span>
+            <span class="hover-bar-date">${ev.dateLabel} · ${loc}</span>
+            <span class="hover-bar-title">${ev.title}</span>
+          </div>
+          <span class="hover-bar-hint">${ev.org}${connCount ? ` · ${connCount} linked` : ''} · Click to inspect</span>
+        `;
+      } else if (hoveredCluster) {
+        const cl = hoveredCluster;
+        hoverBar.style.setProperty('--hb-c', catCssVar(cl.cat));
+        hoverBar.innerHTML = `
+          <div class="hover-bar-main">
+            <span class="hover-bar-dot"></span>
+            <span class="hover-bar-date">+${cl.count} burst</span>
+            <span class="hover-bar-title">${cl.events.map(e => e.shortTitle).join(' · ')}</span>
+          </div>
+          <span class="hover-bar-hint">Click cluster to unpack</span>
+        `;
+      } else {
+        const sel = db.events.find(e => e.id === selectedId);
+        if (sel) {
+          const connCount = getConnectedSet(sel.id).size;
+          hoverBar.style.setProperty('--hb-c', eventCssColor(sel));
+          hoverBar.innerHTML = `
+            <div class="hover-bar-main">
+              <span class="hover-bar-dot"></span>
+              <span class="hover-bar-date">${playheadOn ? 'Time Line' : 'Selected'} · ${sel.dateLabel}</span>
+              <span class="hover-bar-title">${sel.title}</span>
+            </div>
+            <span class="hover-bar-hint">${connCount ? `${connCount} linked nodes labeled · ` : ''}Scroll to zoom · F fullscreen</span>
+          `;
+        }
+      }
+    }
+
     function hitTest(mx, my) {
+      if (playheadOn && playheadScreenX !== null && Math.abs(mx - playheadScreenX) <= 14) {
+        return { type: 'playhead' };
+      }
       for (const cl of screenClusters) {
         if (Math.hypot(mx - cl.x, my - cl.y) <= cl.r + 6) return { type: 'cluster', item: cl };
       }
@@ -1053,11 +1542,37 @@
       return null;
     }
 
+    function syncSelectionToPlayhead(ts) {
+      const list = getFilteredEvents();
+      if (!list.length) return;
+      // Pick the latest milestone reached at or before the Time Line
+      let reached = null;
+      for (const ev of list) {
+        if (evTs(ev) <= ts + 43200000) reached = ev;
+        else break;
+      }
+      if (!reached) reached = list[0];
+      if (reached && reached.id !== selectedId) {
+        selectedId = reached.id;
+        renderReaders(reached);
+        if (activeView === 'feed') renderFeed();
+        try { window.history.replaceState(null, '', `#${reached.id}`); } catch {}
+      }
+    }
+
     mapCanvas.addEventListener('pointerdown', (e) => {
       const rect = mapCanvas.getBoundingClientRect();
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
-      dragState = { startX: e.clientX, startY: e.clientY, origStart: viewStart, origEnd: viewEnd, moved: false, hit: hitTest(mx, my) };
+      const hit = hitTest(mx, my);
+      dragState = {
+        mode: hit?.type === 'playhead' ? 'playhead' : 'pan',
+        startX: e.clientX,
+        origStart: viewStart,
+        origEnd: viewEnd,
+        moved: false,
+        hit,
+      };
       mapCanvas.setPointerCapture?.(e.pointerId);
     });
 
@@ -1067,13 +1582,23 @@
       const my = e.clientY - rect.top;
 
       if (dragState) {
+        if (dragState.mode === 'playhead') {
+          dragState.moved = true;
+          mapCanvas.classList.add('is-scrubbing');
+          const { leftPad, plotW } = getMapGeometry(rect.width);
+          const ratio = Math.max(0, Math.min(1, (mx - leftPad) / plotW));
+          playheadTs = viewStart + ratio * (viewEnd - viewStart);
+          syncSelectionToPlayhead(playheadTs);
+          renderHoverBar();
+          drawMap();
+          drawDensity();
+          return;
+        }
         const dx = e.clientX - dragState.startX;
         if (Math.abs(dx) > 5) dragState.moved = true;
         if (dragState.moved) {
           mapCanvas.classList.add('is-dragging');
-          tooltip.hidden = true;
-          const compact = rect.width < 640;
-          const plotW = Math.max(120, rect.width - (compact ? 14 : 148) - 24);
+          const { plotW } = getMapGeometry(rect.width);
           const span = dragState.origEnd - dragState.origStart;
           const deltaTs = -(dx / plotW) * span;
           let ns = dragState.origStart + deltaTs;
@@ -1089,46 +1614,43 @@
       }
 
       const hit = hitTest(mx, my);
-      mapCanvas.classList.toggle('is-hovering', Boolean(hit));
+      mapCanvas.classList.toggle('is-scrubbing', hit?.type === 'playhead');
+      mapCanvas.classList.toggle('is-hovering', Boolean(hit && hit.type !== 'playhead'));
       if (hit?.type === 'node') {
+        const changed = hoveredNode?.ev?.id !== hit.item.ev.id;
         hoveredNode = hit.item;
-        const ev = hit.item.ev;
-        tooltip.innerHTML = `
-          <div class="map-tooltip-date">${ev.dateLabel} · ${ev.region} · ${'★'.repeat(ev.significance)}</div>
-          <div class="map-tooltip-title">${ev.title}</div>
-          <div class="map-tooltip-sub">${ev.org} · Click to inspect</div>
-        `;
-        tooltip.hidden = false;
-        const tx = Math.min(rect.width - 290, Math.max(12, mx + 14));
-        const ty = Math.min(rect.height - 96, Math.max(10, my - 18));
-        tooltip.style.left = `${tx}px`;
-        tooltip.style.top = `${ty}px`;
-        drawMap();
+        hoveredCluster = null;
+        if (changed) {
+          renderHoverBar();
+          drawMap();
+        }
       } else if (hit?.type === 'cluster') {
+        const changed = hoveredCluster !== hit.item || hoveredNode !== null;
         hoveredNode = null;
-        tooltip.innerHTML = `
-          <div class="map-tooltip-date">${hit.item.count} milestones clustered</div>
-          <div class="map-tooltip-title">Click to zoom into this burst</div>
-          <div class="map-tooltip-sub">${hit.item.events.map(e => e.shortTitle).join(' · ')}</div>
-        `;
-        tooltip.hidden = false;
-        tooltip.style.left = `${Math.min(rect.width - 280, Math.max(12, mx + 14))}px`;
-        tooltip.style.top = `${Math.max(10, my - 24)}px`;
+        hoveredCluster = hit.item;
+        if (changed) {
+          renderHoverBar();
+          drawMap();
+        }
       } else {
-        if (hoveredNode) { hoveredNode = null; drawMap(); }
-        tooltip.hidden = true;
+        if (hoveredNode || hoveredCluster) {
+          hoveredNode = null;
+          hoveredCluster = null;
+          renderHoverBar();
+          drawMap();
+        }
       }
     });
 
     mapCanvas.addEventListener('pointerup', () => {
       if (!dragState) return;
-      mapCanvas.classList.remove('is-dragging');
+      mapCanvas.classList.remove('is-dragging', 'is-scrubbing');
       if (!dragState.moved && dragState.hit) {
         if (dragState.hit.type === 'node') {
           selectEvent(dragState.hit.item.ev.id);
         } else if (dragState.hit.type === 'cluster') {
           const cl = dragState.hit.item;
-          const pad = 1000 * 60 * 60 * 24 * 35;
+          const pad = 86400000 * 32;
           clearActiveWinBtn();
           animateWindowTo(cl.minD - pad, cl.maxD + pad);
         }
@@ -1137,20 +1659,22 @@
     });
 
     mapCanvas.addEventListener('pointerleave', () => {
-      if (hoveredNode) { hoveredNode = null; drawMap(); }
-      tooltip.hidden = true;
+      if (hoveredNode || hoveredCluster) {
+        hoveredNode = null;
+        hoveredCluster = null;
+        renderHoverBar();
+        drawMap();
+      }
     });
 
     mapCanvas.addEventListener('wheel', (e) => {
       e.preventDefault();
       const rect = mapCanvas.getBoundingClientRect();
-      const compact = rect.width < 640;
-      const leftPad = compact ? 14 : 148;
-      const plotW = Math.max(120, rect.width - leftPad - 24);
+      const { leftPad, plotW } = getMapGeometry(rect.width);
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left - leftPad) / plotW));
       const factor = e.deltaY > 0 ? 1.25 : 0.78;
       const span = viewEnd - viewStart;
-      const newSpan = Math.max(86400000 * 28, Math.min(MAX_TS - MIN_TS, span * factor));
+      const newSpan = Math.max(86400000 * 24, Math.min(MAX_TS - MIN_TS, span * factor));
       const pivot = viewStart + span * ratio;
       let ns = pivot - newSpan * ratio;
       let ne = ns + newSpan;
@@ -1163,122 +1687,202 @@
       drawDensity();
     }, { passive: false });
 
-    document.getElementById('density-canvas').addEventListener('pointerdown', (e) => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const center = MIN_TS + ratio * (MAX_TS - MIN_TS);
-      const half = (viewEnd - viewStart) / 2;
-      let ns = center - half;
-      let ne = center + half;
-      if (ns < MIN_TS) { ne += (MIN_TS - ns); ns = MIN_TS; }
-      if (ne > MAX_TS) { ns -= (ne - MAX_TS); ne = MAX_TS; }
-      clearActiveWinBtn();
-      animateWindowTo(ns, ne);
+    // TradingView-style Brush-to-Zoom on Density Scrubber
+    let brushState = null;
+    densityCanvas.addEventListener('pointerdown', (e) => {
+      const rect = densityCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const x1 = ((viewStart - MIN_TS) / (MAX_TS - MIN_TS)) * rect.width;
+      const x2 = ((viewEnd - MIN_TS) / (MAX_TS - MIN_TS)) * rect.width;
+      let mode = 'jump';
+      if (Math.abs(mx - x1) <= 10) mode = 'left';
+      else if (Math.abs(mx - x2) <= 10) mode = 'right';
+      else if (mx > x1 && mx < x2) mode = 'move';
+
+      if (mode === 'jump') {
+        const ratio = Math.max(0, Math.min(1, mx / rect.width));
+        const center = MIN_TS + ratio * (MAX_TS - MIN_TS);
+        const half = (viewEnd - viewStart) / 2;
+        let ns = center - half;
+        let ne = center + half;
+        if (ns < MIN_TS) { ne += (MIN_TS - ns); ns = MIN_TS; }
+        if (ne > MAX_TS) { ns -= (ne - MAX_TS); ne = MAX_TS; }
+        clearActiveWinBtn();
+        animateWindowTo(ns, ne);
+        return;
+      }
+      brushState = { mode, startX: mx, origStart: viewStart, origEnd: viewEnd, width: rect.width };
+      densityCanvas.setPointerCapture?.(e.pointerId);
     });
 
+    densityCanvas.addEventListener('pointermove', (e) => {
+      const rect = densityCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      if (!brushState) {
+        const x1 = ((viewStart - MIN_TS) / (MAX_TS - MIN_TS)) * rect.width;
+        const x2 = ((viewEnd - MIN_TS) / (MAX_TS - MIN_TS)) * rect.width;
+        if (Math.abs(mx - x1) <= 10 || Math.abs(mx - x2) <= 10) densityCanvas.style.cursor = 'ew-resize';
+        else if (mx > x1 && mx < x2) densityCanvas.style.cursor = 'grab';
+        else densityCanvas.style.cursor = 'pointer';
+        return;
+      }
+      const deltaTs = ((mx - brushState.startX) / brushState.width) * (MAX_TS - MIN_TS);
+      const minSpan = 86400000 * 24;
+      let ns = brushState.origStart;
+      let ne = brushState.origEnd;
+      if (brushState.mode === 'left') {
+        ns = Math.max(MIN_TS, Math.min(ne - minSpan, brushState.origStart + deltaTs));
+      } else if (brushState.mode === 'right') {
+        ne = Math.min(MAX_TS, Math.max(ns + minSpan, brushState.origEnd + deltaTs));
+      } else if (brushState.mode === 'move') {
+        const span = brushState.origEnd - brushState.origStart;
+        ns = Math.max(MIN_TS, Math.min(MAX_TS - span, brushState.origStart + deltaTs));
+        ne = ns + span;
+      }
+      clearActiveWinBtn();
+      viewStart = targetStart = ns;
+      viewEnd = targetEnd = ne;
+      drawMap();
+      drawDensity();
+    });
+
+    densityCanvas.addEventListener('pointerup', () => { brushState = null; });
+
     // =========================================================================
-    // SPOTLIGHT CARD & FEED VIEW
+    // SPOTLIGHT + FULLSCREEN SIDE READER (CAUSAL UPSTREAM/DOWNSTREAM GROUPING)
     // =========================================================================
     function selectEvent(id, { ensureVisible = false } = {}) {
       const ev = db.events.find(e => e.id === id);
       if (!ev) return;
       selectedId = id;
+      if (playheadOn) playheadTs = evTs(ev);
 
       if (ensureVisible) {
-        const ts = Date.parse(ev.date + 'T12:00:00Z');
+        const ts = evTs(ev);
         if (ts < viewStart || ts > viewEnd) {
           const half = (viewEnd - viewStart) / 2;
           animateWindowTo(ts - half, ts + half);
         }
       }
 
-      renderSpotlight(ev);
+      renderReaders(ev);
+      renderHoverBar();
       if (activeView === 'feed') renderFeed();
       drawMap();
+      drawDensity();
       try { window.history.replaceState(null, '', `#${id}`); } catch {}
     }
 
-    function renderSpotlight(ev) {
-      const el = document.getElementById('spotlight');
+    function buildReaderHtml(ev) {
       const catInfo = db.categories[ev.category] || { label: ev.category, colorToken: 'vermilion' };
-      el.style.setProperty('--spot-accent', catCssVar(ev.category));
+      const accent = eventCssColor(ev);
+      const loc = ev.country || ev.region;
+      const curTs = evTs(ev);
 
-      const relatedEvents = (ev.related || [])
+      const linked = [...getConnectedSet(ev.id)]
         .map(rid => db.events.find(x => x.id === rid))
-        .filter(Boolean);
+        .filter(Boolean)
+        .sort((a, b) => a.date.localeCompare(b.date));
 
-      el.innerHTML = `
-        <div class="row-between">
+      const upstream = linked.filter(r => evTs(r) < curTs);
+      const downstream = linked.filter(r => evTs(r) >= curTs);
+
+      const chipHtml = (r) => {
+        const rCat = db.categories[r.category]?.short || r.category;
+        const rLoc = r.country || r.region;
+        return `
+          <button type="button" class="rel-chip jump-rel" data-jump-id="${r.id}">
+            <span style="width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: ${eventCssColor(r)};"></span>
+            <span><strong>${r.shortTitle}</strong> <span class="rel-meta">${r.date.slice(0, 7)} · ${rCat} · ${rLoc}</span></span>
+          </button>
+        `;
+      };
+
+      return `
+        <div class="spot-inner">
           <div class="row-wrap">
-            <span class="badge tint-${catInfo.colorToken}"><span class="badge-dot"></span>${catInfo.label}</span>
+            <span class="badge tint-${catInfo.colorToken}"><span class="badge-dot" style="background:${accent};"></span>${catInfo.label}</span>
             <span class="badge mono">${ev.dateLabel}</span>
-            <span class="badge">${ev.region} · ${ev.org}</span>
+            <span class="badge">${loc} · ${ev.org}</span>
           </div>
-          <span class="stars" title="Significance ${ev.significance} out of 5">${'★'.repeat(ev.significance)}${'☆'.repeat(5 - ev.significance)}</span>
-        </div>
 
-        <h2 class="sec-h2" style="font-size: clamp(1.22rem, 1.05rem + .75vw, 1.62rem);">${ev.title}</h2>
+          <h2 class="sec-h2" style="font-size: clamp(1.12rem, 1rem + .65vw, 1.52rem);">${ev.title}</h2>
 
-        <div class="speakable">
-          <p class="body-text" style="font-size: .96rem;">${ev.tldr}</p>
-          ${ttsButtonHtml(ev.id, 'Listen to milestone summary')}
-        </div>
+          <div class="speakable">
+            <p class="body-text" style="font-size: .93rem;">${ev.tldr}</p>
+            ${ttsButtonHtml(ev.id, 'Listen to milestone summary')}
+          </div>
 
-        <details class="more-drawer">
-          <summary>
-            <span>Read deep dive &amp; context (${ev.details.length} notes)</span>
-            <span class="drawer-chev">Expand</span>
-          </summary>
-          <div class="drawer-body">
-            <div class="speakable">
-              <ul class="list-clean" style="margin: 0; padding-left: 18px; display: grid; gap: 7px; font-size: .88rem; color: var(--muted);">
-                ${ev.details.map(d => `<li>${d}</li>`).join('')}
-              </ul>
-              ${ttsButtonHtml(ev.id + '-details', 'Listen to deep dive notes')}
+          <details class="more-drawer">
+            <summary>
+              <span>Deep dive (${ev.details.length} notes)</span>
+              <span class="drawer-chev">Expand</span>
+            </summary>
+            <div class="drawer-body">
+              <div class="speakable">
+                <ul class="list-clean" style="margin: 0; padding-left: 18px; display: grid; gap: 7px; font-size: .86rem; color: var(--muted);">
+                  ${ev.details.map(d => `<li>${d}</li>`).join('')}
+                </ul>
+                ${ttsButtonHtml(ev.id + '-details', 'Listen to deep dive notes')}
+              </div>
             </div>
-          </div>
-        </details>
+          </details>
 
-        ${relatedEvents.length ? `
-          <div class="stack-sm" style="gap: 7px;">
-            <span class="mono" style="font-size: .72rem; text-transform: uppercase; color: var(--muted);">Connected Milestones (Causal Links):</span>
-            <div class="row-wrap">
-              ${relatedEvents.map(r => `
-                <button type="button" class="rel-chip jump-rel" data-jump-id="${r.id}">
-                  <span style="width: 7px; height: 7px; border-radius: 50%; background: ${catCssVar(r.category)};"></span>
-                  <span>${r.shortTitle} (${r.date.slice(0, 7)})</span>
-                </button>
-              `).join('')}
+          ${linked.length ? `
+            <div class="causal-grid">
+              ${upstream.length ? `
+                <div class="causal-box">
+                  <span class="causal-head">← Led Here (${upstream.length})</span>
+                  <div class="row-wrap" style="gap: 6px;">${upstream.map(chipHtml).join('')}</div>
+                </div>
+              ` : ''}
+              ${downstream.length ? `
+                <div class="causal-box">
+                  <span class="causal-head">Triggered / Followed → (${downstream.length})</span>
+                  <div class="row-wrap" style="gap: 6px;">${downstream.map(chipHtml).join('')}</div>
+                </div>
+              ` : ''}
             </div>
-          </div>
-        ` : ''}
+          ` : ''}
 
-        <div class="row-wrap" style="padding-top: 8px; border-top: 1px solid var(--rule);">
-          ${ev.sources.map(s => `<a class="rel-chip" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label} ↗</a>`).join('')}
-          ${ev.internalLink ? `<a class="cta-pill" href="${ev.internalLink}" style="min-block-size: 34px; padding: 0 14px; font-size: .8rem;"><span>Open Lab</span><span class="arrow">→</span></a>` : ''}
+          <div class="row-wrap" style="padding-top: 8px; border-top: 1px solid var(--rule);">
+            ${ev.sources.map(s => `<a class="rel-chip" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label} ↗</a>`).join('')}
+            ${ev.internalLink ? `<a class="cta-pill" href="${ev.internalLink}" style="min-block-size: 32px; padding: 0 13px; font-size: .78rem;"><span>Open Lab</span><span class="arrow">→</span></a>` : ''}
+          </div>
         </div>
       `;
+    }
 
-      for (const btn of el.querySelectorAll('.jump-rel')) {
+    function wireJumpButtons(container) {
+      for (const btn of container.querySelectorAll('.jump-rel')) {
         btn.addEventListener('click', () => {
           const targetId = btn.dataset.jumpId;
           const targetEv = db.events.find(x => x.id === targetId);
-          if (targetEv) {
-            if (!activeCategories.has(targetEv.category)) {
-              activeCategories.add(targetEv.category);
-              syncFilterUi();
-            }
-            if (targetEv.significance < minSignificance) {
-              minSignificance = 1;
-              syncFilterUi();
-            }
-            if (activeRegion !== 'ALL' && targetEv.region !== activeRegion) {
-              activeRegion = 'ALL';
-              syncFilterUi();
-            }
-            selectEvent(targetId, { ensureVisible: true });
+          if (!targetEv) return;
+          if (!activeCategories.has(targetEv.category)) {
+            activeCategories.add(targetEv.category);
+            syncFilterUi();
           }
+          if (activeRegion !== 'ALL' && targetEv.region !== activeRegion) {
+            activeRegion = 'ALL';
+            syncFilterUi();
+          }
+          selectEvent(targetId, { ensureVisible: true });
         });
+      }
+    }
+
+    function renderReaders(ev) {
+      const html = buildReaderHtml(ev);
+      const accent = eventCssColor(ev);
+      const spot = document.getElementById('spotlight');
+      const fsReader = document.getElementById('fs-reader');
+      spot.style.setProperty('--spot-accent', accent);
+      spot.innerHTML = html;
+      wireJumpButtons(spot);
+      if (fsReader) {
+        fsReader.innerHTML = html;
+        wireJumpButtons(fsReader);
       }
     }
 
@@ -1286,23 +1890,21 @@
       const feed = document.getElementById('feed-stage');
       const items = [...getFilteredEvents()].reverse();
       if (!items.length) {
-        feed.innerHTML = `<div class="card muted-text">No milestones match the current filters. Try switching to "All Events" or clearing the search box.</div>`;
+        feed.innerHTML = `<div class="card muted-text">No milestones match the current filters.</div>`;
         return;
       }
       feed.innerHTML = items.map(ev => {
         const catInfo = db.categories[ev.category] || { short: ev.category, colorToken: 'vermilion' };
+        const loc = ev.country || ev.region;
         return `
-          <div data-feed-id="${ev.id}" class="feed-card ${ev.id === selectedId ? 'is-selected' : ''}" style="--feed-c: ${catCssVar(ev.category)};">
-            <div class="row-between">
-              <div class="row-wrap">
-                <span class="badge tint-${catInfo.colorToken}">${catInfo.short}</span>
-                <span class="mono" style="font-size: .75rem; color: var(--muted);">${ev.dateLabel} · ${ev.region} · ${ev.org}</span>
-              </div>
-              <span class="stars">${'★'.repeat(ev.significance)}</span>
+          <div data-feed-id="${ev.id}" class="feed-card ${ev.id === selectedId ? 'is-selected' : ''}" style="--feed-c: ${eventCssColor(ev)};">
+            <div class="row-wrap">
+              <span class="badge tint-${catInfo.colorToken}">${catInfo.short}</span>
+              <span class="mono" style="font-size: .74rem; color: var(--muted);">${ev.dateLabel} · ${loc} · ${ev.org}</span>
             </div>
-            <strong style="font-size: .96rem;">${ev.title}</strong>
+            <strong style="font-size: .95rem;">${ev.title}</strong>
             <div class="speakable">
-              <p class="muted-text" style="font-size: .86rem;">${ev.tldr}</p>
+              <p class="muted-text" style="font-size: .85rem;">${ev.tldr}</p>
               ${ttsButtonHtml(ev.id, 'Listen to milestone')}
             </div>
           </div>
@@ -1318,20 +1920,55 @@
       }
     }
 
+    function renderTrendStrip() {
+      const evs = db.events;
+      const y25 = evs.filter(e => e.date.startsWith('2025')).length;
+      const y26 = evs.filter(e => e.date.startsWith('2026')).length;
+      const pace = y25 ? (y26 / y25).toFixed(1) : '—';
+      const models = evs.filter(e => e.category === 'models');
+      const modelCountries = new Set(models.map(e => e.country || e.region));
+      const nonUsModels = models.filter(e => e.region !== 'US').length;
+      const math26 = evs.filter(e => e.category === 'math-rsi' && e.date.startsWith('2026')).length;
+      const sec26 = evs.filter(e => e.category === 'security' && e.date.startsWith('2026')).length;
+      document.getElementById('trend-strip').innerHTML = `
+        <div class="trend-card">
+          <span class="trend-k">2026 vs 2025 Pace</span>
+          <span class="trend-v" style="color: var(--vermilion);">${pace}× faster</span>
+          <span class="trend-s">${y25} in 2025 → ${y26} in 2026</span>
+        </div>
+        <div class="trend-card">
+          <span class="trend-k">Sovereign Spread</span>
+          <span class="trend-v" style="color: var(--emerald);">${modelCountries.size} nations</span>
+          <span class="trend-s">${nonUsModels}/${models.length} models outside US</span>
+        </div>
+        <div class="trend-card">
+          <span class="trend-k">2026 Proof Surge</span>
+          <span class="trend-v" style="color: var(--cyan);">${math26} breakthroughs</span>
+          <span class="trend-s">Lean 4 + RSI formalization wave</span>
+        </div>
+        <div class="trend-card">
+          <span class="trend-k">2026 Cyber Shock</span>
+          <span class="trend-v" style="color: var(--amber);">${sec26} incidents</span>
+          <span class="trend-s">Escapes, 0-days &amp; worms rising</span>
+        </div>
+      `;
+    }
+
     function renderInfraStats() {
-      const counts = { 'math-rsi': 0, 'us-models': 0, 'cn-models': 0, security: 0 };
+      const counts = { 'math-rsi': 0, models: 0, security: 0 };
       for (const ev of db.events) if (counts[ev.category] !== undefined) counts[ev.category]++;
+      const countries = new Set(db.events.filter(e => e.category === 'models').map(e => e.country || e.region)).size;
       document.getElementById('infra-stats').innerHTML = `
         <div class="mini-stat"><span class="mini-stat-label">Verified Events</span><span class="mini-stat-val">${db.events.length}</span></div>
         <div class="mini-stat"><span class="mini-stat-label">Math &amp; RSI</span><span class="mini-stat-val" style="color: var(--cyan);">${counts['math-rsi']}</span></div>
-        <div class="mini-stat"><span class="mini-stat-label">US / China Models</span><span class="mini-stat-val" style="color: var(--cobalt);">${counts['us-models']} / ${counts['cn-models']}</span></div>
-        <div class="mini-stat"><span class="mini-stat-label">Hacks &amp; Security</span><span class="mini-stat-val" style="color: var(--vermilion);">${counts.security}</span></div>
-        <div class="mini-stat"><span class="mini-stat-label">Staging Queue</span><span class="mini-stat-val">${candidatesCount}</span></div>
+        <div class="mini-stat"><span class="mini-stat-label">Global Models</span><span class="mini-stat-val" style="color: var(--cobalt);">${counts.models} (${countries} nations)</span></div>
+        <div class="mini-stat"><span class="mini-stat-label">Hacks &amp; Cyber</span><span class="mini-stat-val" style="color: var(--vermilion);">${counts.security}</span></div>
+        <div class="mini-stat"><span class="mini-stat-label">Daily Feeds</span><span class="mini-stat-val">30 · ${candidatesCount} queued</span></div>
       `;
     }
 
     // =========================================================================
-    // FILTER & TOOLBAR EVENT BINDINGS
+    // TOOLBAR, FULLSCREEN, PLAYHEAD & KEYBOARD BINDINGS
     // =========================================================================
     function syncFilterUi() {
       for (const b of document.querySelectorAll('.cat-pill')) {
@@ -1339,9 +1976,6 @@
       }
       for (const b of document.querySelectorAll('.reg-btn')) {
         b.classList.toggle('is-active', b.dataset.region === activeRegion);
-      }
-      for (const b of document.querySelectorAll('.sig-btn')) {
-        b.classList.toggle('is-active', Number(b.dataset.minsig) === minSignificance);
       }
     }
 
@@ -1353,8 +1987,9 @@
       const filtered = getFilteredEvents();
       if (filtered.length && !filtered.some(e => e.id === selectedId)) {
         selectedId = filtered[filtered.length - 1].id;
-        renderSpotlight(filtered[filtered.length - 1]);
+        renderReaders(filtered[filtered.length - 1]);
       }
+      renderHoverBar();
       drawMap();
       drawDensity();
       if (activeView === 'feed') renderFeed();
@@ -1373,25 +2008,62 @@
     for (const btn of document.querySelectorAll('.reg-btn')) {
       btn.addEventListener('click', () => {
         activeRegion = btn.dataset.region;
+        hoverOrigin = null;
         syncFilterUi();
         refreshViews();
       });
-    }
-
-    for (const btn of document.querySelectorAll('.sig-btn')) {
-      btn.addEventListener('click', () => {
-        minSignificance = Number(btn.dataset.minsig);
-        syncFilterUi();
-        refreshViews();
+      btn.addEventListener('mouseenter', () => {
+        if (btn.dataset.region !== 'ALL' && activeRegion === 'ALL') {
+          hoverOrigin = btn.dataset.region;
+          drawMap();
+        }
+      });
+      btn.addEventListener('mouseleave', () => {
+        if (hoverOrigin) {
+          hoverOrigin = null;
+          drawMap();
+        }
       });
     }
 
-    document.getElementById('toggle-arcs').addEventListener('click', (e) => {
-      showArcs = !showArcs;
-      e.currentTarget.setAttribute('aria-pressed', String(showArcs));
-      e.currentTarget.classList.toggle('is-active', showArcs);
-      e.currentTarget.textContent = showArcs ? 'Causal Arcs: ON' : 'Causal Arcs: OFF';
+    document.getElementById('toggle-chain').addEventListener('click', (e) => {
+      chainFocus = !chainFocus;
+      e.currentTarget.setAttribute('aria-pressed', String(chainFocus));
+      e.currentTarget.classList.toggle('is-active', chainFocus);
       drawMap();
+    });
+
+    document.getElementById('toggle-playhead').addEventListener('click', (e) => {
+      playheadOn = !playheadOn;
+      e.currentTarget.setAttribute('aria-pressed', String(playheadOn));
+      e.currentTarget.classList.toggle('is-active', playheadOn);
+      if (playheadOn) {
+        const sel = db.events.find(x => x.id === selectedId);
+        if (sel) playheadTs = evTs(sel);
+      }
+      renderHoverBar();
+      drawMap();
+      drawDensity();
+    });
+
+    function setFullscreen(next) {
+      isFullscreen = next;
+      const stage = document.getElementById('map-stage');
+      const fsBtn = document.getElementById('toggle-fs');
+      stage.classList.toggle('is-fullscreen', isFullscreen);
+      document.body.classList.toggle('has-fs-map', isFullscreen);
+      fsBtn.setAttribute('aria-pressed', String(isFullscreen));
+      fsBtn.textContent = isFullscreen ? '✕ Exit' : '⤢ Fullscreen';
+      requestAnimationFrame(() => { drawMap(); drawDensity(); });
+    }
+
+    document.getElementById('toggle-fs').addEventListener('click', () => setFullscreen(!isFullscreen));
+    document.getElementById('toggle-fs-reader').addEventListener('click', (e) => {
+      showFsReader = !showFsReader;
+      e.currentTarget.setAttribute('aria-pressed', String(showFsReader));
+      e.currentTarget.classList.toggle('is-active', showFsReader);
+      document.getElementById('stage-body').classList.toggle('has-reader', showFsReader);
+      requestAnimationFrame(() => { drawMap(); drawDensity(); });
     });
 
     document.getElementById('search-input').addEventListener('input', (e) => {
@@ -1399,10 +2071,19 @@
       refreshViews();
     });
 
+    for (const btn of document.querySelectorAll('.dmode-btn')) {
+      btn.addEventListener('click', () => {
+        densityMode = btn.dataset.dmode;
+        for (const b of document.querySelectorAll('.dmode-btn')) b.classList.toggle('is-active', b.dataset.dmode === densityMode);
+        drawDensity();
+      });
+    }
+
     for (const btn of document.querySelectorAll('.view-btn')) {
       btn.addEventListener('click', () => {
         activeView = btn.dataset.view;
         for (const b of document.querySelectorAll('.view-btn')) b.classList.toggle('is-active', b.dataset.view === activeView);
+        if (activeView === 'feed' && isFullscreen) setFullscreen(false);
         document.getElementById('map-stage').hidden = activeView !== 'map';
         document.getElementById('feed-stage').hidden = activeView !== 'feed';
         if (activeView === 'feed') renderFeed();
@@ -1453,15 +2134,20 @@
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (e.key === 'ArrowRight') stepSelected(1);
       else if (e.key === 'ArrowLeft') stepSelected(-1);
+      else if (e.key === 'f' || e.key === 'F') {
+        if (activeView === 'map') setFullscreen(!isFullscreen);
+      } else if (e.key === 'Escape' && isFullscreen) {
+        setFullscreen(false);
+      }
     });
 
     // =========================================================================
-    // BOOTSTRAP: FETCH LIVE DATABASE JSON
+    // BOOTSTRAP: FETCH LIVE DATABASE JSON & BUILD BIDIRECTIONAL CAUSAL GRAPH
     // =========================================================================
     async function boot() {
       const [evRes, candRes] = await Promise.all([
-        fetch('./data/events.json?v=2'),
-        fetch('./data/candidates.json?v=2').catch(() => null),
+        fetch('./data/events.json?v=3'),
+        fetch('./data/candidates.json?v=3').catch(() => null),
       ]);
       db = await evRes.json();
       if (candRes?.ok) {
@@ -1469,23 +2155,31 @@
         candidatesCount = Array.isArray(cdoc?.candidates) ? cdoc.candidates.length : 0;
       }
 
+      connectedMap.clear();
+      for (const ev of db.events) {
+        if (!connectedMap.has(ev.id)) connectedMap.set(ev.id, new Set());
+        for (const rid of ev.related || []) {
+          if (!connectedMap.has(rid)) connectedMap.set(rid, new Set());
+          connectedMap.get(ev.id).add(rid);
+          connectedMap.get(rid).add(ev.id);
+        }
+      }
+
       document.getElementById('db-updated-badge').textContent = `${db.updated_at} · ${db.events.length} Events`;
+      renderTrendStrip();
       renderInfraStats();
 
       const hashId = window.location.hash.replace(/^#/, '');
       const hashEv = db.events.find(e => e.id === hashId);
-      if (hashEv && hashEv.significance < minSignificance) {
-        minSignificance = hashEv.significance >= 4 ? 4 : 1;
-        syncFilterUi();
-      }
       const initialList = getFilteredEvents();
-      const initial = hashEv || initialList[initialList.length - 1] || db.events[db.events.length - 1];
+      const initial = hashEv || db.events.find(e => e.id === 'riemann-hypothesis-lean4') || initialList[initialList.length - 1];
       selectedId = initial.id;
-      renderSpotlight(initial);
+      playheadTs = evTs(initial);
+      renderReaders(initial);
+      renderHoverBar();
       drawMap();
       drawDensity();
 
-      // Gentle ambient pulse loop for Tier-5 landmarks & selected node
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       if (!reducedMotion.matches) {
         let lastPulse = 0;

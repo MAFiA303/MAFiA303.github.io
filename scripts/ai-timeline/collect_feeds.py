@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """
-Zero-cost primary-source AI & Security feed collector for mafium.com AI Timeline.
+Zero-cost primary-source AI, Formal Math & Security daily feed collector for mafium.com AI Timeline.
 
-Polls official RSS/Atom feeds (labs, arXiv math/crypto/AI, CISA/security news,
-open-weight model releases), scores significance to prevent plot clutter,
-deduplicates against events.json + candidates.json, and writes ONLY high-signal
-candidates (score >= 3) to blog/ai-timeline/data/candidates.json for review.
+Polls 28 verified tier-1 RSS/Atom feeds concurrently (frontier labs, forecasting evals like Epoch AI
+& METR, formal math / Lean 4 / arXiv, top AI analysts, Day-0 global open-weight model releases,
+and tier-1 cybersecurity threat intel), scores significance to prevent clutter, deduplicates
+against events.json + candidates.json, and writes ONLY high-signal candidates (score >= 3) to
+blog/ai-timeline/data/candidates.json for daily review.
 """
 import argparse
+import concurrent.futures
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -22,30 +24,52 @@ EVENTS_PATH = DATA_DIR / "events.json"
 CANDIDATES_PATH = DATA_DIR / "candidates.json"
 
 FEEDS = [
-    # Official AI Labs & Research
-    ("OpenAI News", "https://openai.com/news/rss.xml", "us-models", "US"),
-    ("Google DeepMind Blog", "https://blog.google/technology/google-deepmind/rss/", "us-models", "US"),
-    ("Hugging Face Blog", "https://huggingface.co/blog/feed.xml", "math-rsi", "Global"),
-    # Formal Math, RSI & Cryptanalysis preprints (arXiv)
-    ("arXiv cs.CR (Crypto/Security)", "https://rss.arxiv.org/rss/cs.CR", "security", "Global"),
+    # 1. Official Frontier AI Labs & Forecasting Evals
+    ("OpenAI News", "https://openai.com/news/rss.xml", "models", "US"),
+    ("Google DeepMind Blog", "https://blog.google/technology/google-deepmind/rss/", "models", "US"),
+    ("Anthropic News", "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml", "models", "US"),
+    ("Hugging Face Blog", "https://huggingface.co/blog/feed.xml", "models", "Global"),
+    ("Sakana AI", "https://sakana.ai/feed.xml", "math-rsi", "Asia"),
+    ("Epoch AI", "https://epoch.ai/atom.xml", "math-rsi", "Global"),
+    ("METR (Time Horizons)", "https://metr.org/blog/rss.xml", "math-rsi", "Global"),
+    # 2. Formal Math, Proof Assistants & Hard Science
+    ("Terence Tao Blog", "https://terrytao.wordpress.com/feed/", "math-rsi", "Global"),
+    ("arXiv cs.LO (Logic / Lean 4)", "https://rss.arxiv.org/rss/cs.LO", "math-rsi", "Global"),
     ("arXiv cs.AI", "https://rss.arxiv.org/rss/cs.AI", "math-rsi", "Global"),
-    # Security & Gov Advisories
+    ("arXiv cs.CR (Crypto/Security)", "https://rss.arxiv.org/rss/cs.CR", "security", "Global"),
+    ("Quanta Magazine", "https://www.quantamagazine.org/feed/", "math-rsi", "Global"),
+    ("Lean 4 Releases", "https://github.com/leanprover/lean4/releases.atom", "math-rsi", "Global"),
+    # 3. High-Signal AI Analysts & Open-Weight Trackers (zero Reddit noise)
+    ("Simon Willison", "https://simonwillison.net/atom/everything/", "models", "Global"),
+    ("Import AI (Jack Clark)", "https://importai.substack.com/feed", "math-rsi", "Global"),
+    ("Interconnects (Nathan Lambert)", "https://www.interconnects.ai/feed", "models", "Global"),
+    ("Ahead of AI (Sebastian Raschka)", "https://magazine.sebastianraschka.com/feed", "models", "Global"),
+    ("Zvi Mowshowitz", "https://thezvi.substack.com/feed", "models", "Global"),
+    # 4. Global & Sovereign Model Day-0 Releases (GitHub Atom)
+    ("vLLM Releases (Day-0 Global Models)", "https://github.com/vllm-project/vllm/releases.atom", "models", "Global"),
+    ("DeepSeek Releases", "https://github.com/deepseek-ai/DeepSeek-V3/releases.atom", "models", "China"),
+    ("Mistral Releases", "https://github.com/mistralai/mistral-inference/releases.atom", "models", "Europe"),
+    # 5. Tier-1 Cybersecurity, Zero-Days & Threat Intelligence
     ("CISA Advisories", "https://www.cisa.gov/cybersecurity-advisories/all.xml", "security", "US"),
+    ("Google Project Zero", "https://googleprojectzero.blogspot.com/feeds/posts/default", "security", "Global"),
+    ("Mandiant / Google Threat Intel", "https://cloudblog.withgoogle.com/topics/threat-intelligence/rss/", "security", "Global"),
+    ("Krebs on Security", "https://krebsonsecurity.com/feed/", "security", "Global"),
+    ("BleepingComputer", "https://www.bleepingcomputer.com/feed/", "security", "Global"),
+    ("The Record (Recorded Future)", "https://therecord.media/feed", "security", "Global"),
     ("The Hacker News", "https://feeds.feedburner.com/TheHackersNews", "security", "Global"),
-    # Open-Weight Chinese & Global Releases (GitHub Atom feeds)
-    ("DeepSeek Releases", "https://github.com/deepseek-ai/DeepSeek-V3/releases.atom", "cn-models", "China"),
-    ("Qwen Releases", "https://github.com/QwenLM/Qwen3/releases.atom", "cn-models", "China"),
+    ("Schneier on Security", "https://www.schneier.com/feed/atom/", "security", "Global"),
+    ("Trail of Bits", "https://blog.trailofbits.com/index.xml", "security", "Global"),
 ]
 
 HIGH_SIGNAL_PATTERNS = [
-    (r"\b(gpt-[567]|claude\s*[456]|gemini\s*[345]|grok\s*[45]|llama\s*[45]|deepseek|qwen\s*[34]|kimi\s*k[234]|glm-[456])\b", 2),
-    (r"\b(lean\s*4|formal\s*proof|theorem\s*prov|recursive\s*self[- ]improv|alphaevolve|alphaproof|riemann|navier[- ]stokes|yang[- ]mills|erdos|erdős|vp\s*vs\s*vnp|millennium\s*prize|imo\s*gold|lattice|post[- ]quantum|ml-kem|cnsa)\b", 2),
-    (r"\b(sandbox\s*escape|autonomous\s*(hack|cyber|attack)|zero[- ]day|supply[- ]chain|heist|nsa\s*advisory|fincen|bank|payment|breach|openclaw|litellm|artex|hugging\s*face)\b", 2),
-    (r"\b(release|unveil|launch|disclos|advisory|breakthrough|paper|benchmark)\b", 1),
+    (r"\b(gpt-[567]|claude\s*[456]|gemini\s*[345]|grok\s*[45]|llama\s*[45]|deepseek|qwen\s*[345]|kimi\s*k[234]|glm-[456]|minimax\s*m[1-5]|seed\s*[123]|mimo-v[23]|mistral\s*large|apertus|falcon[- ]?h?1?|jais\s*[23]|k2[- ]think|fanar|allam|humain|sarvam|bharatgen|gigachat|yandexgpt|exaone|command\s*a)\b", 2),
+    (r"\b(lean\s*4|formal\s*proof|theorem\s*prov|recursive\s*self[- ]improv|alphaevolve|alphaproof|riemann|navier[- ]stokes|yang[- ]mills|erdos|erdős|ramsey|prime\s*number\s*theorem|vp\s*vs\s*vnp|millennium\s*prize|imo\s*202[567]|putnam|frontiermath|time\s*horizon|metr|lattice|post[- ]quantum|ml-kem|cnsa)\b", 2),
+    (r"\b(sandbox\s*escape|autonomous\s*(hack|cyber|attack)|zero[- ]day|supply[- ]chain|npm\s*worm|shai-hulud|react2shell|heist|nsa\s*advisory|fincen|bank|payment|breach|openclaw|litellm|artex|cvss\s*10|rce)\b", 2),
+    (r"\b(release|unveil|launch|disclos|advisory|breakthrough|open[- ]weight|benchmark|huawei\s*ascend|sovereign\s*ai)\b", 1),
 ]
 
 NOISE_PATTERNS = re.compile(
-    r"\b(webinar|podcast|hiring|careers|partnership\s+with\s+retail|coupon|deal\s+alert|sponsor)\b",
+    r"\b(webinar|podcast|hiring|careers|partnership\s+with\s+retail|coupon|deal\s+alert|sponsor|merch|office\s+hours)\b",
     re.IGNORECASE,
 )
 
@@ -69,21 +93,29 @@ def score_item(title: str, summary: str, default_cat: str) -> tuple[int, str, st
             score += weight
 
     cat = default_cat
-    if re.search(r"\b(breach|hack|exploit|sandbox\s*escape|nsa|cisa|advisory|post[- ]quantum|ransomware|zero[- ]day)\b", blob, re.IGNORECASE):
+    if re.search(r"\b(breach|hack|exploit|sandbox\s*escape|nsa|cisa|advisory|post[- ]quantum|ransomware|zero[- ]day|worm|rce|heist|cve-202[567])\b", blob, re.IGNORECASE):
         cat = "security"
-    elif re.search(r"\b(lean\s*4|theorem|self[- ]improv|rsi|alphaevolve|math|physics|proof)\b", blob, re.IGNORECASE):
+    elif re.search(r"\b(lean\s*4|theorem|self[- ]improv|rsi|alphaevolve|alphaproof|formal\s*proof|riemann|ramsey|erdos|erdős|imo\s*202|putnam|metr|time\s*horizon|fusion|protein|materials)\b", blob, re.IGNORECASE):
         cat = "math-rsi"
-    elif re.search(r"\b(deepseek|qwen|kimi|moonshot|zhipu|bytedance|alibaba|minimax)\b", blob, re.IGNORECASE):
-        cat = "cn-models"
+    elif re.search(r"\b(gpt-|claude|gemini|grok|llama|deepseek|qwen|kimi|glm-|minimax|seed\s*[123]|mimo|mistral|apertus|falcon|jais|k2-think|fanar|allam|humain|sarvam|bharatgen|gigachat|yandexgpt|exaone|command\s*a)\b", blob, re.IGNORECASE):
+        cat = "models"
 
     region = "Global"
-    if re.search(r"\b(australia|apra|rba|sydney)\b", blob, re.IGNORECASE):
-        region = "Australia"
-    elif re.search(r"\b(europe|eu\b|european|uk\b|ncsc|france|germany|spain|bsi)\b", blob, re.IGNORECASE):
+    if re.search(r"\b(uae|abu\s*dhabi|dubai|tii|mbzuai|g42|jais|k2-think|falcon|qatar|qcri|fanar|saudi|riyadh|sdaia|allam|humain|gcc|gulf)\b", blob, re.IGNORECASE):
+        region = "Gulf"
+    elif re.search(r"\b(india|bengaluru|sarvam|bharatgen|indiaai|iit\s*bombay)\b", blob, re.IGNORECASE):
+        region = "India"
+    elif re.search(r"\b(russia|sber|gigachat|yandex|yandexgpt|moscow)\b", blob, re.IGNORECASE):
+        region = "Russia"
+    elif re.search(r"\b(korea|exaone|naver|sk\s*telecom|japan|sakana|singapore|sea-lion)\b", blob, re.IGNORECASE):
+        region = "Asia"
+    elif re.search(r"\b(canada|cohere|toronto|montreal)\b", blob, re.IGNORECASE):
+        region = "Canada"
+    elif re.search(r"\b(europe|eu\b|european|uk\b|ncsc|france|mistral|germany|swiss|switzerland|apertus|eth\s*zurich|epfl)\b", blob, re.IGNORECASE):
         region = "Europe"
-    elif cat == "cn-models" or re.search(r"\b(china|chinese|beijing|hangzhou)\b", blob, re.IGNORECASE):
+    elif re.search(r"\b(china|chinese|beijing|hangzhou|deepseek|qwen|kimi|moonshot|zhipu|glm-|bytedance|alibaba|minimax|xiaomi|huawei\s*ascend|baidu|tencent)\b", blob, re.IGNORECASE):
         region = "China"
-    elif re.search(r"\b(openai|anthropic|google|meta|xai|nsa|cisa|nist|us\s*gov)\b", blob, re.IGNORECASE):
+    elif re.search(r"\b(openai|anthropic|google|deepmind|meta|xai|nsa|cisa|nist|us\s*gov)\b", blob, re.IGNORECASE):
         region = "US"
 
     return min(5, score), cat, region
@@ -92,7 +124,6 @@ def score_item(title: str, summary: str, default_cat: str) -> tuple[int, str, st
 def parse_feed(xml_bytes: bytes) -> list[dict]:
     items = []
     root = ET.fromstring(xml_bytes)
-    # RSS 2.0
     for item in root.findall(".//item"):
         title = strip_html(item.findtext("title") or "")
         link = (item.findtext("link") or "").strip()
@@ -100,7 +131,6 @@ def parse_feed(xml_bytes: bytes) -> list[dict]:
         pub = (item.findtext("pubDate") or "").strip()
         if title and link:
             items.append({"title": title, "url": link, "summary": desc[:320], "published": pub})
-    # Atom
     ns = {"a": "http://www.w3.org/2005/Atom"}
     for entry in root.findall(".//a:entry", ns):
         title = strip_html(entry.findtext("a:title", default="", namespaces=ns))
@@ -113,18 +143,20 @@ def parse_feed(xml_bytes: bytes) -> list[dict]:
     return items
 
 
-def fetch_url(url: str) -> bytes | None:
-    req = urllib.request.Request(url, headers={"User-Agent": "mafium-ai-timeline-collector/1.0 (+https://mafium.com/blog/ai-timeline/)"})
+def fetch_feed(feed_tuple):
+    feed_name, feed_url, default_cat, default_reg = feed_tuple
+    req = urllib.request.Request(feed_url, headers={"User-Agent": "mafium-ai-timeline-collector/2.0 (+https://mafium.com/blog/ai-timeline/)"})
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            return resp.read()
+        with urllib.request.urlopen(req, timeout=14) as resp:
+            raw = resp.read()
+        entries = parse_feed(raw)
+        return (feed_name, default_cat, default_reg, entries, None)
     except Exception as exc:
-        print(f"SKIP {url}: {exc}")
-        return None
+        return (feed_name, default_cat, default_reg, [], str(exc))
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Poll primary AI/security feeds and stage high-signal candidates.")
+    ap = argparse.ArgumentParser(description="Poll primary AI, math & security feeds daily and stage high-signal candidates.")
     ap.add_argument("--dry-run", action="store_true", help="Fetch and score feeds without modifying candidates.json")
     args = ap.parse_args()
 
@@ -138,19 +170,18 @@ def main() -> int:
         seen_titles.add(norm_title(c.get("title", "")))
 
     added = 0
+    failed = 0
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-    for feed_name, feed_url, default_cat, default_reg in FEEDS:
-        raw = fetch_url(feed_url)
-        if not raw:
-            continue
-        try:
-            entries = parse_feed(raw)
-        except Exception as exc:
-            print(f"PARSE ERROR {feed_name}: {exc}")
-            continue
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
+        results = list(ex.map(fetch_feed, FEEDS))
 
-        for entry in entries[:20]:
+    for feed_name, default_cat, default_reg, entries, err in results:
+        if err:
+            failed += 1
+            print(f"SKIP {feed_name}: {err}")
+            continue
+        for entry in entries[:15]:
             url = entry["url"]
             nt = norm_title(entry["title"])
             if url in seen_urls or nt in seen_titles:
@@ -176,14 +207,14 @@ def main() -> int:
             seen_titles.add(nt)
             added += 1
 
-    # Cap staging inbox to latest 60 candidates so file stays lightweight
     cand_doc["updated_at"] = today
-    cand_doc["candidates"] = cand_doc.get("candidates", [])[:60]
+    cand_doc["feed_count"] = len(FEEDS)
+    cand_doc["candidates"] = cand_doc.get("candidates", [])[:80]
     if args.dry_run:
-        print(f"Dry run complete: {added} new high-signal candidates found (would queue {len(cand_doc['candidates'])}).")
+        print(f"Dry run complete: {len(FEEDS) - failed}/{len(FEEDS)} feeds OK | {added} new high-signal candidates found.")
         return 0
     CANDIDATES_PATH.write_text(json.dumps(cand_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Collector finished: {added} new high-signal candidates added (total queued: {len(cand_doc['candidates'])}).")
+    print(f"Daily collector finished: {len(FEEDS) - failed}/{len(FEEDS)} feeds OK | {added} new candidates added (total queued: {len(cand_doc['candidates'])}).")
     return 0
 
 

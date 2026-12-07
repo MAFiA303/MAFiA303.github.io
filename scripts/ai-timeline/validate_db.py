@@ -12,8 +12,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 EVENTS_PATH = ROOT / "blog" / "ai-timeline" / "data" / "events.json"
 
-VALID_CATEGORIES = {"math-rsi", "us-models", "cn-models", "security"}
-VALID_REGIONS = {"US", "China", "Europe", "Australia", "Global"}
+VALID_CATEGORIES = {"math-rsi", "models", "security"}
+VALID_REGIONS = {"US", "China", "Gulf", "Europe", "India", "Russia", "Asia", "Canada", "Global"}
 ID_RE = re.compile(r"^[a-z0-9-]+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -30,6 +30,7 @@ def main() -> int:
     ids = set()
     by_month_t5 = Counter()
     by_cat = Counter()
+    by_reg = Counter()
     prev_date = ""
 
     for i, ev in enumerate(events):
@@ -54,8 +55,11 @@ def main() -> int:
         else:
             by_cat[cat] += 1
 
-        if ev.get("region") not in VALID_REGIONS:
-            errors.append(f"{prefix}: invalid region '{ev.get('region')}'")
+        reg = ev.get("region")
+        if reg not in VALID_REGIONS:
+            errors.append(f"{prefix}: invalid region '{reg}'")
+        else:
+            by_reg[reg] += 1
 
         sig = ev.get("significance")
         if not isinstance(sig, int) or not (1 <= sig <= 5):
@@ -65,10 +69,10 @@ def main() -> int:
 
         tldr = ev.get("tldr", "")
         if not (20 <= len(tldr) <= 290):
-            errors.append(f"{prefix}: tldr length {len(tldr)} outside 20..290 chars (keep spoon-fed)")
+            errors.append(f"{prefix}: tldr length {len(tldr)} outside 20..290 chars (keep crisp)")
 
         if len(ev.get("shortTitle", "")) > 28:
-            errors.append(f"{prefix}: shortTitle exceeds 28 chars")
+            errors.append(f"{prefix}: shortTitle exceeds 28 chars ('{ev.get('shortTitle')}')")
 
         sources = ev.get("sources", [])
         if not isinstance(sources, list) or not sources:
@@ -90,10 +94,10 @@ def main() -> int:
 
     # Anti-clutter density check
     for month, count in sorted(by_month_t5.items()):
-        if count > 6:
-            warnings.append(f"Density warning: {month} has {count} Tier-5 landmarks (>6 may crowd plot)")
+        if count > 8:
+            warnings.append(f"Density warning: {month} has {count} Tier-5 landmarks (>8 may crowd plot)")
 
-    print(f"Validated {len(events)} events | Categories: {dict(by_cat)}")
+    print(f"Validated {len(events)} events | Categories: {dict(by_cat)} | Regions: {dict(by_reg)}")
     for w in warnings:
         print(f"WARN: {w}")
     if errors:

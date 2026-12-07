@@ -54,7 +54,7 @@ function prepCanvas(canvas) {
   return { ctx, w: rect.width, h: rect.height };
 }
 
-// 1. Mini 4-lane swimlane map for "The Living AI Horizon"
+// 1. Mini 3-lane country-coded swimlane map for "The Living AI Horizon"
 function drawAiTimelinePreview(canvas, c) {
   const prep = prepCanvas(canvas);
   if (!prep) return;
@@ -67,15 +67,19 @@ function drawAiTimelinePreview(canvas, c) {
   const padL = 16;
   const padR = 16;
   const padT = 18;
-  const sparkH = 24;
+  const sparkH = 26;
   const padB = sparkH + 14;
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
   const lanes = [
-    { color: c.cyan, pts: [0.18, 0.28, 0.56, 0.69, 0.81, 0.90, 0.94, 0.98], hi: 5 },
-    { color: c.cobalt, pts: [0.12, 0.21, 0.30, 0.44, 0.62, 0.74, 0.84, 0.91], hi: 6 },
-    { color: c.amber, pts: [0.04, 0.16, 0.27, 0.66, 0.76, 0.82, 0.92], hi: 6 },
-    { color: c.vermilion, pts: [0.09, 0.26, 0.33, 0.43, 0.54, 0.61, 0.72, 0.80, 0.87, 0.95], hi: 8 },
+    { color: c.cyan, pts: [0.16, 0.28, 0.36, 0.56, 0.69, 0.81, 0.90, 0.96], hi: 6 },
+    {
+      color: c.cobalt,
+      pts: [0.05, 0.14, 0.22, 0.31, 0.38, 0.48, 0.57, 0.65, 0.76, 0.85, 0.92, 0.96],
+      colors: [c.amber, c.cobalt, c.emerald, c.cobalt, c.amber, c.emerald, c.amber, '#2dd4bf', c.cobalt, c.emerald, '#60a5fa', c.crimson],
+      hi: 9,
+    },
+    { color: c.vermilion, pts: [0.09, 0.25, 0.35, 0.45, 0.56, 0.63, 0.72, 0.80, 0.88, 0.95], hi: 8 },
   ];
 
   // Subtle vertical year/quarter lines
@@ -103,7 +107,8 @@ function drawAiTimelinePreview(canvas, c) {
     const cy = padT + laneH * (i + 0.5);
     return lane.pts.map((f, idx) => ({
       x: padL + f * plotW,
-      y: cy + (idx % 2 === 0 ? -3 : 3),
+      y: cy + (i === 1 ? ((idx % 3) - 1) * 5 : (idx % 2 === 0 ? -3.5 : 3.5)),
+      col: lane.colors ? lane.colors[idx] : lane.color,
     }));
   });
 
@@ -120,14 +125,14 @@ function drawAiTimelinePreview(canvas, c) {
     ctx.globalAlpha = 1;
   });
 
-  // Causal Bezier arcs across lanes
+  // Causal Bezier arcs across 3 lanes
   const arcs = [
-    [coords[0][0], coords[0][5], c.cyan, 1.8, 0.8],
-    [coords[1][6], coords[0][5], c.cobalt, 1.5, 0.65],
-    [coords[0][5], coords[0][7], c.cyan, 1.6, 0.75],
-    [coords[3][6], coords[3][9], c.vermilion, 1.5, 0.65],
-    [coords[0][6], coords[3][9], c.vermilion, 1.2, 0.45],
-    [coords[2][0], coords[2][6], c.amber, 1.1, 0.38],
+    [coords[0][0], coords[0][6], c.cyan, 1.8, 0.8],
+    [coords[1][8], coords[0][6], c.cobalt, 1.5, 0.65],
+    [coords[0][6], coords[0][7], c.cyan, 1.5, 0.75],
+    [coords[2][6], coords[2][9], c.vermilion, 1.5, 0.65],
+    [coords[0][5], coords[2][9], c.vermilion, 1.2, 0.45],
+    [coords[1][2], coords[1][9], c.emerald, 1.2, 0.5],
   ];
   for (const [p1, p2, col, lw, alpha] of arcs) {
     ctx.save();
@@ -150,29 +155,29 @@ function drawAiTimelinePreview(canvas, c) {
       if (isHi) {
         ctx.beginPath();
         ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
-        ctx.fillStyle = lane.color;
+        ctx.fillStyle = p.col;
         ctx.globalAlpha = 0.24;
         ctx.fill();
         ctx.globalAlpha = 1;
       }
       ctx.beginPath();
       ctx.arc(p.x, p.y, isHi ? 4.8 : 3.2, 0, Math.PI * 2);
-      ctx.fillStyle = isHi ? lane.color : c.surface;
-      ctx.strokeStyle = lane.color;
+      ctx.fillStyle = isHi ? p.col : c.surface;
+      ctx.strokeStyle = p.col;
       ctx.lineWidth = isHi ? 2 : 1.5;
       ctx.fill();
       ctx.stroke();
     });
   });
 
-  // Mini monthly velocity sparkline strip at bottom
-  const bars = [1, 2, 1, 3, 3, 1, 5, 2, 2, 1, 2, 1, 1, 3, 2, 2, 3, 2, 3, 3, 6, 6, 9, 4];
+  // Mini stacked monthly velocity sparkline + acceleration line
+  const bars = [1, 3, 2, 4, 4, 2, 6, 4, 5, 2, 3, 4, 1, 5, 4, 3, 3, 2, 4, 3, 6, 7, 11, 5];
   const maxBar = Math.max(...bars);
-  const barY0 = h - 8;
+  const barY0 = h - 7;
   const barW = plotW / bars.length;
   bars.forEach((val, idx) => {
     const bh = Math.max(2, (val / maxBar) * (sparkH - 4));
-    ctx.fillStyle = idx >= 18 ? c.vermilion : c.cobalt;
+    ctx.fillStyle = idx >= 18 ? c.vermilion : idx % 3 === 0 ? c.cyan : c.cobalt;
     ctx.globalAlpha = idx >= 18 ? 0.72 : 0.45;
     ctx.fillRect(padL + idx * barW + 1, barY0 - bh, Math.max(2, barW - 2), bh);
   });

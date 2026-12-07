@@ -1,9 +1,9 @@
-name: AI Timeline Weekly Collector
+name: AI Timeline Daily Collector
 
 on:
   schedule:
-    # Runs every Monday at 06:00 UTC to collect high-signal AI & security candidates
-    - cron: '0 6 * * 1'
+    # Runs every day at 06:00 UTC (09:00 UTC+3) to poll 30 primary AI, math & security feeds
+    - cron: '0 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,28 +25,28 @@ jobs:
       - name: Validate live timeline database
         run: python scripts/ai-timeline/validate_db.py
 
-      - name: Poll primary AI, arXiv & security feeds into staging inbox
+      - name: Poll 30 primary AI, formal math & security feeds into staging inbox
         run: python scripts/ai-timeline/collect_feeds.py
 
-      - name: Open review PR if new candidates were found
+      - name: Open or update daily review PR if new candidates were found
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if git diff --quiet blog/ai-timeline/data/candidates.json; then
-            echo "No new high-signal candidates this week."
+            echo "No new high-signal candidates today."
             exit 0
           fi
-          BRANCH="ai-timeline/weekly-candidates"
+          BRANCH="ai-timeline/daily-candidates"
           git config user.name "mafium-bot"
           git config user.email "bot@mafium.com"
           git checkout -B "$BRANCH"
           git add blog/ai-timeline/data/candidates.json
-          git commit -m "AI Timeline: stage weekly candidate events for review"
+          git commit -m "AI Timeline: stage daily candidate events for review"
           git push -f origin "$BRANCH"
           if ! gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' | grep -q '[0-9]'; then
             gh pr create \
               --base master \
               --head "$BRANCH" \
-              --title "AI Timeline: Weekly Candidate Events for Review" \
-              --body "Automated collector staged new high-signal AI, math/RSI, model release, and security candidates into \`blog/ai-timeline/data/candidates.json\`. Review and promote vetted milestones with \`scripts/ai-timeline/promote_candidate.py\` so the live plot stays clean and verified."
+              --title "AI Timeline: Daily Candidate Events for Review" \
+              --body "Automated daily collector (30 primary feeds: labs, Epoch AI, METR, Terence Tao, arXiv, Project Zero, Mandiant, Krebs, vLLM & analysts) staged new high-signal candidates into \`blog/ai-timeline/data/candidates.json\`. Review and promote vetted milestones with \`scripts/ai-timeline/promote_candidate.py\` so the live map stays clean and verified."
           fi
