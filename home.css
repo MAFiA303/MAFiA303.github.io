@@ -1284,8 +1284,12 @@ section[tabindex="-1"]:focus { outline: none; }
 }
 
 @media (max-width: 620px) {
-  .masthead { padding: 5px 6px 5px 12px; gap: 8px; }
-  .masthead-nav a { padding: 0 10px; font-size: .78rem; }
+  .masthead { padding: 5px 6px 5px 10px; gap: 6px; }
+  .wordmark { gap: 6px; font-size: .92rem; }
+  .wordmark-mark { inline-size: 26px; block-size: 26px; }
+  .masthead-nav ul { gap: 2px; }
+  .masthead-nav a { padding: 0 7px; font-size: .75rem; min-block-size: 32px; }
+  .theme-toggle { inline-size: 32px; block-size: 32px; }
   .filter-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
   .filter-bar::-webkit-scrollbar { display: none; }
   .filter-btn { flex: none; padding: 0 13px; font-size: .8rem; }
@@ -1295,6 +1299,14 @@ section[tabindex="-1"]:focus { outline: none; }
   .gallery-zoom { padding: 3px 8px; font-size: .68rem; }
   .clip-grid { gap: 10px; }
   .poster-title { font-size: .82rem; }
+}
+@media (max-width: 440px) {
+  .masthead { padding: 4px 5px 4px 8px; gap: 4px; }
+  .wordmark { gap: 5px; font-size: .84rem; }
+  .wordmark-mark { inline-size: 24px; block-size: 24px; }
+  .masthead-nav ul { gap: 1px; }
+  .masthead-nav a { padding: 0 5.5px; font-size: .7rem; }
+  .theme-toggle { inline-size: 30px; block-size: 30px; }
 }
 
 @media (forced-colors: active) {

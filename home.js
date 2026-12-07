@@ -6,7 +6,7 @@ import { startLogoSwimIntro } from './js/logo-swim.js?v=8';
 // - Two-state Light/Dark theme toggle synced to <meta name="color-scheme">
 // - Discipline filter & Showcase/Compact view switcher with View Transitions
 // - Native <dialog> lightbox with top-layer exit & light-dismiss fallbacks
-// - Interactive Hardy Z(t) critical-line plot & Oddmeter multi-preset pulse canvas
+// - Embedded Oddmeter metronome & Mafium skull-octopus swim animation
 
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -166,7 +166,7 @@ for (const btn of filterButtons) {
 for (const link of navLinks) {
   link.addEventListener('click', () => {
     const id = link.getAttribute('href')?.slice(1);
-    if (id && activeFilter !== 'all' && id !== activeFilter && id !== 'about') {
+    if (id && activeFilter !== 'all' && id !== activeFilter) {
       activeFilter = 'all';
       for (const btn of filterButtons) {
         btn.setAttribute('aria-pressed', String(btn.dataset.filter === 'all'));
@@ -324,156 +324,7 @@ if (lightbox) {
   }
 }
 
-// 6. Specimen 01: Riemann-Siegel Hardy Z(t) along critical line with clickable zero jumps
-const KNOWN_ZEROS = [14.1347, 21.022, 25.0109, 30.4249, 32.9351, 37.5862];
-
-function riemannTheta(t) {
-  return (t / 2) * Math.log(t / (2 * Math.PI)) - t / 2 - Math.PI / 8 + 1 / (48 * t) + 7 / (5760 * t * t * t);
-}
-
-function hardyZ(t) {
-  const theta = riemannTheta(t);
-  const N = Math.floor(Math.sqrt(t / (2 * Math.PI)));
-  let sum = 0;
-  for (let n = 1; n <= N; n++) {
-    sum += Math.cos(theta - t * Math.log(n)) / Math.sqrt(n);
-  }
-  const p = Math.sqrt(t / (2 * Math.PI)) - N;
-  const denom = Math.cos(2 * Math.PI * p);
-  const psi = Math.abs(denom) > 1e-6 ? Math.cos(2 * Math.PI * (p * p - p - 1 / 16)) / denom : 0;
-  const rem = (N % 2 === 0 ? -1 : 1) * Math.pow(t / (2 * Math.PI), -0.25) * psi;
-  return 2 * sum + rem;
-}
-
-function initZetaSpecimen() {
-  const canvas = document.getElementById('zeta-specimen');
-  const readout = document.getElementById('zeta-readout');
-  const zeroButtons = [...document.querySelectorAll('[data-zero]')];
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const tMin = 8;
-  const tMax = 40;
-  let hoverT = 14.1347;
-
-  function syncZeroButtons() {
-    for (const btn of zeroButtons) {
-      const val = Number(btn.dataset.zero);
-      btn.setAttribute('aria-pressed', String(Math.abs(hoverT - val) < 0.08));
-    }
-  }
-
-  function draw() {
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width < 10 || rect.height < 10) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const w = rect.width;
-    const h = rect.height;
-    const padX = 22;
-    const padY = 24;
-    const plotW = w - padX * 2;
-    const plotH = h - padY * 2;
-    const midY = padY + plotH * 0.54;
-    const scaleY = plotH * 0.145;
-
-    const toX = (t) => padX + ((t - tMin) / (tMax - tMin)) * plotW;
-    const toY = (z) => midY - z * scaleY;
-
-    const ink = themeColor('ink');
-    const muted = themeColor('muted');
-    const rule = themeColor('rule');
-    const vermilion = themeColor('vermilion');
-    const cobalt = themeColor('cobalt');
-
-    ctx.clearRect(0, 0, w, h);
-
-    ctx.strokeStyle = rule;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let t = 10; t <= 40; t += 5) {
-      const x = Math.round(toX(t)) + 0.5;
-      ctx.moveTo(x, padY * 0.5);
-      ctx.lineTo(x, h - padY * 0.5);
-    }
-    ctx.stroke();
-
-    ctx.strokeStyle = muted;
-    ctx.setLineDash([3, 4]);
-    ctx.beginPath();
-    ctx.moveTo(padX, Math.round(midY) + 0.5);
-    ctx.lineTo(w - padX, Math.round(midY) + 0.5);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.strokeStyle = cobalt;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    const steps = Math.max(240, Math.round(plotW));
-    for (let i = 0; i <= steps; i++) {
-      const t = tMin + (i / steps) * (tMax - tMin);
-      const x = toX(t);
-      const y = toY(hardyZ(t));
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    ctx.font = '500 10.5px "Lexend", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    for (const zero of KNOWN_ZEROS) {
-      const x = toX(zero);
-      const active = Math.abs(hoverT - zero) < 0.08;
-      ctx.fillStyle = vermilion;
-      ctx.beginPath();
-      ctx.arc(x, midY, active ? 5.5 : 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = active ? ink : muted;
-      ctx.fillText(zero.toFixed(2), x, midY + 18);
-    }
-
-    const hx = toX(hoverT);
-    const hz = hardyZ(hoverT);
-    const hy = toY(hz);
-    ctx.strokeStyle = vermilion;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(hx, padY * 0.5);
-    ctx.lineTo(hx, h - padY * 0.5);
-    ctx.stroke();
-
-    ctx.fillStyle = ink;
-    ctx.beginPath();
-    ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (readout) {
-      readout.textContent = `t = ${hoverT.toFixed(2)}  ·  Z(t) = ${hz >= 0 ? '+' : ''}${hz.toFixed(2)}`;
-    }
-    syncZeroButtons();
-  }
-
-  canvas.addEventListener('pointermove', (event) => {
-    const rect = canvas.getBoundingClientRect();
-    const padX = 22;
-    const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left - padX) / (rect.width - padX * 2)));
-    hoverT = tMin + ratio * (tMax - tMin);
-    draw();
-  });
-
-  for (const btn of zeroButtons) {
-    btn.addEventListener('click', () => {
-      hoverT = Number(btn.dataset.zero) || 14.1347;
-      draw();
-    });
-  }
-
-  redraws.add(draw);
-}
-
-// 7. Specimen 02: Functional embedded Oddmeter metronome with URL & Share sync
+// 6. Functional embedded Oddmeter metronome with URL & Share sync
 function initOddmeterEmbed() {
   const frame = document.getElementById('oddmeter-frame');
   const openLink = document.getElementById('oddmeter-open');
@@ -555,7 +406,6 @@ function initBrandLogoAnimation() {
 }
 
 initBrandLogoAnimation();
-initZetaSpecimen();
 initOddmeterEmbed();
 
 window.addEventListener('resize', triggerRedraws);

@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@300..700&family=Metamorphous&display=swap">
-  <link rel="stylesheet" href="./blog.css?v=4">
+  <link rel="stylesheet" href="./blog.css?v=5">
   <script type="module" src="./theme.js?v=4"></script>
   <script src="../js/analytics.js?v=1" defer fetchpriority="low"></script>
 </head>
@@ -53,7 +53,6 @@
           <li><a href="../">Home</a></li>
           <li><a href="./" aria-current="page">Blog</a></li>
           <li><a href="../oddmeter/">Oddmeter</a></li>
-          <li><a href="../zeta/">Zeta</a></li>
         </ul>
       </nav>
 
@@ -177,6 +176,47 @@
           <span class="mono" style="font-size: .78rem; color: var(--muted);">mafium.com/blog/2026-encryption-shift/</span>
         </div>
       </article>
+
+      <article class="post-card" data-tags="math,interactive">
+        <div class="row-between">
+          <div class="post-meta">
+            <span class="badge tint-cobalt"><span class="badge-dot"></span>Interactive Math Lab</span>
+            <time datetime="2026-10-23">Oct 23, 2026</time>
+            <span>Live Browser Computation · s = w + c</span>
+          </div>
+          <button type="button" class="pill-btn" data-share-btn aria-label="Share this blog">
+            <span data-share-label>Share ↗</span>
+          </button>
+        </div>
+
+        <div class="stack-sm">
+          <h2>
+            <a href="./zeta-shift-lab/">
+              Zeta Shift Lab: Centering the Riemann Critical Line
+            </a>
+          </h2>
+          <p class="post-excerpt">
+            Slide the input of the Riemann zeta function by c = ½ so the critical line lands straight on the imaginary axis, morph the complex grid into the output in real time, trace Hardy's Z(t) across non-trivial zeros, and check live double-precision values against published Odlyzko tables.
+          </p>
+        </div>
+
+        <div class="post-highlights" aria-label="Included interactive modules">
+          <span class="post-chip">Complex Plane Grid Morph</span>
+          <span class="post-chip">Phase Portrait (ζ &amp; ξ)</span>
+          <span class="post-chip">Hardy Z(t) Zero Explorer</span>
+          <span class="post-chip">Custom Lines &amp; Regions</span>
+          <span class="post-chip">Live Numerical Verification</span>
+          <span class="post-chip">Instant Ava Voice</span>
+        </div>
+
+        <div class="post-foot">
+          <a class="cta-pill" href="./zeta-shift-lab/">
+            <span>Open Math Lab</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <span class="mono" style="font-size: .78rem; color: var(--muted);">mafium.com/blog/zeta-shift-lab/</span>
+        </div>
+      </article>
     </section>
   </main>
 
@@ -189,8 +229,8 @@
       <nav class="footer-links" aria-label="Site links">
         <a href="../">Home</a>
         <a href="./">Blog</a>
+        <a href="./zeta-shift-lab/">Zeta Shift Lab</a>
         <a href="../oddmeter/">Oddmeter</a>
-        <a href="../zeta/">Zeta Shift Lab</a>
         <a href="https://github.com/MAFiA303/" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </div>
