@@ -12,7 +12,7 @@
       }
     } catch {}
   </script>
-  <meta name="description" content="Interactive 3-lane visual timeline tracking 102 verified 2025–2026 milestones across AI math/Lean 4/RSI breakthroughs, global frontier & sovereign models (US, China, Gulf, EU, India, Russia, Korea, Canada), and major cyber incidents.">
+  <meta name="description" content="Interactive 3-lane timeline tracking 102 verified 2025–2026 milestones across formal math & RSI proofs, global models, and security incidents.">
   <meta name="theme-color" content="#0b0a0d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f7f5f6" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="https://mafium.com/blog/ai-timeline/">
@@ -44,66 +44,7 @@
       margin-inline: auto;
     }
 
-    /* Flat Monochrome Filter Bar */
-    .tl-toolbar {
-      display: grid;
-      gap: 8px;
-      padding: 10px 14px;
-      border: 1px solid var(--rule);
-      border-radius: var(--radius-lg);
-      background: var(--sheet);
-    }
-    .cat-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-block-size: 29px;
-      padding: 3px 9px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--rule);
-      background: transparent;
-      color: var(--muted);
-      font: 500 .75rem/1 var(--mono);
-      cursor: pointer;
-      transition: color 130ms ease, border-color 130ms ease, opacity 130ms ease;
-    }
-    .cat-pill .c-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--pill-c, var(--ink));
-      flex-shrink: 0;
-    }
-    .cat-pill[aria-pressed="true"] {
-      border-color: var(--rule-strong);
-      background: var(--well);
-      color: var(--ink);
-    }
-    .cat-pill[aria-pressed="false"] { opacity: .45; }
-    .cat-pill:hover { opacity: 1; color: var(--ink); }
-
-    .search-input {
-      min-block-size: 29px;
-      padding: 3px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--rule);
-      background: var(--well);
-      color: var(--ink);
-      font: 400 .78rem/1.2 var(--mono);
-      width: min(220px, 100%);
-    }
-    .search-input::placeholder { color: var(--muted); }
-
-    .reg-dot {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      margin-right: 5px;
-      vertical-align: middle;
-    }
-
-    /* Visual Swimlane Instrument Stage (+ Fullscreen Mode) */
+    /* Single-Stage Timeline Instrument */
     .map-stage-card {
       position: relative;
       border: 1px solid var(--rule);
@@ -129,39 +70,83 @@
       max-width: 100vw;
       height: 100dvh;
     }
+
+    /* One Quiet Control Bar */
     .map-hud {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px 10px;
+      gap: 8px 14px;
       padding: 8px 12px;
       border-bottom: 1px solid var(--rule);
       background: var(--sheet);
     }
-    .zoom-chip {
+    .lane-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 12px;
+    }
+    .lane-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 2px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: 500 .76rem/1 var(--mono);
+      cursor: pointer;
+      transition: opacity 130ms ease;
+    }
+    .lane-btn .l-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lane-c, var(--ink));
+      flex-shrink: 0;
+    }
+    .lane-btn[aria-pressed="false"] {
+      opacity: .34;
+      text-decoration: line-through;
+    }
+    .lane-btn:hover { opacity: 1; }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 27px;
+      padding: 3px 9px;
       border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
       background: transparent;
       color: var(--muted);
-      border-radius: var(--radius-sm);
-      padding: 4px 9px;
       font: 500 .72rem/1 var(--mono);
       cursor: pointer;
-      transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
       white-space: nowrap;
+      transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
     }
-    .zoom-chip:hover { color: var(--ink); border-color: var(--rule-strong); }
-    .zoom-chip.is-active {
+    .hud-btn:hover { color: var(--ink); border-color: var(--rule-strong); }
+    .hud-btn.is-active {
       background: var(--ink);
       color: var(--paper);
       border-color: var(--ink);
     }
-    .zoom-chip.is-accent {
-      border-color: var(--rule-strong);
-      color: var(--ink);
+    .hud-btn.is-step {
+      min-inline-size: 28px;
+      padding-inline: 7px;
     }
+    .hud-btn[hidden] { display: none; }
 
-    /* Stage Body: Canvas + Optional Fullscreen Side Reader */
+    /* Stage Body: Canvas + Auto-Opening Fullscreen Side Reader */
     .stage-body {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -171,7 +156,7 @@
       overflow: hidden;
     }
     .map-stage-card.is-fullscreen .stage-body.has-reader {
-      grid-template-columns: minmax(0, 1fr) 390px;
+      grid-template-columns: minmax(0, 1fr) 360px;
     }
     .canvas-stage-wrap {
       position: relative;
@@ -185,7 +170,7 @@
       display: block;
       width: 100%;
       max-width: 100%;
-      height: 430px;
+      height: 440px;
       cursor: grab;
       touch-action: pan-y;
     }
@@ -197,7 +182,7 @@
     #timeline-canvas.is-hovering { cursor: pointer; }
     #timeline-canvas.is-scrubbing { cursor: ew-resize; }
 
-    /* Fullscreen Side Reader Drawer */
+    /* Fullscreen Side Reader */
     .fs-reader {
       display: none;
       min-width: 0;
@@ -206,19 +191,17 @@
       background: var(--sheet);
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 18px;
+      padding: 16px 18px;
     }
     .map-stage-card.is-fullscreen .stage-body.has-reader .fs-reader { display: block; }
-    .fs-only { display: none; }
-    .map-stage-card.is-fullscreen .fs-only { display: inline-flex; }
 
-    /* Non-overlapping Docked Hover Inspector Bar */
+    /* Clean 1-Line Docked Hover Bar */
     .hover-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px 14px;
-      min-block-size: 38px;
+      min-block-size: 36px;
       padding: 6px 14px;
       border-top: 1px solid var(--rule);
       background: var(--sheet);
@@ -259,48 +242,36 @@
       flex-shrink: 0;
     }
 
-    /* Dual-Mode Acceleration & Brush Scrubber */
+    /* Slim Overview Brush Scrubber (Zero Buttons) */
     .density-wrap {
       border-top: 1px solid var(--rule);
       background: var(--sheet);
-      padding: 8px 14px 10px;
-      display: grid;
-      gap: 5px;
+      padding: 6px 12px 7px;
     }
     #density-canvas {
       display: block;
       width: 100%;
       max-width: 100%;
-      height: 60px;
+      height: 38px;
       cursor: pointer;
       touch-action: none;
     }
-    .density-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px 12px;
-      font: 400 .71rem/1.2 var(--mono);
-      color: var(--muted);
-    }
 
-    /* Selected Event Reader Panel (flat hairline, zero neon stripe) */
+    /* Compact Selected Event Reader (Only Visible When an Event Is Active) */
     .spotlight-card {
       border: 1px solid var(--rule);
       border-radius: var(--radius-lg);
       background: var(--sheet);
-      padding: clamp(18px, 2.8vw, 24px);
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
+      padding: clamp(16px, 2.4vw, 20px) clamp(18px, 2.8vw, 24px);
       max-width: 100%;
       overflow-wrap: anywhere;
     }
+    .spotlight-card[hidden] { display: none; }
+
     .spot-inner {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 13px;
+      gap: 10px;
       min-width: 0;
     }
     .spot-meta {
@@ -308,74 +279,121 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px 12px;
-      font: 500 .74rem/1.2 var(--mono);
+      gap: 6px 10px;
+      font: 500 .73rem/1.2 var(--mono);
       color: var(--muted);
     }
-    .causal-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-      gap: 10px;
-      min-width: 0;
+    .spot-title {
+      margin: 0;
+      font: 600 clamp(1.04rem, .96rem + .4vw, 1.24rem)/1.28 var(--sans);
+      letter-spacing: -.015em;
+      color: var(--ink);
     }
-    .causal-box {
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--rule);
-      background: var(--well);
-      display: grid;
-      gap: 7px;
-      align-content: start;
-    }
-    .causal-head {
-      font: 500 .68rem/1.1 var(--mono);
-      text-transform: uppercase;
-      letter-spacing: .04em;
+    .spot-summary {
+      margin: 0;
+      font: 400 .91rem/1.55 var(--sans);
       color: var(--muted);
+      max-width: 68ch;
+    }
+
+    /* Flat Inline Connection Links (No Nested Boxes) */
+    .rel-rows {
+      display: grid;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
+    }
+    .rel-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .rel-dir {
+      font: 500 .7rem/1 var(--mono);
+      color: var(--muted);
+      min-inline-size: 46px;
     }
     .rel-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 9px;
+      gap: 5px;
+      padding: 3px 8px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--rule);
-      background: var(--sheet);
+      background: transparent;
       color: var(--ink);
-      font: 500 .75rem/1.15 var(--sans);
+      font: 500 .75rem/1.2 var(--sans);
       cursor: pointer;
-      text-decoration: none;
-      transition: border-color 130ms ease;
-      text-align: left;
+      transition: border-color 120ms ease, background-color 120ms ease;
     }
-    .rel-chip:hover { border-color: var(--rule-strong); }
-    .rel-meta { font: 400 .68rem/1 var(--mono); color: var(--muted); }
+    .rel-chip:hover {
+      border-color: var(--rule-strong);
+      background: var(--well);
+    }
 
-    /* Chronological List Mode */
-    .feed-list {
-      display: grid;
-      border-top: 1px solid var(--rule);
+    /* Subtle Inline Notes Toggle + Links Footer */
+    .spot-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+      padding-top: 6px;
+      font: 500 .74rem/1.3 var(--mono);
+      color: var(--muted);
     }
-    .feed-card {
-      display: grid;
-      gap: 6px;
-      padding: 14px 4px;
-      border-bottom: 1px solid var(--rule);
+    .spot-notes {
+      padding-top: 4px;
+    }
+    .spot-notes > summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      list-style: none;
       cursor: pointer;
-      transition: background-color 120ms ease;
+      font: 500 .74rem/1.2 var(--mono);
+      color: var(--muted);
+      user-select: none;
     }
-    .feed-card:hover { background: color-mix(in oklab, var(--ink) 3%, transparent); }
-    .feed-card.is-selected { background: var(--well); padding-inline: 12px; }
+    .spot-notes > summary::-webkit-details-marker { display: none; }
+    .spot-notes > summary:hover { color: var(--ink); }
+    .spot-notes-list {
+      margin: 8px 0 0;
+      padding-left: 17px;
+      display: grid;
+      gap: 5px;
+      font: 400 .84rem/1.55 var(--sans);
+      color: var(--muted);
+      max-width: 66ch;
+    }
+
+    .spot-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--muted);
+      font: 500 .8rem/1 var(--mono);
+      cursor: pointer;
+    }
+    .spot-close:hover {
+      color: var(--ink);
+      border-color: var(--rule);
+    }
 
     .data-foot {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px 16px;
-      padding-top: 12px;
+      gap: 6px 14px;
+      padding-top: 10px;
       border-top: 1px solid var(--rule);
-      font: 400 .75rem/1.4 var(--mono);
+      font: 400 .73rem/1.4 var(--mono);
       color: var(--muted);
     }
     .data-foot a { text-decoration: underline; text-underline-offset: 3px; }
@@ -386,21 +404,21 @@
     @media (max-width: 960px) {
       .map-stage-card.is-fullscreen .stage-body.has-reader {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: minmax(220px, 1fr) minmax(170px, 38dvh);
+        grid-template-rows: minmax(220px, 1fr) minmax(160px, 38dvh);
       }
       .map-stage-card.is-fullscreen .fs-reader {
         border-left: 0;
         border-top: 1px solid var(--rule);
-        padding: 14px;
+        padding: 12px 14px;
       }
     }
     @media (max-width: 620px) {
-      #timeline-canvas { height: 355px; }
+      #timeline-canvas { height: 365px; }
       .hover-bar-hint { display: none; }
-      .map-hud { padding: 8px 10px; gap: 6px; }
-      .zoom-chip { padding: 4px 8px; font-size: .69rem; }
-      .density-wrap { padding: 6px 10px 8px; }
-      #density-canvas { height: 50px; }
+      .map-hud { padding: 7px 10px; gap: 6px; }
+      .hud-btn { padding: 3px 7px; font-size: .7rem; }
+      .density-wrap { padding: 5px 10px 6px; }
+      #density-canvas { height: 32px; }
     }
   </style>
 </head>
@@ -440,7 +458,7 @@
     </div>
   </header>
 
-  <main class="wide-frame blog-main stack-lg">
+  <main class="wide-frame blog-main stack-md">
     <header class="article-header">
       <div class="article-meta-row">
         <div class="row-wrap" style="gap: 10px;">
@@ -458,110 +476,57 @@
 
       <h1 class="article-title">AI Timeline (2025–2026)</h1>
 
-      <p class="article-lede">
-        A running log of <button type="button" class="term" data-term="lean4">Lean 4</button> &amp; <button type="button" class="term" data-term="rsi">RSI</button> proofs, global model releases, and major security incidents plotted on one axis to watch capability curves and lag.
-      </p>
+      <p class="article-lede">Formal math proofs, global models, and security incidents on one axis.</p>
     </header>
 
-    <!-- Flat Filter Bar -->
-    <section class="tl-toolbar" aria-label="Timeline filters">
-      <div class="row-between">
-        <div class="row-wrap" role="group" aria-label="Filter lanes">
-          <button type="button" class="cat-pill" data-cat="math-rsi" aria-pressed="true" style="--pill-c: var(--cyan);"><span class="c-dot"></span>Math &amp; RSI</button>
-          <button type="button" class="cat-pill" data-cat="models" aria-pressed="true" style="--pill-c: var(--cobalt);"><span class="c-dot"></span>Global Models</button>
-          <button type="button" class="cat-pill" data-cat="security" aria-pressed="true" style="--pill-c: var(--vermilion);"><span class="c-dot"></span>Security</button>
-        </div>
-
-        <div class="row-wrap">
-          <div class="seg-group" role="group" aria-label="View mode">
-            <button type="button" data-view="map" class="seg-btn view-btn is-active">Map</button>
-            <button type="button" data-view="feed" class="seg-btn view-btn">List</button>
-          </div>
-          <input id="search-input" class="search-input" type="search" placeholder="Filter (Riemann, Jais, GLM)…" aria-label="Filter timeline events">
-        </div>
-      </div>
-
-      <div class="row-wrap" style="padding-top: 7px; border-top: 1px solid var(--rule);" role="group" aria-label="Filter or hover by origin">
-        <button type="button" data-region="ALL" class="zoom-chip reg-btn is-active">All</button>
-        <button type="button" data-region="US" class="zoom-chip reg-btn"><span class="reg-dot" style="background: var(--cobalt);"></span>US</button>
-        <button type="button" data-region="China" class="zoom-chip reg-btn"><span class="reg-dot" style="background: var(--amber);"></span>China</button>
-        <button type="button" data-region="Gulf" class="zoom-chip reg-btn"><span class="reg-dot" style="background: var(--emerald);"></span>Gulf</button>
-        <button type="button" data-region="Europe" class="zoom-chip reg-btn"><span class="reg-dot" style="background: #60a5fa;"></span>Europe</button>
-        <button type="button" data-region="India" class="zoom-chip reg-btn"><span class="reg-dot" style="background: #2dd4bf;"></span>India</button>
-        <button type="button" data-region="Russia" class="zoom-chip reg-btn"><span class="reg-dot" style="background: var(--crimson);"></span>Russia</button>
-        <button type="button" data-region="Asia" class="zoom-chip reg-btn"><span class="reg-dot" style="background: #14b8a6;"></span>Asia</button>
-        <button type="button" data-region="Canada" class="zoom-chip reg-btn"><span class="reg-dot" style="background: #a78bfa;"></span>Canada</button>
-      </div>
-    </section>
-
-    <!-- VISUAL SWIMLANE MAP STAGE (SUPPORTS FULLSCREEN + TIME-LINE SCRUBBER + SIDE READER) -->
-    <section id="map-stage" class="map-stage-card" aria-label="Interactive 3-lane visual timeline">
+    <!-- SINGLE MINIMAL TIMELINE STAGE -->
+    <section id="map-stage" class="map-stage-card" aria-label="Interactive 3-lane timeline">
       <div class="map-hud">
-        <div class="row-wrap" role="group" aria-label="Time zoom presets">
-          <button type="button" data-win="all" class="zoom-chip win-btn is-active">2025–26</button>
-          <button type="button" data-win="2025" class="zoom-chip win-btn">2025</button>
-          <button type="button" data-win="2026-h1" class="zoom-chip win-btn">H1 26</button>
-          <button type="button" data-win="2026-surge" class="zoom-chip win-btn">Late 26</button>
-          <span id="visible-count" class="mono" style="font-size: .72rem; color: var(--muted); padding-left: 4px;">102 events</span>
+        <div class="lane-toggles" role="group" aria-label="Toggle lanes">
+          <button type="button" class="lane-btn" data-cat="math-rsi" aria-pressed="true" style="--lane-c: var(--cyan);"><span class="l-dot"></span>Math</button>
+          <button type="button" class="lane-btn" data-cat="models" aria-pressed="true" style="--lane-c: var(--cobalt);"><span class="l-dot"></span>Models</button>
+          <button type="button" class="lane-btn" data-cat="security" aria-pressed="true" style="--lane-c: var(--vermilion);"><span class="l-dot"></span>Security</button>
         </div>
 
-        <div class="row-wrap">
-          <button type="button" id="toggle-chain" class="zoom-chip is-active" aria-pressed="true" title="Highlight & label all milestones connected to the selected node">Chain Focus</button>
-          <button type="button" id="toggle-playhead" class="zoom-chip" aria-pressed="false" title="Toggle draggable Time Line: vivid before the line, dimmed after">Time Line</button>
-          <button type="button" id="ev-prev" class="zoom-chip" aria-label="Previous event">← Prev</button>
-          <button type="button" id="ev-next" class="zoom-chip" aria-label="Next event">Next →</button>
-          <button type="button" id="zoom-out" class="zoom-chip" aria-label="Zoom out">−</button>
-          <button type="button" id="zoom-in" class="zoom-chip" aria-label="Zoom in">+</button>
-          <button type="button" id="toggle-fs-reader" class="zoom-chip fs-only is-active" aria-pressed="true">Reader</button>
-          <button type="button" id="toggle-fs" class="zoom-chip is-accent" aria-pressed="false" title="Fullscreen map (F)">⤢ Fullscreen</button>
+        <div class="hud-actions">
+          <button type="button" id="reset-zoom" class="hud-btn" hidden>Reset</button>
+          <button type="button" id="toggle-playhead" class="hud-btn" aria-pressed="false" title="Toggle white sliding Time Line">Time Line</button>
+          <button type="button" id="ev-prev" class="hud-btn is-step" aria-label="Previous event" title="Previous event (←)">←</button>
+          <button type="button" id="ev-next" class="hud-btn is-step" aria-label="Next event" title="Next event (→)">→</button>
+          <button type="button" id="toggle-fs" class="hud-btn" aria-pressed="false" aria-label="Toggle fullscreen" title="Fullscreen (F)">⤢</button>
         </div>
       </div>
 
-      <div id="stage-body" class="stage-body has-reader">
+      <div id="stage-body" class="stage-body">
         <div class="canvas-stage-wrap">
           <canvas id="timeline-canvas" aria-label="Interactive 3-lane chronological AI timeline"></canvas>
         </div>
-        <aside id="fs-reader" class="fs-reader" aria-label="Selected milestone reader"></aside>
+        <aside id="fs-reader" class="fs-reader" aria-label="Selected milestone"></aside>
       </div>
 
       <div id="hover-bar" class="hover-bar" aria-live="polite">
         <div class="hover-bar-main">
           <span class="hover-bar-dot"></span>
-          <span class="hover-bar-date">Preview</span>
-          <span class="hover-bar-title">Hover any node to preview without blocking neighbors</span>
+          <span class="hover-bar-date">Jan 2025 – Dec 2026</span>
+          <span class="hover-bar-title">102 events</span>
         </div>
-        <span class="hover-bar-hint">Click node for chain · Scroll to zoom</span>
+        <span class="hover-bar-hint">Scroll to zoom · Click any dot</span>
       </div>
 
       <div class="density-wrap">
-        <canvas id="density-canvas" aria-label="Monthly acceleration chart and draggable zoom scrubber"></canvas>
-        <div class="density-meta">
-          <div class="row-wrap" style="gap: 8px;">
-            <div class="seg-group" role="group" aria-label="Trend chart mode">
-              <button type="button" data-dmode="stacked" class="seg-btn dmode-btn is-active" style="padding: 3px 9px; font-size: .7rem;">Velocity</button>
-              <button type="button" data-dmode="lag" class="seg-btn dmode-btn" style="padding: 3px 9px; font-size: .7rem;">Math → Cyber Lag</button>
-            </div>
-            <span>Drag box edges to resize window · Click to jump</span>
-          </div>
-          <span id="window-range-label">Jan 2025 – Dec 2026</span>
-        </div>
+        <canvas id="density-canvas" aria-label="Timeline zoom scrubber"></canvas>
       </div>
     </section>
 
-    <!-- CHRONOLOGICAL FEED VIEW -->
-    <section id="feed-stage" class="feed-list" hidden aria-label="Chronological event feed"></section>
+    <!-- COMPACT SELECTED EVENT READER (HIDDEN UNTIL A POINT IS SELECTED) -->
+    <article id="spotlight" class="spotlight-card" hidden aria-live="polite"></article>
 
-    <!-- SELECTED EVENT SPOTLIGHT PANEL -->
-    <article id="spotlight" class="spotlight-card" aria-live="polite"></article>
-
-    <!-- QUIET DATA FOOTER -->
+    <!-- QUIET 1-LINE DATA FOOTER -->
     <div class="data-foot">
-      <span id="data-foot-meta">Updated 2026-12-07 · 30 daily RSS/Atom feeds</span>
-      <div class="row-wrap" style="gap: 14px;">
+      <span id="data-foot-meta">Updated 2026-12-07 · 30 daily feeds</span>
+      <div class="row-wrap" style="gap: 12px;">
         <a href="./data/events.json" target="_blank" rel="noopener noreferrer">events.json</a>
-        <a href="./data/schema.json" target="_blank" rel="noopener noreferrer">schema.json</a>
-        <a href="./data/candidates.json" target="_blank" rel="noopener noreferrer">staging queue</a>
-        <a href="https://github.com/MAFiA303/MAFiA303.github.io/tree/master/scripts/ai-timeline" target="_blank" rel="noopener noreferrer">collector scripts</a>
+        <a href="https://github.com/MAFiA303/MAFiA303.github.io/tree/master/scripts/ai-timeline" target="_blank" rel="noopener noreferrer">collector</a>
       </div>
     </div>
   </main>
@@ -582,84 +547,28 @@
   </footer>
 
   <script type="module">
-    import { themeToken, initGlossary, initParagraphTTS, ttsButtonHtml } from '../theme.js?v=6';
-
-    // =========================================================================
-    // INLINE GLOSSARY POPOVERS
-    // =========================================================================
-    initGlossary({
-      rsi: {
-        category: 'AI Paradigm',
-        title: 'RSI (Recursive Self-Improvement)',
-        summary: 'AI systems that autonomously discover faster algorithms, kernels, or training setups that accelerate the next generation of AI.',
-        why: 'AlphaEvolve and Darwin Gödel in 2025 showed closed-loop self-optimization working on real production compute and open math problems.',
-        url: 'https://en.wikipedia.org/wiki/Recursive_self-improvement',
-        linkLabel: 'Recursive self-improvement — Wikipedia'
-      },
-      lean4: {
-        category: 'Formal Proof Assistant',
-        title: 'Lean 4',
-        summary: 'A programming language and theorem prover whose kernel mathematically verifies every logical step of a proof with zero hallucinations.',
-        why: 'Powers Gauss, Seed-Prover, IMO 2026 6/6 sweeps, the Riemann Hypothesis & Yang–Mills proofs, and DeepMind\'s Formal Papers.',
-        url: 'https://en.wikipedia.org/wiki/Lean_(proof_assistant)',
-        linkLabel: 'Lean (proof assistant) — Wikipedia'
-      },
-      moe: {
-        category: 'Model Architecture',
-        title: 'MoE (Mixture-of-Experts)',
-        summary: 'A sparse neural network architecture that holds massive total parameters but activates only a small subset per token.',
-        why: 'Lets models like DeepSeek, Qwen4, Kimi K3, GLM-5, Jais 3, and GigaChat 4 scale up to 2.8T parameters efficiently.',
-        url: 'https://en.wikipedia.org/wiki/Mixture_of_experts',
-        linkLabel: 'Mixture of experts — Wikipedia'
-      },
-      gnfs: {
-        category: 'Factoring Algorithm',
-        title: 'GNFS (General Number Field Sieve)',
-        summary: 'The fastest known classical algorithm for factoring large RSA semiprimes over 100 digits.',
-        why: 'AI agents ported GNFS onto GPUs in Sept 2026 to factor RSA-260 and RSA-896 in ~10 days.',
-        url: 'https://en.wikipedia.org/wiki/General_number_field_sieve',
-        linkLabel: 'General number field sieve — Wikipedia'
-      },
-      cnsa2: {
-        category: 'NSA Cryptographic Suite',
-        title: 'CNSA 2.0',
-        summary: 'NSA\'s post-quantum algorithm suite (ML-KEM-1024, ML-DSA-87, LMS/XMSS, AES-256, SHA-384/512) mandatory for new US NSS acquisitions starting Jan 2027.',
-        why: 'Accelerated globally after Dec 2026 AI classical-math disclosures.',
-        url: 'https://en.wikipedia.org/wiki/Commercial_National_Security_Algorithm_Suite',
-        linkLabel: 'CNSA Suite — Wikipedia'
-      }
-    });
+    import { themeToken, initParagraphTTS, ttsButtonHtml } from '../theme.js?v=6';
 
     initParagraphTTS({ audioBase: './audio', voiceLabel: 'Ava Neural' });
 
     // =========================================================================
-    // STATE & DATA (3 CAUSAL LANES · ZERO SUBJECTIVE RATINGS · BIDIRECTIONAL CHAINS)
+    // STATE & DATA (3 LANES · AUTOMATIC CHAIN FOCUS · WHITE TIME LINE)
     // =========================================================================
     const LANE_ORDER = ['math-rsi', 'models', 'security'];
     const MIN_TS = Date.parse('2024-12-20T00:00:00Z');
     const MAX_TS = Date.parse('2027-01-05T00:00:00Z');
 
     let db = { categories: {}, events: [] };
-    let candidatesCount = 0;
-    const connectedMap = new Map(); // bidirectional id -> Set<id>
+    const connectedMap = new Map();
 
     const activeCategories = new Set(LANE_ORDER);
-    let activeRegion = 'ALL';
-    let hoverOrigin = null; // temporary hover highlight on origin chips
-    let searchQuery = '';
-    let chainFocus = true; // highlight & force-label connected milestones on click
-    let playheadOn = false; // opt-in vertical Time Line scrubber
-    let playheadTs = Date.parse('2026-11-20T12:00:00Z');
+    let playheadOn = false;
+    let playheadTs = Date.parse('2026-01-01T12:00:00Z');
     let isFullscreen = false;
-    let showFsReader = true;
-    let activeView = 'map';
-    let densityMode = 'stacked'; // 'stacked' | 'lag'
-    let selectedId = null; // null = clean default overview (all dots vivid)
-    let readerId = 'riemann-hypothesis-lean4'; // milestone currently displayed in reader card
+    let selectedId = null;
     let hoveredNode = null;
     let hoveredCluster = null;
 
-    // Viewport time bounds [viewStart, viewEnd]
     let viewStart = MIN_TS;
     let viewEnd = MAX_TS;
     let targetStart = MIN_TS;
@@ -667,7 +576,6 @@
     let zoomAnimRaf = null;
     let pulseRaf = null;
 
-    // Computed node screen positions & playhead X for hit-testing
     let screenNodes = [];
     let screenClusters = [];
     let playheadScreenX = null;
@@ -732,13 +640,11 @@
     }
 
     function eventColor(ev, c) {
-      if (ev.category === 'models') return originColor(ev.region, c);
-      return catColor(ev.category, c);
+      return ev.category === 'models' ? originColor(ev.region, c) : catColor(ev.category, c);
     }
 
     function eventCssColor(ev) {
-      if (ev.category === 'models') return originCssColor(ev.region);
-      return catCssVar(ev.category);
+      return ev.category === 'models' ? originCssColor(ev.region) : catCssVar(ev.category);
     }
 
     function evTs(ev) {
@@ -750,16 +656,14 @@
     }
 
     function getFilteredEvents() {
-      const q = searchQuery.trim().toLowerCase();
-      return db.events.filter(ev => {
-        if (!activeCategories.has(ev.category)) return false;
-        if (activeRegion !== 'ALL' && ev.region !== activeRegion) return false;
-        if (q) {
-          const hay = `${ev.title} ${ev.shortTitle} ${ev.org} ${ev.region} ${ev.country || ''} ${ev.tldr} ${(ev.tags || []).join(' ')}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
+      return db.events.filter(ev => activeCategories.has(ev.category));
+    }
+
+    function syncResetButton() {
+      const btn = document.getElementById('reset-zoom');
+      if (!btn) return;
+      const isZoomed = (viewStart - MIN_TS) > 86400000 * 5 || (MAX_TS - viewEnd) > 86400000 * 5;
+      btn.hidden = !isZoomed;
     }
 
     function animateWindowTo(newStart, newEnd) {
@@ -774,6 +678,7 @@
       function step() {
         viewStart += (targetStart - viewStart) * 0.24;
         viewEnd += (targetEnd - viewEnd) * 0.24;
+        syncResetButton();
         drawMap();
         drawDensity();
         if (Math.abs(targetStart - viewStart) > 1e6 || Math.abs(targetEnd - viewEnd) > 1e6) {
@@ -782,6 +687,8 @@
           viewStart = targetStart;
           viewEnd = targetEnd;
           zoomAnimRaf = null;
+          syncResetButton();
+          renderHoverBar();
           drawMap();
           drawDensity();
         }
@@ -799,16 +706,16 @@
 
     function getMapGeometry(rectW) {
       const compact = rectW < 640;
-      const leftPad = compact ? 14 : 144;
-      const rightPad = 24;
-      const topPad = 40;
-      const bottomPad = 24;
+      const leftPad = compact ? 14 : 112;
+      const rightPad = 22;
+      const topPad = 38;
+      const bottomPad = 22;
       const plotW = Math.max(120, rectW - leftPad - rightPad);
       return { compact, leftPad, rightPad, topPad, bottomPad, plotW };
     }
 
     // =========================================================================
-    // MAIN 3-LANE VISUAL SWIMLANE CANVAS RENDERER
+    // 3-LANE CANVAS RENDERER
     // =========================================================================
     function drawMap() {
       const canvas = document.getElementById('timeline-canvas');
@@ -816,7 +723,7 @@
       if (!canvas || !wrap || wrap.clientWidth === 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = wrap.clientWidth;
-      const h = wrap.clientHeight || 430;
+      const h = wrap.clientHeight || 440;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       const ctx = canvas.getContext('2d');
@@ -834,11 +741,11 @@
 
       const toX = (ts) => leftPad + ((ts - viewStart) / (viewEnd - viewStart)) * plotW;
 
-      // 1. Subtle Time Grid & Month/Quarter Ticks
+      // 1. Subtle Time Grid
       const spanDays = (viewEnd - viewStart) / 86400000;
       const stepMonths = spanDays > 480 ? 3 : 1;
       const d = new Date(Date.UTC(2025, 0, 1));
-      ctx.font = '500 11px "IBM Plex Mono", monospace';
+      ctx.font = '500 10.5px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
 
@@ -848,7 +755,7 @@
           const x = Math.round(toX(ts)) + 0.5;
           const isJan = d.getUTCMonth() === 0;
           ctx.strokeStyle = isJan ? c.ruleStrong : c.rule;
-          ctx.lineWidth = isJan ? 1.4 : 0.8;
+          ctx.lineWidth = isJan ? 1.3 : 0.8;
           ctx.beginPath();
           ctx.moveTo(x, topPad - 6);
           ctx.lineTo(x, h - bottomPad);
@@ -858,12 +765,13 @@
           const lbl = isJan
             ? String(d.getUTCFullYear())
             : d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
-          ctx.fillText(lbl, x, 13);
+          ctx.fillText(lbl, x, 12);
         }
         d.setUTCMonth(d.getUTCMonth() + stepMonths);
       }
 
-      // 2. Swimlane Bands & Left Labels
+      // 2. Swimlanes
+      const laneNames = { 'math-rsi': 'Math', models: 'Models', security: 'Security' };
       const laneCenterY = {};
       lanes.forEach((cat, idx) => {
         const y0 = topPad + idx * laneH;
@@ -894,50 +802,40 @@
         ctx.stroke();
         ctx.globalAlpha = 1;
 
-        const label = db.categories[cat]?.short || cat;
+        const label = laneNames[cat] || cat;
         if (!compact) {
           ctx.fillStyle = col;
           ctx.beginPath();
-          ctx.arc(18, cat === 'models' ? cy - 8 : cy, 4.5, 0, Math.PI * 2);
+          ctx.arc(16, cy, 4, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = c.ink;
           ctx.font = '600 12px "Lexend", system-ui, sans-serif';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
-          ctx.fillText(label, 30, cat === 'models' ? cy - 8 : cy, leftPad - 36);
-          if (cat === 'models') {
-            ctx.font = '500 9.5px "IBM Plex Mono", monospace';
-            ctx.fillStyle = c.muted;
-            ctx.fillText('Color = origin', 30, cy + 9, leftPad - 34);
-          }
+          ctx.fillText(label, 27, cy, leftPad - 32);
         } else {
           ctx.fillStyle = col;
-          ctx.font = '600 10.5px "IBM Plex Mono", monospace';
+          ctx.font = '600 10px "IBM Plex Mono", monospace';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'top';
           ctx.fillText(label.toUpperCase(), leftPad, y0 + 5);
         }
       });
 
-      // Focus set (hovered or selected node + ALL bidirectional connected nodes!)
       const focusId = hoveredNode?.ev?.id || selectedId;
       const focusRelated = getConnectedSet(focusId);
       const mustUnpack = new Set([focusId, ...focusRelated]);
 
-      // 3. Layout Visible Events + Geometric Burst Clustering (NEVER hides connected nodes!)
+      // 3. Layout Events + Burst Clustering (Unpacks Focused Chain)
       const filtered = getFilteredEvents();
       const inWindow = filtered.filter(ev => {
         const ts = evTs(ev);
         return ts >= viewStart - 86400000 * 10 && ts <= viewEnd + 86400000 * 10;
       });
 
-      document.getElementById('visible-count').textContent = `${filtered.length} events`;
-      document.getElementById('window-range-label').textContent = `${formatMonthYear(viewStart)} – ${formatMonthYear(viewEnd)}`;
-
       screenNodes = [];
       screenClusters = [];
       const posById = new Map();
-
       const clusterPx = spanDays > 420 ? 22 : spanDays > 210 ? 18 : 0;
 
       for (const cat of lanes) {
@@ -965,7 +863,7 @@
               dy = prev.y <= cy ? staggerOff * 0.85 : -staggerOff * 0.85;
             }
             const isKey = g.ev.id === focusId || focusRelated.has(g.ev.id);
-            const r = isKey ? 8 : (g.ev.significance >= 5 ? 7.2 : 5.8);
+            const r = isKey ? 8 : (g.ev.significance >= 5 ? 7 : 5.6);
             const node = { ev: g.ev, ts: g.ts, x: g.x, y: cy + dy, r, col: eventColor(g.ev, c) };
             screenNodes.push(node);
             posById.set(g.ev.id, { x: node.x, y: node.y });
@@ -977,8 +875,6 @@
           let j = i + 1;
           while (clusterPx > 0 && j < laneEvs.length && laneEvs[j].x - laneEvs[i].x < clusterPx) j++;
           const group = laneEvs.slice(i, j);
-
-          // Always pull focus + connected milestones OUT of clusters so user sees every connection!
           const pinnedOut = group.filter(g => mustUnpack.has(g.ev.id));
           const rest = group.filter(g => !mustUnpack.has(g.ev.id));
 
@@ -992,7 +888,7 @@
             screenClusters.push({
               x: avgX,
               y: cy + (pinnedOut.length ? staggerOff * 0.55 : 0),
-              r: 14,
+              r: 13.5,
               cat,
               ts: avgTs,
               count: rest.length,
@@ -1008,16 +904,11 @@
         }
       }
 
-      // Playhead dimming helper (vivid before/on white line, dimmed after white line)
       const isAfterPlayhead = (ts) => playheadOn && ts > playheadTs + 43200000;
-      const chainActive = !playheadOn && chainFocus && Boolean(focusId) && focusRelated.size > 0;
-      const isChainDimmed = (ev) => {
-        if (hoverOrigin && ev.region !== hoverOrigin) return true;
-        if (chainActive && ev.id !== focusId && !focusRelated.has(ev.id)) return true;
-        return false;
-      };
+      const chainActive = !playheadOn && Boolean(focusId) && focusRelated.size > 0;
+      const isChainDimmed = (ev) => chainActive && ev.id !== focusId && !focusRelated.has(ev.id);
 
-      // 4. Draw Causal Connection Arcs Behind Nodes (with Directional Arrows on Active Chain!)
+      // 4. Causal Connection Arcs
       const drawnPairs = new Set();
       for (const ev of inWindow) {
         const p1 = posById.get(ev.id);
@@ -1034,7 +925,6 @@
           const isFocused = Boolean(focusId) && (ev.id === focusId || relId === focusId);
           if (!isFocused && chainActive) continue;
 
-          // Order earlier -> later so directional arrow shows causal flow
           const [fromEv, fromP, toEv, toP] = evTs(ev) <= evTs(other) ? [ev, p1, other, p2] : [other, p2, ev, p1];
           const futureArc = isAfterPlayhead(evTs(toEv));
 
@@ -1048,11 +938,10 @@
 
           if (isFocused) {
             ctx.strokeStyle = eventColor(toEv, c);
-            ctx.lineWidth = 2.3;
+            ctx.lineWidth = 2.2;
             ctx.globalAlpha = futureArc ? 0.25 : 0.88;
             ctx.stroke();
 
-            // Directional arrowhead near destination node (t=0.84 along quadratic Bezier)
             const t = 0.84;
             const ax = (1 - t) * (1 - t) * fromP.x + 2 * (1 - t) * t * midX + t * t * toP.x;
             const ay = (1 - t) * (1 - t) * fromP.y + 2 * (1 - t) * t * midY + t * t * toP.y;
@@ -1069,42 +958,41 @@
           } else {
             ctx.strokeStyle = c.muted;
             ctx.lineWidth = 1;
-            ctx.globalAlpha = futureArc ? 0.08 : 0.16;
+            ctx.globalAlpha = futureArc ? 0.08 : 0.14;
             ctx.stroke();
           }
           ctx.restore();
         }
       }
 
-      // 5. Draw Cluster Bubbles
+      // 5. Cluster Bubbles
       for (const cl of screenClusters) {
         const col = catColor(cl.cat, c);
-        const dim = isAfterPlayhead(cl.ts) || chainActive || Boolean(hoverOrigin);
+        const dim = isAfterPlayhead(cl.ts) || chainActive;
         ctx.save();
-        ctx.globalAlpha = dim ? 0.24 : 1;
+        ctx.globalAlpha = dim ? 0.22 : 1;
         ctx.beginPath();
         ctx.arc(cl.x, cl.y, cl.r, 0, Math.PI * 2);
         ctx.fillStyle = c.sheet;
         ctx.strokeStyle = col;
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2;
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = col;
-        ctx.font = '700 10.5px "IBM Plex Mono", monospace';
+        ctx.font = '600 10px "IBM Plex Mono", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(`+${cl.count}`, cl.x, cl.y);
         ctx.restore();
       }
 
-      // 6. Draw Event Nodes (Pass A) & Collision-Free + Guaranteed Connected Labels (Pass B)
+      // 6. Event Nodes & Labels
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 520);
       const orderedNodes = [...screenNodes].sort((a, b) => {
         const score = (n) => (n.ev.id === selectedId ? 4 : n.ev.id === hoveredNode?.ev?.id ? 3 : focusRelated.has(n.ev.id) ? 2 : 0);
         return score(a) - score(b);
       });
 
-      // Pass 6A: All halos & circles first
       for (const n of orderedNodes) {
         const isSel = n.ev.id === selectedId;
         const isHov = n.ev.id === hoveredNode?.ev?.id;
@@ -1117,32 +1005,32 @@
 
         if (isSel || isHov || isRel) {
           ctx.beginPath();
-          const haloR = n.r + (isSel ? 7 + pulse * 3 : isHov ? 6 : 4.5);
+          const haloR = n.r + (isSel ? 7 + pulse * 2.5 : isHov ? 5.5 : 4);
           ctx.arc(n.x, n.y, haloR, 0, Math.PI * 2);
           ctx.fillStyle = n.col;
-          ctx.globalAlpha *= (isSel ? 0.3 : isHov ? 0.26 : 0.2);
+          ctx.globalAlpha *= (isSel ? 0.28 : isHov ? 0.24 : 0.18);
           ctx.fill();
           ctx.globalAlpha = (isSel || isHov) ? (afterLine ? 0.55 : 1) : (dimmed ? 0.22 : 1);
         }
 
         ctx.beginPath();
-        ctx.arc(n.x, n.y, isSel ? n.r + 1.8 : n.r, 0, Math.PI * 2);
+        ctx.arc(n.x, n.y, isSel ? n.r + 1.6 : n.r, 0, Math.PI * 2);
         ctx.fillStyle = (isSel || isHov || isRel) ? n.col : c.sheet;
         ctx.strokeStyle = (isSel && playheadOn) ? c.ink : n.col;
-        ctx.lineWidth = isSel ? 3 : isRel ? 2.5 : 2;
+        ctx.lineWidth = isSel ? 2.8 : isRel ? 2.4 : 1.9;
         ctx.fill();
         ctx.stroke();
 
         if (!isSel && !isHov && !isRel && n.ev.significance >= 5) {
           ctx.beginPath();
-          ctx.arc(n.x, n.y, 2.6, 0, Math.PI * 2);
+          ctx.arc(n.x, n.y, 2.5, 0, Math.PI * 2);
           ctx.fillStyle = n.col;
           ctx.fill();
         }
         ctx.restore();
       }
 
-      // Pass 6B: Priority-ordered, obstacle-aware labels — GUARANTEED pill labels for Selected + ALL Connected Nodes!
+      // Collision-Free Labels + Guaranteed Connected Labels
       const occupiedLabels = [];
       const nodeObstacles = [
         ...screenNodes.map(n => ({ id: n.ev.id, x1: n.x - n.r - 4, x2: n.x + n.r + 4, y1: n.y - n.r - 4, y2: n.y + n.r + 4 })),
@@ -1155,7 +1043,6 @@
           if (n.ev.id === hoveredNode?.ev?.id) return 100;
           if (n.ev.id === selectedId) return 90;
           if (focusRelated.has(n.ev.id)) return 70;
-          if (hoverOrigin && n.ev.region === hoverOrigin) return 50;
           return n.ev.significance * 4;
         };
         return prio(b) - prio(a);
@@ -1166,29 +1053,27 @@
         const isSel = n.ev.id === selectedId;
         const isHov = n.ev.id === hoveredNode?.ev?.id;
         const isRel = focusRelated.has(n.ev.id);
-        const isOriginHit = hoverOrigin && n.ev.region === hoverOrigin;
         const afterLine = isAfterPlayhead(n.ts);
 
-        // If Chain Focus is actively highlighting connections (and not in Time Line mode), keep unrelated labels quiet
-        if (!isSel && !isHov && !isRel && !isOriginHit && chainActive) continue;
-        const showLabel = isSel || isHov || isRel || isOriginHit || n.ev.significance >= 5 || spanDays < 210;
+        if (!isSel && !isHov && !isRel && chainActive) continue;
+        const showLabel = isSel || isHov || isRel || n.ev.significance >= 5 || spanDays < 210;
         if (!showLabel) continue;
 
         const font = (isSel || isHov)
-          ? '700 11.5px "Lexend", system-ui, sans-serif'
+          ? '600 11.2px "Lexend", system-ui, sans-serif'
           : isRel
-            ? '600 10.8px "Lexend", system-ui, sans-serif'
-            : '500 10.2px "Lexend", system-ui, sans-serif';
+            ? '600 10.6px "Lexend", system-ui, sans-serif'
+            : '500 10px "Lexend", system-ui, sans-serif';
         ctx.font = font;
         const tw = ctx.measureText(n.ev.shortTitle).width + 12;
         const minCx = leftPad + tw / 2 + 4;
-        const maxCx = w - rightPad - tw / 2 + 12;
+        const maxCx = w - rightPad - tw / 2 + 10;
         const baseLx = Math.max(minCx, Math.min(maxCx, n.x));
 
         const preferAbove = n.y <= laneCenterY[n.ev.category];
         const ySlots = preferAbove
-          ? [n.y - n.r - 13, n.y + n.r + 13, n.y - n.r - 31, n.y + n.r + 31]
-          : [n.y + n.r + 13, n.y - n.r - 13, n.y + n.r + 31, n.y - n.r - 31];
+          ? [n.y - n.r - 13, n.y + n.r + 13, n.y - n.r - 30, n.y + n.r + 30]
+          : [n.y + n.r + 13, n.y - n.r - 13, n.y + n.r + 30, n.y - n.r - 30];
         const xShifts = (isSel || isHov || isRel) ? [0, -28, 28] : [0];
 
         let chosen = null;
@@ -1207,7 +1092,6 @@
           }
         }
 
-        // Selected, hovered, or connected milestones ALWAYS get their text pill!
         if (!chosen && (isSel || isHov || isRel)) {
           const ly = (preferAbove && ySlots[0] >= topPad + 7) ? ySlots[0] : (ySlots[1] <= h - bottomPad - 7 ? ySlots[1] : ySlots[0]);
           const box = { x1: baseLx - tw / 2, x2: baseLx + tw / 2, y1: ly - 9, y2: ly + 9 };
@@ -1231,9 +1115,9 @@
         if (isSel || isHov || isRel) {
           ctx.fillStyle = c.sheet;
           ctx.strokeStyle = n.col;
-          ctx.lineWidth = (isSel || isHov) ? 1.6 : 1.1;
+          ctx.lineWidth = (isSel || isHov) ? 1.5 : 1.1;
           ctx.beginPath();
-          ctx.roundRect?.(box.x1 - 2, box.y1 - 1, tw + 4, 20, 6);
+          ctx.roundRect?.(box.x1 - 2, box.y1 - 1, tw + 4, 20, 5);
           ctx.fill();
           ctx.stroke();
         }
@@ -1249,14 +1133,12 @@
         playheadScreenX = px;
         const lineCol = c.ink;
 
-        // Subtle veil over future region right of white line
         ctx.save();
         ctx.fillStyle = c.paper;
         ctx.globalAlpha = 0.34;
         ctx.fillRect(px, topPad, Math.max(0, w - rightPad - px), h - topPad - bottomPad);
         ctx.globalAlpha = 1;
 
-        // Top horizontal progress rail showing slide progress from leftPad -> px
         ctx.strokeStyle = c.ruleStrong;
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -1265,13 +1147,12 @@
         ctx.stroke();
 
         ctx.strokeStyle = lineCol;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(leftPad, topPad - 5);
         ctx.lineTo(px, topPad - 5);
         ctx.stroke();
 
-        // Soft luminous outer halo around the white sliding line
         ctx.strokeStyle = lineCol;
         ctx.globalAlpha = 0.22;
         ctx.lineWidth = 7;
@@ -1281,7 +1162,6 @@
         ctx.stroke();
         ctx.globalAlpha = 1;
 
-        // Crisp white vertical sliding line
         ctx.strokeStyle = lineCol;
         ctx.lineWidth = 2.2;
         ctx.beginPath();
@@ -1289,13 +1169,11 @@
         ctx.lineTo(Math.round(px) + 0.5, h - bottomPad + 4);
         ctx.stroke();
 
-        // Subtle white circular drag knob on the top rail intersection
         ctx.beginPath();
-        ctx.arc(px, topPad - 5, 5, 0, Math.PI * 2);
+        ctx.arc(px, topPad - 5, 4.8, 0, Math.PI * 2);
         ctx.fillStyle = lineCol;
         ctx.fill();
 
-        // Top draggable white date pill
         const pillText = `◀ ${formatShortDate(playheadTs)} ▶`;
         ctx.font = '600 10px "IBM Plex Mono", monospace';
         const pw = ctx.measureText(pillText).width + 16;
@@ -1313,7 +1191,7 @@
     }
 
     // =========================================================================
-    // DUAL-MODE ACCELERATION CHART + TRADINGVIEW-STYLE BRUSH SCRUBBER
+    // SLIM OVERVIEW BRUSH SCRUBBER
     // =========================================================================
     function drawDensity() {
       const canvas = document.getElementById('density-canvas');
@@ -1322,7 +1200,7 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cs = getComputedStyle(wrap);
       const w = Math.max(120, wrap.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0));
-      const h = canvas.clientHeight || 62;
+      const h = canvas.clientHeight || 38;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       const ctx = canvas.getContext('2d');
@@ -1336,133 +1214,67 @@
         models: new Array(24).fill(0),
         security: new Array(24).fill(0),
       };
-      const filtered = getFilteredEvents();
-      for (const ev of filtered) {
+      for (const ev of getFilteredEvents()) {
         const dt = new Date(ev.date + 'T12:00:00Z');
         const idx = (dt.getUTCFullYear() - 2025) * 12 + dt.getUTCMonth();
         if (idx >= 0 && idx < 24 && byLane[ev.category]) byLane[ev.category][idx]++;
       }
       const totals = Array.from({ length: 24 }, (_, i) => byLane['math-rsi'][i] + byLane.models[i] + byLane.security[i]);
       const barW = w / 24;
+      const maxT = Math.max(1, ...totals);
+      const usableH = h - 8;
 
-      if (densityMode === 'stacked') {
-        const maxT = Math.max(1, ...totals);
-        const usableH = h - 12;
-
-        for (let i = 0; i < 24; i++) {
-          let yCursor = h - 3;
-          const x = i * barW + 2;
-          const bw = Math.max(2, barW - 4);
-          if (totals[i] === 0) {
-            ctx.fillStyle = c.ruleStrong;
-            ctx.globalAlpha = 0.25;
-            ctx.fillRect(x, h - 5, bw, 2);
-            ctx.globalAlpha = 1;
-            continue;
-          }
-          for (const [key, col] of [['math-rsi', c.cyan], ['models', c.cobalt], ['security', c.vermilion]]) {
-            const val = byLane[key][i];
-            if (!val) continue;
-            const sh = Math.max(2, (val / maxT) * usableH);
-            ctx.fillStyle = col;
-            ctx.globalAlpha = 0.72;
-            ctx.fillRect(x, yCursor - sh, bw, sh);
-            yCursor -= sh;
-          }
+      for (let i = 0; i < 24; i++) {
+        let yCursor = h - 2;
+        const x = i * barW + 2;
+        const bw = Math.max(2, barW - 4);
+        if (totals[i] === 0) {
+          ctx.fillStyle = c.ruleStrong;
+          ctx.globalAlpha = 0.25;
+          ctx.fillRect(x, h - 4, bw, 2);
+          ctx.globalAlpha = 1;
+          continue;
         }
-        ctx.globalAlpha = 1;
-
-        const ma = totals.map((_, i) => {
-          const slice = totals.slice(Math.max(0, i - 2), i + 1);
-          return slice.reduce((a, b) => a + b, 0) / slice.length;
-        });
-        ctx.save();
-        ctx.strokeStyle = c.ink;
-        ctx.lineWidth = 1.6;
-        ctx.globalAlpha = 0.75;
-        ctx.beginPath();
-        ma.forEach((v, i) => {
-          const px = (i + 0.5) * barW;
-          const py = h - 4 - (v / maxT) * usableH;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        });
-        ctx.stroke();
-        ctx.restore();
-      } else {
-        const smooth = (arr) => arr.map((_, i) => {
-          const s = arr.slice(Math.max(0, i - 2), i + 1);
-          return s.reduce((a, b) => a + b, 0) / s.length;
-        });
-        const mCurve = smooth(byLane['math-rsi']);
-        const sCurve = smooth(byLane.security);
-        const maxC = Math.max(1, ...mCurve, ...sCurve);
-        const usableH = h - 14;
-
-        const drawCurve = (vals, col, fillAlpha) => {
-          ctx.save();
-          ctx.beginPath();
-          vals.forEach((v, i) => {
-            const px = (i + 0.5) * barW;
-            const py = h - 5 - (v / maxC) * usableH;
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          });
-          ctx.strokeStyle = col;
-          ctx.lineWidth = 2.2;
-          ctx.stroke();
-          ctx.lineTo(w - barW * 0.5, h - 4);
-          ctx.lineTo(barW * 0.5, h - 4);
-          ctx.closePath();
+        for (const [key, col] of [['math-rsi', c.cyan], ['models', c.cobalt], ['security', c.vermilion]]) {
+          const val = byLane[key][i];
+          if (!val) continue;
+          const sh = Math.max(2, (val / maxT) * usableH);
           ctx.fillStyle = col;
-          ctx.globalAlpha = fillAlpha;
-          ctx.fill();
-          ctx.restore();
-        };
-
-        drawCurve(mCurve, c.cyan, 0.16);
-        drawCurve(sCurve, c.vermilion, 0.16);
-
-        ctx.font = '600 9.5px "IBM Plex Mono", monospace';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'top';
-        ctx.fillStyle = c.cyan;
-        ctx.fillText('— Math/RSI surge', 8, 5);
-        ctx.fillStyle = c.vermilion;
-        ctx.fillText('— Cyber/0-day shock', 124, 5);
+          ctx.globalAlpha = 0.65;
+          ctx.fillRect(x, yCursor - sh, bw, sh);
+          yCursor -= sh;
+        }
       }
+      ctx.globalAlpha = 1;
 
-      // White playhead marker on density chart if enabled
       if (playheadOn) {
         const phX = ((playheadTs - MIN_TS) / (MAX_TS - MIN_TS)) * w;
         ctx.strokeStyle = c.ink;
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(phX, 0);
         ctx.lineTo(phX, h);
         ctx.stroke();
       }
 
-      // Active viewport highlight box + left/right resize handles
       const x1 = Math.max(0, ((viewStart - MIN_TS) / (MAX_TS - MIN_TS)) * w);
       const x2 = Math.min(w, ((viewEnd - MIN_TS) / (MAX_TS - MIN_TS)) * w);
       const boxW = Math.max(14, x2 - x1);
-      ctx.fillStyle = c.vermilion;
-      ctx.globalAlpha = 0.11;
+      ctx.fillStyle = c.ink;
+      ctx.globalAlpha = 0.08;
       ctx.fillRect(x1, 0, boxW, h);
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = c.vermilion;
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = c.ruleStrong;
+      ctx.lineWidth = 1.4;
       ctx.strokeRect(x1 + 0.5, 0.5, boxW - 1, h - 1);
 
-      // Left & right brush grab bars
-      ctx.fillStyle = c.vermilion;
-      ctx.fillRect(x1, h / 2 - 11, 4, 22);
-      ctx.fillRect(Math.min(w - 4, x1 + boxW - 4), h / 2 - 11, 4, 22);
+      ctx.fillStyle = c.ink;
+      ctx.fillRect(x1, h / 2 - 8, 3, 16);
+      ctx.fillRect(Math.min(w - 3, x1 + boxW - 3), h / 2 - 8, 3, 16);
     }
 
     // =========================================================================
-    // DOCKED HOVER BAR & CANVAS INTERACTION (PAN · ZOOM · TIME-LINE SCRUB)
+    // HOVER BAR & CANVAS INTERACTIONS
     // =========================================================================
     const mapCanvas = document.getElementById('timeline-canvas');
     const densityCanvas = document.getElementById('density-canvas');
@@ -1473,17 +1285,16 @@
       if (!hoverBar) return;
       if (hoveredNode?.ev) {
         const ev = hoveredNode.ev;
-        const col = eventCssColor(ev);
         const loc = ev.country || ev.region;
-        const connCount = getConnectedSet(ev.id).size;
-        hoverBar.style.setProperty('--hb-c', col);
+        const conn = getConnectedSet(ev.id).size;
+        hoverBar.style.setProperty('--hb-c', eventCssColor(ev));
         hoverBar.innerHTML = `
           <div class="hover-bar-main">
             <span class="hover-bar-dot"></span>
             <span class="hover-bar-date">${ev.dateLabel} · ${loc}</span>
             <span class="hover-bar-title">${ev.title}</span>
           </div>
-          <span class="hover-bar-hint">${ev.org}${connCount ? ` · ${connCount} linked` : ''} · Click to inspect</span>
+          <span class="hover-bar-hint">${conn ? `${conn} linked` : ev.org}</span>
         `;
       } else if (hoveredCluster) {
         const cl = hoveredCluster;
@@ -1491,33 +1302,34 @@
         hoverBar.innerHTML = `
           <div class="hover-bar-main">
             <span class="hover-bar-dot"></span>
-            <span class="hover-bar-date">+${cl.count} burst</span>
+            <span class="hover-bar-date">+${cl.count}</span>
             <span class="hover-bar-title">${cl.events.map(e => e.shortTitle).join(' · ')}</span>
           </div>
-          <span class="hover-bar-hint">Click cluster to unpack</span>
+          <span class="hover-bar-hint">Click to zoom</span>
         `;
       } else {
         const sel = selectedId ? db.events.find(e => e.id === selectedId) : null;
         if (sel) {
-          const connCount = getConnectedSet(sel.id).size;
+          const loc = sel.country || sel.region;
+          const conn = getConnectedSet(sel.id).size;
           hoverBar.style.setProperty('--hb-c', playheadOn ? 'var(--ink)' : eventCssColor(sel));
           hoverBar.innerHTML = `
             <div class="hover-bar-main">
               <span class="hover-bar-dot"></span>
-              <span class="hover-bar-date">${playheadOn ? 'Time Line' : 'Selected'} · ${sel.dateLabel}</span>
+              <span class="hover-bar-date">${sel.dateLabel} · ${loc}</span>
               <span class="hover-bar-title">${sel.title}</span>
             </div>
-            <span class="hover-bar-hint">${playheadOn ? 'Slide white line or use ← Prev / Next →' : (connCount ? `${connCount} linked nodes labeled · Click blank space to show all` : 'Click blank space to show all')}</span>
+            <span class="hover-bar-hint">${conn ? `${conn} linked` : sel.org}</span>
           `;
         } else {
           hoverBar.style.setProperty('--hb-c', 'var(--muted)');
           hoverBar.innerHTML = `
             <div class="hover-bar-main">
               <span class="hover-bar-dot"></span>
-              <span class="hover-bar-date">All ${getFilteredEvents().length}</span>
-              <span class="hover-bar-title">Click any dot to inspect its chain · Toggle Time Line to slide event by event</span>
+              <span class="hover-bar-date">${formatMonthYear(viewStart)} – ${formatMonthYear(viewEnd)}</span>
+              <span class="hover-bar-title">${getFilteredEvents().length} events</span>
             </div>
-            <span class="hover-bar-hint">Scroll to zoom · F fullscreen</span>
+            <span class="hover-bar-hint">Scroll to zoom · Click a dot</span>
           `;
         }
       }
@@ -1556,18 +1368,15 @@
     function syncSelectionToPlayhead(ts) {
       const list = getFilteredEvents();
       if (!list.length) return;
-      // Pick the latest milestone reached at or before the white Time Line
       let reached = null;
       for (const ev of list) {
         if (evTs(ev) <= ts + 43200000) reached = ev;
         else break;
       }
       if (!reached) reached = list[0];
-      if (reached && (reached.id !== selectedId || reached.id !== readerId)) {
+      if (reached && reached.id !== selectedId) {
         selectedId = reached.id;
-        readerId = reached.id;
         renderReaders(reached);
-        if (activeView === 'feed') renderFeed();
         try { window.history.replaceState(null, '', `#${reached.id}`); } catch {}
       }
     }
@@ -1575,8 +1384,8 @@
     function clearSelection() {
       if (!selectedId) return;
       selectedId = null;
+      renderReaders(null);
       renderHoverBar();
-      if (activeView === 'feed') renderFeed();
       drawMap();
       drawDensity();
       try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
@@ -1598,9 +1407,7 @@
         moved: false,
         hit,
       };
-      if (hit?.type === 'ruler') {
-        scrubPlayheadToX(mx, rect.width);
-      }
+      if (hit?.type === 'ruler') scrubPlayheadToX(mx, rect.width);
       mapCanvas.setPointerCapture?.(e.pointerId);
     });
 
@@ -1629,6 +1436,7 @@
           if (ne > MAX_TS) { ns -= (ne - MAX_TS); ne = MAX_TS; }
           viewStart = targetStart = Math.max(MIN_TS, ns);
           viewEnd = targetEnd = Math.min(MAX_TS, ne);
+          syncResetButton();
           drawMap();
           drawDensity();
           return;
@@ -1642,25 +1450,17 @@
         const changed = hoveredNode?.ev?.id !== hit.item.ev.id;
         hoveredNode = hit.item;
         hoveredCluster = null;
-        if (changed) {
-          renderHoverBar();
-          drawMap();
-        }
+        if (changed) { renderHoverBar(); drawMap(); }
       } else if (hit?.type === 'cluster') {
         const changed = hoveredCluster !== hit.item || hoveredNode !== null;
         hoveredNode = null;
         hoveredCluster = hit.item;
-        if (changed) {
-          renderHoverBar();
-          drawMap();
-        }
-      } else {
-        if (hoveredNode || hoveredCluster) {
-          hoveredNode = null;
-          hoveredCluster = null;
-          renderHoverBar();
-          drawMap();
-        }
+        if (changed) { renderHoverBar(); drawMap(); }
+      } else if (hoveredNode || hoveredCluster) {
+        hoveredNode = null;
+        hoveredCluster = null;
+        renderHoverBar();
+        drawMap();
       }
     });
 
@@ -1673,15 +1473,10 @@
         } else if (dragState.hit?.type === 'cluster') {
           const cl = dragState.hit.item;
           const pad = 86400000 * 32;
-          clearActiveWinBtn();
           animateWindowTo(cl.minD - pad, cl.maxD + pad);
         } else if (!dragState.hit) {
-          // Clicking outside any data point resets to default all-visible view (or moves white line if Time Line is ON)
-          if (playheadOn) {
-            scrubPlayheadToX(dragState.startMx, dragState.rectW);
-          } else {
-            clearSelection();
-          }
+          if (playheadOn) scrubPlayheadToX(dragState.startMx, dragState.rectW);
+          else clearSelection();
         }
       }
       dragState = null;
@@ -1709,14 +1504,15 @@
       let ne = ns + newSpan;
       if (ns < MIN_TS) { ne += (MIN_TS - ns); ns = MIN_TS; }
       if (ne > MAX_TS) { ns -= (ne - MAX_TS); ne = MAX_TS; }
-      clearActiveWinBtn();
       viewStart = targetStart = Math.max(MIN_TS, ns);
       viewEnd = targetEnd = Math.min(MAX_TS, ne);
+      syncResetButton();
+      renderHoverBar();
       drawMap();
       drawDensity();
     }, { passive: false });
 
-    // TradingView-style Brush-to-Zoom on Density Scrubber
+    // Slim Brush-to-Zoom Scrubber
     let brushState = null;
     densityCanvas.addEventListener('pointerdown', (e) => {
       const rect = densityCanvas.getBoundingClientRect();
@@ -1736,7 +1532,6 @@
         let ne = center + half;
         if (ns < MIN_TS) { ne += (MIN_TS - ns); ns = MIN_TS; }
         if (ne > MAX_TS) { ns -= (ne - MAX_TS); ne = MAX_TS; }
-        clearActiveWinBtn();
         animateWindowTo(ns, ne);
         return;
       }
@@ -1768,9 +1563,10 @@
         ns = Math.max(MIN_TS, Math.min(MAX_TS - span, brushState.origStart + deltaTs));
         ne = ns + span;
       }
-      clearActiveWinBtn();
       viewStart = targetStart = ns;
       viewEnd = targetEnd = ne;
+      syncResetButton();
+      renderHoverBar();
       drawMap();
       drawDensity();
     });
@@ -1778,13 +1574,12 @@
     densityCanvas.addEventListener('pointerup', () => { brushState = null; });
 
     // =========================================================================
-    // SPOTLIGHT + FULLSCREEN SIDE READER (CAUSAL UPSTREAM/DOWNSTREAM GROUPING)
+    // COMPACT READER (ONLY SHOWN WHEN AN EVENT IS SELECTED)
     // =========================================================================
     function selectEvent(id, { ensureVisible = false } = {}) {
       const ev = db.events.find(e => e.id === id);
       if (!ev) return;
       selectedId = id;
-      readerId = id;
       if (playheadOn) playheadTs = evTs(ev);
 
       if (ensureVisible) {
@@ -1797,14 +1592,12 @@
 
       renderReaders(ev);
       renderHoverBar();
-      if (activeView === 'feed') renderFeed();
       drawMap();
       drawDensity();
       try { window.history.replaceState(null, '', `#${id}`); } catch {}
     }
 
     function buildReaderHtml(ev) {
-      const catInfo = db.categories[ev.category] || { label: ev.category, colorToken: 'vermilion' };
       const accent = eventCssColor(ev);
       const loc = ev.country || ev.region;
       const curTs = evTs(ev);
@@ -1817,77 +1610,71 @@
       const upstream = linked.filter(r => evTs(r) < curTs);
       const downstream = linked.filter(r => evTs(r) >= curTs);
 
-      const chipHtml = (r) => {
-        const rCat = db.categories[r.category]?.short || r.category;
-        const rLoc = r.country || r.region;
-        return `
-          <button type="button" class="rel-chip jump-rel" data-jump-id="${r.id}">
-            <span style="width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: ${eventCssColor(r)};"></span>
-            <span><strong>${r.shortTitle}</strong> <span class="rel-meta">${r.date.slice(0, 7)} · ${rCat} · ${rLoc}</span></span>
-          </button>
-        `;
-      };
+      const chipHtml = (r) => `
+        <button type="button" class="rel-chip jump-rel" data-jump-id="${r.id}">
+          <span style="width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: ${eventCssColor(r)};"></span>
+          <span>${r.shortTitle}</span>
+        </button>
+      `;
 
       return `
         <div class="spot-inner">
           <div class="spot-meta">
-            <div class="row-wrap" style="gap: 8px;">
-              <span style="display:inline-flex;align-items:center;gap:6px;color:var(--ink);"><span style="width:7px;height:7px;border-radius:50%;background:${accent};"></span>${catInfo.short}</span>
-              <span>·</span>
+            <div class="row-wrap" style="gap: 7px;">
+              <span style="width:7px;height:7px;border-radius:50%;background:${accent};flex-shrink:0;"></span>
               <span>${ev.dateLabel}</span>
               <span>·</span>
-              <span>${loc}</span>
-              <span>·</span>
               <span>${ev.org}</span>
+              <span>·</span>
+              <span>${loc}</span>
             </div>
-            ${ttsButtonHtml(ev.id, 'Listen to summary')}
+            <div class="row-wrap" style="gap: 4px;">
+              ${ttsButtonHtml(ev.id, 'Listen to summary')}
+              <button type="button" class="spot-close" data-clear-sel aria-label="Close">×</button>
+            </div>
           </div>
 
-          <h2 class="sec-h2" style="font-size: clamp(1.12rem, 1rem + .55vw, 1.44rem);">${ev.title}</h2>
-
-          <p class="body-text">${ev.tldr}</p>
-
-          <details class="more-drawer">
-            <summary>
-              <span>Notes (${ev.details.length})</span>
-              <span class="drawer-chev">Expand</span>
-            </summary>
-            <div class="drawer-body">
-              <div class="speakable">
-                <ul style="margin: 0; padding-left: 18px; display: grid; gap: 7px; font-size: .86rem; color: var(--muted);">
-                  ${ev.details.map(d => `<li>${d}</li>`).join('')}
-                </ul>
-                ${ttsButtonHtml(ev.id + '-details', 'Listen to notes')}
-              </div>
-            </div>
-          </details>
+          <h2 class="spot-title">${ev.title}</h2>
+          <p class="spot-summary">${ev.tldr}</p>
 
           ${linked.length ? `
-            <div class="causal-grid">
+            <div class="rel-rows">
               ${upstream.length ? `
-                <div class="causal-box">
-                  <span class="causal-head">← Led here (${upstream.length})</span>
-                  <div class="row-wrap" style="gap: 6px;">${upstream.map(chipHtml).join('')}</div>
+                <div class="rel-row">
+                  <span class="rel-dir">← Before</span>
+                  ${upstream.map(chipHtml).join('')}
                 </div>
               ` : ''}
               ${downstream.length ? `
-                <div class="causal-box">
-                  <span class="causal-head">Followed → (${downstream.length})</span>
-                  <div class="row-wrap" style="gap: 6px;">${downstream.map(chipHtml).join('')}</div>
+                <div class="rel-row">
+                  <span class="rel-dir">After →</span>
+                  ${downstream.map(chipHtml).join('')}
                 </div>
               ` : ''}
             </div>
           ` : ''}
 
-          <div class="row-wrap" style="gap: 14px; padding-top: 8px; border-top: 1px solid var(--rule); font: 500 .76rem/1.2 var(--mono);">
+          <div class="spot-foot">
             ${ev.sources.map(s => `<a class="text-link" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label} ↗</a>`).join('')}
             ${ev.internalLink ? `<a class="text-link" href="${ev.internalLink}">Open lab →</a>` : ''}
           </div>
+
+          ${ev.details?.length ? `
+            <details class="spot-notes">
+              <summary>+ More notes (${ev.details.length})</summary>
+              <div class="speakable">
+                <ul class="spot-notes-list">
+                  ${ev.details.map(d => `<li>${d}</li>`).join('')}
+                </ul>
+                ${ttsButtonHtml(ev.id + '-details', 'Listen to notes')}
+              </div>
+            </details>
+          ` : ''}
         </div>
       `;
     }
 
-    function wireJumpButtons(container) {
+    function wireReader(container) {
       for (const btn of container.querySelectorAll('.jump-rel')) {
         btn.addEventListener('click', () => {
           const targetId = btn.dataset.jumpId;
@@ -1895,161 +1682,96 @@
           if (!targetEv) return;
           if (!activeCategories.has(targetEv.category)) {
             activeCategories.add(targetEv.category);
-            syncFilterUi();
-          }
-          if (activeRegion !== 'ALL' && targetEv.region !== activeRegion) {
-            activeRegion = 'ALL';
-            syncFilterUi();
+            syncLaneUi();
           }
           selectEvent(targetId, { ensureVisible: true });
+        });
+      }
+      const closeBtn = container.querySelector('[data-clear-sel]');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          if (playheadOn) togglePlayhead(false);
+          else clearSelection();
         });
       }
     }
 
     function renderReaders(ev) {
-      const html = buildReaderHtml(ev);
-      const accent = eventCssColor(ev);
       const spot = document.getElementById('spotlight');
       const fsReader = document.getElementById('fs-reader');
-      spot.style.setProperty('--spot-accent', accent);
-      spot.innerHTML = html;
-      wireJumpButtons(spot);
-      if (fsReader) {
-        fsReader.innerHTML = html;
-        wireJumpButtons(fsReader);
-      }
-    }
+      const stageBody = document.getElementById('stage-body');
 
-    function renderFeed() {
-      const feed = document.getElementById('feed-stage');
-      const items = [...getFilteredEvents()].reverse();
-      if (!items.length) {
-        feed.innerHTML = `<div class="card muted-text">No milestones match the current filters.</div>`;
+      if (!ev) {
+        spot.hidden = true;
+        spot.innerHTML = '';
+        if (fsReader) fsReader.innerHTML = '';
+        if (stageBody) stageBody.classList.remove('has-reader');
+        if (isFullscreen) requestAnimationFrame(() => { drawMap(); drawDensity(); });
         return;
       }
-      feed.innerHTML = items.map(ev => {
-        const catInfo = db.categories[ev.category] || { short: ev.category };
-        const loc = ev.country || ev.region;
-        return `
-          <div data-feed-id="${ev.id}" class="feed-card ${ev.id === selectedId ? 'is-selected' : ''}">
-            <div class="row-wrap" style="font: 500 .73rem/1.2 var(--mono); color: var(--muted); gap: 8px;">
-              <span style="display:inline-flex;align-items:center;gap:5px;color:var(--ink);"><span style="width:6px;height:6px;border-radius:50%;background:${eventCssColor(ev)};"></span>${catInfo.short}</span>
-              <span>·</span>
-              <span>${ev.dateLabel}</span>
-              <span>·</span>
-              <span>${loc}</span>
-              <span>·</span>
-              <span>${ev.org}</span>
-            </div>
-            <strong style="font-size: .95rem;">${ev.title}</strong>
-            <p class="muted-text" style="font-size: .85rem;">${ev.tldr}</p>
-          </div>
-        `;
-      }).join('');
 
-      for (const card of feed.querySelectorAll('.feed-card')) {
-        card.addEventListener('click', (e) => {
-          if (e.target.closest('.tts-btn, .term')) return;
-          selectEvent(card.dataset.feedId);
-          document.getElementById('spotlight').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
-      }
-    }
+      const html = buildReaderHtml(ev);
+      spot.hidden = false;
+      spot.innerHTML = html;
+      wireReader(spot);
 
-    function renderDataFoot() {
-      const counts = { 'math-rsi': 0, models: 0, security: 0 };
-      for (const ev of db.events) if (counts[ev.category] !== undefined) counts[ev.category]++;
-      const nations = new Set(db.events.filter(e => e.category === 'models').map(e => e.country || e.region)).size;
-      const el = document.getElementById('data-foot-meta');
-      if (el) {
-        el.textContent = `Updated ${db.updated_at} · ${counts['math-rsi']} math/RSI · ${counts.models} models (${nations} nations) · ${counts.security} security · ${candidatesCount} staged`;
+      if (fsReader) {
+        fsReader.innerHTML = html;
+        wireReader(fsReader);
       }
+      const hadReader = stageBody?.classList.contains('has-reader');
+      if (stageBody) stageBody.classList.add('has-reader');
+      if (isFullscreen && !hadReader) requestAnimationFrame(() => { drawMap(); drawDensity(); });
     }
 
     // =========================================================================
-    // TOOLBAR, FULLSCREEN, PLAYHEAD & KEYBOARD BINDINGS
+    // MINIMAL CONTROLS & KEYBOARD SHORTCUTS
     // =========================================================================
-    function syncFilterUi() {
-      for (const b of document.querySelectorAll('.cat-pill')) {
+    function syncLaneUi() {
+      for (const b of document.querySelectorAll('.lane-btn')) {
         b.setAttribute('aria-pressed', String(activeCategories.has(b.dataset.cat)));
       }
-      for (const b of document.querySelectorAll('.reg-btn')) {
-        b.classList.toggle('is-active', b.dataset.region === activeRegion);
-      }
     }
 
-    function clearActiveWinBtn() {
-      for (const b of document.querySelectorAll('.win-btn')) b.classList.remove('is-active');
-    }
-
-    function refreshViews() {
-      const filtered = getFilteredEvents();
-      if (selectedId && filtered.length && !filtered.some(e => e.id === selectedId)) {
-        selectedId = null;
-      }
-      if (filtered.length && !filtered.some(e => e.id === readerId)) {
-        readerId = filtered[filtered.length - 1].id;
-        renderReaders(filtered[filtered.length - 1]);
-      }
-      renderHoverBar();
-      drawMap();
-      drawDensity();
-      if (activeView === 'feed') renderFeed();
-    }
-
-    for (const btn of document.querySelectorAll('.cat-pill')) {
+    for (const btn of document.querySelectorAll('.lane-btn')) {
       btn.addEventListener('click', () => {
         const cat = btn.dataset.cat;
         if (activeCategories.has(cat) && activeCategories.size > 1) activeCategories.delete(cat);
         else activeCategories.add(cat);
-        syncFilterUi();
-        refreshViews();
+        syncLaneUi();
+        const filtered = getFilteredEvents();
+        if (selectedId && !filtered.some(e => e.id === selectedId)) {
+          selectedId = null;
+          renderReaders(null);
+        }
+        renderHoverBar();
+        drawMap();
+        drawDensity();
       });
     }
 
-    for (const btn of document.querySelectorAll('.reg-btn')) {
-      btn.addEventListener('click', () => {
-        activeRegion = btn.dataset.region;
-        hoverOrigin = null;
-        syncFilterUi();
-        refreshViews();
-      });
-      btn.addEventListener('mouseenter', () => {
-        if (btn.dataset.region !== 'ALL' && activeRegion === 'ALL') {
-          hoverOrigin = btn.dataset.region;
-          drawMap();
-        }
-      });
-      btn.addEventListener('mouseleave', () => {
-        if (hoverOrigin) {
-          hoverOrigin = null;
-          drawMap();
-        }
-      });
-    }
-
-    document.getElementById('toggle-chain').addEventListener('click', (e) => {
-      chainFocus = !chainFocus;
-      e.currentTarget.setAttribute('aria-pressed', String(chainFocus));
-      e.currentTarget.classList.toggle('is-active', chainFocus);
-      drawMap();
-    });
-
-    document.getElementById('toggle-playhead').addEventListener('click', (e) => {
-      playheadOn = !playheadOn;
-      e.currentTarget.setAttribute('aria-pressed', String(playheadOn));
-      e.currentTarget.classList.toggle('is-active', playheadOn);
+    function togglePlayhead(forceState) {
+      playheadOn = typeof forceState === 'boolean' ? forceState : !playheadOn;
+      const btn = document.getElementById('toggle-playhead');
+      btn.setAttribute('aria-pressed', String(playheadOn));
+      btn.classList.toggle('is-active', playheadOn);
       if (playheadOn) {
         const sel = selectedId ? db.events.find(x => x.id === selectedId) : null;
-        // Start at selected event if pinned, else mid-window so vivid left + dimmed right is immediately visible
         playheadTs = sel ? evTs(sel) : Math.round((viewStart + viewEnd) / 2);
         syncSelectionToPlayhead(playheadTs);
       } else {
         selectedId = null;
+        renderReaders(null);
       }
       renderHoverBar();
       drawMap();
       drawDensity();
+    }
+
+    document.getElementById('toggle-playhead').addEventListener('click', () => togglePlayhead());
+
+    document.getElementById('reset-zoom').addEventListener('click', () => {
+      animateWindowTo(MIN_TS, MAX_TS);
     });
 
     function setFullscreen(next) {
@@ -2059,77 +1781,17 @@
       stage.classList.toggle('is-fullscreen', isFullscreen);
       document.body.classList.toggle('has-fs-map', isFullscreen);
       fsBtn.setAttribute('aria-pressed', String(isFullscreen));
-      fsBtn.textContent = isFullscreen ? '✕ Exit' : '⤢ Fullscreen';
+      fsBtn.textContent = isFullscreen ? '✕' : '⤢';
+      fsBtn.title = isFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen (F)';
       requestAnimationFrame(() => { drawMap(); drawDensity(); });
     }
 
     document.getElementById('toggle-fs').addEventListener('click', () => setFullscreen(!isFullscreen));
-    document.getElementById('toggle-fs-reader').addEventListener('click', (e) => {
-      showFsReader = !showFsReader;
-      e.currentTarget.setAttribute('aria-pressed', String(showFsReader));
-      e.currentTarget.classList.toggle('is-active', showFsReader);
-      document.getElementById('stage-body').classList.toggle('has-reader', showFsReader);
-      requestAnimationFrame(() => { drawMap(); drawDensity(); });
-    });
-
-    document.getElementById('search-input').addEventListener('input', (e) => {
-      searchQuery = e.target.value;
-      refreshViews();
-    });
-
-    for (const btn of document.querySelectorAll('.dmode-btn')) {
-      btn.addEventListener('click', () => {
-        densityMode = btn.dataset.dmode;
-        for (const b of document.querySelectorAll('.dmode-btn')) b.classList.toggle('is-active', b.dataset.dmode === densityMode);
-        drawDensity();
-      });
-    }
-
-    for (const btn of document.querySelectorAll('.view-btn')) {
-      btn.addEventListener('click', () => {
-        activeView = btn.dataset.view;
-        for (const b of document.querySelectorAll('.view-btn')) b.classList.toggle('is-active', b.dataset.view === activeView);
-        if (activeView === 'feed' && isFullscreen) setFullscreen(false);
-        document.getElementById('map-stage').hidden = activeView !== 'map';
-        document.getElementById('feed-stage').hidden = activeView !== 'feed';
-        if (activeView === 'feed') renderFeed();
-        else { requestAnimationFrame(() => { drawMap(); drawDensity(); }); }
-      });
-    }
-
-    const WINDOWS = {
-      all: [MIN_TS, MAX_TS],
-      '2025': [Date.parse('2025-01-01T00:00:00Z'), Date.parse('2025-12-31T00:00:00Z')],
-      '2026-h1': [Date.parse('2026-01-01T00:00:00Z'), Date.parse('2026-07-31T00:00:00Z')],
-      '2026-surge': [Date.parse('2026-07-01T00:00:00Z'), Date.parse('2026-12-20T00:00:00Z')],
-    };
-
-    for (const btn of document.querySelectorAll('.win-btn')) {
-      btn.addEventListener('click', () => {
-        clearActiveWinBtn();
-        btn.classList.add('is-active');
-        const [s, e] = WINDOWS[btn.dataset.win] || WINDOWS.all;
-        animateWindowTo(s, e);
-      });
-    }
-
-    document.getElementById('zoom-in').addEventListener('click', () => {
-      const mid = (viewStart + viewEnd) / 2;
-      const half = (viewEnd - viewStart) * 0.34;
-      clearActiveWinBtn();
-      animateWindowTo(mid - half, mid + half);
-    });
-    document.getElementById('zoom-out').addEventListener('click', () => {
-      const mid = (viewStart + viewEnd) / 2;
-      const half = Math.min((MAX_TS - MIN_TS) / 2, (viewEnd - viewStart) * 0.72);
-      clearActiveWinBtn();
-      animateWindowTo(mid - half, mid + half);
-    });
 
     function stepSelected(delta) {
       const list = getFilteredEvents();
       if (!list.length) return;
-      const curIdx = list.findIndex(e => e.id === (selectedId || readerId));
+      const curIdx = list.findIndex(e => e.id === selectedId);
       const nextIdx = curIdx === -1 ? (delta > 0 ? 0 : list.length - 1) : (curIdx + delta + list.length) % list.length;
       selectEvent(list[nextIdx].id, { ensureVisible: true });
     }
@@ -2140,27 +1802,20 @@
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (e.key === 'ArrowRight') stepSelected(1);
       else if (e.key === 'ArrowLeft') stepSelected(-1);
-      else if (e.key === 'f' || e.key === 'F') {
-        if (activeView === 'map') setFullscreen(!isFullscreen);
-      } else if (e.key === 'Escape') {
+      else if (e.key === 'f' || e.key === 'F') setFullscreen(!isFullscreen);
+      else if (e.key === 'Escape') {
         if (isFullscreen) setFullscreen(false);
-        else if (selectedId && !playheadOn) clearSelection();
+        else if (playheadOn) togglePlayhead(false);
+        else if (selectedId) clearSelection();
       }
     });
 
     // =========================================================================
-    // BOOTSTRAP: FETCH LIVE DATABASE JSON & BUILD BIDIRECTIONAL CAUSAL GRAPH
+    // BOOTSTRAP
     // =========================================================================
     async function boot() {
-      const [evRes, candRes] = await Promise.all([
-        fetch('./data/events.json?v=4'),
-        fetch('./data/candidates.json?v=4').catch(() => null),
-      ]);
+      const evRes = await fetch('./data/events.json?v=4');
       db = await evRes.json();
-      if (candRes?.ok) {
-        const cdoc = await candRes.json().catch(() => null);
-        candidatesCount = Array.isArray(cdoc?.candidates) ? cdoc.candidates.length : 0;
-      }
 
       connectedMap.clear();
       for (const ev of db.events) {
@@ -2173,18 +1828,16 @@
       }
 
       document.getElementById('db-updated-badge').textContent = `${db.updated_at} · ${db.events.length} events`;
-      renderDataFoot();
+      document.getElementById('data-foot-meta').textContent = `Updated ${db.updated_at} · 30 daily feeds`;
 
       const hashId = window.location.hash.replace(/^#/, '');
       const hashEv = db.events.find(e => e.id === hashId);
-      const initialList = getFilteredEvents();
-      const initialReader = hashEv || db.events.find(e => e.id === 'riemann-hypothesis-lean4') || initialList[initialList.length - 1];
-      // Start in clean all-visible default view unless opened with a direct #event-id hash
       selectedId = hashEv ? hashEv.id : null;
-      readerId = initialReader.id;
       playheadTs = Math.round((MIN_TS + MAX_TS) / 2);
-      renderReaders(initialReader);
+
+      renderReaders(hashEv || null);
       renderHoverBar();
+      syncResetButton();
       drawMap();
       drawDensity();
 
@@ -2192,7 +1845,7 @@
       if (!reducedMotion.matches) {
         let lastPulse = 0;
         function tick(now) {
-          if (activeView === 'map' && now - lastPulse > 65) {
+          if (selectedId && now - lastPulse > 65) {
             lastPulse = now;
             drawMap();
           }
@@ -2210,7 +1863,9 @@
     }
 
     boot().catch(err => {
-      document.getElementById('spotlight').innerHTML = `<p class="muted-text">Could not load timeline database: ${String(err)}</p>`;
+      const spot = document.getElementById('spotlight');
+      spot.hidden = false;
+      spot.innerHTML = `<p class="muted-text">Could not load timeline database: ${String(err)}</p>`;
     });
   </script>
 </body>
