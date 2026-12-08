@@ -12,14 +12,14 @@
       }
     } catch {}
   </script>
-  <meta name="description" content="An interactive visual timeline explaining the late-2026 encryption shake-up: RSA-260 & RSA-896 GNFS factoring, Anthropic's Lean 4 lattice papers, the Dec 5 OpenAI & Anthropic joint letter, NSA Advisory PP-26-4956, and post-quantum security.">
+  <meta name="description" content="Technical notes and interactive labs on 2026 cryptography: GPU-ported GNFS factoring of RSA-896, Lean 4 lattice papers, NSA CNSA 2.0 timelines, HNDL, and Mosca's theorem.">
   <meta name="theme-color" content="#0b0a0d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f7f5f6" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="https://mafium.com/blog/2026-encryption-shift/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="mafium">
-  <meta property="og:title" content="The 2026 Encryption Shake-Up: Interactive Timeline &amp; Visual Labs">
-  <meta property="og:description" content="Travel from past RSA/ECC encryption through RSA-896 GNFS factoring, 2D Lattice math, the OpenAI &amp; Anthropic joint letter, and the post-quantum future.">
+  <meta property="og:title" content="2026 Cryptography Notes — mafium">
+  <meta property="og:description" content="RSA-896 on GPUs, Lean 4 lattice papers, NSA CNSA 2.0 timelines, and interactive factoring and lattice labs.">
   <meta property="og:url" content="https://mafium.com/blog/2026-encryption-shift/">
   <meta property="og:image" content="https://mafium.com/images/brand/og-image.png?v=8">
   <meta property="og:image:type" content="image/png">
@@ -27,7 +27,7 @@
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-07">
   <meta name="twitter:card" content="summary_large_image">
-  <title>The 2026 Encryption Shake-Up — mafium blog</title>
+  <title>2026 Cryptography Notes — mafium</title>
   <link rel="icon" href="../../images/brand/favicon-32.png?v=8" type="image/png" sizes="32x32">
   <link rel="icon" href="../../favicon.ico?v=8" sizes="48x48">
   <link rel="apple-touch-icon" href="../../images/brand/apple-touch-icon.png?v=8" sizes="180x180">
@@ -35,211 +35,129 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@300..700&family=Metamorphous&display=swap">
-  <link rel="stylesheet" href="../blog.css?v=7">
+  <link rel="stylesheet" href="../blog.css?v=8">
   <script type="module" src="../theme.js?v=6"></script>
   <script src="../../js/analytics.js?v=1" defer fetchpriority="low"></script>
   <style>
-    .verdict-card {
-      border: 1px solid var(--rule);
-      border-radius: var(--radius-md);
-      padding: 13px 15px;
-      display: grid;
-      gap: 4px;
-    }
-    .verdict-eyebrow {
-      font: 600 .7rem/1.2 var(--mono);
-      text-transform: uppercase;
-      letter-spacing: .06em;
-    }
-    .verdict-title {
-      font: 700 .92rem/1.3 var(--display);
-      color: var(--ink);
-    }
-    .verdict-body {
-      margin: 0;
-      font-size: .82rem;
-      line-height: 1.5;
-      color: var(--muted);
-    }
-    .hint-strip {
+    .toc-row {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 13px;
-      border-radius: var(--radius-md);
-      background: var(--well);
-      border: 1px solid var(--rule);
-      font-size: .82rem;
+      gap: 6px 16px;
+      padding-top: 6px;
+      font: 400 .78rem/1.4 var(--mono);
       color: var(--muted);
     }
-    .stop-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px 16px;
-    }
-    .stop-headline {
-      margin: 4px 0 0;
-      font: 600 clamp(1.25rem, 1.05rem + .8vw, 1.65rem)/1.2 var(--display);
-      letter-spacing: -.02em;
-    }
-    .stop-tldr {
-      margin: 0;
-      font-size: .95rem;
-      line-height: 1.62;
-      color: var(--ink);
-      max-width: 72ch;
-    }
-    .lock-stage {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-    @media (max-width: 720px) {
-      .lock-stage { grid-template-columns: 1fr; }
-    }
-    .lock-card {
+    .toc-row a { text-decoration: none; }
+    .toc-row a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+    .lab-panel {
       border: 1px solid var(--rule);
       border-radius: var(--radius-lg);
-      padding: 16px;
-      background: var(--well);
+      background: var(--sheet);
+      padding: clamp(14px, 2.2vw, 18px);
       display: grid;
-      gap: 10px;
-      cursor: pointer;
-      transition: border-color 160ms ease, transform 160ms ease;
-    }
-    .lock-card:hover { border-color: color-mix(in oklab, var(--vermilion) 50%, var(--rule)); }
-    .lock-card.is-selected {
-      border-color: var(--vermilion);
-      background: var(--sheet);
-      box-shadow: 0 12px 28px -20px rgb(0 0 0 / 0.45);
-    }
-    .myth-card {
-      border: 1px solid var(--rule);
-      border-radius: var(--radius-md);
-      padding: 15px 16px;
-      background: var(--sheet);
-      cursor: pointer;
-      transition: border-color 150ms ease, background-color 150ms ease;
-      display: grid;
-      gap: 10px;
-      align-content: start;
-    }
-    .myth-card:hover { border-color: color-mix(in oklab, var(--vermilion) 55%, var(--rule)); }
-    .myth-card.is-open { background: var(--well); }
-    .passage-btn {
-      width: 100%;
-      text-align: left;
-      padding: 13px 15px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--rule);
-      background: var(--sheet);
-      color: var(--ink);
-      cursor: pointer;
-      display: grid;
-      gap: 6px;
-      transition: border-color 150ms ease, background-color 150ms ease;
-    }
-    .passage-btn:hover { border-color: color-mix(in oklab, var(--vermilion) 55%, var(--rule)); }
-    .passage-btn.is-selected {
-      border-color: var(--vermilion);
-      background: var(--well);
-    }
-    .passage-quote {
-      margin: 0;
-      font-size: .85rem;
-      line-height: 1.56;
-      font-style: italic;
-      color: var(--muted);
-    }
-    .sticky-note { position: sticky; top: 76px; }
-    @media (max-width: 960px) { .sticky-note { position: static; } }
-    .scale-row {
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--rule);
-      background: var(--sheet);
-      cursor: pointer;
-      transition: border-color 140ms ease, background-color 140ms ease;
-    }
-    .scale-row:hover { border-color: color-mix(in oklab, var(--vermilion) 50%, var(--rule)); }
-    .scale-row.is-selected {
-      border-color: var(--vermilion);
-      background: var(--well);
-    }
-    .playbook-item {
-      display: flex;
-      align-items: flex-start;
       gap: 12px;
-      padding: 13px 15px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--rule);
-      background: var(--sheet);
-      cursor: pointer;
-      transition: border-color 140ms ease, background-color 140ms ease;
     }
-    .playbook-item.is-done {
-      background: color-mix(in oklab, var(--emerald) 11%, var(--sheet));
-      border-color: color-mix(in oklab, var(--emerald) 38%, var(--rule));
-    }
-    .playbook-item input[type="checkbox"] {
-      margin-top: 3px;
-      inline-size: 18px;
-      block-size: 18px;
-      flex-shrink: 0;
-    }
-    .quiz-opt {
-      width: 100%;
-      text-align: left;
-      padding: 11px 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--rule);
-      background: var(--sheet);
-      color: var(--ink);
-      font: 400 .86rem/1.45 var(--sans);
-      cursor: pointer;
-      transition: border-color 140ms ease, background-color 140ms ease, opacity 140ms ease;
-    }
-    .quiz-opt:hover { border-color: color-mix(in oklab, var(--vermilion) 55%, var(--rule)); }
-    .quiz-opt.is-dim { opacity: .55; }
-    .list-clean {
-      margin: 0;
-      padding-left: 18px;
-      display: grid;
-      gap: 7px;
-      font-size: .87rem;
-      line-height: 1.56;
-      color: var(--muted);
-    }
-    .slider-row {
+    .lab-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
-      padding: 8px 13px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--rule);
-      background: var(--well);
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
     }
-    .slider-row input[type="range"] { flex: 1 1 auto; width: 100%; }
-    .divider-top { padding-top: 12px; border-top: 1px solid var(--rule); }
     .stat-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
+      gap: 8px;
     }
-    @media (max-width: 720px) { .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .stat-box {
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--rule);
       background: var(--well);
       display: grid;
       gap: 2px;
     }
-    .stat-label { font: 600 .68rem/1.2 var(--mono); text-transform: uppercase; color: var(--muted); }
-    .stat-val { font: 700 .98rem/1.2 var(--mono); color: var(--ink); }
+    .stat-label { font: 500 .66rem/1.2 var(--mono); text-transform: uppercase; color: var(--muted); }
+    .stat-val { font: 600 .86rem/1.2 var(--mono); color: var(--ink); }
+
+    .scale-row {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--rule);
+      background: var(--well);
+      cursor: pointer;
+    }
+    .scale-row.is-selected { border-color: var(--rule-strong); background: var(--sheet); }
+
+    .quote-list { display: grid; gap: 8px; }
+    .passage-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--rule);
+      background: var(--well);
+      color: var(--ink);
+      cursor: pointer;
+      display: grid;
+      gap: 5px;
+    }
+    .passage-btn:hover { border-color: var(--rule-strong); }
+    .passage-btn.is-selected { border-color: var(--ink); background: var(--sheet); }
+    .passage-quote { margin: 0; font-size: .84rem; line-height: 1.5; color: var(--muted); }
+
+    .mosca-row { display: grid; gap: 5px; }
+    .mosca-summary {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      background: var(--well);
+      display: grid;
+      gap: 5px;
+    }
+    .mosca-head {
+      font: 600 .74rem/1.2 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .deadline-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .85rem;
+    }
+    .deadline-table th {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--rule-strong);
+      font: 500 .71rem/1.2 var(--mono);
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .deadline-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    .plain-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 7px;
+      max-width: 66ch;
+      font-size: .92rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .plain-list strong { color: var(--ink); }
+
+    @media (max-width: 720px) {
+      .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
@@ -278,650 +196,313 @@
     </div>
   </header>
 
-  <main class="frame blog-main stack-lg">
-    <div>
-      <a class="article-back" href="../">← All Blog Posts</a>
-
-      <!-- Compact, Spoon-Fed Hero -->
-      <header class="card stack-md">
-        <div class="row-between">
-          <span class="badge mono">Dec 7, 2026</span>
-          <div class="row-wrap">
-            <div class="row-wrap" style="font-size: .78rem; color: var(--muted);">
-              <span id="visited-count" class="mono" style="font-weight: 600; color: var(--ink);">1 / 7</span>
-              <div class="progress-track">
-                <div id="visited-bar" class="progress-fill" style="width: 14%"></div>
-              </div>
-            </div>
-            <button type="button" class="pill-btn" data-share-btn aria-label="Share this article">
-              <span data-share-label>Share ↗</span>
-            </button>
-          </div>
+  <main class="prose-frame blog-main stack-lg">
+    <header class="article-header">
+      <div class="article-meta-row">
+        <div class="row-wrap" style="gap: 10px;">
+          <a class="article-back" href="../">← Blog</a>
+          <span>·</span>
+          <time datetime="2026-12-07">Dec 7, 2026</time>
         </div>
-
-        <div class="stack-sm">
-          <h1 class="article-title">
-            The 2026 Encryption Shake-Up: From RSA to Post-Quantum
-          </h1>
-          <div class="speakable">
-            <p class="article-lede">
-              Travel step-by-step from the old classical internet to the late-2026 AI math papers, NSA advisories, and the post-quantum future—with hands-on visuals at every stop.
-            </p>
-            <button type="button" class="tts-btn" data-tts-id="hero-lede" aria-label="Listen to intro" title="Listen (Ava Neural)"></button>
-          </div>
-        </div>
-
-        <!-- 3-Bullet Instant Verdict -->
-        <div class="grid-3">
-          <div class="verdict-card tint-emerald">
-            <div class="verdict-eyebrow">Right Now</div>
-            <div class="verdict-title">Banking &amp; HTTPS Are Safe</div>
-            <p class="verdict-body"><button type="button" class="term" data-term="rsa2048">RSA-2048</button>, <button type="button" class="term" data-term="aes256">AES-256</button> &amp; NIST <button type="button" class="term" data-term="pqc">PQC</button> are NOT broken.</p>
-          </div>
-          <div class="verdict-card tint-amber">
-            <div class="verdict-eyebrow">What Changed</div>
-            <div class="verdict-title">AI Sped Up the Clock</div>
-            <p class="verdict-body">Frontier AI sped up factoring (<button type="button" class="term" data-term="gnfs">GNFS</button>) &amp; found classical math flaws.</p>
-          </div>
-          <div class="verdict-card tint-cobalt">
-            <div class="verdict-eyebrow">Where We're Going</div>
-            <div class="verdict-title">Hybrid PQC + Agility</div>
-            <p class="verdict-body">NSA (<button type="button" class="term" data-term="cnsa2">CNSA 2.0</button>) &amp; 9 tech giants are compressing timelines to 2027–2030.</p>
-          </div>
-        </div>
-
-        <div class="hint-strip">
-          <span class="badge tint-brand">Tips</span>
-          <span>Hover/tap any dotted term like <button type="button" class="term" data-term="gnfs">GNFS</button> or <button type="button" class="term" data-term="module-lwe">Module-LWE</button> for a quick summary &amp; Wikipedia link · Tap any <strong>speaker icon</strong> next to a paragraph to listen instantly.</span>
-        </div>
-      </header>
-    </div>
-
-    <!-- =================================================================== -->
-    <!-- VISUAL INTERACTIVE CHRONOLOGICAL TIMELINE RAIL (PAST -> FUTURE)     -->
-    <!-- =================================================================== -->
-    <section id="journey-anchor" class="journey-shell" aria-label="Interactive chronological timeline">
-      <div class="journey-head">
-        <div class="era-legend">
-          <span class="era-dot" style="color: var(--cobalt);">Past</span>
-          <span>→</span>
-          <span class="era-dot" style="color: var(--vermilion);">2026 Shockwave</span>
-          <span>→</span>
-          <span class="era-dot" style="color: var(--amber);">Now</span>
-          <span>→</span>
-          <span class="era-dot" style="color: var(--emerald);">Future</span>
-        </div>
-        <div class="row-wrap">
-          <button type="button" id="rail-prev" class="pill-btn" aria-label="Previous stop">← Earlier</button>
-          <span id="rail-counter" class="mono" style="font-size: .78rem; color: var(--muted); padding-inline: 4px;">1 / 7</span>
-          <button type="button" id="rail-next" class="pill-btn" aria-label="Next stop">Next →</button>
+        <div class="row-wrap" style="gap: 6px;">
+          <button type="button" class="tts-btn" data-tts-id="hero-lede" aria-label="Listen to overview" title="Listen"></button>
+          <button type="button" class="ghost-btn" data-share-btn aria-label="Share this post">
+            <span data-share-label>Share</span>
+          </button>
         </div>
       </div>
 
-      <div class="journey-scroll" id="journey-scroll">
-        <div class="journey-track" id="journey-track" role="tablist" aria-label="Timeline milestones">
-          <div class="journey-line" aria-hidden="true">
-            <div class="journey-line-fill" id="journey-line-fill"></div>
+      <h1 class="article-title">2026 Cryptography Notes</h1>
+
+      <p class="article-lede">
+        <button type="button" class="term" data-term="rsa2048">RSA-2048</button>, <button type="button" class="term" data-term="aes256">AES-256</button>, and NIST <button type="button" class="term" data-term="pqc">post-quantum standards</button> were not broken in 2026. What actually moved this year was the engineering cost of classical factoring, automated Lean 4 cryptanalysis, and the migration schedule.
+      </p>
+
+      <nav class="toc-row" aria-label="Sections">
+        <a href="#sec-split">1. Asymmetric vs. symmetric</a>
+        <a href="#sec-gnfs">2. RSA-896 &amp; GNFS</a>
+        <a href="#sec-lattice">3. Lattice papers</a>
+        <a href="#sec-disclosures">4. Dec disclosures</a>
+        <a href="#sec-hndl">5. HNDL &amp; Mosca</a>
+        <a href="#sec-status">6. Algorithm status</a>
+      </nav>
+    </header>
+
+    <!-- 1. ASYMMETRIC VS SYMMETRIC -->
+    <section id="sec-split" class="essay-section">
+      <h2 class="sec-h2">1. Asymmetric vs. symmetric</h2>
+      <p class="body-text">
+        Internet encryption relies on two distinct primitives. Public-key algorithms (RSA, Diffie-Hellman, <button type="button" class="term" data-term="ecc">ECC</button>) establish session keys and verify signatures using factoring or discrete logarithms. Symmetric ciphers (<button type="button" class="term" data-term="aes256">AES-256</button>) and hashes (SHA-384/512) protect the bulk payload once a key exists.
+      </p>
+      <p class="body-text">
+        Only the public-key layer falls exponentially to <button type="button" class="term" data-term="shor">Shor's algorithm</button> and faces pressure from AI-assisted classical cryptanalysis. <button type="button" class="term" data-term="grover">Grover's algorithm</button> only halves effective symmetric key length, so AES-256 retains a 128-bit quantum margin and stays in NSA's <button type="button" class="term" data-term="cnsa2">CNSA 2.0</button> suite unchanged.
+      </p>
+    </section>
+
+    <!-- 2. RSA-260, RSA-896 & GNFS LAB -->
+    <section id="sec-gnfs" class="essay-section">
+      <h2 class="sec-h2">2. RSA-260, RSA-896, and GNFS on GPUs</h2>
+      <p class="body-text">
+        In autumn 2026, AI coding tools ported complex C/C++ <button type="button" class="term" data-term="gnfs">GNFS</button> sieving routines onto GPU clusters, factoring <button type="button" class="term" data-term="rsa260">RSA-260</button> (862 bits, Devin) and <button type="button" class="term" data-term="rsa896">RSA-896</button> (270 decimal digits, Stephen Weis with Claude) in roughly 10 days. Neither run introduced a new factoring theorem; both compressed engineering effort.
+      </p>
+      <p class="body-text">
+        Legacy <strong>RSA-1024</strong> (309 digits) is now within practical reach of large GPU fleets and should be purged. Standard <strong>RSA-2048</strong> (617 digits) still requires roughly 35 billion times more classical GNFS work than RSA-896.
+      </p>
+
+      <div class="lab-panel">
+        <div class="lab-bar">
+          <div class="seg-group" role="group" aria-label="RSA view mode">
+            <button type="button" data-rsa-view="scale" class="seg-btn rsa-view-btn is-active">Key Scale</button>
+            <button type="button" data-rsa-view="gnfs" class="seg-btn rsa-view-btn">GNFS Pipeline</button>
           </div>
-          <!-- Nodes rendered by JS -->
+          <div id="rsa-subcontrols" class="row-wrap"></div>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="rsa-canvas" style="height: 292px;"></canvas>
+        </div>
+
+        <div id="rsa-stats" class="stat-strip"></div>
+        <div id="rsa-caption" class="well-box muted-text" style="font-size: .85rem;"></div>
+      </div>
+    </section>
+
+    <!-- 3. LATTICE PAPERS & INTERACTIVE LAB -->
+    <section id="sec-lattice" class="essay-section">
+      <h2 class="sec-h2">3. Anthropic's Lean 4 lattice papers and ML-KEM</h2>
+      <p class="body-text">
+        On Nov 30, 2026, Anthropic released four cryptography papers with 132 theorems verified in <button type="button" class="term" data-term="lean4">Lean 4</button>. The lead paper gave an asymptotic quantum speedup against structured ring lattices (<button type="button" class="term" data-term="module-lwe">Module-LWE</button> and <button type="button" class="term" data-term="ntru">NTRU</button>); papers 2 through 4 tightened security bounds on unstructured lattices.
+      </p>
+      <p class="body-text">
+        Independent review by <button type="button" class="term" data-term="cirg">CIRG</button>, NIST, and NSA confirmed the lead algorithm is strictly <button type="button" class="term" data-term="galactic">galactic</button>: on standardized <button type="button" class="term" data-term="ml-kem">ML-KEM</button> keys it requires over 2<sup>1000</sup> quantum operations—vastly slower than existing attacks and far beyond the ~2<sup>266</sup> atoms in the observable universe.
+      </p>
+
+      <div class="lab-panel">
+        <div class="lab-bar">
+          <div class="row-wrap">
+            <button type="button" id="lat-good" class="pill-btn is-active">Private basis</button>
+            <button type="button" id="lat-bad" class="pill-btn">Public basis</button>
+            <button type="button" id="lat-both" class="pill-btn">Compare</button>
+            <button type="button" id="lat-decode" class="pill-btn">Animate decode</button>
+          </div>
+          <div class="row-wrap">
+            <div class="seg-group" role="group" aria-label="Lattice structure">
+              <button type="button" data-lstruct="unstructured" class="seg-btn lstruct-btn is-active">Unstructured</button>
+              <button type="button" data-lstruct="structured" class="seg-btn lstruct-btn">Module-LWE Ring</button>
+            </div>
+            <label class="row-wrap mono" style="font-size: .74rem; color: var(--muted); gap: 6px;">
+              <span>Noise</span>
+              <input id="lat-noise" type="range" min="4" max="38" value="18" style="width: 82px;">
+              <span id="lat-noise-val">18%</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="lattice-canvas" style="height: 308px; cursor: crosshair; touch-action: manipulation;"></canvas>
+        </div>
+
+        <div id="lattice-feedback" class="well-box muted-text" style="font-size: .85rem;"></div>
+
+        <div class="stack-sm" style="padding-top: 6px; border-top: 1px solid var(--rule);">
+          <div class="mono" style="font-size: .72rem; color: var(--muted); text-transform: uppercase;">Log₂ operation scale (click any row)</div>
+          <div id="scale-bars" class="stack-sm" style="gap: 6px;"></div>
+          <div id="scale-note" class="muted-text" style="font-size: .83rem;"></div>
         </div>
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- STOP 1 · PAST (PRE-2026): THE OLD STATUS                            -->
-    <!-- =================================================================== -->
-    <article id="stop-past" class="card stack-md fade-in">
-      <div class="stop-header">
-        <div>
-          <div class="row-wrap">
-            <span class="badge tint-cobalt">Stop 1 · PAST</span>
-            <span class="mono" style="font-size: .76rem; color: var(--muted);">Pre-2026</span>
-          </div>
-          <h2 class="stop-headline">The Old Status: Two Locks That Secured the Entire Internet</h2>
-        </div>
-      </div>
+    <!-- 4. DECEMBER DISCLOSURES & PRIMARY QUOTES -->
+    <section id="sec-disclosures" class="essay-section">
+      <h2 class="sec-h2">4. NSA Advisory PP-26-4956 and December lab statements</h2>
+      <p class="body-text">
+        The Dec 2–5 urgency did not come from Anthropic's public Nov 30 lattice papers. While testing unreleased models, OpenAI and Anthropic independently uncovered pre-existing mathematical weaknesses in classical internet cryptography, reported them privately to the US government, and withheld exploit methods while accelerating internal PQC migrations to H1 2027.
+      </p>
 
-      <div class="speakable">
-        <p class="stop-tldr">
-          For decades, banks and websites relied on two kinds of math: <strong>Public-Key locks</strong> (<button type="button" class="term" data-term="rsa2048">RSA-2048</button> &amp; <button type="button" class="term" data-term="ecc">ECC</button>) to handshake keys, and <strong>Symmetric locks</strong> (<button type="button" class="term" data-term="aes256">AES-256</button>) to scramble data. Only the first kind is threatened by <button type="button" class="term" data-term="shor">Shor's Algorithm</button> and 2026 AI breakthroughs.
-        </p>
-        <button type="button" class="tts-btn" data-tts-id="stop1-tldr" aria-label="Listen to Stop 1 summary" title="Listen"></button>
-      </div>
-
-      <!-- Visual Interactive Lock Comparator -->
-      <div class="lock-stage" id="old-lock-stage">
-        <div role="button" tabindex="0" data-lock="asym" class="lock-card is-selected">
-          <div class="row-between">
-            <span class="badge tint-amber">Public-Key (Asymmetric)</span>
-            <span class="mono" style="font-size: .74rem; color: var(--amber);">Needs Replacement</span>
+      <div class="lab-panel">
+        <div class="lab-bar">
+          <div class="seg-group" role="group" aria-label="Select primary document">
+            <button type="button" data-letter="oa" class="seg-btn letter-btn is-active">OpenAI &amp; Anthropic (Dec 5)</button>
+            <button type="button" data-letter="coalition" class="seg-btn letter-btn">9-Company Statement (Dec 2–3)</button>
           </div>
-          <div style="display: flex; align-items: center; gap: 12px;">
-            <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true" style="flex-shrink: 0;">
-              <rect x="6" y="18" width="30" height="20" rx="5" fill="none" stroke="var(--amber)" stroke-width="2.2"/>
-              <path d="M13 18v-5a8 8 0 0 1 16 0v5" fill="none" stroke="var(--amber)" stroke-width="2.2"/>
-              <circle cx="21" cy="28" r="2.6" fill="var(--amber)"/>
-            </svg>
-            <div class="stack-sm" style="gap: 2px;">
-              <strong style="font-size: .96rem;">RSA-2048, Diffie-Hellman &amp; ECC</strong>
-              <span class="muted-text" style="font-size: .82rem;">Job: Handshake shared keys &amp; sign identities</span>
-            </div>
-          </div>
-          <p class="muted-text" style="font-size: .84rem;">
-            <strong>Math trapdoor:</strong> Multiplying giant primes is instant; factoring them back is slow—except on a future quantum computer running <button type="button" class="term" data-term="shor">Shor's Algorithm</button>.
-          </p>
+          <span id="letter-meta" class="mono" style="font-size: .72rem; color: var(--muted);"></span>
         </div>
 
-        <div role="button" tabindex="0" data-lock="sym" class="lock-card">
-          <div class="row-between">
-            <span class="badge tint-emerald">Symmetric &amp; Hashing</span>
-            <span class="mono" style="font-size: .74rem; color: var(--emerald);">Stays Safe!</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 12px;">
-            <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true" style="flex-shrink: 0;">
-              <rect x="6" y="18" width="30" height="20" rx="5" fill="none" stroke="var(--emerald)" stroke-width="2.2"/>
-              <path d="M13 18v-5a8 8 0 0 1 16 0v5" fill="none" stroke="var(--emerald)" stroke-width="2.2"/>
-              <path d="M15 28l4 4 8-8" fill="none" stroke="var(--emerald)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <div class="stack-sm" style="gap: 2px;">
-              <strong style="font-size: .96rem;">AES-256 &amp; SHA-384 / SHA-512</strong>
-              <span class="muted-text" style="font-size: .82rem;">Job: Encrypt bulk bank data &amp; verify integrity</span>
-            </div>
-          </div>
-          <p class="muted-text" style="font-size: .84rem;">
-            <strong>Why it survives:</strong> <button type="button" class="term" data-term="grover">Grover's Algorithm</button> only halves effective bit strength. Doubling AES-128 → <button type="button" class="term" data-term="aes256">AES-256</button> keeps it completely quantum-safe.
-          </p>
+        <div class="split-12">
+          <div id="letter-passages" class="quote-list"></div>
+          <div id="letter-annotation" class="well-box stack-sm"></div>
         </div>
       </div>
+    </section>
 
-      <div id="old-lock-detail" class="verdict-card tint-amber"></div>
+    <!-- 5. HNDL & MOSCA'S THEOREM -->
+    <section id="sec-hndl" class="essay-section">
+      <h2 class="sec-h2">5. Harvest now, decrypt later &amp; Mosca's theorem</h2>
+      <p class="body-text">
+        Even if RSA-2048 and ECDH hold through 2026, encrypted traffic captured today can be stored and decrypted later (<button type="button" class="term" data-term="hndl">HNDL</button>). Enabling hybrid <button type="button" class="term" data-term="tls13">TLS 1.3</button> (X25519 + ML-KEM) closes that window immediately without breaking backwards compatibility.
+      </p>
 
-      <details class="more-drawer">
-        <summary>
-          <span>Read more: Why banks &amp; companies used to think they had until 2035</span>
-          <span class="drawer-chev">Expand</span>
-        </summary>
-        <div class="drawer-body">
-          <div class="speakable">
-            <ul class="list-clean">
-              <li><strong>Slow timelines:</strong> Prior to late 2026, most enterprises assumed classical math attacks moved slowly and cryptographically relevant quantum computers were 15–20 years away.</li>
-              <li><strong>Hardcoded everywhere:</strong> RSA and ECC certificates were baked into legacy banking cores, hardware security modules (HSMs), firmware bootloaders, and vendor APIs without an easy swap mechanism.</li>
-              <li><strong>The hidden blind spot:</strong> Even without a quantum computer today, adversaries can silently record classical encrypted traffic (<button type="button" class="term" data-term="hndl">HNDL</button>) and wait to unlock 15-year financial secrets later.</li>
-            </ul>
-            <button type="button" class="tts-btn" data-tts-id="stop1-more" aria-label="Listen to pre-2026 details" title="Listen"></button>
+      <div class="lab-panel">
+        <div class="lab-bar">
+          <div class="seg-group" role="group" aria-label="Encryption mode">
+            <button type="button" data-sim-mode="classical" class="seg-btn sim-mode-btn is-active">Classical TLS</button>
+            <button type="button" data-sim-mode="hybrid" class="seg-btn sim-mode-btn">Hybrid X25519 + ML-KEM</button>
+            <button type="button" data-sim-mode="cnsa" class="seg-btn sim-mode-btn">CNSA 2.0</button>
           </div>
-        </div>
-      </details>
-
-      <div class="step-pager">
-        <span></span>
-        <button type="button" class="cta-pill" data-go-stop="rsa-gnfs">
-          <span>Next · Sept 2026: RSA-260, RSA-896 &amp; GNFS Lab</span>
-          <span class="arrow" aria-hidden="true">→</span>
-        </button>
-      </div>
-    </article>
-
-    <!-- =================================================================== -->
-    <!-- STOP 2 · SEPT 2026: RSA-260, RSA-896 & INTERACTIVE GNFS VISUAL LAB  -->
-    <!-- =================================================================== -->
-    <article id="stop-rsa-gnfs" class="card stack-md fade-in" hidden>
-      <div class="stop-header">
-        <div>
-          <div class="row-wrap">
-            <span class="badge tint-amber">Stop 2 · 2026 SHOCKWAVE</span>
-            <span class="mono" style="font-size: .76rem; color: var(--muted);">September 2026</span>
-          </div>
-          <h2 class="stop-headline">AI-Ported GPUs Factor RSA-260 &amp; RSA-896 — How GNFS Works</h2>
-        </div>
-      </div>
-
-      <div class="speakable">
-        <p class="stop-tldr">
-          In Sept 2026, AI coding tools ported the classical <button type="button" class="term" data-term="gnfs">GNFS</button> algorithm onto GPU clusters, factoring <button type="button" class="term" data-term="rsa260">RSA-260</button> (Devin) and <button type="button" class="term" data-term="rsa896">RSA-896</button> (Stephen Weis + Claude) in ~10 days. Obsolete <strong>RSA-1024</strong> is now dangerously weak—yet <button type="button" class="term" data-term="rsa2048">RSA-2048</button> is still <strong>~35 billion× harder</strong>.
-        </p>
-        <button type="button" class="tts-btn" data-tts-id="stop2-tldr" aria-label="Listen to Stop 2 summary" title="Listen"></button>
-      </div>
-
-      <!-- Mode Switcher for RSA / GNFS Visual Lab -->
-      <div class="row-between">
-        <div class="seg-group" role="group" aria-label="RSA Lab mode">
-          <button type="button" data-rsa-view="scale" class="seg-btn rsa-view-btn is-active">1. Visual Key Size &amp; Digit Wall</button>
-          <button type="button" data-rsa-view="gnfs" class="seg-btn rsa-view-btn">2. How GNFS Works (4 Steps)</button>
-        </div>
-        <div id="rsa-subcontrols" class="row-wrap"></div>
-      </div>
-
-      <div class="canvas-frame">
-        <canvas id="rsa-canvas" style="height: 300px;"></canvas>
-      </div>
-
-      <div id="rsa-stats" class="stat-strip"></div>
-      <div id="rsa-caption" class="well-box body-text" style="font-size: .88rem;"></div>
-
-      <details class="more-drawer">
-        <summary>
-          <span>Read more: Did AI invent new math for RSA-896? (Spoiler: No—engineering!)</span>
-          <span class="drawer-chev">Expand</span>
-        </summary>
-        <div class="drawer-body">
-          <div class="speakable">
-            <div class="stack-sm">
-              <p class="muted-text">
-                Neither Cognition's Devin (<button type="button" class="term" data-term="rsa260">RSA-260</button>, 862 bits) nor Stephen Weis using Claude (<button type="button" class="term" data-term="rsa896">RSA-896</button>, 270 decimal digits) discovered a new factoring algorithm. Instead, AI dramatically compressed the engineering work of porting complex C/C++ <button type="button" class="term" data-term="gnfs">GNFS</button> sieving routines onto modern GPUs.
-              </p>
-              <p class="muted-text">
-                <strong>Takeaway for companies:</strong> Any lingering <strong>RSA-1024</strong> certificates or legacy hardware keys are now within practical reach of well-funded attackers and must be retired immediately. Modern <button type="button" class="term" data-term="rsa2048">RSA-2048</button> remains out of classical GPU reach—but this milestone set the stage for November's rumors.
-              </p>
-            </div>
-            <button type="button" class="tts-btn" data-tts-id="stop2-more" aria-label="Listen to RSA-896 engineering story" title="Listen"></button>
-          </div>
-        </div>
-      </details>
-
-      <div class="step-pager">
-        <button type="button" class="pill-btn" data-go-stop="past">← Earlier: Old Status</button>
-        <button type="button" class="cta-pill" data-go-stop="lattice">
-          <span>Next · Nov 30: Lattice Papers &amp; 2D Lab</span>
-          <span class="arrow" aria-hidden="true">→</span>
-        </button>
-      </div>
-    </article>
-
-    <!-- =================================================================== -->
-    <!-- STOP 3 · NOV 30, 2026: LATTICE PAPERS & UPGRADED 2D VISUAL LAB      -->
-    <!-- =================================================================== -->
-    <article id="stop-lattice" class="card stack-md fade-in" hidden>
-      <div class="stop-header">
-        <div>
-          <div class="row-wrap">
-            <span class="badge tint-cobalt">Stop 3 · 2026 SHOCKWAVE</span>
-            <span class="mono" style="font-size: .76rem; color: var(--muted);">November 30, 2026</span>
-          </div>
-          <h2 class="stop-headline">Anthropic's 4 Lean 4 Lattice Papers — Interactive Lattice Visual</h2>
-        </div>
-      </div>
-
-      <div class="speakable">
-        <p class="stop-tldr">
-          Anthropic published 500+ pages of <button type="button" class="term" data-term="lean4">Lean 4</button>-verified math discovered by an unreleased Claude model, describing a <button type="button" class="term" data-term="galactic">Galactic Algorithm</button> targeting structured lattices (<button type="button" class="term" data-term="module-lwe">Module-LWE</button> / <button type="button" class="term" data-term="ntru">NTRU</button>). Independent reviewers (<button type="button" class="term" data-term="cirg">CIRG</button>) confirmed it needs <strong>&gt;2¹⁰⁰⁰ quantum ops</strong> on real keys—so <button type="button" class="term" data-term="ml-kem">ML-KEM</button> &amp; <button type="button" class="term" data-term="ml-dsa">ML-DSA</button> stay completely safe.
-        </p>
-        <button type="button" class="tts-btn" data-tts-id="stop3-tldr" aria-label="Listen to Stop 3 summary" title="Listen"></button>
-      </div>
-
-      <!-- Lattice Lab Controls -->
-      <div class="row-between">
-        <div class="row-wrap">
-          <button type="button" id="lat-good" class="pill-btn is-active">Private "Good" Basis</button>
-          <button type="button" id="lat-bad" class="pill-btn">Public "Bad" Basis</button>
-          <button type="button" id="lat-both" class="pill-btn">Compare Both</button>
-          <button type="button" id="lat-decode" class="pill-btn tint-brand" style="font-weight: 700;">▶ Animate Decode</button>
-        </div>
-        <div class="row-wrap">
-          <div class="seg-group" role="group" aria-label="Lattice structure mode">
-            <button type="button" data-lstruct="unstructured" class="seg-btn lstruct-btn is-active">Unstructured</button>
-            <button type="button" data-lstruct="structured" class="seg-btn lstruct-btn">Structured Ring</button>
-          </div>
-          <label class="slider-row" style="padding: 5px 11px; gap: 8px;">
-            <span style="font-size: .76rem; color: var(--muted);">Noise:</span>
-            <input id="lat-noise" type="range" min="4" max="38" value="18" style="width: 86px;">
-            <span id="lat-noise-val" class="mono" style="font-size: .78rem; font-weight: 600;">18%</span>
+          <label class="row-wrap mono" style="font-size: .76rem; color: var(--muted); gap: 8px;">
+            <span>Year</span>
+            <input id="sim-year" type="range" min="2026" max="2038" value="2026" style="width: 120px;">
+            <span id="sim-year-label" style="color: var(--ink); font-weight: 600; min-width: 38px;">2026</span>
           </label>
         </div>
-      </div>
 
-      <div class="canvas-frame">
-        <canvas id="lattice-canvas" style="height: 315px; cursor: crosshair; touch-action: manipulation;"></canvas>
-      </div>
-
-      <div id="lattice-feedback" class="well-box body-text" style="font-size: .88rem;"></div>
-
-      <!-- Compact Galactic Scale Bar -->
-      <div class="stack-sm">
-        <div class="row-between">
-          <strong style="font-size: .92rem;">Why "Galactic" Isn't Broken (Tap any bar to compare Log₂ operations)</strong>
+        <div class="canvas-frame">
+          <canvas id="hndl-canvas" style="height: 248px;"></canvas>
         </div>
-        <div id="scale-bars" class="stack-sm" style="gap: 7px;"></div>
-        <div id="scale-note" class="well-box body-text" style="font-size: .85rem;"></div>
+
+        <div id="hndl-explanation" class="well-box muted-text" style="font-size: .85rem;"></div>
       </div>
 
-      <details class="more-drawer">
-        <summary>
-          <span>Read more: What all 4 Lean 4 papers found + CIRG's independent review</span>
-          <span class="drawer-chev">Expand</span>
-        </summary>
-        <div class="drawer-body">
-          <div class="speakable">
-            <div class="stack-sm">
-              <p class="muted-text">
-                Anthropic shared drafts privately on <strong>Nov 16, 2026</strong> with the U.S. government and the 21-member <button type="button" class="term" data-term="cirg">CIRG</button> panel before publishing on Nov 30 (132 main theorems &amp; 190 intermediate statements formally checked in <button type="button" class="term" data-term="lean4">Lean 4</button>):
-              </p>
-              <ul class="list-clean">
-                <li><strong>Paper 1 (Lead, ~283 pp):</strong> <em>Galactic quasi-polynomial quantum algorithms for integral and module lattices</em> — asymptotic quantum speedup on structured lattices (<button type="button" class="term" data-term="module-lwe">Module-LWE</button>, Module-SIS, <button type="button" class="term" data-term="ntru">NTRU</button>), but vastly slower than known attacks on actual <button type="button" class="term" data-term="ml-kem">ML-KEM</button> / <button type="button" class="term" data-term="ml-dsa">ML-DSA</button> parameters.</li>
-                <li><strong>Paper 2:</strong> Structural reductions among approximate SVP, SIS, SIVP, LWE, and GapSVP.</li>
-                <li><strong>Paper 3:</strong> Converse to dual attacks &amp; small-noise quantum equivalence—actually <em>strengthening</em> theoretical confidence in unstructured lattices.</li>
-                <li><strong>Paper 4:</strong> Tighter classical reductions (GapSVP to decision LWE).</li>
-              </ul>
+      <div class="lab-panel">
+        <div class="lab-bar">
+          <span class="mono" style="font-size: .76rem; color: var(--ink); font-weight: 600;"><button type="button" class="term" data-term="mosca">Mosca's inequality</button>: X + Y &gt; Z</span>
+          <div class="row-wrap">
+            <button type="button" data-preset="bank" class="pill-btn preset-btn is-active">Bank</button>
+            <button type="button" data-preset="saas" class="pill-btn preset-btn">SaaS</button>
+            <button type="button" data-preset="defense" class="pill-btn preset-btn">Defense</button>
+            <button type="button" data-preset="retail" class="pill-btn preset-btn">Short-lived</button>
+          </div>
+        </div>
+
+        <div class="split-6-6">
+          <div class="stack-sm">
+            <div class="mosca-row">
+              <div class="row-between mono" style="font-size: .76rem;">
+                <span style="color: var(--muted);">X · Secret shelf life</span>
+                <span id="mosca-x-val">15 yrs</span>
+              </div>
+              <input id="mosca-x" type="range" min="1" max="30" value="15">
             </div>
-            <button type="button" class="tts-btn" data-tts-id="stop3-more" aria-label="Listen to Lean 4 papers breakdown" title="Listen"></button>
+            <div class="mosca-row">
+              <div class="row-between mono" style="font-size: .76rem;">
+                <span style="color: var(--muted);">Y · Migration time</span>
+                <span id="mosca-y-val">4 yrs</span>
+              </div>
+              <input id="mosca-y" type="range" min="1" max="10" value="4">
+            </div>
+            <div class="mosca-row">
+              <div class="row-between mono" style="font-size: .76rem;">
+                <span style="color: var(--muted);">Z · Years until break</span>
+                <span id="mosca-z-val">8 yrs</span>
+              </div>
+              <input id="mosca-z" type="range" min="2" max="20" value="8">
+            </div>
+          </div>
+
+          <div class="stack-sm">
+            <div id="mosca-result-card" class="mosca-summary"></div>
+            <div class="stack-sm" style="gap: 6px;">
+              <div class="row-between mono" style="font-size: .72rem; color: var(--muted);">
+                <span>X + Y (exposure window)</span>
+                <span id="mosca-xy-total">19 yrs</span>
+              </div>
+              <div class="bar-track">
+                <div id="mosca-bar-x" style="height: 100%; background: var(--vermilion);"></div>
+                <div id="mosca-bar-y" style="height: 100%; background: var(--cobalt);"></div>
+              </div>
+              <div class="row-between mono" style="font-size: .72rem; color: var(--muted);">
+                <span>Z (time until break)</span>
+                <span id="mosca-z-total">8 yrs</span>
+              </div>
+              <div class="bar-track">
+                <div id="mosca-bar-z" style="height: 100%; background: var(--amber);"></div>
+              </div>
+            </div>
           </div>
         </div>
-      </details>
-
-      <div class="step-pager">
-        <button type="button" class="pill-btn" data-go-stop="rsa-gnfs">← Earlier: RSA &amp; GNFS</button>
-        <button type="button" class="cta-pill" data-go-stop="rumors">
-          <span>Next · Dec 1: Viral RSA-2048 Panic</span>
-          <span class="arrow" aria-hidden="true">→</span>
-        </button>
       </div>
-    </article>
+    </section>
 
-    <!-- =================================================================== -->
-    <!-- STOP 4 · DEC 1, 2026: VIRAL PANIC — RUMOR VS REALITY                -->
-    <!-- =================================================================== -->
-    <article id="stop-rumors" class="card stack-md fade-in" hidden>
-      <div class="stop-header">
-        <div>
+    <!-- 6. ALGORITHM STATUS & MIGRATION SCHEDULE -->
+    <section id="sec-status" class="essay-section">
+      <h2 class="sec-h2">6. Algorithm status and migration deadlines</h2>
+      <p class="body-text">
+        The practical posture going into 2027 is multi-family <button type="button" class="term" data-term="crypto-agility">crypto-agility</button>: inventory keys with a <button type="button" class="term" data-term="cbom">CBOM</button>, enable hybrid ML-KEM on TLS 1.3 immediately, keep non-lattice backups (<button type="button" class="term" data-term="hqc">HQC</button>, <button type="button" class="term" data-term="slh-dsa">SLH-DSA</button>, <button type="button" class="term" data-term="lms">LMS/XMSS</button>) viable, and retain AES-256.
+      </p>
+
+      <div class="lab-panel">
+        <div class="lab-bar">
+          <span class="mono" style="font-size: .74rem; color: var(--muted);">Click a row for notes</span>
           <div class="row-wrap">
-            <span class="badge tint-crimson">Stop 4 · 2026 SHOCKWAVE</span>
-            <span class="mono" style="font-size: .76rem; color: var(--muted);">Late Nov – Dec 1, 2026</span>
-          </div>
-          <h2 class="stop-headline">The Viral Panic: Separate Rumor From Reality</h2>
-        </div>
-        <button type="button" id="reveal-all-myths" class="pill-btn">Reveal All Facts</button>
-      </div>
-
-      <div class="speakable">
-        <p class="stop-tldr">
-          Social media blended <button type="button" class="term" data-term="rsa896">RSA-896</button>, Anthropic's lattice release, and confidential government briefings into viral headlines claiming "AI broke internet banking"—briefly dipping Bitcoin and spiking cyber stocks. <strong>Tap each claim to flip it:</strong>
-        </p>
-        <button type="button" class="tts-btn" data-tts-id="stop4-tldr" aria-label="Listen to Stop 4 summary" title="Listen"></button>
-      </div>
-
-      <div id="myth-grid" class="grid-2"></div>
-
-      <div class="step-pager">
-        <button type="button" class="pill-btn" data-go-stop="lattice">← Earlier: Lattice Papers</button>
-        <button type="button" class="cta-pill" data-go-stop="letters">
-          <span>Next · Dec 2–5: NSA &amp; OpenAI/Anthropic Letter</span>
-          <span class="arrow" aria-hidden="true">→</span>
-        </button>
-      </div>
-    </article>
-
-    <!-- =================================================================== -->
-    <!-- STOP 5 · DEC 2–5, 2026: NSA ADVISORY & JOINT LETTERS                -->
-    <!-- =================================================================== -->
-    <article id="stop-letters" class="card stack-md fade-in" hidden>
-      <div class="stop-header">
-        <div>
-          <div class="row-wrap">
-            <span class="badge tint-brand">Stop 5 · 2026 SHOCKWAVE</span>
-            <span class="mono" style="font-size: .76rem; color: var(--muted);">December 2–5, 2026</span>
-          </div>
-          <h2 class="stop-headline">NSA Warning, 9 Tech Giants &amp; OpenAI + Anthropic's Joint Letter</h2>
-        </div>
-        <div class="seg-group" role="group" aria-label="Select joint statement">
-          <button type="button" data-letter="oa" class="seg-btn letter-btn is-active">OpenAI + Anthropic (Dec 5)</button>
-          <button type="button" data-letter="coalition" class="seg-btn letter-btn">9 Tech Giants (Dec 2)</button>
-        </div>
-      </div>
-
-      <div class="speakable">
-        <p class="stop-tldr">
-          The real trigger behind <strong>NSA Advisory PP-26-4956</strong> wasn't the lattice paper—it was OpenAI &amp; Anthropic separately discovering pre-existing mathematical weaknesses in <em>classical</em> cryptography using unreleased models. <strong>Click any passage below</strong> for the plain-English takeaway:
-        </p>
-        <button type="button" class="tts-btn" data-tts-id="stop5-tldr" aria-label="Listen to Stop 5 summary" title="Listen"></button>
-      </div>
-
-      <div class="split-12">
-        <div id="letter-passages" class="stack-sm"></div>
-        <div id="letter-annotation" class="well-box stack-sm sticky-note"></div>
-      </div>
-
-      <details class="more-drawer">
-        <summary>
-          <span>Read more: What NSA Advisory PP-26-4956 &amp; NIST's Dec 3 Statement actually ordered</span>
-          <span class="drawer-chev">Expand</span>
-        </summary>
-        <div class="drawer-body">
-          <div class="speakable">
-            <ul class="list-clean">
-              <li><strong>ONCD, NSA &amp; CISA Joint Alert (Dec 2):</strong> Confirmed frontier AI models solved complex mathematical problems impacting legacy crypto, while assessing they <em>"do not present an immediate and widespread threat."</em></li>
-              <li><strong>NSA Advisory PP-26-4956 (Dec 2):</strong> Titled <em>"Immediate Actions to Push Toward Post-Quantum"</em>—instructs National Security Systems (and signals to banks &amp; critical infrastructure) to immediately map crypto dependencies (<button type="button" class="term" data-term="cbom">CBOM</button>), upgrade to hybrid <button type="button" class="term" data-term="tls13">TLS 1.3</button>, secure firmware roots of trust (<button type="button" class="term" data-term="lms">LMS/XMSS</button>), and enforce <button type="button" class="term" data-term="cnsa2">CNSA 2.0</button> in Jan 2027 acquisitions.</li>
-              <li><strong>NIST Statement (Dec 3):</strong> Reaffirmed full confidence in <button type="button" class="term" data-term="ml-kem">ML-KEM</button>, <button type="button" class="term" data-term="ml-dsa">ML-DSA</button>, and <button type="button" class="term" data-term="slh-dsa">SLH-DSA</button>, and announced a review to tighten its <strong>NIST IR 8547</strong> deprecation deadlines (previously 2030/2035) even further.</li>
-            </ul>
-            <button type="button" class="tts-btn" data-tts-id="stop5-more" aria-label="Listen to NSA and NIST details" title="Listen"></button>
-          </div>
-        </div>
-      </details>
-
-      <div class="step-pager">
-        <button type="button" class="pill-btn" data-go-stop="rumors">← Earlier: Viral Panic</button>
-        <button type="button" class="cta-pill" data-go-stop="hybrid">
-          <span>Next · Now: Hybrid Shift &amp; HNDL Simulator</span>
-          <span class="arrow" aria-hidden="true">→</span>
-        </button>
-      </div>
-    </article>
-
-    <!-- =================================================================== -->
-    <!-- STOP 6 · NOW (2026–2028): HYBRID TRANSITION & HNDL SIMULATOR        -->
-    <!-- =================================================================== -->
-    <article id="stop-hybrid" class="card stack-md fade-in" hidden>
-      <div class="stop-header">
-        <div>
-          <div class="row-wrap">
-            <span class="badge tint-amber">Stop 6 · NOW</span>
-            <span class="mono" style="font-size: .76rem; color: var(--muted);">2026 – 2028 Transition</span>
-          </div>
-          <h2 class="stop-headline">Why Upgrade Now? Watch "Harvest Now, Decrypt Later" Live</h2>
-        </div>
-      </div>
-
-      <div class="speakable">
-        <p class="stop-tldr">
-          Even if classical crypto holds today, attackers can record encrypted bank traffic now (<button type="button" class="term" data-term="hndl">HNDL</button>) and unlock it years later. Pick an encryption mode and slide the future year to see why <strong>Hybrid <button type="button" class="term" data-term="tls13">TLS 1.3</button></strong> (classical + <button type="button" class="term" data-term="ml-kem">ML-KEM</button>) shuts this threat down today:
-        </p>
-        <button type="button" class="tts-btn" data-tts-id="stop6-tldr" aria-label="Listen to Stop 6 summary" title="Listen"></button>
-      </div>
-
-      <div class="split-12" style="align-items: center;">
-        <div class="row-wrap">
-          <button type="button" data-sim-mode="classical" class="pill-btn sim-mode-btn is-active">Old: Classical (RSA/ECDH)</button>
-          <button type="button" data-sim-mode="hybrid" class="pill-btn sim-mode-btn">Now: Hybrid (X25519 + ML-KEM)</button>
-          <button type="button" data-sim-mode="cnsa" class="pill-btn sim-mode-btn">CNSA 2.0 (ML-KEM-1024)</button>
-        </div>
-        <div class="slider-row">
-          <label for="sim-year" style="font-size: .8rem; font-weight: 600; color: var(--muted); white-space: nowrap;">Future Year:</label>
-          <input id="sim-year" type="range" min="2026" max="2038" value="2026">
-          <span id="sim-year-label" class="mono" style="font-weight: 700; min-width: 44px; text-align: right;">2026</span>
-        </div>
-      </div>
-
-      <div class="canvas-frame">
-        <canvas id="hndl-canvas" style="height: 256px;"></canvas>
-      </div>
-
-      <div id="hndl-explanation" class="verdict-card"></div>
-
-      <!-- Spoon-fed expandable Algorithm Explorer -->
-      <details class="more-drawer">
-        <summary>
-          <span>Explore All 10 Old vs. New Algorithms (Interactive Filter &amp; Inspector)</span>
-          <span class="drawer-chev">Open Table</span>
-        </summary>
-        <div class="drawer-body">
-          <div class="row-wrap" role="group" aria-label="Filter algorithms">
             <button type="button" data-role="all" class="pill-btn algo-filter is-active">All</button>
-            <button type="button" data-role="Key Exchange" class="pill-btn algo-filter">Key Exchange</button>
+            <button type="button" data-role="Key Exchange" class="pill-btn algo-filter">KEM</button>
             <button type="button" data-role="Signatures" class="pill-btn algo-filter">Signatures</button>
             <button type="button" data-role="Firmware" class="pill-btn algo-filter">Firmware</button>
-            <button type="button" data-role="Symmetric & Hash" class="pill-btn algo-filter">Symmetric &amp; Hash</button>
+            <button type="button" data-role="Symmetric & Hash" class="pill-btn algo-filter">Symmetric</button>
           </div>
-          <div class="table-scroll-hint">← Scroll table horizontally for Status &amp; NIST details, or tap any row →</div>
-          <div class="table-scroll">
-            <table class="algo-table">
-              <thead>
-                <tr>
-                  <th>Algorithm</th>
-                  <th>Role</th>
-                  <th>Math Family</th>
-                  <th>2026 Status</th>
-                  <th>NSA CNSA 2.0 / NIST</th>
-                </tr>
-              </thead>
-              <tbody id="algo-table-body"></tbody>
-            </table>
-          </div>
-          <div id="algo-inspector" class="subcard stack-sm"></div>
         </div>
-      </details>
 
-      <div class="step-pager">
-        <button type="button" class="pill-btn" data-go-stop="letters">← Earlier: NSA &amp; Letters</button>
-        <button type="button" class="cta-pill" data-go-stop="future">
-          <span>Next · Future: Desired Status, Banks &amp; Quiz</span>
-          <span class="arrow" aria-hidden="true">→</span>
-        </button>
-      </div>
-    </article>
-
-    <!-- =================================================================== -->
-    <!-- STOP 7 · FUTURE (2027–2035+): DESIRED STATUS, MOSCA LAB & QUIZ      -->
-    <!-- =================================================================== -->
-    <article id="stop-future" class="card stack-md fade-in" hidden>
-      <div class="stop-header">
-        <div>
-          <div class="row-wrap">
-            <span class="badge tint-emerald">Stop 7 · FUTURE</span>
-            <span class="mono" style="font-size: .76rem; color: var(--muted);">2027 – 2035+ Desired Status</span>
-          </div>
-          <h2 class="stop-headline">Desired Status: Multi-Family PQC, Crypto-Agility &amp; Bank Risk Lab</h2>
+        <div class="table-scroll">
+          <table class="algo-table">
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Role</th>
+                <th>Basis</th>
+                <th>Status</th>
+                <th>Standard</th>
+              </tr>
+            </thead>
+            <tbody id="algo-table-body"></tbody>
+          </table>
         </div>
+
+        <div id="algo-inspector" class="well-box stack-sm" style="gap: 4px;"></div>
       </div>
 
-      <div class="speakable">
-        <p class="stop-tldr">
-          The end-state isn't just swapping RSA for <button type="button" class="term" data-term="ml-kem">ML-KEM</button> &amp; <button type="button" class="term" data-term="ml-dsa">ML-DSA</button> (with non-lattice backups <button type="button" class="term" data-term="slh-dsa">SLH-DSA</button>, <button type="button" class="term" data-term="hqc">HQC</button>, and <button type="button" class="term" data-term="lms">LMS/XMSS</button>)—it's <button type="button" class="term" data-term="crypto-agility">Crypto-Agility</button>. Test any company's urgency using <button type="button" class="term" data-term="mosca">Mosca's Theorem</button>:
-        </p>
-        <button type="button" class="tts-btn" data-tts-id="stop7-tldr" aria-label="Listen to Stop 7 summary" title="Listen"></button>
+      <div class="table-scroll">
+        <table class="deadline-table">
+          <thead>
+            <tr>
+              <th>Target</th>
+              <th>Milestone</th>
+              <th>Scope</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono" style="white-space: nowrap;">Jan 1, 2027</td>
+              <td><strong>NSA CNSA 2.0 acquisitions</strong></td>
+              <td style="color: var(--muted);">New US NSS acquisitions must support CNSA 2.0 (ML-KEM-1024, ML-DSA-87, LMS/XMSS, AES-256).</td>
+            </tr>
+            <tr>
+              <td class="mono" style="white-space: nowrap;">H1 2027</td>
+              <td><strong>OpenAI &amp; Anthropic internal</strong></td>
+              <td style="color: var(--muted);">Internal infrastructure PQC migration pulled forward from multi-year schedules.</td>
+            </tr>
+            <tr>
+              <td class="mono" style="white-space: nowrap;">2027</td>
+              <td><strong>Cloudflare PQC target</strong></td>
+              <td style="color: var(--muted);">Pulled forward from 2029 following Dec 2026 advisories; hybrid TLS 1.3 default.</td>
+            </tr>
+            <tr>
+              <td class="mono" style="white-space: nowrap;">Dec 31, 2030</td>
+              <td><strong>NIST IR 8547 deprecation</strong></td>
+              <td style="color: var(--muted);">RSA/ECC deprecation cutoff (under review by NIST since Dec 3, 2026 to tighten further).</td>
+            </tr>
+            <tr>
+              <td class="mono" style="white-space: nowrap;">2033–2035</td>
+              <td><strong>Full legacy sunset</strong></td>
+              <td style="color: var(--muted);">CNSA 2.0 completion target (2033) and NIST disallowance ceiling (2035).</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-
-      <!-- Interactive Mosca's Theorem Calculator -->
-      <div class="row-wrap">
-        <button type="button" data-preset="bank" class="pill-btn preset-btn is-active">Major Bank</button>
-        <button type="button" data-preset="saas" class="pill-btn preset-btn">Cloud SaaS</button>
-        <button type="button" data-preset="defense" class="pill-btn preset-btn">Defense Vendor</button>
-        <button type="button" data-preset="retail" class="pill-btn preset-btn">Short-Lived E-Commerce</button>
-      </div>
-
-      <div class="split-6-6">
-        <div class="well-box stack-md">
-          <div class="stack-sm">
-            <div class="row-between" style="font-size: .84rem;">
-              <label for="mosca-x" style="font-weight: 600;">X — Secret shelf-life</label>
-              <span id="mosca-x-val" class="mono" style="font-weight: 700;">15 yrs</span>
-            </div>
-            <input id="mosca-x" type="range" min="1" max="30" value="15" style="width: 100%;">
-          </div>
-          <div class="stack-sm">
-            <div class="row-between" style="font-size: .84rem;">
-              <label for="mosca-y" style="font-weight: 600;">Y — Migration time</label>
-              <span id="mosca-y-val" class="mono" style="font-weight: 700;">4 yrs</span>
-            </div>
-            <input id="mosca-y" type="range" min="1" max="10" value="4" style="width: 100%;">
-          </div>
-          <div class="stack-sm">
-            <div class="row-between" style="font-size: .84rem;">
-              <label for="mosca-z" style="font-weight: 600;">Z — Years until classical break</label>
-              <span id="mosca-z-val" class="mono" style="font-weight: 700;">8 yrs</span>
-            </div>
-            <input id="mosca-z" type="range" min="2" max="20" value="8" style="width: 100%;">
-          </div>
-        </div>
-
-        <div class="stack-sm">
-          <div id="mosca-result-card" class="verdict-card"></div>
-          <div class="subcard stack-sm">
-            <div class="verdict-eyebrow" style="color: var(--muted);">Visual Timeline Check (X + Y vs Z)</div>
-            <div class="stack-sm" style="font-size: .82rem;">
-              <div>
-                <div class="row-between" style="margin-bottom: 5px;">
-                  <span>Vulnerability Window (X + Y)</span>
-                  <span id="mosca-xy-total" class="mono" style="font-weight: 700;">19 yrs</span>
-                </div>
-                <div class="bar-track">
-                  <div id="mosca-bar-x" style="height: 100%; background: var(--vermilion); transition: width 250ms ease;"></div>
-                  <div id="mosca-bar-y" style="height: 100%; background: var(--cobalt); transition: width 250ms ease;"></div>
-                </div>
-              </div>
-              <div>
-                <div class="row-between" style="margin-bottom: 5px;">
-                  <span>Threat Horizon (Z)</span>
-                  <span id="mosca-z-total" class="mono" style="font-weight: 700;">8 yrs</span>
-                </div>
-                <div class="bar-track">
-                  <div id="mosca-bar-z" style="height: 100%; background: var(--amber); transition: width 250ms ease;"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Spoon-Fed Expandable Drawers for Deadlines, Checklist, and Quiz -->
-      <details class="more-drawer">
-        <summary>
-          <span>View Compressed 2027–2035 Global Deadlines</span>
-          <span class="drawer-chev">Expand</span>
-        </summary>
-        <div class="drawer-body">
-          <div id="deadline-list" class="grid-3"></div>
-        </div>
-      </details>
-
-      <details class="more-drawer">
-        <summary>
-          <span>Interactive NSA &amp; Banking 5-Pillar Migration Playbook (<span id="checklist-score-inline" class="mono">0/5</span>)</span>
-          <span class="drawer-chev">Open Checklist</span>
-        </summary>
-        <div class="drawer-body">
-          <div id="playbook-list" class="stack-sm"></div>
-        </div>
-      </details>
-
-      <details class="more-drawer">
-        <summary>
-          <span>Test Yourself: 5-Question Mastery Quiz (<span id="quiz-score-inline" class="mono">0/5</span>)</span>
-          <span class="drawer-chev">Start Quiz</span>
-        </summary>
-        <div class="drawer-body">
-          <div class="row-between">
-            <span class="muted-text" style="font-size: .84rem;">Tap an answer to check your understanding right away.</span>
-            <button type="button" id="quiz-reset" class="pill-btn">Reset Quiz</button>
-          </div>
-          <div id="quiz-container" class="stack-sm"></div>
-        </div>
-      </details>
-
-      <div class="step-pager">
-        <button type="button" class="pill-btn" data-go-stop="hybrid">← Earlier: Hybrid Shift</button>
-        <a class="cta-pill" href="../">
-          <span>Back to All Blog Posts</span>
-          <span class="arrow" aria-hidden="true">→</span>
-        </a>
-      </div>
-    </article>
-
-    <p class="muted-text" style="font-size: .78rem; padding-top: 2px;">
-      Sources (Dec 7, 2026): NSA Advisory PP-26-4956, ONCD/CISA Joint Statement (Dec 2), Multi-Company Big Tech Statement (Dec 2–3), NIST Statement &amp; NIST IR 8547 (Dec 3), OpenAI &amp; Anthropic Joint Statement on Recent Advances in Cryptography (Dec 5), CIRG Initial Assessment, and Anthropic's Lean 4 Lattice Release (Nov 30).
-    </p>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <div class="frame footer-inner">
+    <div class="prose-frame footer-inner">
       <span class="footer-brand">
         <span class="footer-mark" aria-hidden="true"></span>
         <span>© Saad MAFiA · mafium.com</span>
@@ -929,8 +510,6 @@
       <nav class="footer-links" aria-label="Site links">
         <a href="../../">Home</a>
         <a href="../">Blog</a>
-        <a href="../ai-timeline/">AI Horizon Map</a>
-        <a href="../zeta-shift-lab/">Zeta Shift Lab</a>
         <a href="../../oddmeter/">Oddmeter</a>
         <a href="https://github.com/MAFiA303/" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
@@ -938,330 +517,52 @@
   </footer>
 
   <script type="module">
-    import { themeToken, initGlossary, initParagraphTTS, ttsButtonHtml } from '../theme.js?v=6';
+    import { themeToken, initGlossary, initParagraphTTS } from '../theme.js?v=6';
 
-    // =========================================================================
-    // 1. INLINE GLOSSARY POPOVER DICTIONARY (HOVER ON DESKTOP / TAP ON MOBILE)
-    // =========================================================================
-    const GLOSSARY = {
-      gnfs: {
-        category: 'Classical Factoring Algorithm',
-        title: 'GNFS (General Number Field Sieve)',
-        summary: 'The fastest known classical algorithm for factoring large integers over 100 digits. It hunts for thousands of "smooth" numbers made of tiny primes, then combines them in a massive sparse matrix to split N into its prime factors p × q.',
-        why: 'In Sept 2026, AI agents ported GNFS onto GPU clusters to factor RSA-260 and RSA-896 in ~10 days—no new math, just dramatically faster engineering.',
-        url: 'https://en.wikipedia.org/wiki/General_number_field_sieve',
-        linkLabel: 'General number field sieve — Wikipedia'
-      },
-      rsa260: {
-        category: 'Factoring Milestone',
-        title: 'RSA-260 (862-bit Challenge)',
-        summary: 'A 260-decimal-digit semiprime from the historic RSA Factoring Challenge. Factored in autumn 2026 with help from Cognition\'s Devin AI engineering agents running GNFS.',
-        why: 'Marked an early warning that AI coding tools shrink the cost and expertise required to execute large classical factoring runs.',
-        url: 'https://en.wikipedia.org/wiki/RSA_Factoring_Challenge',
-        linkLabel: 'RSA Factoring Challenge — Wikipedia'
-      },
-      rsa896: {
-        category: 'Factoring Milestone · Sept 2026',
-        title: 'RSA-896 (896-bit / 270 Digits)',
-        summary: 'An 896-bit (270-decimal-digit) RSA challenge number factored in Sept 2026 by researcher Stephen Weis using Claude to port GNFS onto a GPU cluster over ~10 days.',
-        why: 'Put legacy 1024-bit RSA keys in the danger zone, while proving nothing about RSA-2048 (which is ~35 billion× harder classically).',
-        url: 'https://en.wikipedia.org/wiki/RSA_numbers',
-        linkLabel: 'RSA numbers — Wikipedia'
-      },
-      rsa2048: {
-        category: 'Classical Public-Key Crypto',
-        title: 'RSA-2048 (617 Decimal Digits)',
-        summary: 'The standard 2048-bit RSA key size widely used to secure online banking, HTTPS certificates, and VPNs. Security rests on the difficulty of factoring a 617-digit number into two primes.',
-        why: 'Still safe against classical computers and GPUs today, but vulnerable to future quantum computers (Shor\'s Algorithm) and being phased out under NIST IR 8547.',
-        url: 'https://en.wikipedia.org/wiki/RSA_(cryptosystem)',
-        linkLabel: 'RSA (cryptosystem) — Wikipedia'
-      },
-      ecc: {
-        category: 'Classical Public-Key Crypto',
-        title: 'ECC (Elliptic Curve Cryptography)',
-        summary: 'Public-key cryptography (ECDH, ECDSA, EdDSA) based on the algebra of elliptic curves over finite fields. Achieves RSA-2048 strength with much smaller keys (256 bits).',
-        why: 'Secures modern HTTPS, mobile banking, and Bitcoin wallets—safe classically today, but broken by future quantum computers.',
-        url: 'https://en.wikipedia.org/wiki/Elliptic-curve_cryptography',
-        linkLabel: 'Elliptic-curve cryptography — Wikipedia'
-      },
-      aes256: {
-        category: 'Symmetric Encryption',
-        title: 'AES-256 (Advanced Encryption Standard)',
-        summary: 'The global symmetric cipher used to scramble bulk files, databases, and web traffic using a shared 256-bit secret key.',
-        why: 'Quantum computers only weaken it slightly via Grover\'s algorithm (leaving 128-bit security)—so AES-256 remains quantum-safe and mandatory in CNSA 2.0.',
-        url: 'https://en.wikipedia.org/wiki/Advanced_Encryption_Standard',
-        linkLabel: 'Advanced Encryption Standard — Wikipedia'
-      },
-      shor: {
-        category: 'Quantum Algorithm',
-        title: 'Shor\'s Algorithm',
-        summary: 'A 1994 quantum algorithm that finds prime factors and discrete logarithms exponentially faster than any known classical method by detecting hidden mathematical periodicity.',
-        why: 'It is the main reason RSA, Diffie-Hellman, and ECC must be replaced once large fault-tolerant quantum computers exist.',
-        url: 'https://en.wikipedia.org/wiki/Shor%27s_algorithm',
-        linkLabel: 'Shor\'s algorithm — Wikipedia'
-      },
-      grover: {
-        category: 'Quantum Search Algorithm',
-        title: 'Grover\'s Algorithm',
-        summary: 'A quantum search algorithm that provides a quadratic speedup over unstructured brute-force search—roughly cutting effective symmetric key length in half.',
-        why: 'Easily defeated by doubling key sizes: moving from AES-128 to AES-256 keeps symmetric encryption completely safe.',
-        url: 'https://en.wikipedia.org/wiki/Grover%27s_algorithm',
-        linkLabel: 'Grover\'s algorithm — Wikipedia'
-      },
-      pqc: {
-        category: 'Next-Gen Cryptography',
-        title: 'PQC (Post-Quantum Cryptography)',
-        summary: 'Classical encryption algorithms (running on normal phones and servers) built on new math problems—like high-dimensional lattices, hash trees, and error-correcting codes—that even quantum computers cannot solve efficiently.',
-        why: 'NIST finalized the first PQC standards in 2024 (ML-KEM, ML-DSA, SLH-DSA); NSA and Big Tech are accelerating global adoption right now.',
-        url: 'https://en.wikipedia.org/wiki/Post-quantum_cryptography',
-        linkLabel: 'Post-quantum cryptography — Wikipedia'
-      },
-      'module-lwe': {
-        category: 'Lattice Math Problem',
-        title: 'Module-LWE (Learning With Errors)',
-        summary: 'A structured lattice problem over polynomial rings: recover a secret grid vector after small random noise has been added. Adds algebraic structure so keys stay small (~1 KB).',
-        why: 'Forms the math foundation of NIST\'s ML-KEM and ML-DSA—and was the exact structured target probed asymptotically by Anthropic\'s Nov 30 galactic paper.',
-        url: 'https://en.wikipedia.org/wiki/Learning_with_errors',
-        linkLabel: 'Learning with errors — Wikipedia'
-      },
-      ntru: {
-        category: 'Lattice Cryptosystem',
-        title: 'NTRU Lattice',
-        summary: 'One of the oldest structured lattice families using convolution polynomial rings, underpinning compact post-quantum signature schemes like FN-DSA (Falcon).',
-        why: 'Included alongside Module-LWE in Anthropic\'s Nov 30 asymptotic quantum algorithm paper—still practically secure at standardized sizes.',
-        url: 'https://en.wikipedia.org/wiki/NTRU',
-        linkLabel: 'NTRU — Wikipedia'
-      },
-      lean4: {
-        category: 'Formal Proof Assistant',
-        title: 'Lean 4',
-        summary: 'A programming language and theorem prover that checks every single logical step of a mathematical proof mechanically—eliminating hand-waving or hidden errors.',
-        why: 'Anthropic\'s Nov 30 release included machine-checked Lean 4 proofs for 132 main theorems, proving AI can now generate formally verified research math.',
-        url: 'https://en.wikipedia.org/wiki/Lean_(proof_assistant)',
-        linkLabel: 'Lean (proof assistant) — Wikipedia'
-      },
-      cirg: {
-        category: 'Independent Expert Panel',
-        title: 'CIRG (Cryptography Incident Review Group)',
-        summary: 'A newly formed independent collective of 21 leading academic and industry cryptographers (including researchers from MIT, Stanford, and NUS) evaluating major cryptanalytic discoveries.',
-        why: 'Reviewed Anthropic\'s Nov 30 lattice drafts early and issued the reassuring verdict that the attack is strictly "galactic" and poses zero real-world threat.',
-        url: 'https://en.wikipedia.org/wiki/Post-quantum_cryptography',
-        linkLabel: 'Post-quantum cryptography — Wikipedia'
-      },
-      galactic: {
-        category: 'Complexity Theory',
-        title: 'Galactic Algorithm',
-        summary: 'An algorithm that wins on paper as problem size approaches infinity, but has hidden constants so colossal that it is never faster than existing methods for any problem size that fits in our universe.',
-        why: 'Anthropic\'s Nov 30 lattice algorithm needs >2¹⁰⁰⁰ quantum ops on ML-KEM—compared to only ~2²⁶⁶ atoms in the entire observable universe.',
-        url: 'https://en.wikipedia.org/wiki/Galactic_algorithm',
-        linkLabel: 'Galactic algorithm — Wikipedia'
-      },
-      'ml-kem': {
-        category: 'NIST FIPS 203 Standard',
-        title: 'ML-KEM (CRYSTALS-Kyber)',
-        summary: 'NIST\'s primary post-quantum Key Encapsulation Mechanism based on Module-LWE lattices. Replaces RSA/ECDH key exchange in TLS and VPNs.',
-        why: 'Reaffirmed secure by NIST, NSA, and CIRG in Dec 2026; ML-KEM-1024 is mandated by NSA CNSA 2.0.',
-        url: 'https://en.wikipedia.org/wiki/Kyber',
-        linkLabel: 'Kyber / ML-KEM — Wikipedia'
-      },
-      'ml-dsa': {
-        category: 'NIST FIPS 204 Standard',
-        title: 'ML-DSA (CRYSTALS-Dilithium)',
-        summary: 'NIST\'s primary post-quantum digital signature standard based on Module lattices, replacing RSA and ECDSA certificates and authentication.',
-        why: 'ML-DSA-87 is mandated by NSA CNSA 2.0 for general digital signatures.',
-        url: 'https://en.wikipedia.org/wiki/CRYSTALS-Dilithium',
-        linkLabel: 'CRYSTALS-Dilithium / ML-DSA — Wikipedia'
-      },
-      'slh-dsa': {
-        category: 'NIST FIPS 205 Standard',
-        title: 'SLH-DSA (SPHINCS+)',
-        summary: 'A stateless hash-based post-quantum signature standard relying ONLY on cryptographic hash functions—with zero lattice assumptions.',
-        why: 'Serves as NIST\'s conservative mathematical backup if lattice cryptography ever faces a practical breakthrough.',
-        url: 'https://en.wikipedia.org/wiki/SPHINCS%2B',
-        linkLabel: 'SPHINCS+ / SLH-DSA — Wikipedia'
-      },
-      hqc: {
-        category: 'Backup PQC KEM',
-        title: 'HQC (Hamming Quasi-Cyclic)',
-        summary: 'A code-based Key Encapsulation Mechanism built on error-correcting codes rather than lattices.',
-        why: 'Selected by NIST in March 2025 as an independent non-lattice backup for ML-KEM.',
-        url: 'https://en.wikipedia.org/wiki/Code-based_cryptography',
-        linkLabel: 'Code-based cryptography — Wikipedia'
-      },
-      lms: {
-        category: 'NIST SP 800-208 Firmware Signing',
-        title: 'LMS / XMSS (Stateful Hash Signatures)',
-        summary: 'Hash-tree digital signature schemes where each signing key tracks its state carefully, providing ultra-conservative post-quantum security.',
-        why: 'Explicitly mandated by NSA CNSA 2.0 for hardware roots of trust, bootloaders, and firmware signing.',
-        url: 'https://en.wikipedia.org/wiki/Hash-based_cryptography',
-        linkLabel: 'Hash-based cryptography — Wikipedia'
-      },
-      cnsa2: {
-        category: 'NSA Cryptographic Suite',
-        title: 'CNSA 2.0 (Commercial National Security Algorithm Suite 2.0)',
-        summary: 'The NSA\'s high-security post-quantum algorithm suite: ML-KEM-1024, ML-DSA-87, LMS/XMSS (firmware), AES-256, and SHA-384/512.',
-        why: 'Mandatory for new U.S. National Security System acquisitions starting Jan 1, 2027, driving bank and cloud vendor adoption.',
-        url: 'https://en.wikipedia.org/wiki/Commercial_National_Security_Algorithm_Suite',
-        linkLabel: 'CNSA Suite — Wikipedia'
-      },
-      hndl: {
-        category: 'Active Threat Model',
-        title: 'HNDL (Harvest Now, Decrypt Later)',
-        summary: 'An attack strategy where adversaries intercept and store encrypted network traffic today, planning to decrypt it years later once classical keys can be broken.',
-        why: 'Forces banks and governments with 10–30 year secrets to deploy hybrid PQC encryption right now, before quantum computers arrive.',
-        url: 'https://en.wikipedia.org/wiki/Harvest_now,_decrypt_later',
-        linkLabel: 'Harvest now, decrypt later — Wikipedia'
-      },
-      tls13: {
-        category: 'Internet Transport Protocol',
-        title: 'TLS 1.3 (Transport Layer Security)',
-        summary: 'The modern HTTPS protocol that encrypts connections between your browser/app and bank or web servers.',
-        why: 'Supports hybrid post-quantum key exchange (X25519 + ML-KEM) cleanly with minimal latency—making it the #1 quick win in NSA Advisory PP-26-4956.',
-        url: 'https://en.wikipedia.org/wiki/Transport_Layer_Security',
-        linkLabel: 'Transport Layer Security — Wikipedia'
-      },
-      cbom: {
-        category: 'Enterprise Inventory',
-        title: 'CBOM (Cryptographic Bill of Materials)',
-        summary: 'A structured inventory cataloging every encryption algorithm, key length, certificate, HSM, and TLS endpoint across an organization\'s software and supply chain.',
-        why: 'Step #1 in NSA Advisory PP-26-4956: banks can\'t replace vulnerable RSA/ECC keys they don\'t know exist.',
-        url: 'https://en.wikipedia.org/wiki/Software_supply_chain',
-        linkLabel: 'Software Bill of Materials — Wikipedia'
-      },
-      'crypto-agility': {
-        category: 'Target Architecture',
-        title: 'Crypto-Agility',
-        summary: 'Designing software, APIs, and hardware so cryptographic algorithms are configurable policies rather than hardcoded constants—allowing rapid swaps without full rewrites.',
-        why: 'If AI or quantum research weakens another math family in the 2030s, crypto-agile organizations can pivot in weeks instead of a decade.',
-        url: 'https://en.wikipedia.org/wiki/Cryptographic_agility',
-        linkLabel: 'Cryptographic agility — Wikipedia'
-      },
-      mosca: {
-        category: 'Risk Formula',
-        title: 'Mosca\'s Theorem (X + Y > Z)',
-        summary: 'Cryptographer Michele Mosca\'s urgency rule: if secret shelf-life (X) plus migration time (Y) exceeds the years until classical crypto breaks (Z), your data is already at risk today.',
-        why: 'Shows mathematically why banks holding 15-year secrets cannot wait for 2030–2035 deadlines.',
-        url: 'https://en.wikipedia.org/wiki/Post-quantum_cryptography',
-        linkLabel: 'Post-quantum cryptography — Wikipedia'
-      }
-    };
-
-    initGlossary(GLOSSARY);
-
-    // =========================================================================
-    // 2. VISUAL PAST -> PRESENT -> FUTURE TIMELINE RAIL CONTROLLER
-    // =========================================================================
-    const STOPS = [
-      { id: 'past',     era: 'Past',   date: 'Pre-2026',  label: 'Old Status' },
-      { id: 'rsa-gnfs', era: '2026',   date: 'Sept 2026', label: 'RSA & GNFS' },
-      { id: 'lattice',  era: '2026',   date: 'Nov 30',    label: 'Lattice Lab' },
-      { id: 'rumors',   era: '2026',   date: 'Dec 1',     label: 'Viral Panic' },
-      { id: 'letters',  era: '2026',   date: 'Dec 2–5',   label: 'NSA & Letters' },
-      { id: 'hybrid',   era: 'Now',    date: '2026–2028', label: 'Hybrid Shift' },
-      { id: 'future',   era: 'Future', date: '2027–2035', label: 'Desired Future' },
-    ];
-
-    let activeStopIdx = 0;
-    const visitedStops = new Set(['past']);
-
-    function renderRail() {
-      const track = document.getElementById('journey-track');
-      const line = track.querySelector('.journey-line');
-      track.innerHTML = '';
-      track.appendChild(line);
-
-      STOPS.forEach((s, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.role = 'tab';
-        btn.dataset.stopId = s.id;
-        btn.dataset.era = s.era;
-        btn.setAttribute('aria-selected', String(idx === activeStopIdx));
-        btn.className = `journey-stop ${idx === activeStopIdx ? 'is-active' : ''} ${visitedStops.has(s.id) ? 'is-visited' : ''}`;
-        btn.innerHTML = `
-          <span class="stop-era-tag">${s.era}</span>
-          <span class="stop-dot" aria-hidden="true"></span>
-          <span class="stop-date">${s.date}</span>
-          <span class="stop-label">${s.label}</span>
-        `;
-        btn.addEventListener('click', () => goToStop(s.id, { scrollToRail: false }));
-        track.appendChild(btn);
-      });
-
-      const pct = (activeStopIdx / (STOPS.length - 1)) * 100;
-      document.getElementById('journey-line-fill').style.setProperty('--journey-pct', `${pct}%`);
-      document.getElementById('rail-counter').textContent = `${activeStopIdx + 1} / ${STOPS.length}`;
-      document.getElementById('rail-prev').disabled = activeStopIdx === 0;
-      document.getElementById('rail-next').disabled = activeStopIdx === STOPS.length - 1;
-      document.getElementById('visited-count').textContent = `${visitedStops.size} / ${STOPS.length}`;
-      document.getElementById('visited-bar').style.width = `${(visitedStops.size / STOPS.length) * 100}%`;
-
-      const activeBtn = track.querySelector('.journey-stop.is-active');
-      activeBtn?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-    }
-
-    function goToStop(stopId, { scrollToRail = true, updateHash = true } = {}) {
-      const idx = STOPS.findIndex(s => s.id === stopId);
-      if (idx === -1) return;
-      activeStopIdx = idx;
-      visitedStops.add(stopId);
-
-      for (const s of STOPS) {
-        const el = document.getElementById('stop-' + s.id);
-        if (el) el.hidden = s.id !== stopId;
-      }
-      renderRail();
-
-      if (updateHash && window.location.hash !== `#${stopId}`) {
-        try { window.history.replaceState(null, '', `#${stopId}`); } catch {}
-      }
-      if (scrollToRail) {
-        const anchor = document.getElementById('journey-anchor');
-        if (anchor) {
-          const y = anchor.getBoundingClientRect().top + window.scrollY - 76;
-          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-        }
-      }
-      requestAnimationFrame(() => {
-        if (stopId === 'rsa-gnfs') drawRsaCanvas();
-        if (stopId === 'lattice') drawLatticeCanvas();
-        if (stopId === 'hybrid') drawHndlCanvas();
-      });
-    }
-
-    document.getElementById('rail-prev').addEventListener('click', () => {
-      if (activeStopIdx > 0) goToStop(STOPS[activeStopIdx - 1].id, { scrollToRail: false });
-    });
-    document.getElementById('rail-next').addEventListener('click', () => {
-      if (activeStopIdx < STOPS.length - 1) goToStop(STOPS[activeStopIdx + 1].id, { scrollToRail: false });
-    });
-    for (const btn of document.querySelectorAll('[data-go-stop]')) {
-      btn.addEventListener('click', () => goToStop(btn.dataset.goStop, { scrollToRail: true }));
-    }
-    document.addEventListener('keydown', (e) => {
-      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
-      if (e.key === 'ArrowRight' && activeStopIdx < STOPS.length - 1) {
-        goToStop(STOPS[activeStopIdx + 1].id, { scrollToRail: false });
-      } else if (e.key === 'ArrowLeft' && activeStopIdx > 0) {
-        goToStop(STOPS[activeStopIdx - 1].id, { scrollToRail: false });
-      }
+    initGlossary({
+      gnfs: { category: 'Factoring', title: 'GNFS (General Number Field Sieve)', summary: 'Fastest known classical algorithm for factoring large integers over 100 digits via smooth-relation sieving and sparse GF(2) linear algebra.', why: 'AI tools ported GNFS onto GPUs in Sept 2026 to factor RSA-260 and RSA-896 in ~10 days.', url: 'https://en.wikipedia.org/wiki/General_number_field_sieve', linkLabel: 'Wikipedia' },
+      rsa260: { category: 'Factoring', title: 'RSA-260 (862 bits)', summary: '260-decimal-digit RSA challenge semiprime factored in 2026 with AI-assisted GNFS orchestration.', url: 'https://en.wikipedia.org/wiki/RSA_Factoring_Challenge', linkLabel: 'Wikipedia' },
+      rsa896: { category: 'Factoring', title: 'RSA-896 (270 digits)', summary: '896-bit RSA challenge number factored in Sept 2026 by Stephen Weis using Claude to port GNFS onto GPUs over ~10 days.', url: 'https://en.wikipedia.org/wiki/RSA_numbers', linkLabel: 'Wikipedia' },
+      rsa2048: { category: 'Public-Key', title: 'RSA-2048 (617 digits)', summary: 'Standard 2048-bit RSA modulus used across TLS and enterprise PKI. Classically ~35 billion times harder than RSA-896, but broken by future Shor quantum computers.', url: 'https://en.wikipedia.org/wiki/RSA_(cryptosystem)', linkLabel: 'Wikipedia' },
+      ecc: { category: 'Public-Key', title: 'ECC (Elliptic Curve Cryptography)', summary: 'Public-key key exchange and signatures (ECDH, ECDSA, EdDSA) over finite-field elliptic curves.', url: 'https://en.wikipedia.org/wiki/Elliptic-curve_cryptography', linkLabel: 'Wikipedia' },
+      aes256: { category: 'Symmetric', title: 'AES-256', summary: '256-bit symmetric block cipher. Grover\'s algorithm leaves a 128-bit quantum security margin.', url: 'https://en.wikipedia.org/wiki/Advanced_Encryption_Standard', linkLabel: 'Wikipedia' },
+      shor: { category: 'Quantum', title: 'Shor\'s Algorithm', summary: 'Quantum period-finding algorithm that factors integers and solves discrete logarithms in polynomial time.', url: 'https://en.wikipedia.org/wiki/Shor%27s_algorithm', linkLabel: 'Wikipedia' },
+      grover: { category: 'Quantum', title: 'Grover\'s Algorithm', summary: 'Quadratic quantum search speedup; roughly halves effective symmetric key bit-strength.', url: 'https://en.wikipedia.org/wiki/Grover%27s_algorithm', linkLabel: 'Wikipedia' },
+      pqc: { category: 'Standards', title: 'Post-Quantum Cryptography', summary: 'Classical algorithms built on lattices, error-correcting codes, or hash trees designed to resist quantum attacks.', url: 'https://en.wikipedia.org/wiki/Post-quantum_cryptography', linkLabel: 'Wikipedia' },
+      'module-lwe': { category: 'Lattices', title: 'Module-LWE', summary: 'Structured lattice problem over polynomial rings keeping key sizes compact (~1 KB). Foundation of ML-KEM and ML-DSA.', url: 'https://en.wikipedia.org/wiki/Learning_with_errors', linkLabel: 'Wikipedia' },
+      ntru: { category: 'Lattices', title: 'NTRU Lattice', summary: 'Structured polynomial-ring lattice family underlying compact signature drafts like FN-DSA (Falcon).', url: 'https://en.wikipedia.org/wiki/NTRU', linkLabel: 'Wikipedia' },
+      lean4: { category: 'Verification', title: 'Lean 4', summary: 'Interactive theorem prover whose kernel mechanically checks every step of a mathematical proof.', url: 'https://en.wikipedia.org/wiki/Lean_(proof_assistant)', linkLabel: 'Wikipedia' },
+      cirg: { category: 'Review Panel', title: 'CIRG', summary: 'Independent panel of 21 cryptographers who reviewed Anthropic\'s Nov 30 drafts and confirmed the attack is strictly galactic.', url: 'https://en.wikipedia.org/wiki/Post-quantum_cryptography', linkLabel: 'Wikipedia' },
+      galactic: { category: 'Complexity', title: 'Galactic Algorithm', summary: 'An algorithm with better asymptotic scaling as n → ∞ but hidden constants too large to beat existing methods for any practical input size.', url: 'https://en.wikipedia.org/wiki/Galactic_algorithm', linkLabel: 'Wikipedia' },
+      'ml-kem': { category: 'NIST FIPS 203', title: 'ML-KEM (Kyber)', summary: 'Primary NIST post-quantum key encapsulation mechanism based on Module-LWE.', url: 'https://en.wikipedia.org/wiki/Kyber', linkLabel: 'Wikipedia' },
+      'ml-dsa': { category: 'NIST FIPS 204', title: 'ML-DSA (Dilithium)', summary: 'Primary NIST post-quantum digital signature scheme based on Module lattices.', url: 'https://en.wikipedia.org/wiki/CRYSTALS-Dilithium', linkLabel: 'Wikipedia' },
+      'slh-dsa': { category: 'NIST FIPS 205', title: 'SLH-DSA (SPHINCS+)', summary: 'Stateless hash-based signature scheme with zero lattice assumptions.', url: 'https://en.wikipedia.org/wiki/SPHINCS%2B', linkLabel: 'Wikipedia' },
+      hqc: { category: 'Backup KEM', title: 'HQC', summary: 'Code-based key encapsulation backup selected by NIST as a non-lattice hedge for ML-KEM.', url: 'https://en.wikipedia.org/wiki/Code-based_cryptography', linkLabel: 'Wikipedia' },
+      lms: { category: 'NIST SP 800-208', title: 'LMS / XMSS', summary: 'Stateful hash-tree signatures required by CNSA 2.0 for firmware and bootloaders.', url: 'https://en.wikipedia.org/wiki/Hash-based_cryptography', linkLabel: 'Wikipedia' },
+      cnsa2: { category: 'NSA Suite', title: 'CNSA 2.0', summary: 'NSA post-quantum suite: ML-KEM-1024, ML-DSA-87, LMS/XMSS, AES-256, and SHA-384/512.', url: 'https://en.wikipedia.org/wiki/Commercial_National_Security_Algorithm_Suite', linkLabel: 'Wikipedia' },
+      hndl: { category: 'Threat Model', title: 'Harvest Now, Decrypt Later', summary: 'Recording classical encrypted traffic today to decrypt retroactively once public-key locks weaken.', url: 'https://en.wikipedia.org/wiki/Harvest_now,_decrypt_later', linkLabel: 'Wikipedia' },
+      tls13: { category: 'Protocol', title: 'TLS 1.3', summary: 'Transport protocol supporting hybrid X25519 + ML-KEM key exchange with low handshake overhead.', url: 'https://en.wikipedia.org/wiki/Transport_Layer_Security', linkLabel: 'Wikipedia' },
+      cbom: { category: 'Inventory', title: 'CBOM', summary: 'Cryptographic Bill of Materials cataloging keys, certificates, HSMs, and TLS endpoints.', url: 'https://en.wikipedia.org/wiki/Software_supply_chain', linkLabel: 'Wikipedia' },
+      'crypto-agility': { category: 'Architecture', title: 'Crypto-Agility', summary: 'Treating cryptographic primitives as configurable policy so algorithms can be swapped without rewrites.', url: 'https://en.wikipedia.org/wiki/Cryptographic_agility', linkLabel: 'Wikipedia' },
+      mosca: { category: 'Risk Rule', title: 'Mosca\'s Theorem', summary: 'If secret lifetime (X) + migration duration (Y) exceeds years until break (Z), data is exposed today.', url: 'https://en.wikipedia.org/wiki/Post-quantum_cryptography', linkLabel: 'Wikipedia' }
     });
 
-    // Shared Canvas Helpers
+    initParagraphTTS({ audioBase: './audio', voiceLabel: 'Ava Neural' });
+
     function palette() {
       return {
         paper: themeToken('paper') || '#0b0a0d',
-        sheet: themeToken('sheet') || '#131216',
+        sheet: themeToken('sheet') || '#111014',
         well: themeToken('well') || '#0e0d11',
-        ink: themeToken('ink') || '#f2eef2',
-        muted: themeToken('muted') || '#9c96a4',
-        rule: themeToken('rule') || '#242129',
+        ink: themeToken('ink') || '#ece8ed',
+        muted: themeToken('muted') || '#97909f',
+        rule: themeToken('rule') || '#221f27',
         vermilion: themeToken('vermilion') || '#df2b68',
-        cobalt: themeToken('cobalt') || '#8d6be6',
-        emerald: themeToken('emerald') || '#34d399',
-        amber: themeToken('amber') || '#f59e0b',
-        crimson: themeToken('crimson') || '#fb7185',
-        cyan: themeToken('cyan') || '#38bdf8',
+        cobalt: themeToken('cobalt') || '#8c7ce0',
+        emerald: themeToken('emerald') || '#3fb882',
+        amber: themeToken('amber') || '#e29b38',
+        crimson: themeToken('crimson') || '#e05c7a',
+        cyan: themeToken('cyan') || '#4eaed8',
       };
     }
 
@@ -1275,163 +576,59 @@
       ctx.closePath();
     }
 
-    // =========================================================================
-    // STOP 1: OLD LOCK VISUAL INSPECTOR
-    // =========================================================================
-    let selectedOldLock = 'asym';
-    function renderOldLockDetail() {
-      for (const card of document.querySelectorAll('#old-lock-stage .lock-card')) {
-        card.classList.toggle('is-selected', card.dataset.lock === selectedOldLock);
-      }
-      const box = document.getElementById('old-lock-detail');
-      if (selectedOldLock === 'asym') {
-        box.className = 'verdict-card tint-amber';
-        box.innerHTML = `<div class="speakable"><p class="body-text" style="font-size: .88rem;"><strong>Why Public-Key Locks Are Changing:</strong> Every time you open a bank app, RSA or ECC sets up a secret session key. Because both rely on factoring or discrete logarithms, future quantum computers (<button type="button" class="term" data-term="shor">Shor's Algorithm</button>)—and now AI-accelerated classical cryptanalysis—put them on a countdown clock.</p>${ttsButtonHtml('stop1-asym', 'Listen to public-key explanation')}</div>`;
-      } else {
-        box.className = 'verdict-card tint-emerald';
-        box.innerHTML = `<div class="speakable"><p class="body-text" style="font-size: .88rem;"><strong>Why Symmetric Locks Stay:</strong> Once a session key is agreed, <button type="button" class="term" data-term="aes256">AES-256</button> scrambles the actual bank transfer. No quantum algorithm breaks AES-256 exponentially—so the NSA's <button type="button" class="term" data-term="cnsa2">CNSA 2.0</button> keeps AES-256 and SHA-384/512.</p>${ttsButtonHtml('stop1-sym', 'Listen to symmetric explanation')}</div>`;
-      }
-    }
-    for (const card of document.querySelectorAll('#old-lock-stage .lock-card')) {
-      const pick = () => { selectedOldLock = card.dataset.lock; renderOldLockDetail(); };
-      card.addEventListener('click', (e) => { if (!e.target.closest('.term, .tts-btn')) pick(); });
-      card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
-    }
-
-    // =========================================================================
-    // STOP 2: INTERACTIVE RSA-260 / RSA-896 / RSA-2048 & GNFS VISUAL LAB
-    // =========================================================================
+    // -------------------------------------------------------------------------
+    // RSA KEY SCALE & 4-STEP GNFS PIPELINE CANVAS
+    // -------------------------------------------------------------------------
     const RSA_KEYS = {
-      rsa260: {
-        label: 'RSA-260',
-        bits: 862,
-        digits: 260,
-        status: 'Factored (2026)',
-        statusColor: 'crimson',
-        relativeWork: '0.35× of RSA-896',
-        barPct: 16,
-        who: 'Cognition Devin AI agents + GNFS',
-        caption: '<strong>RSA-260 (862 bits / 260 digits):</strong> Factored with AI-assisted GNFS orchestration. Every glowing block above represents one decimal digit of the semiprime N.'
-      },
-      rsa896: {
-        label: 'RSA-896',
-        bits: 896,
-        digits: 270,
-        status: 'Factored (Sept 2026)',
-        statusColor: 'crimson',
-        relativeWork: '1× baseline (~10 days GPU)',
-        barPct: 24,
-        who: 'Stephen Weis + Claude GPU port of GNFS',
-        caption: '<strong>RSA-896 (896 bits / 270 digits):</strong> Claude ported classical <button type="button" class="term" data-term="gnfs">GNFS</button> software onto GPUs, factoring this 270-digit challenge in ~10 days. Proved AI dramatically lowers classical attack engineering barriers.'
-      },
-      rsa1024: {
-        label: 'RSA-1024',
-        bits: 1024,
-        digits: 309,
-        status: 'Unsafe Legacy Key',
-        statusColor: 'amber',
-        relativeWork: '~1,000× RSA-896 (Reachable!)',
-        barPct: 48,
-        who: 'Vulnerable to well-funded GPU fleets',
-        caption: '<strong>RSA-1024 (1,024 bits / 309 digits):</strong> Only 39 more digits than RSA-896, putting legacy 1024-bit keys within practical reach of state-backed or large GPU clusters. Must be purged everywhere.'
-      },
-      rsa2048: {
-        label: 'RSA-2048',
-        bits: 2048,
-        digits: 617,
-        status: 'Safe Classically Today',
-        statusColor: 'emerald',
-        relativeWork: '~35,000,000,000× RSA-896',
-        barPct: 100,
-        who: 'Current online banking & HTTPS standard',
-        caption: '<strong>RSA-2048 (2,048 bits / 617 digits):</strong> Notice how the digit wall more than doubles! Because <button type="button" class="term" data-term="gnfs">GNFS</button> effort scales sub-exponentially, breaking RSA-2048 takes roughly <strong>35 billion times more classical work</strong> than RSA-896.'
-      }
+      rsa260: { label: 'RSA-260', bits: 862, digits: 260, status: 'Factored (2026)', statusColor: 'crimson', relativeWork: '0.35× RSA-896', barPct: 16, caption: 'RSA-260 (862 bits, 260 decimal digits): factored in 2026 using AI-assisted GNFS orchestration.' },
+      rsa896: { label: 'RSA-896', bits: 896, digits: 270, status: 'Factored (Sept 2026)', statusColor: 'crimson', relativeWork: '1× baseline (~10d GPU)', barPct: 24, caption: 'RSA-896 (896 bits, 270 digits): Claude ported GNFS sieving to GPUs, finishing the run in ~10 days.' },
+      rsa1024: { label: 'RSA-1024', bits: 1024, digits: 309, status: 'Retire now', statusColor: 'amber', relativeWork: '~1,000× RSA-896', barPct: 48, caption: 'RSA-1024 (309 digits): only 39 digits past RSA-896, placing legacy 1024-bit keys within reach of large GPU clusters.' },
+      rsa2048: { label: 'RSA-2048', bits: 2048, digits: 617, status: 'Safe classically', statusColor: 'emerald', relativeWork: '~35B× RSA-896', barPct: 100, caption: 'RSA-2048 (617 digits): sub-exponential GNFS scaling makes classical factoring ~35 billion times harder than RSA-896.' }
     };
 
     const GNFS_STEPS = [
-      {
-        title: '1. Polynomial Selection',
-        short: 'Map giant number N onto two smooth curves',
-        metric: 'Stage 1 / 4 · Setup',
-        desc: '<strong>Step 1 — Polynomial Selection:</strong> Instead of testing divisors one by one, <button type="button" class="term" data-term="gnfs">GNFS</button> picks two algebraic polynomials f(x) and g(x) that share a root mod N, turning factoring into a hunt for small-prime patterns.'
-      },
-      {
-        title: '2. GPU Sieving (The Heavy Lifting)',
-        short: 'GPUs scan millions of pairs (a, b) for "B-smooth" hits',
-        metric: 'Stage 2 / 4 · ~80% of runtime',
-        desc: '<strong>Step 2 — GPU Sieving (Where Claude Helped!):</strong> GPUs sweep giant grids of pairs (a, b) searching for "B-smooth" outputs—numbers that break completely into tiny primes (2, 3, 5, 7…). Green cells light up each usable smooth relation!'
-      },
-      {
-        title: '3. Sparse Matrix Linear Algebra',
-        short: 'Combine relations mod 2 so every prime power is even',
-        metric: 'Stage 3 / 4 · GF(2) Matrix',
-        desc: '<strong>Step 3 — Matrix Reduction:</strong> Once millions of smooth relations are collected, GNFS solves a huge binary matrix over GF(2) to select a subset whose product makes every prime exponent even—forming X² ≡ Y² (mod N).'
-      },
-      {
-        title: '4. Square Root & Prime Split',
-        short: 'gcd(X − Y, N) pops out secret primes p and q!',
-        metric: 'Stage 4 / 4 · Key Broken',
-        desc: '<strong>Step 4 — Prime Extraction:</strong> Because X² − Y² = (X − Y)(X + Y) is divisible by N, computing a fast greatest common divisor gcd(X − Y, N) cleanly splits N into its secret prime factors p × q!'
-      }
+      { title: '1. Polynomial selection', short: 'Map N onto algebraic and rational polynomials sharing a root mod N', metric: 'Stage 1 / 4', desc: 'GNFS chooses two polynomials f(x) and g(x) sharing a root m mod N, reducing factoring to finding small-prime smooth values.' },
+      { title: '2. GPU sieving', short: 'Scan pairs (a, b) for B-smooth values factoring into small primes', metric: 'Stage 2 / 4 (~80% time)', desc: 'This is where GPU porting mattered: sweeping huge (a, b) grids in parallel to harvest millions of B-smooth relations.' },
+      { title: '3. Sparse GF(2) matrix', short: 'Find row combinations whose prime exponents sum to even powers', metric: 'Stage 3 / 4', desc: 'Linear algebra over GF(2) selects relations whose product yields even exponents on every prime, producing X² ≡ Y² (mod N).' },
+      { title: '4. Square root & split', short: 'Compute gcd(X − Y, N) to recover factors p and q', metric: 'Stage 4 / 4', desc: 'Since N divides (X − Y)(X + Y), computing gcd(X − Y, N) extracts the prime factors p and q.' }
     ];
 
     let rsaView = 'scale';
     let selectedRsaKey = 'rsa896';
-    let gnfsStep = 1; // 0..3
+    let gnfsStep = 1;
     let gnfsAnimTimer = null;
     let sieveSeed = 0;
 
+    function stopGnfsTimer() {
+      if (gnfsAnimTimer) { clearInterval(gnfsAnimTimer); gnfsAnimTimer = null; }
+    }
+
     function renderRsaControls() {
-      for (const b of document.querySelectorAll('.rsa-view-btn')) {
-        b.classList.toggle('is-active', b.dataset.rsaView === rsaView);
-      }
+      for (const b of document.querySelectorAll('.rsa-view-btn')) b.classList.toggle('is-active', b.dataset.rsaView === rsaView);
       const sub = document.getElementById('rsa-subcontrols');
       if (rsaView === 'scale') {
         sub.innerHTML = Object.entries(RSA_KEYS).map(([k, info]) => `
           <button type="button" data-rsak="${k}" class="pill-btn rsak-btn ${k === selectedRsaKey ? 'is-active' : ''}">${info.label}</button>
         `).join('');
         for (const b of sub.querySelectorAll('.rsak-btn')) {
-          b.addEventListener('click', () => {
-            selectedRsaKey = b.dataset.rsak;
-            renderRsaControls();
-            drawRsaCanvas();
-          });
+          b.addEventListener('click', () => { selectedRsaKey = b.dataset.rsak; renderRsaControls(); drawRsaCanvas(); });
         }
       } else {
         sub.innerHTML = `
-          ${GNFS_STEPS.map((_, idx) => `
-            <button type="button" data-gstep="${idx}" class="pill-btn gstep-btn ${idx === gnfsStep ? 'is-active' : ''}">Step ${idx + 1}</button>
-          `).join('')}
-          <button type="button" id="gnfs-play" class="pill-btn tint-brand" style="font-weight: 700;">${gnfsAnimTimer ? '⏸ Pause' : '▶ Auto-Play'}</button>
+          ${GNFS_STEPS.map((_, idx) => `<button type="button" data-gstep="${idx}" class="pill-btn gstep-btn ${idx === gnfsStep ? 'is-active' : ''}">Step ${idx + 1}</button>`).join('')}
+          <button type="button" id="gnfs-play" class="pill-btn">${gnfsAnimTimer ? 'Pause' : 'Cycle'}</button>
         `;
         for (const b of sub.querySelectorAll('.gstep-btn')) {
-          b.addEventListener('click', () => {
-            stopGnfsTimer();
-            gnfsStep = Number(b.dataset.gstep);
-            renderRsaControls();
-            drawRsaCanvas();
-          });
+          b.addEventListener('click', () => { stopGnfsTimer(); gnfsStep = Number(b.dataset.gstep); renderRsaControls(); drawRsaCanvas(); });
         }
         document.getElementById('gnfs-play')?.addEventListener('click', () => {
-          if (gnfsAnimTimer) {
-            stopGnfsTimer();
-            renderRsaControls();
-          } else {
-            gnfsAnimTimer = setInterval(() => {
-              sieveSeed++;
-              gnfsStep = (gnfsStep + 1) % GNFS_STEPS.length;
-              renderRsaControls();
-              drawRsaCanvas();
-            }, 2200);
-            renderRsaControls();
-            drawRsaCanvas();
+          if (gnfsAnimTimer) { stopGnfsTimer(); renderRsaControls(); }
+          else {
+            gnfsAnimTimer = setInterval(() => { sieveSeed++; gnfsStep = (gnfsStep + 1) % GNFS_STEPS.length; renderRsaControls(); drawRsaCanvas(); }, 2200);
+            renderRsaControls(); drawRsaCanvas();
           }
         });
       }
-    }
-
-    function stopGnfsTimer() {
-      if (gnfsAnimTimer) { clearInterval(gnfsAnimTimer); gnfsAnimTimer = null; }
     }
 
     function drawRsaCanvas() {
@@ -1439,41 +636,38 @@
       if (!canvas || canvas.offsetWidth === 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = canvas.offsetWidth;
-      const h = 300;
+      const h = 292;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
       const c = palette();
       ctx.clearRect(0, 0, w, h);
 
       if (rsaView === 'scale') {
         const info = RSA_KEYS[selectedRsaKey];
         const accent = c[info.statusColor] || c.vermilion;
-        const pad = 18;
+        const pad = 16;
 
-        // Top Header inside Canvas
         ctx.fillStyle = c.ink;
-        ctx.font = '700 14px "Lexend", system-ui, sans-serif';
+        ctx.font = '600 13px "IBM Plex Mono", monospace';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillText(`${info.label} — ${info.digits} Decimal Digits (${info.bits} Bits)`, pad, 14, w - pad * 2);
+        ctx.fillText(`${info.label} · ${info.digits} digits (${info.bits} bits)`, pad, 14, w - pad * 2);
 
         ctx.fillStyle = accent;
-        ctx.font = '600 12px "IBM Plex Mono", monospace';
-        ctx.fillText(`Status: ${info.status}  ·  Classical Effort: ${info.relativeWork}`, pad, 36, w - pad * 2);
+        ctx.font = '500 11.5px "IBM Plex Mono", monospace';
+        ctx.fillText(`${info.status} · effort: ${info.relativeWork}`, pad, 34, w - pad * 2);
 
-        // Draw proportional 617-digit wall (filled = this key's digits, outline = RSA-2048 reference!)
         const maxDigits = 617;
         const cols = w < 440 ? 28 : 44;
         const rows = Math.ceil(maxDigits / cols);
-        const gridTop = 64;
+        const gridTop = 60;
         const gridW = w - pad * 2;
-        const gridH = 166;
+        const gridH = 162;
         const cellW = gridW / cols;
         const cellH = gridH / rows;
-        const sq = Math.max(3, Math.min(cellW - 2.5, cellH - 2.5, 11));
+        const sq = Math.max(3, Math.min(cellW - 2.5, cellH - 2.5, 10));
 
         for (let i = 0; i < maxDigits; i++) {
           const r = Math.floor(i / cols);
@@ -1482,126 +676,110 @@
           const y = gridTop + r * cellH + (cellH - sq) / 2;
           const active = i < info.digits;
           ctx.fillStyle = active ? accent : c.rule;
-          ctx.globalAlpha = active ? (0.55 + ((i * 37) % 10) * 0.045) : 0.45;
-          roundRect(ctx, x, y, sq, sq, 2);
-          ctx.fill();
+          ctx.globalAlpha = active ? (0.58 + ((i * 37) % 10) * 0.04) : 0.48;
+          ctx.fillRect(x, y, sq, sq);
         }
         ctx.globalAlpha = 1;
 
-        // Legend + Exponential Effort Bar at bottom
-        const barY = 246;
+        const barY = 242;
         ctx.fillStyle = c.muted;
-        ctx.font = '500 11.5px "Lexend", system-ui, sans-serif';
-        ctx.fillText(`Each colored square = 1 decimal digit (grey squares show remaining size up to RSA-2048's 617 digits)`, pad, barY - 14, w - pad * 2);
+        ctx.font = '400 11px "IBM Plex Mono", monospace';
+        ctx.fillText('1 square = 1 decimal digit (grey = remaining digits to RSA-2048)', pad, barY - 14, w - pad * 2);
 
         ctx.fillStyle = c.rule;
-        roundRect(ctx, pad, barY + 6, w - pad * 2, 16, 8);
+        roundRect(ctx, pad, barY + 4, w - pad * 2, 10, 3);
         ctx.fill();
         ctx.fillStyle = accent;
-        roundRect(ctx, pad, barY + 6, Math.max(24, (w - pad * 2) * (info.barPct / 100)), 16, 8);
+        roundRect(ctx, pad, barY + 4, Math.max(20, (w - pad * 2) * (info.barPct / 100)), 10, 3);
         ctx.fill();
 
         ctx.fillStyle = c.muted;
-        ctx.font = '600 11px "IBM Plex Mono", monospace';
-        ctx.fillText('Exponential GNFS Difficulty Scale (RSA-260 → RSA-2048 = 35B× harder than RSA-896)', pad, barY + 28, w - pad * 2);
+        ctx.fillText('Sub-exponential GNFS cost (RSA-2048 ≈ 35B× RSA-896)', pad, barY + 22, w - pad * 2);
 
-        // Stats strip & caption
         document.getElementById('rsa-stats').innerHTML = `
-          <div class="stat-box"><span class="stat-label">Key Length</span><span class="stat-val">${info.bits} bits</span></div>
-          <div class="stat-box"><span class="stat-label">Decimal Digits</span><span class="stat-val">${info.digits} digits</span></div>
-          <div class="stat-box"><span class="stat-label">Relative Effort</span><span class="stat-val" style="font-size: .84rem;">${info.relativeWork}</span></div>
-          <div class="stat-box"><span class="stat-label">2026 Status</span><span class="stat-val" style="color: var(--${info.statusColor}); font-size: .86rem;">${info.status}</span></div>
+          <div class="stat-box"><span class="stat-label">Bits</span><span class="stat-val">${info.bits}</span></div>
+          <div class="stat-box"><span class="stat-label">Digits</span><span class="stat-val">${info.digits}</span></div>
+          <div class="stat-box"><span class="stat-label">Effort</span><span class="stat-val">${info.relativeWork}</span></div>
+          <div class="stat-box"><span class="stat-label">Status</span><span class="stat-val" style="color: var(--${info.statusColor});">${info.status}</span></div>
         `;
-        const rsaClipMap = { rsa260: 'rsa-260', rsa896: 'rsa-896', rsa1024: 'rsa-1024', rsa2048: 'rsa-2048' };
-        document.getElementById('rsa-caption').innerHTML = `<div class="speakable"><div>${info.caption}</div>${ttsButtonHtml(rsaClipMap[selectedRsaKey] || '', 'Listen to RSA scale caption')}</div>`;
+        document.getElementById('rsa-caption').textContent = info.caption;
       } else {
-        // Draw 4-Step GNFS Pipeline Diagram + Visual Stage
         const st = GNFS_STEPS[gnfsStep];
         const pad = 16;
         const compact = w < 520;
-
-        // Top 4-step pipeline pills
         const stepW = (w - pad * 2 - 24) / 4;
         for (let i = 0; i < 4; i++) {
           const sx = pad + i * (stepW + 8);
-          const sy = 14;
           const active = i === gnfsStep;
           const done = i < gnfsStep;
-          ctx.fillStyle = active ? c.vermilion : c.sheet;
-          ctx.strokeStyle = active ? c.vermilion : done ? c.emerald : c.rule;
-          ctx.lineWidth = active ? 2 : 1.2;
-          roundRect(ctx, sx, sy, stepW, 34, 8);
+          ctx.fillStyle = active ? c.ink : c.sheet;
+          ctx.strokeStyle = active ? c.ink : done ? c.emerald : c.rule;
+          ctx.lineWidth = 1.2;
+          roundRect(ctx, sx, 14, stepW, 30, 4);
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = active ? '#ffffff' : done ? c.emerald : c.muted;
-          ctx.font = '600 11.5px "Lexend", system-ui, sans-serif';
+          ctx.fillStyle = active ? c.paper : done ? c.emerald : c.muted;
+          ctx.font = '500 11px "IBM Plex Mono", monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           const shortNames = ['1. Poly', '2. GPU Sieve', '3. Matrix', '4. p × q'];
-          ctx.fillText(compact ? `${i + 1}.` : shortNames[i], sx + stepW / 2, sy + 17, stepW - 8);
+          ctx.fillText(compact ? `${i + 1}.` : shortNames[i], sx + stepW / 2, 29, stepW - 8);
         }
 
-        // Visual stage area (y: 62..282)
-        const stageY = 62;
-        const stageH = 222;
+        const stageY = 56;
+        const stageH = 220;
         ctx.fillStyle = c.sheet;
         ctx.strokeStyle = c.rule;
         ctx.lineWidth = 1;
-        roundRect(ctx, pad, stageY, w - pad * 2, stageH, 12);
+        roundRect(ctx, pad, stageY, w - pad * 2, stageH, 5);
         ctx.fill();
         ctx.stroke();
 
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.fillStyle = c.ink;
-        ctx.font = '700 14px "Lexend", system-ui, sans-serif';
+        ctx.font = '600 13px "Lexend", system-ui, sans-serif';
         ctx.fillText(st.title, pad + 14, stageY + 12, w - pad * 2 - 28);
         ctx.fillStyle = c.muted;
-        ctx.font = '400 12px "Lexend", system-ui, sans-serif';
-        ctx.fillText(st.short, pad + 14, stageY + 34, w - pad * 2 - 28);
+        ctx.font = '400 11.5px "Lexend", system-ui, sans-serif';
+        ctx.fillText(st.short, pad + 14, stageY + 32, w - pad * 2 - 28);
 
         const vx = pad + 16;
-        const vy = stageY + 62;
+        const vy = stageY + 60;
         const vw = w - pad * 2 - 32;
-        const vh = 144;
+        const vh = 142;
 
         if (gnfsStep === 0) {
-          // Step 1: Giant N -> Two curves f(x), g(x)
           ctx.strokeStyle = c.cobalt;
-          ctx.lineWidth = 2.5;
+          ctx.lineWidth = 2;
           ctx.beginPath();
           for (let px = 0; px <= vw; px += 4) {
             const t = px / vw;
             const py = vy + vh * 0.78 - Math.pow(t, 2.1) * (vh * 0.68);
-            if (px === 0) ctx.moveTo(vx + px, py);
-            else ctx.lineTo(vx + px, py);
+            if (px === 0) ctx.moveTo(vx + px, py); else ctx.lineTo(vx + px, py);
           }
           ctx.stroke();
-
           ctx.strokeStyle = c.vermilion;
-          ctx.lineWidth = 2.2;
+          ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.moveTo(vx, vy + vh * 0.72);
           ctx.lineTo(vx + vw, vy + vh * 0.28);
           ctx.stroke();
-
-          // Intersection dot (shared root m mod N)
           const ix = vx + vw * 0.67;
           const iy = vy + vh * 0.425;
           ctx.beginPath();
-          ctx.arc(ix, iy, 7, 0, Math.PI * 2);
+          ctx.arc(ix, iy, 6, 0, Math.PI * 2);
           ctx.fillStyle = c.emerald;
           ctx.fill();
           ctx.fillStyle = c.ink;
-          ctx.font = '600 12px "IBM Plex Mono", monospace';
-          ctx.fillText('f(m) ≡ g(m) ≡ 0 (mod N)', Math.min(ix - 70, vx + vw - 175), iy - 22);
+          ctx.font = '500 11.5px "IBM Plex Mono", monospace';
+          ctx.fillText('f(m) ≡ g(m) ≡ 0 (mod N)', Math.min(ix - 70, vx + vw - 175), iy - 20);
           ctx.fillStyle = c.cobalt;
-          ctx.fillText('f(x) = degree-5 algebraic poly', vx + 6, vy + 6);
+          ctx.fillText('f(x) algebraic', vx + 4, vy + 6);
           ctx.fillStyle = c.vermilion;
-          ctx.fillText('g(x) = linear rational poly', vx + 6, vy + 26);
+          ctx.fillText('g(x) rational', vx + 4, vy + 24);
         } else if (gnfsStep === 1) {
-          // Step 2: Live GPU Sieving Grid hunting B-smooth hits!
           const gCols = compact ? 14 : 24;
           const gRows = 6;
           const cw = vw / gCols;
@@ -1615,16 +793,14 @@
               ctx.fillStyle = smooth ? c.emerald : c.well;
               ctx.strokeStyle = smooth ? c.emerald : c.rule;
               ctx.lineWidth = 1;
-              roundRect(ctx, vx + col * cw + 2, vy + r * ch + 2, cw - 4, ch - 4, 4);
-              ctx.fill();
-              ctx.stroke();
+              ctx.fillRect(vx + col * cw + 2, vy + r * ch + 2, cw - 4, ch - 4);
+              ctx.strokeRect(vx + col * cw + 2, vy + r * ch + 2, cw - 4, ch - 4);
             }
           }
           ctx.fillStyle = c.emerald;
-          ctx.font = '600 12px "IBM Plex Mono", monospace';
-          ctx.fillText(`■ Green = B-smooth relation found on GPU (${hits} hits in batch — need millions!)`, vx, vy + vh - 14, vw);
+          ctx.font = '500 11.5px "IBM Plex Mono", monospace';
+          ctx.fillText(`Green = B-smooth relation (${hits} in batch)`, vx, vy + vh - 14, vw);
         } else if (gnfsStep === 2) {
-          // Step 3: Sparse GF(2) Matrix canceling exponents
           const mCols = compact ? 10 : 16;
           const mRows = 6;
           const boxW = Math.min(vw * 0.62, 340);
@@ -1635,10 +811,9 @@
             for (let col = 0; col < mCols; col++) {
               const bit = ((r * 7 + col * 5) % 4 === 0) ? 1 : 0;
               ctx.fillStyle = picked && bit ? c.vermilion : bit ? c.cobalt : c.well;
-              roundRect(ctx, vx + col * cw + 2, vy + r * ch + 2, cw - 4, ch - 4, 3);
-              ctx.fill();
+              ctx.fillRect(vx + col * cw + 2, vy + r * ch + 2, cw - 4, ch - 4);
               ctx.fillStyle = bit ? '#ffffff' : c.muted;
-              ctx.font = '600 10.5px "IBM Plex Mono", monospace';
+              ctx.font = '500 10px "IBM Plex Mono", monospace';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
               ctx.fillText(String(bit), vx + col * cw + cw / 2, vy + r * ch + ch / 2);
@@ -1648,98 +823,87 @@
           ctx.textBaseline = 'top';
           const rx = vx + boxW + 14;
           if (vw - boxW > 110) {
-            ctx.fillStyle = c.vermilion;
-            ctx.font = '700 12.5px "IBM Plex Mono", monospace';
-            ctx.fillText('XOR selected rows → 0', rx, vy + 18, vw - boxW - 14);
             ctx.fillStyle = c.ink;
-            ctx.font = '600 12px "Lexend", system-ui, sans-serif';
+            ctx.font = '600 12px "IBM Plex Mono", monospace';
+            ctx.fillText('XOR rows → 0 (mod 2)', rx, vy + 18, vw - boxW - 14);
+            ctx.fillStyle = c.muted;
+            ctx.font = '400 11.5px "Lexend", system-ui, sans-serif';
             ctx.fillText('Every prime exponent', rx, vy + 46, vw - boxW - 14);
-            ctx.fillText('becomes EVEN!', rx, vy + 64, vw - boxW - 14);
+            ctx.fillText('becomes even.', rx, vy + 64, vw - boxW - 14);
             ctx.fillStyle = c.emerald;
-            ctx.font = '700 13px "IBM Plex Mono", monospace';
-            ctx.fillText('⇒ X² ≡ Y² (mod N)', rx, vy + 98, vw - boxW - 14);
+            ctx.font = '600 12.5px "IBM Plex Mono", monospace';
+            ctx.fillText('⇒ X² ≡ Y² (mod N)', rx, vy + 96, vw - boxW - 14);
           }
         } else {
-          // Step 4: X² ≡ Y² -> gcd(X - Y, N) -> p × q
           const cx = vx + vw / 2;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-
-          // Top equation box
           ctx.fillStyle = c.well;
-          ctx.strokeStyle = c.cobalt;
-          ctx.lineWidth = 1.8;
-          roundRect(ctx, cx - Math.min(150, vw / 2), vy + 4, Math.min(300, vw), 36, 9);
+          ctx.strokeStyle = c.rule;
+          ctx.lineWidth = 1.4;
+          roundRect(ctx, cx - Math.min(140, vw / 2), vy + 4, Math.min(280, vw), 34, 4);
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = c.ink;
-          ctx.font = '700 13px "IBM Plex Mono", monospace';
-          ctx.fillText('gcd( X − Y , N )', cx, vy + 22);
+          ctx.font = '600 12.5px "IBM Plex Mono", monospace';
+          ctx.fillText('gcd(X − Y, N)', cx, vy + 21);
 
-          // Split arrows
           ctx.strokeStyle = c.emerald;
-          ctx.lineWidth = 2.2;
+          ctx.lineWidth = 1.8;
           ctx.beginPath();
-          ctx.moveTo(cx - 24, vy + 40);
-          ctx.lineTo(cx - Math.min(100, vw * 0.28), vy + 82);
-          ctx.moveTo(cx + 24, vy + 40);
-          ctx.lineTo(cx + Math.min(100, vw * 0.28), vy + 82);
+          ctx.moveTo(cx - 24, vy + 38);
+          ctx.lineTo(cx - Math.min(96, vw * 0.28), vy + 80);
+          ctx.moveTo(cx + 24, vy + 38);
+          ctx.lineTo(cx + Math.min(96, vw * 0.28), vy + 80);
           ctx.stroke();
 
-          // Factor p and q boxes
-          const fw = Math.min(148, vw * 0.42);
-          const off = Math.min(105, vw * 0.28);
-          for (const [fx, label, sub] of [[cx - off - fw / 2, 'Prime p', '448-bit secret'], [cx + off - fw / 2, 'Prime q', '448-bit secret']]) {
+          const fw = Math.min(140, vw * 0.42);
+          const off = Math.min(100, vw * 0.28);
+          for (const [fx, label, sub] of [[cx - off - fw / 2, 'Prime p', '448-bit'], [cx + off - fw / 2, 'Prime q', '448-bit']]) {
             ctx.fillStyle = c.well;
             ctx.strokeStyle = c.emerald;
-            ctx.lineWidth = 2;
-            roundRect(ctx, fx, vy + 84, fw, 52, 10);
+            ctx.lineWidth = 1.5;
+            roundRect(ctx, fx, vy + 82, fw, 48, 4);
             ctx.fill();
             ctx.stroke();
             ctx.fillStyle = c.emerald;
-            ctx.font = '700 14px "IBM Plex Mono", monospace';
-            ctx.fillText(label, fx + fw / 2, vy + 104);
+            ctx.font = '600 13px "IBM Plex Mono", monospace';
+            ctx.fillText(label, fx + fw / 2, vy + 100);
             ctx.fillStyle = c.muted;
-            ctx.font = '400 11px "Lexend", system-ui, sans-serif';
-            ctx.fillText(sub, fx + fw / 2, vy + 124);
+            ctx.font = '400 10.5px "IBM Plex Mono", monospace';
+            ctx.fillText(sub, fx + fw / 2, vy + 118);
           }
         }
 
         document.getElementById('rsa-stats').innerHTML = `
           <div class="stat-box"><span class="stat-label">Algorithm</span><span class="stat-val">GNFS</span></div>
-          <div class="stat-box"><span class="stat-label">Active Stage</span><span class="stat-val" style="font-size: .84rem;">${st.metric}</span></div>
-          <div class="stat-box"><span class="stat-label">AI Role (2026)</span><span class="stat-val" style="font-size: .84rem; color: var(--amber);">GPU Code Port</span></div>
-          <div class="stat-box"><span class="stat-label">RSA-2048 Safe?</span><span class="stat-val" style="color: var(--emerald);">Yes (35B× gap)</span></div>
+          <div class="stat-box"><span class="stat-label">Stage</span><span class="stat-val">${st.metric}</span></div>
+          <div class="stat-box"><span class="stat-label">2026 delta</span><span class="stat-val">GPU code port</span></div>
+          <div class="stat-box"><span class="stat-label">RSA-2048</span><span class="stat-val" style="color: var(--emerald);">Safe (35B× gap)</span></div>
         `;
-        document.getElementById('rsa-caption').innerHTML = `<div class="speakable"><div>${st.desc}</div>${ttsButtonHtml('gnfs-' + gnfsStep, 'Listen to GNFS step explanation')}</div>`;
+        document.getElementById('rsa-caption').textContent = st.desc;
       }
     }
 
     for (const btn of document.querySelectorAll('.rsa-view-btn')) {
-      btn.addEventListener('click', () => {
-        stopGnfsTimer();
-        rsaView = btn.dataset.rsaView;
-        renderRsaControls();
-        drawRsaCanvas();
-      });
+      btn.addEventListener('click', () => { stopGnfsTimer(); rsaView = btn.dataset.rsaView; renderRsaControls(); drawRsaCanvas(); });
     }
 
-    // =========================================================================
-    // STOP 3: UPGRADED LATTICE VISUALIZER (DECODE ANIMATION + STRUCTURED RING)
-    // =========================================================================
+    // -------------------------------------------------------------------------
+    // 2D LATTICE & BAD-BASIS REDUCTION CANVAS
+    // -------------------------------------------------------------------------
     let latMode = 'good';
     let latStruct = 'unstructured';
     let latNoisePct = 18;
     let targetLatticePt = { i: 2, j: 1 };
-    let decodeProgress = 0; // 0 = idle, 0..1 = animating
+    let decodeProgress = 0;
     let decodeRaf = null;
 
     function triggerDecodeAnimation() {
       if (decodeRaf) cancelAnimationFrame(decodeRaf);
       const start = performance.now();
-      const dur = 1100;
       function frame(now) {
-        decodeProgress = Math.min(1, (now - start) / dur);
+        decodeProgress = Math.min(1, (now - start) / 1000);
         drawLatticeCanvas();
         if (decodeProgress < 1) decodeRaf = requestAnimationFrame(frame);
         else decodeRaf = null;
@@ -1752,78 +916,57 @@
       if (!canvas || canvas.offsetWidth === 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = canvas.offsetWidth;
-      const h = 315;
+      const h = 308;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
       const c = palette();
       ctx.clearRect(0, 0, w, h);
 
       const ox = w * 0.34;
       const oy = h * 0.68;
-      // Unstructured vs Structured (perfect 90-deg symmetric cyclotomic feel!)
       const b1 = latStruct === 'structured' ? { x: 54, y: 0 } : { x: 54, y: -7 };
       const b2 = latStruct === 'structured' ? { x: 0, y: -54 } : { x: 11, y: -52 };
       const g1 = { x: 2 * b1.x + b2.x, y: 2 * b1.y + b2.y };
       const g2 = { x: 3 * b1.x + 2 * b2.x, y: 3 * b1.y + 2 * b2.y };
 
-      // Grid lines
       ctx.save();
       ctx.lineWidth = 1;
       ctx.globalAlpha = 0.24;
       if (latMode === 'good' || latMode === 'both') {
         ctx.strokeStyle = c.emerald;
         for (let k = -8; k <= 8; k++) {
-          ctx.beginPath();
-          ctx.moveTo(ox + k * b1.x - 8 * b2.x, oy + k * b1.y - 8 * b2.y);
-          ctx.lineTo(ox + k * b1.x + 8 * b2.x, oy + k * b1.y + 8 * b2.y);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(ox - 8 * b1.x + k * b2.x, oy - 8 * b1.y + k * b2.y);
-          ctx.lineTo(ox + 8 * b1.x + k * b2.x, oy + 8 * b1.y + k * b2.y);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ox + k * b1.x - 8 * b2.x, oy + k * b1.y - 8 * b2.y); ctx.lineTo(ox + k * b1.x + 8 * b2.x, oy + k * b1.y + 8 * b2.y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ox - 8 * b1.x + k * b2.x, oy - 8 * b1.y + k * b2.y); ctx.lineTo(ox + 8 * b1.x + k * b2.x, oy + 8 * b1.y + k * b2.y); ctx.stroke();
         }
       }
       if (latMode === 'bad' || latMode === 'both') {
         ctx.strokeStyle = c.crimson;
         for (let k = -8; k <= 8; k++) {
-          ctx.beginPath();
-          ctx.moveTo(ox + k * g1.x - 6 * g2.x, oy + k * g1.y - 6 * g2.y);
-          ctx.lineTo(ox + k * g1.x + 6 * g2.x, oy + k * g1.y + 6 * g2.y);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(ox - 6 * g1.x + k * g2.x, oy - 6 * g1.y + k * g2.y);
-          ctx.lineTo(ox + 6 * g1.x + k * g2.x, oy + 6 * g1.y + k * g2.y);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ox + k * g1.x - 6 * g2.x, oy + k * g1.y - 6 * g2.y); ctx.lineTo(ox + k * g1.x + 6 * g2.x, oy + k * g1.y + 6 * g2.y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ox - 6 * g1.x + k * g2.x, oy - 6 * g1.y + k * g2.y); ctx.lineTo(ox + 6 * g1.x + k * g2.x, oy + 6 * g1.y + k * g2.y); ctx.stroke();
         }
       }
       ctx.restore();
 
-      // Structured algebraic symmetry rings (rotational 90° symmetry visual!)
       if (latStruct === 'structured') {
         ctx.save();
         ctx.strokeStyle = c.cobalt;
-        ctx.globalAlpha = 0.28;
-        ctx.setLineDash([5, 5]);
-        ctx.lineWidth = 1.4;
-        for (const r of [54, 108, 162]) {
-          ctx.beginPath();
-          ctx.arc(ox, oy, r, 0, Math.PI * 2);
-          ctx.stroke();
-        }
+        ctx.globalAlpha = 0.26;
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.2;
+        for (const r of [54, 108, 162]) { ctx.beginPath(); ctx.arc(ox, oy, r, 0, Math.PI * 2); ctx.stroke(); }
         ctx.restore();
       }
 
-      // Lattice dots
       for (let i = -8; i <= 10; i++) {
         for (let j = -8; j <= 8; j++) {
           const px = ox + i * b1.x + j * b2.x;
           const py = oy + i * b1.y + j * b2.y;
           if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
           ctx.beginPath();
-          ctx.arc(px, py, (i === 0 && j === 0) ? 5 : 3.2, 0, Math.PI * 2);
+          ctx.arc(px, py, (i === 0 && j === 0) ? 4.5 : 2.8, 0, Math.PI * 2);
           ctx.fillStyle = (i === 0 && j === 0) ? c.ink : c.muted;
           ctx.fill();
         }
@@ -1833,21 +976,18 @@
         const angle = Math.atan2(y2 - y1, x2 - x1);
         ctx.strokeStyle = color;
         ctx.fillStyle = color;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
-        const head = 9;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        const head = 8;
         ctx.beginPath();
         ctx.moveTo(x2, y2);
         ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
         ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
         ctx.closePath();
         ctx.fill();
-        ctx.font = '600 12px "Lexend", system-ui, sans-serif';
+        ctx.font = '500 11.5px "IBM Plex Mono", monospace';
         ctx.textAlign = 'left';
-        ctx.fillText(label, x2 + 8, y2 - 6);
+        ctx.fillText(label, x2 + 7, y2 - 5);
       }
 
       if (latMode === 'good' || latMode === 'both') {
@@ -1865,149 +1005,76 @@
       const nx = sx + noiseRad * 0.88;
       const ny = sy - noiseRad * 0.48;
 
-      // Noise circle & vector
-      ctx.beginPath();
-      ctx.arc(sx, sy, Math.max(noiseRad, 4), 0, Math.PI * 2);
-      ctx.strokeStyle = c.amber;
-      ctx.setLineDash([4, 3]);
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(sx, sy, Math.max(noiseRad, 4), 0, Math.PI * 2);
+      ctx.strokeStyle = c.amber; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4; ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(nx, ny); ctx.strokeStyle = c.amber; ctx.lineWidth = 1.8; ctx.stroke();
 
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(nx, ny);
-      ctx.strokeStyle = c.amber;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Animated Babai rounding decode path (Good hits secret; Bad misses to wrong lattice point!)
       if (decodeProgress > 0) {
         const ease = 1 - Math.pow(1 - decodeProgress, 3);
         if (latMode === 'good' || latMode === 'both') {
-          const gx = nx + (sx - nx) * ease;
-          const gy = ny + (sy - ny) * ease;
-          ctx.strokeStyle = c.emerald;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(nx, ny);
-          ctx.lineTo(gx, gy);
-          ctx.stroke();
+          ctx.strokeStyle = c.emerald; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(nx + (sx - nx) * ease, ny + (sy - ny) * ease); ctx.stroke();
           if (decodeProgress > 0.85) {
-            ctx.beginPath();
-            ctx.arc(sx, sy, 12, 0, Math.PI * 2);
-            ctx.strokeStyle = c.emerald;
-            ctx.lineWidth = 2.4;
-            ctx.stroke();
+            ctx.beginPath(); ctx.arc(sx, sy, 11, 0, Math.PI * 2); ctx.strokeStyle = c.emerald; ctx.lineWidth = 2; ctx.stroke();
           }
         }
         if (latMode === 'bad' || latMode === 'both') {
-          // Rounding in skewed basis g1,g2 jumps to a wrong lattice neighbor!
           const detG = g1.x * g2.y - g1.y * g2.x;
-          const u = ((nx - ox) * g2.y - (ny - oy) * g2.x) / detG;
-          const v = (g1.x * (ny - oy) - g1.y * (nx - ox)) / detG;
-          const wrongI = Math.round(u);
-          const wrongJ = Math.round(v);
+          const wrongI = Math.round(((nx - ox) * g2.y - (ny - oy) * g2.x) / detG);
+          const wrongJ = Math.round((g1.x * (ny - oy) - g1.y * (nx - ox)) / detG);
           let wx = ox + wrongI * g1.x + wrongJ * g2.x;
           let wy = oy + wrongI * g1.y + wrongJ * g2.y;
-          // Ensure dramatic wrong miss when noise is present
-          if (Math.hypot(wx - sx, wy - sy) < 8) {
-            wx = sx - b1.x + b2.x;
-            wy = sy - b1.y + b2.y;
-          }
-          const bx = nx + (wx - nx) * ease;
-          const by = ny + (wy - ny) * ease;
-          ctx.strokeStyle = c.crimson;
-          ctx.lineWidth = 2.6;
-          ctx.setLineDash([6, 4]);
-          ctx.beginPath();
-          ctx.moveTo(nx, ny);
-          ctx.lineTo(bx, by);
-          ctx.stroke();
-          ctx.setLineDash([]);
+          if (Math.hypot(wx - sx, wy - sy) < 8) { wx = sx - b1.x + b2.x; wy = sy - b1.y + b2.y; }
+          ctx.strokeStyle = c.crimson; ctx.lineWidth = 2.2; ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(nx + (wx - nx) * ease, ny + (wy - ny) * ease); ctx.stroke(); ctx.setLineDash([]);
           if (decodeProgress > 0.85) {
-            ctx.beginPath();
-            ctx.arc(wx, wy, 10, 0, Math.PI * 2);
-            ctx.strokeStyle = c.crimson;
-            ctx.lineWidth = 2.4;
-            ctx.stroke();
-            ctx.fillStyle = c.crimson;
-            ctx.font = '700 11.5px "Lexend", system-ui, sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText('✕ Wrong dot!', wx + 13, wy + 4);
+            ctx.beginPath(); ctx.arc(wx, wy, 9, 0, Math.PI * 2); ctx.strokeStyle = c.crimson; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = c.crimson; ctx.font = '500 11px "IBM Plex Mono", monospace'; ctx.textAlign = 'left';
+            ctx.fillText('wrong point', wx + 12, wy + 4);
           }
         }
       }
 
-      // True secret point & noisy ciphertext dot
-      ctx.beginPath();
-      ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
-      ctx.fillStyle = c.cobalt;
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(sx, sy, 5.8, 0, Math.PI * 2); ctx.fillStyle = c.cobalt; ctx.fill();
+      ctx.beginPath(); ctx.arc(nx, ny, 5.8, 0, Math.PI * 2); ctx.fillStyle = c.amber; ctx.fill();
 
-      ctx.beginPath();
-      ctx.arc(nx, ny, 6.5, 0, Math.PI * 2);
-      ctx.fillStyle = c.amber;
-      ctx.fill();
+      const legW = Math.min(w - 24, 370);
+      ctx.fillStyle = c.sheet; ctx.strokeStyle = c.rule; ctx.lineWidth = 1;
+      roundRect(ctx, 12, 12, legW, 44, 4); ctx.fill(); ctx.stroke();
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.font = '500 11.5px "IBM Plex Mono", monospace'; ctx.fillStyle = c.ink;
+      ctx.fillText(latMode === 'good' ? 'Private basis: short orthogonal cells' : latMode === 'bad' ? 'Public basis: skewed cells miss target' : 'Same grid: good snaps, bad misses', 20, 26, legW - 16);
+      ctx.font = '400 10.5px "IBM Plex Mono", monospace'; ctx.fillStyle = c.muted;
+      ctx.fillText('Purple = secret · Amber = noisy · Click grid to move', 20, 43, legW - 16);
 
-      // Legend badge
-      const legW = Math.min(w - 24, 385);
-      ctx.fillStyle = c.sheet;
-      ctx.strokeStyle = c.rule;
-      ctx.lineWidth = 1;
-      roundRect(ctx, 12, 12, legW, 50, 9);
-      ctx.fill();
-      ctx.stroke();
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.font = '600 12px "Lexend", system-ui, sans-serif';
-      ctx.fillStyle = c.ink;
-      const narrow = w < 420;
-      const headerTxt = latMode === 'good'
-        ? (narrow ? 'Private Key: Short square cells' : 'Private Key: Short, square cells → instant snap to secret')
-        : latMode === 'bad'
-        ? (narrow ? 'Public Key: Skewed cells → misses!' : 'Public Key: Skewed skinny cells → decoder misses!')
-        : (narrow ? 'Same dots! Only ruler changes.' : 'Same dots! Good key hits secret; Bad key misses.');
-      ctx.fillText(headerTxt, 22, 28, legW - 20);
-      ctx.font = '400 11.5px "Lexend", system-ui, sans-serif';
-      ctx.fillStyle = c.muted;
-      ctx.fillText(narrow ? 'Violet=secret · Amber=noisy (tap grid)' : 'Violet = secret · Amber = noisy ciphertext · Tap grid or click Animate Decode', 22, 47, legW - 20);
-
-      // Update contextual explanation below canvas
-      const fb = document.getElementById('lattice-feedback');
-      if (latStruct === 'structured') {
-        fb.innerHTML = `<div class="speakable"><div><strong>Structured Ring (<button type="button" class="term" data-term="module-lwe">Module-LWE</button>):</strong> Dashed violet rings show rotational algebraic symmetry. That extra symmetry shrinks keys ~100× (ideal for banking &amp; phones), and it's what Anthropic's theoretical <button type="button" class="term" data-term="galactic">Galactic Algorithm</button> probed—yet real keys remain safe.</div>${ttsButtonHtml('lat-structured', 'Listen to structured lattice explanation')}</div>`;
-      } else {
-        fb.innerHTML = `<div class="speakable"><div><strong>Unstructured Lattice:</strong> Totally random basis with no extra ring symmetry—hardest to attack, but keys bloat to megabytes. Anthropic's Papers 2–4 actually <em>strengthened</em> confidence in unstructured lattices! Try clicking <strong>▶ Animate Decode</strong> in <strong>Compare Both</strong> mode.</div>${ttsButtonHtml('lat-unstructured', 'Listen to unstructured lattice explanation')}</div>`;
-      }
+      document.getElementById('lattice-feedback').textContent = latStruct === 'structured'
+        ? 'Module-LWE adds polynomial ring symmetry (dashed circles), shrinking keys ~100×. Anthropic\'s Nov 30 asymptotic quantum algorithm targets this structure, but standardized keys remain unaffected.'
+        : 'Unstructured lattices lack ring symmetry—harder to attack, much larger keys. Anthropic\'s papers 2–4 tightened security bounds for this family. Try Compare + Animate decode.';
     }
 
     document.getElementById('lattice-canvas').addEventListener('pointerdown', (e) => {
       const rect = e.currentTarget.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
-      const ox = rect.width * 0.34;
-      const oy = 315 * 0.68;
+      const ox = rect.width * 0.34, oy = 308 * 0.68;
       const b1 = latStruct === 'structured' ? { x: 54, y: 0 } : { x: 54, y: -7 };
       const b2 = latStruct === 'structured' ? { x: 0, y: -54 } : { x: 11, y: -52 };
       const det = b1.x * b2.y - b1.y * b2.x;
-      const i = Math.round(((mx - ox) * b2.y - (my - oy) * b2.x) / det);
-      const j = Math.round((b1.x * (my - oy) - b1.y * (mx - ox)) / det);
-      targetLatticePt = { i: Math.max(-2, Math.min(5, i)), j: Math.max(-1, Math.min(3, j)) };
-      decodeProgress = 0;
-      drawLatticeCanvas();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      targetLatticePt = {
+        i: Math.max(-2, Math.min(5, Math.round(((mx - ox) * b2.y - (my - oy) * b2.x) / det))),
+        j: Math.max(-1, Math.min(3, Math.round((b1.x * (my - oy) - b1.y * (mx - ox)) / det)))
+      };
+      decodeProgress = 0; drawLatticeCanvas();
     });
 
     function setLatMode(mode) {
-      latMode = mode;
-      decodeProgress = 0;
+      latMode = mode; decodeProgress = 0;
       for (const m of ['good', 'bad', 'both']) document.getElementById('lat-' + m).classList.toggle('is-active', m === mode);
       drawLatticeCanvas();
     }
     document.getElementById('lat-good').addEventListener('click', () => setLatMode('good'));
     document.getElementById('lat-bad').addEventListener('click', () => setLatMode('bad'));
     document.getElementById('lat-both').addEventListener('click', () => setLatMode('both'));
-    document.getElementById('lat-decode').addEventListener('click', () => triggerDecodeAnimation());
+    document.getElementById('lat-decode').addEventListener('click', triggerDecodeAnimation);
     for (const btn of document.querySelectorAll('.lstruct-btn')) {
       btn.addEventListener('click', () => {
         latStruct = btn.dataset.lstruct;
@@ -2018,35 +1085,32 @@
     document.getElementById('lat-noise').addEventListener('input', (e) => {
       latNoisePct = Number(e.target.value);
       document.getElementById('lat-noise-val').textContent = latNoisePct + '%';
-      decodeProgress = 0;
-      drawLatticeCanvas();
+      decodeProgress = 0; drawLatticeCanvas();
     });
 
-    // Galactic Scale Bars
     const scaleItems = [
-      { label: 'RSA-896 (Factored Sept 2026)', exp: 73, display: '~2⁷³ ops', colorVar: 'var(--crimson)', note: 'Factored in ~10 days on GPUs via AI-ported GNFS.' },
-      { label: 'RSA-2048 (Classical GNFS)', exp: 112, display: '~2¹¹² ops', colorVar: 'var(--amber)', note: '~35 billion× harder than RSA-896 classically; safe today, vulnerable to future Shor\'s quantum computers.' },
-      { label: 'ML-KEM-1024 (Best Known Attack)', exp: 256, display: '~2²⁵⁶ ops', colorVar: 'var(--emerald)', note: 'NSA CNSA 2.0 mandated level—far above classical or quantum feasibility.' },
-      { label: 'Reference: Atoms in Observable Universe', exp: 266, display: '≈ 2²⁶⁶ atoms', colorVar: 'var(--cyan)', note: 'Even turning every atom in the universe into a quantum gate doesn\'t approach 2¹⁰⁰⁰.' },
-      { label: 'Anthropic Nov 30 Paper (on ML-KEM)', exp: 1000, display: '> 2¹⁰⁰⁰ ops ("Galactic")', colorVar: 'var(--vermilion)', note: 'Only asymptotically faster as key sizes approach infinity—astronomically slower than known attacks on real keys.' }
+      { label: 'RSA-896 (factored Sept 2026)', exp: 73, display: '~2⁷³ ops', colorVar: 'var(--crimson)', note: 'Factored in ~10 days on GPUs via AI-ported GNFS.' },
+      { label: 'RSA-2048 (classical GNFS)', exp: 112, display: '~2¹¹² ops', colorVar: 'var(--amber)', note: '~35B× harder than RSA-896 classically; vulnerable to future Shor quantum computers.' },
+      { label: 'ML-KEM-1024 (best known attack)', exp: 256, display: '~2²⁵⁶ ops', colorVar: 'var(--emerald)', note: 'CNSA 2.0 target security level.' },
+      { label: 'Atoms in observable universe', exp: 266, display: '≈ 2²⁶⁶', colorVar: 'var(--cyan)', note: 'Physical upper reference.' },
+      { label: 'Anthropic Nov 30 paper (on ML-KEM)', exp: 1000, display: '> 2¹⁰⁰⁰ ops', colorVar: 'var(--vermilion)', note: 'Asymptotically faster as n → ∞, astronomically slower than known attacks on standardized sizes.' }
     ];
     let activeScaleIdx = 4;
-
     function renderScaleBars() {
       const container = document.getElementById('scale-bars');
       container.innerHTML = scaleItems.map((item, idx) => `
         <div role="button" tabindex="0" data-sidx="${idx}" class="scale-row ${idx === activeScaleIdx ? 'is-selected' : ''}">
-          <div class="row-between" style="font-size: .8rem; margin-bottom: 5px;">
-            <span style="font-weight: 600;">${item.label}</span>
-            <span class="mono" style="font-weight: 700;">${item.display}</span>
+          <div class="row-between" style="font-size: .78rem; margin-bottom: 4px;">
+            <span>${item.label}</span>
+            <span class="mono" style="color: var(--muted);">${item.display}</span>
           </div>
-          <div class="bar-track" style="height: 10px;">
-            <div style="width: ${Math.max(8, Math.round((item.exp / 1000) * 100))}%; height: 100%; border-radius: 999px; background: ${item.colorVar};"></div>
+          <div class="bar-track" style="height: 6px;">
+            <div style="width: ${Math.max(7, Math.round((item.exp / 1000) * 100))}%; height: 100%; background: ${item.colorVar};"></div>
           </div>
         </div>
       `).join('');
       const sel = scaleItems[activeScaleIdx];
-      document.getElementById('scale-note').innerHTML = `<strong>${sel.label}:</strong> ${sel.note}`;
+      document.getElementById('scale-note').textContent = `${sel.label}: ${sel.note}`;
       for (const row of container.querySelectorAll('.scale-row')) {
         const pick = () => { activeScaleIdx = Number(row.dataset.sidx); renderScaleBars(); };
         row.addEventListener('click', pick);
@@ -2054,131 +1118,25 @@
       }
     }
 
-    // =========================================================================
-    // STOP 4: RUMOR VS REALITY CARDS
-    // =========================================================================
-    const myths = [
-      {
-        rumor: '"AI just cracked RSA-2048 — online banking and HTTPS are completely exposed right now!"',
-        verdict: 'FALSE',
-        verdictClass: 'tint-crimson',
-        reality: '<button type="button" class="term" data-term="rsa2048">RSA-2048</button> was NOT broken. AI helped port <button type="button" class="term" data-term="gnfs">GNFS</button> to GPUs to factor <button type="button" class="term" data-term="rsa896">RSA-896</button>—which is ~35 billion× easier than RSA-2048. Both the U.S. government and UK NCSC confirmed banking remains secure today.'
-      },
-      {
-        rumor: '"Anthropic\'s new papers broke NIST\'s post-quantum encryption (ML-KEM and ML-DSA)."',
-        verdict: 'MISLEADING / FALSE',
-        verdictClass: 'tint-amber',
-        reality: 'Anthropic\'s paper is a strictly theoretical <button type="button" class="term" data-term="galactic">Galactic Algorithm</button> needing &gt;2¹⁰⁰⁰ quantum ops on real keys—slower than existing attacks. NIST, NSA, and <button type="button" class="term" data-term="cirg">CIRG</button> reaffirmed full confidence in <button type="button" class="term" data-term="ml-kem">ML-KEM</button> and <button type="button" class="term" data-term="ml-dsa">ML-DSA</button>.'
-      },
-      {
-        rumor: '"It\'s all hype—companies and banks can comfortably wait until 2035 to upgrade."',
-        verdict: 'FALSE',
-        verdictClass: 'tint-crimson',
-        reality: 'OpenAI and Anthropic separately found pre-existing classical-math weaknesses using unreleased models, prompting NSA Advisory PP-26-4956 and NIST\'s timeline review. Worse, <button type="button" class="term" data-term="hndl">HNDL</button> threatens long-life bank data captured today.'
-      },
-      {
-        rumor: '"Every type of encryption—including AES-256 and SHA-512—needs to be thrown out."',
-        verdict: 'FALSE',
-        verdictClass: 'tint-emerald',
-        reality: 'Only public-key math (RSA, DH, <button type="button" class="term" data-term="ecc">ECC</button>) faces quantum &amp; classical-math threats. <button type="button" class="term" data-term="aes256">AES-256</button> and SHA-384/512 remain quantum-safe and are mandated inside NSA <button type="button" class="term" data-term="cnsa2">CNSA 2.0</button>.'
-      }
-    ];
-    const revealedMyths = new Set();
-
-    function renderMyths() {
-      const grid = document.getElementById('myth-grid');
-      grid.innerHTML = myths.map((m, idx) => {
-        const open = revealedMyths.has(idx);
-        return `
-          <div role="button" tabindex="0" data-myth="${idx}" class="myth-card ${open ? 'is-open' : ''}">
-            <div class="row-between">
-              <span class="mono" style="font-size: .74rem; color: var(--muted); text-transform: uppercase;">Viral Claim #${idx + 1}</span>
-              ${open ? `<span class="badge ${m.verdictClass}">${m.verdict}</span>` : `<span class="badge tint-brand">Tap to Flip</span>`}
-            </div>
-            <p class="body-text" style="font-weight: 600;">${m.rumor}</p>
-            ${open ? `<div class="speakable divider-top fade-in"><p class="muted-text" style="font-size: .85rem;"><strong style="color: var(--ink);">Reality: </strong>${m.reality}</p>${ttsButtonHtml('myth-' + idx, 'Listen to fact-check')}</div>` : ''}
-          </div>
-        `;
-      }).join('');
-      for (const card of grid.querySelectorAll('.myth-card')) {
-        const toggle = () => {
-          const i = Number(card.dataset.myth);
-          if (revealedMyths.has(i)) revealedMyths.delete(i); else revealedMyths.add(i);
-          renderMyths();
-        };
-        card.addEventListener('click', (e) => { if (!e.target.closest('.term, .tts-btn')) toggle(); });
-        card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
-      }
-    }
-    document.getElementById('reveal-all-myths').addEventListener('click', (e) => {
-      if (revealedMyths.size === myths.length) { revealedMyths.clear(); e.currentTarget.textContent = 'Reveal All Facts'; }
-      else { myths.forEach((_, i) => revealedMyths.add(i)); e.currentTarget.textContent = 'Hide Facts'; }
-      renderMyths();
-    });
-
-    // =========================================================================
-    // STOP 5: ANNOTATED JOINT LETTERS READER
-    // =========================================================================
+    // -------------------------------------------------------------------------
+    // PRIMARY STATEMENT QUOTE READER
+    // -------------------------------------------------------------------------
     const letterDocs = {
       oa: {
-        title: 'Joint Statement from OpenAI and Anthropic on Recent Advances in Cryptography',
-        meta: 'Published Dec 5, 2026 · OpenAI & Anthropic official blogs',
+        meta: 'Dec 5, 2026 · OpenAI & Anthropic',
         passages: [
-          {
-            label: '1. Independent Discovery in Classical Math',
-            badge: 'Core Revelation',
-            badgeClass: 'tint-crimson',
-            quote: '"In recent months, while testing unreleased models, researchers at Anthropic and OpenAI separately found weaknesses in some of the cryptography that protects the internet. The weaknesses are in the underlying mathematics and have always existed."',
-            meaning: 'Both rival AI labs independently proved frontier AI can uncover pre-existing mathematical flaws hidden inside classical internet cryptography.'
-          },
-          {
-            label: '2. PQC Safe & Unrelated to Lattice Papers',
-            badge: 'Key Reassurance',
-            badgeClass: 'tint-emerald',
-            quote: '"These findings do not affect NIST\'s post-quantum standards and they aren\'t an immediate threat to the public… These weaknesses are also unrelated to Anthropic\'s recent papers on lattice cryptography."',
-            meaning: 'This joint blog is NOT about Anthropic\'s Nov 30 lattice papers! NIST\'s <button type="button" class="term" data-term="pqc">PQC</button> standards use completely different math and remain unaffected.'
-          },
-          {
-            label: '3. Why the Dec 2 NSA Alert Happened',
-            badge: 'Gov Coordination',
-            badgeClass: 'tint-cobalt',
-            quote: '"We promptly reported these weaknesses to the US government and have been working closely with them since then… The government referred to these discoveries in its December 2 announcement."',
-            meaning: 'Directly explains why ONCD, NSA, and CISA issued their Dec 2 alert and NSA Advisory PP-26-4956—they were acting on these private disclosures.'
-          },
-          {
-            label: '4. Global AI Race & Internal H1 2027 Deadline',
-            badge: 'Urgency',
-            badgeClass: 'tint-amber',
-            quote: '"AI is advancing quickly, and American labs are not the only research labs… Anthropic and OpenAI are aggressively bringing forward the migration of our own systems from several years out to the first half of 2027."',
-            meaning: 'Even if U.S. labs lock down their findings, foreign labs can rediscover the same math. Both labs compressed their own internal migrations down to H1 2027.'
-          },
-          {
-            label: '5. Shafi Goldwasser & Restricted Safeguards',
-            badge: 'Responsible Disclosure',
-            badgeClass: 'tint-brand',
-            quote: '"As the Turing Award-winning cryptographer Shafi Goldwasser wrote this week, slowing legitimate research will not prevent adversaries from making similar discoveries. We have restricted access to these findings, tightened security around our most capable models, and are not publishing our methods."',
-            meaning: 'Exact exploit details stay restricted while defenders upgrade to post-quantum encryption, backed by stronger safeguards on both commercial and internal models.'
-          }
+          { label: '1. Independent classical-math weaknesses', quote: '"In recent months, while testing unreleased models, researchers at Anthropic and OpenAI separately found weaknesses in some of the cryptography that protects the internet. The weaknesses are in the underlying mathematics and have always existed."', meaning: 'Both labs independently found pre-existing mathematical weaknesses in classical internet cryptography using unreleased models.' },
+          { label: '2. Unrelated to NIST PQC or Nov 30 lattice papers', quote: '"These findings do not affect NIST\'s post-quantum standards and they aren\'t an immediate threat to the public… These weaknesses are also unrelated to Anthropic\'s recent papers on lattice cryptography."', meaning: 'Separate from the Nov 30 Lean 4 lattice papers; NIST ML-KEM and ML-DSA remain unaffected.' },
+          { label: '3. Triggered the Dec 2 NSA/CISA advisory', quote: '"We promptly reported these weaknesses to the US government and have been working closely with them since then… The government referred to these discoveries in its December 2 announcement."', meaning: 'Explains why ONCD, NSA (PP-26-4956), and CISA accelerated guidance on Dec 2.' },
+          { label: '4. Internal migrations moved to H1 2027', quote: '"AI is advancing quickly, and American labs are not the only research labs… Anthropic and OpenAI are aggressively bringing forward the migration of our own systems from several years out to the first half of 2027."', meaning: 'Restricting publication does not stop independent rediscovery elsewhere, so both labs compressed internal migration to H1 2027.' },
+          { label: '5. Withheld methods', quote: '"We have restricted access to these findings, tightened security around our most capable models, and are not publishing our methods."', meaning: 'Exploit details remain non-public to buy time for PQC deployment.' }
         ]
       },
       coalition: {
-        title: 'Multi-Company Joint Statement on Transition to Post-Quantum Cryptography',
         meta: 'Dec 2–3, 2026 · Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI, Oracle',
         passages: [
-          {
-            label: '1. Nine Tech Giants Aligned Behind NIST PQC',
-            badge: '9 Signatories',
-            badgeClass: 'tint-cobalt',
-            quote: '"We strongly support the guidance issued by the U.S. government urging organizations to move to the algorithms in the National Institute of Standards and Technology (NIST) Post-Quantum Cryptography (PQC) standards and to accelerate the migration as soon as possible."',
-            meaning: 'Direct competitors across cloud, browsers, OS, AI, and internet infrastructure backed the exact same post-quantum mandate together.'
-          },
-          {
-            label: '2. Turning Statements Into Faster Rollouts',
-            badge: 'Action Across Web',
-            badgeClass: 'tint-emerald',
-            quote: '"We are working to support organizations and governments in implementing this change across the internet."',
-            meaning: 'Immediately backed by action: Cloudflare pulled its full PQC target forward from <strong>2029 → 2027</strong>, accelerating default hybrid <button type="button" class="term" data-term="tls13">TLS 1.3</button> across the web.'
-          }
+          { label: '1. Nine-company NIST PQC alignment', quote: '"We strongly support the guidance issued by the U.S. government urging organizations to move to the algorithms in the National Institute of Standards and Technology (NIST) Post-Quantum Cryptography (PQC) standards and to accelerate the migration as soon as possible."', meaning: 'Cloud, browser, OS, and AI providers aligned behind accelerating NIST PQC rollouts.' },
+          { label: '2. Pulled-forward infrastructure targets', quote: '"We are working to support organizations and governments in implementing this change across the internet."', meaning: 'Cloudflare immediately pulled its full PQC target from 2029 to 2027.' }
         ]
       }
     };
@@ -2188,39 +1146,23 @@
     function renderLetterReader() {
       const doc = letterDocs[activeLetter];
       if (activePassageIdx >= doc.passages.length) activePassageIdx = 0;
+      document.getElementById('letter-meta').textContent = doc.meta;
       for (const b of document.querySelectorAll('.letter-btn')) b.classList.toggle('is-active', b.dataset.letter === activeLetter);
 
       const listEl = document.getElementById('letter-passages');
-      listEl.innerHTML = `
-        <div class="stack-sm" style="gap: 2px; padding-bottom: 2px;">
-          <div style="font-weight: 700; font-size: .92rem;">${doc.title}</div>
-          <div class="mono" style="font-size: .74rem; color: var(--muted);">${doc.meta}</div>
-        </div>
-        ${doc.passages.map((p, idx) => `
-          <button type="button" data-pidx="${idx}" class="passage-btn ${idx === activePassageIdx ? 'is-selected' : ''}">
-            <div class="row-between">
-              <span style="font-weight: 700; font-size: .83rem;">${p.label}</span>
-              <span class="badge ${p.badgeClass}">${p.badge}</span>
-            </div>
-            <p class="passage-quote">${p.quote}</p>
-          </button>
-        `).join('')}
-      `;
+      listEl.innerHTML = doc.passages.map((p, idx) => `
+        <button type="button" data-pidx="${idx}" class="passage-btn ${idx === activePassageIdx ? 'is-selected' : ''}">
+          <span class="mono" style="font-size: .74rem; color: var(--ink);">${p.label}</span>
+          <p class="passage-quote">${p.quote}</p>
+        </button>
+      `).join('');
 
       const cur = doc.passages[activePassageIdx];
-      const letterClipId = (activeLetter === 'oa' ? 'oa-' : 'coal-') + activePassageIdx;
       document.getElementById('letter-annotation').innerHTML = `
-        <div class="row-between">
-          <span class="verdict-eyebrow" style="color: var(--vermilion);">Plain-English Takeaway</span>
-          <span class="mono" style="font-size: .74rem; color: var(--muted);">${activePassageIdx + 1} / ${doc.passages.length}</span>
-        </div>
-        <div style="font-weight: 700; font-size: .98rem;">${cur.label}</div>
-        <div class="speakable">
-          <p class="body-text" style="font-size: .88rem;">${cur.meaning}</p>
-          ${ttsButtonHtml(letterClipId, 'Listen to plain-English takeaway')}
-        </div>
+        <div class="mono" style="font-size: .72rem; color: var(--muted);">Note · ${activePassageIdx + 1}/${doc.passages.length}</div>
+        <strong style="font-size: .92rem;">${cur.label}</strong>
+        <p class="muted-text" style="font-size: .86rem;">${cur.meaning}</p>
       `;
-
       for (const btn of listEl.querySelectorAll('.passage-btn')) {
         btn.addEventListener('click', () => { activePassageIdx = Number(btn.dataset.pidx); renderLetterReader(); });
       }
@@ -2229,9 +1171,9 @@
       btn.addEventListener('click', () => { activeLetter = btn.dataset.letter; activePassageIdx = 0; renderLetterReader(); });
     }
 
-    // =========================================================================
-    // STOP 6: HNDL SIMULATOR & ALGORITHM EXPLORER
-    // =========================================================================
+    // -------------------------------------------------------------------------
+    // HNDL CANVAS & MOSCA CALCULATOR
+    // -------------------------------------------------------------------------
     let simMode = 'classical';
     let simYear = 2026;
 
@@ -2240,138 +1182,86 @@
       if (!canvas || canvas.offsetWidth === 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = canvas.offsetWidth;
-      const h = 256;
+      const h = 248;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
       const c = palette();
       ctx.clearRect(0, 0, w, h);
 
       const compact = w < 540;
       const classicalWeak = simYear >= 2031;
       const classicalBroken = simYear >= 2034;
-
-      const leftX = compact ? 14 : 36;
-      const boxW = compact ? 88 : 142;
-      const boxH = 66;
-      const midY = 48;
+      const leftX = compact ? 12 : 32;
+      const boxW = compact ? 86 : 138;
+      const boxH = 60;
+      const midY = 44;
       const rightX = w - leftX - boxW;
       const centerX = w / 2;
 
-      ctx.strokeStyle = c.rule;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(leftX + boxW, midY + boxH / 2);
-      ctx.lineTo(rightX, midY + boxH / 2);
-      ctx.stroke();
+      ctx.strokeStyle = c.rule; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(leftX + boxW, midY + boxH / 2); ctx.lineTo(rightX, midY + boxH / 2); ctx.stroke();
 
-      const packetColor = simMode === 'classical'
-        ? (classicalBroken ? c.crimson : classicalWeak ? c.amber : c.cobalt)
-        : c.emerald;
+      const packetColor = simMode === 'classical' ? (classicalBroken ? c.crimson : classicalWeak ? c.amber : c.cobalt) : c.emerald;
+      const pktW = compact ? Math.max(82, Math.min(118, w - 2 * (leftX + boxW) - 10)) : 172;
+      ctx.fillStyle = c.sheet; ctx.strokeStyle = packetColor; ctx.lineWidth = 1.6;
+      roundRect(ctx, centerX - pktW / 2, midY + boxH / 2 - 17, pktW, 34, 4); ctx.fill(); ctx.stroke();
 
-      const pktW = compact ? Math.max(84, Math.min(120, w - 2 * (leftX + boxW) - 10)) : 176;
-      const pktH = 38;
-      ctx.fillStyle = c.sheet;
-      ctx.strokeStyle = packetColor;
-      ctx.lineWidth = 2;
-      roundRect(ctx, centerX - pktW / 2, midY + boxH / 2 - pktH / 2, pktW, pktH, 10);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fillStyle = c.ink; ctx.font = '500 11.5px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(simMode === 'classical' ? 'RSA / ECDH' : simMode === 'hybrid' ? 'X25519 + ML-KEM' : 'ML-KEM-1024 + AES256', centerX, midY + boxH / 2, pktW - 10);
 
-      ctx.fillStyle = c.ink;
-      ctx.font = '600 12px "Lexend", system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const pktLabel = compact
-        ? (simMode === 'classical' ? 'RSA/ECDH' : simMode === 'hybrid' ? 'Hybrid PQC' : 'CNSA 2.0')
-        : (simMode === 'classical' ? 'RSA / ECDH Packet' : simMode === 'hybrid' ? 'X25519 + ML-KEM' : 'ML-KEM-1024 + AES256');
-      ctx.fillText(pktLabel, centerX, midY + boxH / 2, pktW - 12);
-
-      for (const [bx, title, sub] of [[leftX, 'Bank / User', 'Sent in 2026'], [rightX, 'Core Vault', '15-Yr Secret']]) {
-        ctx.fillStyle = c.sheet;
-        ctx.strokeStyle = c.rule;
-        ctx.lineWidth = 1.5;
-        roundRect(ctx, bx, midY, boxW, boxH, 12);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = c.ink;
-        ctx.font = '600 12.5px "Lexend", system-ui, sans-serif';
-        ctx.fillText(title, bx + boxW / 2, midY + 23, boxW - 10);
-        ctx.fillStyle = c.muted;
-        ctx.font = '400 11.5px "Lexend", system-ui, sans-serif';
-        ctx.fillText(sub, bx + boxW / 2, midY + 44, boxW - 10);
+      for (const [bx, title, sub] of [[leftX, 'Client', 'Sent 2026'], [rightX, 'Server', '15-yr secret']]) {
+        ctx.fillStyle = c.sheet; ctx.strokeStyle = c.rule; ctx.lineWidth = 1.2;
+        roundRect(ctx, bx, midY, boxW, boxH, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = c.ink; ctx.font = '600 12px "Lexend", system-ui, sans-serif';
+        ctx.fillText(title, bx + boxW / 2, midY + 21, boxW - 10);
+        ctx.fillStyle = c.muted; ctx.font = '400 11px "IBM Plex Mono", monospace';
+        ctx.fillText(sub, bx + boxW / 2, midY + 41, boxW - 10);
       }
 
-      ctx.save();
-      ctx.setLineDash([5, 5]);
-      ctx.strokeStyle = c.amber;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(centerX, midY + boxH / 2 + pktH / 2);
-      ctx.lineTo(centerX, 152);
-      ctx.stroke();
-      ctx.restore();
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = c.muted; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(centerX, midY + boxH / 2 + 17); ctx.lineTo(centerX, 148); ctx.stroke(); ctx.restore();
 
-      const advW = Math.min(w - 28, 490);
-      const advH = 78;
+      const advW = Math.min(w - 24, 480);
       const advX = centerX - advW / 2;
-      const advY = 156;
-
-      let statusColor = c.emerald;
-      let statusTitle = '';
-      let statusSub = '';
+      const advY = 152;
+      let statusColor = c.emerald, statusTitle = '', statusSub = '';
 
       if (simMode === 'classical') {
         if (simYear < 2031) {
           statusColor = c.amber;
-          statusTitle = compact ? `Year ${simYear}: Harvested (Locked Now)` : `Year ${simYear}: Harvested & Stored (Still Locked For Now)`;
-          statusSub = compact ? 'Recorded 2026 traffic waits for future breakthroughs.' : 'Adversary archives your encrypted 2026 bank traffic waiting for future breakthroughs.';
+          statusTitle = `${simYear}: Archived ciphertext (locked today)`;
+          statusSub = 'Captured 2026 traffic is stored while classical keys still hold.';
         } else if (simYear < 2034) {
           statusColor = c.crimson;
-          statusTitle = compact ? `Year ${simYear}: High Risk (Pressure)` : `Year ${simYear}: High Risk — Classical Math Under Severe Pressure`;
-          statusSub = compact ? 'AI cryptanalysis & quantum advances threaten 2026 keys.' : 'AI-accelerated cryptanalysis & early quantum advances threaten recorded RSA/ECDH sessions.';
+          statusTitle = `${simYear}: High exposure window`;
+          statusSub = 'AI cryptanalysis and quantum progress compress classical safety margins.';
         } else {
           statusColor = c.crimson;
-          statusTitle = `Year ${simYear}: RETROACTIVELY DECRYPTED!`;
-          statusSub = compact ? '2026 session key cracked; 15-yr secrets exposed.' : 'A cryptographically relevant quantum computer cracks the 2026 session key & exposes 15-year secrets.';
+          statusTitle = `${simYear}: Retroactive decryption`;
+          statusSub = 'Fault-tolerant Shor run breaks the 2026 handshake; 15-year payload exposed.';
         }
       } else if (simMode === 'hybrid') {
-        statusColor = c.emerald;
-        statusTitle = compact ? `Year ${simYear}: Data Stays LOCKED (Hybrid)` : `Year ${simYear}: Harvested Data Stays LOCKED (Hybrid Defense)`;
-        statusSub = compact ? 'Post-quantum ML-KEM layer keeps 2026 key safe.' : (simYear >= 2034 ? 'Even after X25519 falls, ML-KEM keeps the 2026 session key unbreakable!' : 'Attacker must break BOTH classical X25519 and post-quantum ML-KEM.');
+        statusTitle = `${simYear}: Protected (X25519 + ML-KEM)`;
+        statusSub = 'Breaking X25519 alone does not recover the ML-KEM shared secret.';
       } else {
-        statusColor = c.emerald;
-        statusTitle = compact ? `Year ${simYear}: CNSA 2.0 Quantum-Safe` : `Year ${simYear}: CNSA 2.0 Quantum-Safe (Category 5 Margin)`;
-        statusSub = compact ? 'ML-KEM-1024 + AES-256 protect data into the 2040s.' : 'ML-KEM-1024 key exchange + AES-256 symmetric encryption protect long-life data into the 2040s.';
+        statusTitle = `${simYear}: CNSA 2.0 (ML-KEM-1024 + AES-256)`;
+        statusSub = 'Category-5 key exchange and 256-bit symmetric encryption hold into the 2040s.';
       }
 
-      ctx.fillStyle = c.sheet;
-      ctx.strokeStyle = statusColor;
-      ctx.lineWidth = 2;
-      roundRect(ctx, advX, advY, advW, advH, 12);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fillStyle = c.sheet; ctx.strokeStyle = statusColor; ctx.lineWidth = 1.5;
+      roundRect(ctx, advX, advY, advW, 74, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = statusColor; ctx.font = '600 12px "IBM Plex Mono", monospace';
+      ctx.fillText(statusTitle, centerX, advY + 25, advW - 18);
+      ctx.fillStyle = c.muted; ctx.font = '400 11.5px "Lexend", system-ui, sans-serif';
+      ctx.fillText(statusSub, centerX, advY + 49, advW - 18);
 
-      ctx.fillStyle = statusColor;
-      ctx.font = '700 13px "Lexend", system-ui, sans-serif';
-      ctx.fillText(statusTitle, centerX, advY + 27, advW - 22);
-      ctx.fillStyle = c.muted;
-      ctx.font = '400 12px "Lexend", system-ui, sans-serif';
-      ctx.fillText(statusSub, centerX, advY + 52, advW - 22);
-
-      const exp = document.getElementById('hndl-explanation');
-      if (simMode === 'classical') {
-        exp.className = `verdict-card ${simYear >= 2031 ? 'tint-crimson' : 'tint-amber'}`;
-        exp.innerHTML = `<div class="speakable"><p class="body-text" style="font-size: .87rem;"><strong>Why NSA &amp; Banks Are Rushing:</strong> Even though classical TLS holds in 2026, traffic recorded today can be unlocked in ${simYear >= 2034 ? simYear : 'the 2030s'}. Turning on Hybrid <button type="button" class="term" data-term="tls13">TLS 1.3</button> today closes the <button type="button" class="term" data-term="hndl">HNDL</button> window immediately.</p>${ttsButtonHtml('hndl-classical', 'Listen to HNDL explanation')}</div>`;
-      } else if (simMode === 'hybrid') {
-        exp.className = 'verdict-card tint-emerald';
-        exp.innerHTML = `<div class="speakable"><p class="body-text" style="font-size: .87rem;"><strong>Today's Best Bridge:</strong> Hybrid X25519 + <button type="button" class="term" data-term="ml-kem">ML-KEM</button> acts as a double lock—even if a surprise flaw hits one algorithm, the other still protects the session.</p>${ttsButtonHtml('hndl-hybrid', 'Listen to hybrid TLS explanation')}</div>`;
-      } else {
-        exp.className = 'verdict-card tint-cobalt';
-        exp.innerHTML = `<div class="speakable"><p class="body-text" style="font-size: .87rem;"><strong>The <button type="button" class="term" data-term="cnsa2">CNSA 2.0</button> Gold Standard:</strong> ML-KEM-1024 + ML-DSA-87 + <button type="button" class="term" data-term="aes256">AES-256</button> + SHA-384/512 delivers the highest standardized quantum margin.</p>${ttsButtonHtml('hndl-cnsa', 'Listen to CNSA 2.0 explanation')}</div>`;
-      }
+      document.getElementById('hndl-explanation').textContent = simMode === 'classical'
+        ? `Classical TLS holds in 2026, but traffic archived today remains exposed in ${simYear >= 2034 ? simYear : 'the 2030s'}. Turning on hybrid TLS 1.3 closes the capture window immediately.`
+        : simMode === 'hybrid'
+          ? 'Hybrid X25519 + ML-KEM requires breaking both classical and lattice assumptions to recover the session key.'
+          : 'CNSA 2.0 pairs ML-KEM-1024, ML-DSA-87, LMS/XMSS firmware signing, AES-256, and SHA-384/512.';
     }
 
     for (const btn of document.querySelectorAll('.sim-mode-btn')) {
@@ -2387,62 +1277,7 @@
       drawHndlCanvas();
     });
 
-    const algorithms = [
-      { name: 'RSA-1024 (Legacy)', role: 'Key Exchange', math: 'Integer Factoring', status: 'Unsafe — Retire Now', statusClass: 'tint-crimson', standard: 'Disallowed', detail: 'Sept 2026 AI-ported <button type="button" class="term" data-term="gnfs">GNFS</button> factoring of <button type="button" class="term" data-term="rsa896">RSA-896</button> puts 1024-bit keys within practical reach. Purge immediately.' },
-      { name: 'RSA-2048 / 3072', role: 'Key Exchange', math: 'Integer Factoring', status: 'Phase Out', statusClass: 'tint-amber', standard: 'NIST IR 8547 ≤2030 (Reviewing)', detail: 'Safe classically today (~35B× harder than RSA-896), but vulnerable to <button type="button" class="term" data-term="shor">Shor\'s Algorithm</button> and <button type="button" class="term" data-term="hndl">HNDL</button>. Replace with <button type="button" class="term" data-term="ml-kem">ML-KEM</button> &amp; <button type="button" class="term" data-term="ml-dsa">ML-DSA</button>.' },
-      { name: 'ECDH / ECDSA / EdDSA', role: 'Signatures', math: 'Elliptic Curve DLog', status: 'Phase Out (Hybrid)', statusClass: 'tint-amber', standard: 'NIST IR 8547 ≤2030 (Reviewing)', detail: 'Powers modern HTTPS, mobile banking &amp; Bitcoin. Pair with <button type="button" class="term" data-term="ml-kem">ML-KEM</button> in hybrid <button type="button" class="term" data-term="tls13">TLS 1.3</button> immediately.' },
-      { name: 'ML-KEM (Kyber)', role: 'Key Exchange', math: 'Structured Module Lattices', status: 'Primary PQC', statusClass: 'tint-emerald', standard: 'NIST FIPS 203 · CNSA 2.0', detail: 'Primary NIST post-quantum key exchange. Reaffirmed secure in Dec 2026 by NIST, NSA &amp; <button type="button" class="term" data-term="cirg">CIRG</button>.' },
-      { name: 'HQC', role: 'Key Exchange', math: 'Error-Correcting Codes', status: 'Backup KEM', statusClass: 'tint-cobalt', standard: 'Selected NIST (Drafting)', detail: 'Non-lattice code-based backup KEM so the internet never depends solely on lattices.' },
-      { name: 'ML-DSA (Dilithium)', role: 'Signatures', math: 'Structured Module Lattices', status: 'Primary PQC', statusClass: 'tint-emerald', standard: 'NIST FIPS 204 · CNSA 2.0', detail: 'Primary post-quantum replacement for RSA/ECDSA certificates and authentication.' },
-      { name: 'SLH-DSA (SPHINCS+)', role: 'Signatures', math: 'Stateless Hash Functions', status: 'Conservative Backup', statusClass: 'tint-emerald', standard: 'NIST FIPS 205 (Finalized)', detail: 'Relies purely on cryptographic hashes—zero lattice assumptions.' },
-      { name: 'FN-DSA (Falcon)', role: 'Signatures', math: 'NTRU Lattices (FFT)', status: 'Draft Standard', statusClass: 'tint-cobalt', standard: 'NIST FIPS 206 (Pending)', detail: 'Compact signature sizes for bandwidth-constrained links.' },
-      { name: 'LMS / XMSS', role: 'Firmware', math: 'Stateful Hash Trees', status: 'Mandatory NSS', statusClass: 'tint-emerald', standard: 'NIST SP 800-208 · CNSA 2.0', detail: 'Required by NSA <button type="button" class="term" data-term="cnsa2">CNSA 2.0</button> for firmware signing, bootloaders, and hardware roots of trust.' },
-      { name: 'AES-256 & SHA-384/512', role: 'Symmetric & Hash', math: 'Symmetric / Hash', status: 'Quantum-Safe (Keep)', statusClass: 'tint-emerald', standard: 'FIPS 197/180-4 · CNSA 2.0', detail: 'Unaffected by Shor\'s algorithm; <button type="button" class="term" data-term="grover">Grover\'s Algorithm</button> leaves full 128-bit+ quantum safety margin.' }
-    ];
-    let activeAlgoRole = 'all';
-    let selectedAlgoName = 'ML-KEM (Kyber)';
-
-    function renderAlgoTable() {
-      const filtered = activeAlgoRole === 'all' ? algorithms : algorithms.filter(a => a.role === activeAlgoRole);
-      if (!filtered.some(a => a.name === selectedAlgoName) && filtered.length) selectedAlgoName = filtered[0].name;
-
-      const tbody = document.getElementById('algo-table-body');
-      tbody.innerHTML = filtered.map(a => `
-        <tr data-algo="${a.name}" class="algo-row ${a.name === selectedAlgoName ? 'is-selected' : ''}">
-          <td style="font-weight: 600;">${a.name}</td>
-          <td style="color: var(--muted);">${a.role}</td>
-          <td style="color: var(--muted);">${a.math}</td>
-          <td><span class="badge ${a.statusClass}">${a.status}</span></td>
-          <td class="mono" style="font-size: .75rem; color: var(--muted);">${a.standard}</td>
-        </tr>
-      `).join('');
-
-      const sel = algorithms.find(a => a.name === selectedAlgoName) || filtered[0];
-      document.getElementById('algo-inspector').innerHTML = `
-        <div class="row-between">
-          <strong style="font-size: .92rem;">Inspector: ${sel.name}</strong>
-          <span class="badge ${sel.statusClass}">${sel.status}</span>
-        </div>
-        <p class="body-text" style="font-size: .86rem;">${sel.detail}</p>
-        <div class="mono" style="font-size: .76rem; color: var(--muted);">Standard: ${sel.standard}</div>
-      `;
-      for (const row of tbody.querySelectorAll('.algo-row')) {
-        row.addEventListener('click', () => { selectedAlgoName = row.dataset.algo; renderAlgoTable(); });
-      }
-    }
-    for (const btn of document.querySelectorAll('.algo-filter')) {
-      btn.addEventListener('click', () => {
-        activeAlgoRole = btn.dataset.role;
-        for (const b of document.querySelectorAll('.algo-filter')) b.classList.toggle('is-active', b.dataset.role === activeAlgoRole);
-        renderAlgoTable();
-      });
-    }
-
-    // =========================================================================
-    // STOP 7: MOSCA CALCULATOR, DEADLINES, CHECKLIST & QUIZ
-    // =========================================================================
     const presets = { bank: { x: 15, y: 4, z: 8 }, saas: { x: 5, y: 2, z: 8 }, defense: { x: 25, y: 5, z: 7 }, retail: { x: 2, y: 2, z: 9 } };
-
     function updateMosca() {
       const x = Number(document.getElementById('mosca-x').value);
       const y = Number(document.getElementById('mosca-y').value);
@@ -2462,26 +1297,11 @@
       const gap = xy - z;
       const card = document.getElementById('mosca-result-card');
       if (gap > 0) {
-        card.className = 'verdict-card tint-crimson';
-        card.innerHTML = `
-          <div class="verdict-eyebrow">Overdue · X + Y &gt; Z by ${gap} yrs</div>
-          <div class="verdict-title">Active HNDL Risk Today</div>
-          <p class="body-text" style="font-size: .85rem;">Traffic sent over classical RSA/ECC today can be decrypted before its ${x}-year secrecy expires. Enable Hybrid <button type="button" class="term" data-term="tls13">TLS 1.3</button> now.</p>
-        `;
+        card.innerHTML = `<span class="mosca-head" style="color: var(--crimson);">Exposed now · X + Y exceeds Z by ${gap} yrs</span><p class="muted-text" style="font-size: .84rem;">Classical traffic sent today can be decrypted before its ${x}-year confidentiality window expires.</p>`;
       } else if (gap >= -2) {
-        card.className = 'verdict-card tint-amber';
-        card.innerHTML = `
-          <div class="verdict-eyebrow">Tight Margin · ${Math.abs(gap)} yr buffer</div>
-          <div class="verdict-title">Start CBOM &amp; Vendor Upgrades Now</div>
-          <p class="body-text" style="font-size: .85rem;">Any AI breakthrough or vendor slip pushes you into active <button type="button" class="term" data-term="hndl">HNDL</button> exposure.</p>
-        `;
+        card.innerHTML = `<span class="mosca-head" style="color: var(--amber);">Tight margin · ${Math.abs(gap)} yr buffer</span><p class="muted-text" style="font-size: .84rem;">Any migration delay or cryptanalytic speedup pushes this workload into HNDL exposure.</p>`;
       } else {
-        card.className = 'verdict-card tint-emerald';
-        card.innerHTML = `
-          <div class="verdict-eyebrow">Runway · ${Math.abs(gap)} yrs buffer</div>
-          <div class="verdict-title">Orderly Crypto-Agility Window</div>
-          <p class="body-text" style="font-size: .85rem;">Short data lifetime lowers HNDL urgency, but plan <button type="button" class="term" data-term="ml-dsa">ML-DSA</button> &amp; hybrid TLS ahead of NIST deprecations.</p>
-        `;
+        card.innerHTML = `<span class="mosca-head" style="color: var(--emerald);">Buffer · ${Math.abs(gap)} yrs runway</span><p class="muted-text" style="font-size: .84rem;">Short data lifetime reduces HNDL urgency; align migration with NIST deprecation milestones.</p>`;
       }
     }
     for (const id of ['mosca-x', 'mosca-y', 'mosca-z']) document.getElementById(id).addEventListener('input', updateMosca);
@@ -2496,156 +1316,66 @@
       });
     }
 
-    const deadlines = [
-      { when: 'Jan 1, 2027', who: 'NSA CNSA 2.0 Acquisitions', badge: 'Procurement Stop', badgeClass: 'tint-crimson', desc: 'New U.S. NSS acquisitions must natively support CNSA 2.0.' },
-      { when: 'H1 2027', who: 'OpenAI & Anthropic Internal', badge: 'Pulled Forward', badgeClass: 'tint-brand', desc: 'Both frontier AI labs moving internal systems to NIST PQC.' },
-      { when: '2027 (was 2029)', who: 'Cloudflare Full PQC', badge: '2 Yrs Earlier', badgeClass: 'tint-cobalt', desc: 'Accelerated following Dec 2 NSA/Big Tech joint warnings.' },
-      { when: '2027 – 2028', who: 'Banks & Financial Rails', badge: 'Priority Channels', badgeClass: 'tint-amber', desc: 'Hybrid TLS, API, and long-life data migrations ahead of G7/BIS floors.' },
-      { when: 'Dec 31, 2030', who: 'NIST IR 8547 (Reviewing)', badge: 'May Pull Earlier', badgeClass: 'tint-crimson', desc: 'RSA/ECC deprecated; NIST announced Dec 3 review to tighten further.' },
-      { when: '2033 – 2035', who: 'Full Ecosystem Sunset', badge: 'Final Ceiling', badgeClass: 'tint-emerald', desc: 'CNSA 2.0 completes 2033; legacy algorithms disallowed ≤2035.' }
+    // -------------------------------------------------------------------------
+    // ALGORITHM STATUS TABLE
+    // -------------------------------------------------------------------------
+    const algorithms = [
+      { name: 'RSA-1024', role: 'Key Exchange', math: 'Factoring', status: 'Retire now', color: 'crimson', standard: 'Disallowed', detail: 'Sept 2026 GPU-ported GNFS factoring of RSA-896 puts 1024-bit keys in reach of large clusters.' },
+      { name: 'RSA-2048 / 3072', role: 'Key Exchange', math: 'Factoring', status: 'Phase out', color: 'amber', standard: 'NIST IR 8547 ≤2030', detail: 'Safe classically (~35B× harder than RSA-896), but vulnerable to Shor and HNDL.' },
+      { name: 'ECDH / ECDSA / EdDSA', role: 'Signatures', math: 'Elliptic Curve', status: 'Hybrid / phase out', color: 'amber', standard: 'NIST IR 8547 ≤2030', detail: 'Pair X25519 with ML-KEM in hybrid TLS 1.3 immediately.' },
+      { name: 'ML-KEM (Kyber)', role: 'Key Exchange', math: 'Module-LWE', status: 'Primary PQC', color: 'emerald', standard: 'FIPS 203 · CNSA 2.0', detail: 'Primary NIST PQC key exchange; reaffirmed secure Dec 2026 by NIST, NSA, and CIRG.' },
+      { name: 'HQC', role: 'Key Exchange', math: 'Codes', status: 'Backup KEM', color: 'cobalt', standard: 'NIST selected', detail: 'Non-lattice code-based backup KEM hedging against future lattice breakthroughs.' },
+      { name: 'ML-DSA (Dilithium)', role: 'Signatures', math: 'Module lattice', status: 'Primary PQC', color: 'emerald', standard: 'FIPS 204 · CNSA 2.0', detail: 'Primary post-quantum replacement for RSA and ECDSA certificates.' },
+      { name: 'SLH-DSA (SPHINCS+)', role: 'Signatures', math: 'Hash-based', status: 'Backup sig', color: 'emerald', standard: 'FIPS 205', detail: 'Stateless hash-based signatures with zero lattice assumptions.' },
+      { name: 'FN-DSA (Falcon)', role: 'Signatures', math: 'NTRU lattice', status: 'Draft', color: 'cobalt', standard: 'FIPS 206 (pending)', detail: 'Compact signatures for bandwidth-constrained links.' },
+      { name: 'LMS / XMSS', role: 'Firmware', math: 'Hash trees', status: 'Mandatory NSS', color: 'emerald', standard: 'SP 800-208 · CNSA 2.0', detail: 'Required by CNSA 2.0 for firmware signing, bootloaders, and hardware roots of trust.' },
+      { name: 'AES-256 & SHA-384/512', role: 'Symmetric & Hash', math: 'Symmetric / Hash', status: 'Keep', color: 'emerald', standard: 'FIPS 197 · CNSA 2.0', detail: 'Grover leaves a 128-bit+ quantum safety margin; no replacement needed.' }
     ];
-    function renderDeadlines() {
-      document.getElementById('deadline-list').innerHTML = deadlines.map(d => `
-        <div class="subcard stack-sm" style="gap: 6px;">
-          <div class="row-between">
-            <span class="mono" style="font-size: .76rem; font-weight: 700;">${d.when}</span>
-            <span class="badge ${d.badgeClass}">${d.badge}</span>
-          </div>
-          <strong style="font-size: .92rem;">${d.who}</strong>
-          <p class="muted-text" style="font-size: .82rem;">${d.desc}</p>
-        </div>
+    let activeAlgoRole = 'all';
+    let selectedAlgoName = 'ML-KEM (Kyber)';
+
+    function renderAlgoTable() {
+      const filtered = activeAlgoRole === 'all' ? algorithms : algorithms.filter(a => a.role === activeAlgoRole);
+      if (!filtered.some(a => a.name === selectedAlgoName) && filtered.length) selectedAlgoName = filtered[0].name;
+      const tbody = document.getElementById('algo-table-body');
+      tbody.innerHTML = filtered.map(a => `
+        <tr data-algo="${a.name}" class="algo-row ${a.name === selectedAlgoName ? 'is-selected' : ''}">
+          <td style="font-weight: 600;">${a.name}</td>
+          <td style="color: var(--muted);">${a.role}</td>
+          <td style="color: var(--muted);">${a.math}</td>
+          <td class="mono" style="color: var(--${a.color}); white-space: nowrap;">${a.status}</td>
+          <td class="mono" style="font-size: .74rem; color: var(--muted);">${a.standard}</td>
+        </tr>
       `).join('');
-    }
-
-    const PLAYBOOK_KEY = 'mafium-blog-pqc-checklist';
-    const playbookItems = [
-      { title: '1. Build a CBOM Inventory', detail: 'Catalog every RSA, ECC &amp; DH key, certificate, HSM, and SDK; flag RSA-1024 first.' },
-      { title: '2. Turn On Hybrid TLS 1.3 (X25519 + ML-KEM)', detail: 'Immediately protect customer portals, mobile banking APIs, and inter-bank VPNs from HNDL.' },
-      { title: '3. Secure Firmware & Hardware Roots of Trust', detail: 'Upgrade HSMs, routers, and bootloaders to hash-based signing (LMS/XMSS).' },
-      { title: '4. Mandate PQC in Vendor Procurement', detail: 'Mirror NSA\'s Jan 2027 rule in SaaS, cloud, and fintech contracts.' },
-      { title: '5. Engineer for Crypto-Agility', detail: 'Keep algorithms configurable so future shifts take weeks instead of a decade.' }
-    ];
-    let checkedPlaybook = new Set();
-    try { const s = JSON.parse(localStorage.getItem(PLAYBOOK_KEY) || '[]'); if (Array.isArray(s)) checkedPlaybook = new Set(s); } catch {}
-
-    function renderPlaybook() {
-      const list = document.getElementById('playbook-list');
-      list.innerHTML = playbookItems.map((item, idx) => {
-        const done = checkedPlaybook.has(idx);
-        return `
-          <label class="playbook-item ${done ? 'is-done' : ''}">
-            <input type="checkbox" data-pidx="${idx}" ${done ? 'checked' : ''}>
-            <div class="stack-sm" style="gap: 2px;">
-              <div style="font-weight: 700; font-size: .9rem; ${done ? 'text-decoration: line-through; opacity: .72;' : ''}">${item.title}</div>
-              <div class="muted-text" style="font-size: .82rem;">${item.detail}</div>
-            </div>
-          </label>
-        `;
-      }).join('');
-      document.getElementById('checklist-score-inline').textContent = `${checkedPlaybook.size}/${playbookItems.length}`;
-      for (const cb of list.querySelectorAll('input[type="checkbox"]')) {
-        cb.addEventListener('change', () => {
-          const i = Number(cb.dataset.pidx);
-          if (cb.checked) checkedPlaybook.add(i); else checkedPlaybook.delete(i);
-          try { localStorage.setItem(PLAYBOOK_KEY, JSON.stringify([...checkedPlaybook])); } catch {}
-          renderPlaybook();
-        });
+      const sel = algorithms.find(a => a.name === selectedAlgoName) || filtered[0];
+      document.getElementById('algo-inspector').innerHTML = `
+        <div class="mono" style="font-size: .74rem; color: var(--ink);">${sel.name} · <span style="color: var(--${sel.color});">${sel.status}</span> · <span style="color: var(--muted);">${sel.standard}</span></div>
+        <p class="muted-text" style="font-size: .84rem;">${sel.detail}</p>
+      `;
+      for (const row of tbody.querySelectorAll('.algo-row')) {
+        row.addEventListener('click', () => { selectedAlgoName = row.dataset.algo; renderAlgoTable(); });
       }
     }
-
-    const quizQuestions = [
-      {
-        q: '1. Did Anthropic\'s Nov 30, 2026 lattice papers break NIST\'s ML-KEM or ML-DSA?',
-        options: ['Yes — NIST immediately revoked them.', 'No — the quantum algorithm is "galactic" (>2¹⁰⁰⁰ ops on real keys) and slower than known attacks.', 'Yes — it broke both RSA-2048 and ML-KEM on GPUs.'],
-        correct: 1,
-        explain: 'CIRG, NIST, and NSA confirmed the lead algorithm is purely asymptotic ("galactic") and poses zero real-world threat to standardized parameters.'
-      },
-      {
-        q: '2. How did researchers factor RSA-896 in September 2026?',
-        options: ['AI invented a brand-new quantum factoring theorem.', 'AI coding tools ported classical GNFS sieving software onto GPU clusters.', 'They guessed the prime factors randomly.'],
-        correct: 1,
-        explain: 'It was an engineering speedup of classical GNFS—warning against legacy RSA-1024 while leaving RSA-2048 ~35 billion× harder.'
-      },
-      {
-        q: '3. What actually triggered NSA Advisory PP-26-4956 and the Dec 5 OpenAI/Anthropic joint letter?',
-        options: ['Unreleased AI models separately uncovered pre-existing mathematical weaknesses in classical internet cryptography.', 'AES-256 was broken by a Lean 4 proof.', 'A 10-million-qubit quantum computer went online.'],
-        correct: 0,
-        explain: 'Those classical-math weaknesses do NOT affect NIST PQC and aren\'t an immediate public break—but they compressed migration timelines sharply.'
-      },
-      {
-        q: '4. Which widely used algorithms stay quantum-safe without a totally new math family?',
-        options: ['RSA-2048 and ECDSA', 'AES-256 and SHA-384 / SHA-512', 'RSA-1024 and Diffie-Hellman'],
-        correct: 1,
-        explain: 'Grover\'s algorithm only halves effective security; AES-256 and SHA-384/512 stay safely inside CNSA 2.0.'
-      },
-      {
-        q: '5. Why do banks need Hybrid TLS 1.3 (X25519 + ML-KEM) right now?',
-        options: ['To stop "Harvest Now, Decrypt Later" capture of 10–30 year confidential records.', 'Because browsers stopped supporting HTTPS.', 'Because RSA-2048 can be factored in 10 days on GPUs.'],
-        correct: 0,
-        explain: 'By Mosca\'s Theorem (X + Y > Z), long-lived banking secrets sent over classical TLS today are already exposed to future retroactive decryption.'
-      }
-    ];
-    const quizAnswers = {};
-
-    function renderQuiz() {
-      const container = document.getElementById('quiz-container');
-      let correctCount = 0;
-      container.innerHTML = quizQuestions.map((item, qIdx) => {
-        const chosen = quizAnswers[qIdx];
-        const answered = chosen !== undefined;
-        if (answered && chosen === item.correct) correctCount++;
-        return `
-          <div class="subcard stack-sm">
-            <div style="font-weight: 700; font-size: .92rem;">${item.q}</div>
-            <div class="stack-sm" style="gap: 7px;">
-              ${item.options.map((opt, oIdx) => {
-                let cls = '';
-                if (answered) {
-                  if (oIdx === item.correct) cls = 'tint-emerald';
-                  else if (oIdx === chosen) cls = 'tint-crimson';
-                  else cls = 'is-dim';
-                }
-                return `<button type="button" data-q="${qIdx}" data-o="${oIdx}" class="quiz-opt ${cls}">${opt}</button>`;
-              }).join('')}
-            </div>
-            ${answered ? `<p class="muted-text divider-top fade-in" style="font-size: .84rem;"><strong style="color: var(--ink);">${chosen === item.correct ? 'Correct! ' : 'Not quite. '}</strong>${item.explain}</p>` : ''}
-          </div>
-        `;
-      }).join('');
-      document.getElementById('quiz-score-inline').textContent = `${correctCount}/${quizQuestions.length}`;
-      for (const btn of container.querySelectorAll('.quiz-opt')) {
-        btn.addEventListener('click', () => { quizAnswers[Number(btn.dataset.q)] = Number(btn.dataset.o); renderQuiz(); });
-      }
+    for (const btn of document.querySelectorAll('.algo-filter')) {
+      btn.addEventListener('click', () => {
+        activeAlgoRole = btn.dataset.role;
+        for (const b of document.querySelectorAll('.algo-filter')) b.classList.toggle('is-active', b.dataset.role === activeAlgoRole);
+        renderAlgoTable();
+      });
     }
-    document.getElementById('quiz-reset').addEventListener('click', () => {
-      for (const k of Object.keys(quizAnswers)) delete quizAnswers[k];
-      renderQuiz();
-    });
 
-    // =========================================================================
-    // INIT & LIVE THEME / RESIZE SYNC
-    // =========================================================================
-    initParagraphTTS({ audioBase: './audio', voiceLabel: 'Ava Neural' });
-    renderOldLockDetail();
     renderRsaControls();
     renderScaleBars();
-    renderMyths();
     renderLetterReader();
     renderAlgoTable();
     updateMosca();
-    renderDeadlines();
-    renderPlaybook();
-    renderQuiz();
-
-    const initialHash = window.location.hash.replace(/^#/, '');
-    const initialStop = STOPS.some(s => s.id === initialHash) ? initialHash : 'past';
-    goToStop(initialStop, { scrollToRail: false, updateHash: false });
 
     function redrawCanvases() {
       drawRsaCanvas();
       drawLatticeCanvas();
       drawHndlCanvas();
     }
+    requestAnimationFrame(redrawCanvases);
     window.addEventListener('mafium:themechange', redrawCanvases);
     window.addEventListener('resize', redrawCanvases);
     if (typeof ResizeObserver !== 'undefined') {

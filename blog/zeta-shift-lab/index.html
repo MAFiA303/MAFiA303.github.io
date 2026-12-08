@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@300..700&family=Metamorphous&family=STIX+Two+Text:ital,wght@0,500;0,600;1,500&display=swap">
-<link rel="stylesheet" href="../blog.css?v=7">
+<link rel="stylesheet" href="../blog.css?v=8">
 <script type="module" src="../theme.js?v=6"></script>
 <script src="../../js/analytics.js?v=1" defer fetchpriority="low"></script>
 <style>
@@ -235,26 +235,27 @@
 </header>
 
 <main class="frame blog-main stack-lg zeta-scope">
-  <div>
-    <a class="article-back" href="../">← All Blog Posts</a>
-    <header class="card stack-sm">
-      <div class="row-between">
-        <span class="badge mono"><time datetime="2026-10-23">Oct 23, 2026</time></span>
-        <button type="button" class="pill-btn" data-share-btn aria-label="Share this post">
-          <span data-share-label>Share ↗</span>
+  <header class="article-header">
+    <div class="article-meta-row">
+      <div class="row-wrap" style="gap: 12px;">
+        <a class="article-back" href="../">← Blog</a>
+        <span>·</span>
+        <time datetime="2026-10-23">Oct 23, 2026</time>
+      </div>
+      <div class="row-wrap" style="gap: 6px;">
+        <button type="button" class="tts-btn" data-tts-id="intro" aria-label="Listen to intro" title="Listen"></button>
+        <button type="button" class="ghost-btn" data-share-btn aria-label="Share this post">
+          <span data-share-label>Share</span>
         </button>
       </div>
+    </div>
 
-      <h1 class="article-title">Zeta Shift Lab: Centering the Riemann Critical Line</h1>
+    <h1 class="article-title">Zeta Shift Lab</h1>
 
-      <div class="speakable">
-        <p class="article-lede">
-          Slide the input by <span class="math">c</span> and watch the complex plane fold under the <button type="button" class="term" data-term="riemann-zeta">Riemann zeta</button> function. At <span class="math">c</span> = ½ the <button type="button" class="term" data-term="critical-line">critical line</button> lands right on the imaginary axis, so the line of symmetry sits at 0. Every value here is computed live in your browser and verified against published numbers below.
-        </p>
-        <button type="button" class="tts-btn" data-tts-id="intro" aria-label="Listen to intro" title="Listen (Ava Neural)"></button>
-      </div>
-    </header>
-  </div>
+    <p class="article-lede">
+      Slide the input by <span class="math">c</span> and watch the complex plane fold under the <button type="button" class="term" data-term="riemann-zeta">Riemann zeta</button> function. At <span class="math">c</span> = ½ the <button type="button" class="term" data-term="critical-line">critical line</button> lands right on the imaginary axis, so the line of symmetry sits at 0. Every value here is computed live in your browser and verified against published numbers below.
+    </p>
+  </header>
 
   <section class="panel" aria-label="Complex plane explorer">
     <div class="controls">
@@ -426,38 +427,23 @@
   <section class="notes" aria-label="What the shift does">
     <article>
       <h3>The shift relabels the plane</h3>
-      <div class="speakable">
-        <p>Writing <span class="math">s = w + c</span> moves every point by the same amount. Zeros, the pole and the critical line all slide together, and the folded picture keeps its shape. That is why the zeros still land on 0 for any <span class="math">c</span>: try dragging the slider while the morph sits at the output end.</p>
-        <button type="button" class="tts-btn" data-tts-id="note-1" aria-label="Listen to note 1" title="Listen (Ava Neural)"></button>
-      </div>
+      <p>Writing <span class="math">s = w + c</span> moves every point by the same amount. Zeros, the pole and the critical line all slide together, and the folded picture keeps its shape. That is why the zeros still land on 0 for any <span class="math">c</span>: try dragging the slider while the morph sits at the output end.</p>
     </article>
     <article>
       <h3>Why ζ alone is lopsided</h3>
-      <div class="speakable">
-        <p>The <button type="button" class="term" data-term="functional-eq">functional equation</button> mirrors <span class="math">s</span> and <span class="math">1 − s</span> across Re <span class="math">s</span> = ½. The line Re <span class="math">s</span> = 1 is where the sum 1 + 2<sup>−s</sup> + 3<sup>−s</sup> + … stops converging, and <span class="math">s</span> = 1 is the pole. ζ itself carries extra gamma factors, so it is not mirror-symmetric. The completed <span class="math">ξ(s) = ½ s(s−1) π<sup>−s/2</sup> Γ(s/2) ζ(s)</span> is. Switch to ξ in the phase portrait at <span class="math">c</span> = ½ to see it mirror left-right and top-bottom.</p>
-        <button type="button" class="tts-btn" data-tts-id="note-2" aria-label="Listen to note 2" title="Listen (Ava Neural)"></button>
-      </div>
+      <p>The <button type="button" class="term" data-term="functional-eq">functional equation</button> mirrors <span class="math">s</span> and <span class="math">1 − s</span> across Re <span class="math">s</span> = ½. The line Re <span class="math">s</span> = 1 is where the sum 1 + 2<sup>−s</sup> + 3<sup>−s</sup> + … stops converging, and <span class="math">s</span> = 1 is the pole. ζ itself carries extra gamma factors, so it is not mirror-symmetric. The completed <span class="math">ξ(s) = ½ s(s−1) π<sup>−s/2</sup> Γ(s/2) ζ(s)</span> is. Switch to ξ in the phase portrait at <span class="math">c</span> = ½ to see it mirror left-right and top-bottom.</p>
     </article>
     <article>
       <h3>Riemann made the same move in 1859</h3>
-      <div class="speakable">
-        <p>His paper works with <span class="math">Ξ(t) = ξ(½ + it)</span>. In this page's coordinates that is <span class="math">G(it)</span>: shift by ½, then rotate a quarter turn. <span class="math">G</span> is even and real on the imaginary axis, and the Riemann Hypothesis becomes the statement that every zero of <span class="math">Ξ</span> is real.</p>
-        <button type="button" class="tts-btn" data-tts-id="note-3" aria-label="Listen to note 3" title="Listen (Ava Neural)"></button>
-      </div>
+      <p>His paper works with <span class="math">Ξ(t) = ξ(½ + it)</span>. In this page's coordinates that is <span class="math">G(it)</span>: shift by ½, then rotate a quarter turn. <span class="math">G</span> is even and real on the imaginary axis, and the Riemann Hypothesis becomes the statement that every zero of <span class="math">Ξ</span> is real.</p>
     </article>
     <article>
       <h3>Where current research sits</h3>
-      <div class="speakable">
-        <p>The <button type="button" class="term" data-term="debruijn-newman">de Bruijn–Newman constant</button> <span class="math">Λ</span> measures how far a heat-flow deformation of <span class="math">Ξ</span> can go before its zeros leave the real line. RH is equivalent to <span class="math">Λ ≤ 0</span>. Rodgers and Tao proved <span class="math">Λ ≥ 0</span> in 2018, and the best upper bound is <span class="math">Λ ≤ 0.2</span> (Platt and Trudgian, 2021). If RH is true, it holds with no room to spare.</p>
-        <button type="button" class="tts-btn" data-tts-id="note-4" aria-label="Listen to note 4" title="Listen (Ava Neural)"></button>
-      </div>
+      <p>The <button type="button" class="term" data-term="debruijn-newman">de Bruijn–Newman constant</button> <span class="math">Λ</span> measures how far a heat-flow deformation of <span class="math">Ξ</span> can go before its zeros leave the real line. RH is equivalent to <span class="math">Λ ≤ 0</span>. Rodgers and Tao proved <span class="math">Λ ≥ 0</span> in 2018, and the best upper bound is <span class="math">Λ ≤ 0.2</span> (Platt and Trudgian, 2021). If RH is true, it holds with no room to spare.</p>
     </article>
     <article>
       <h3>Shifting the output is different</h3>
-      <div class="speakable">
-        <p>Subtracting 1 moves where things land instead of relabelling where they start. The points that now map to 0 are the solutions of <span class="math">ζ(s) = 1</span>, which are not the Riemann zeros. Tick the box and watch the red dots stop at −1.</p>
-        <button type="button" class="tts-btn" data-tts-id="note-5" aria-label="Listen to note 5" title="Listen (Ava Neural)"></button>
-      </div>
+      <p>Subtracting 1 moves where things land instead of relabelling where they start. The points that now map to 0 are the solutions of <span class="math">ζ(s) = 1</span>, which are not the Riemann zeros. Tick the box and watch the red dots stop at −1.</p>
     </article>
   </section>
 

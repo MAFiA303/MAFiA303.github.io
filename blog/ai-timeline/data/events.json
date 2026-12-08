@@ -26,7 +26,7 @@
       "id": "deepseek-r1",
       "date": "2025-01-20",
       "dateLabel": "Jan 20, 2025",
-      "title": "DeepSeek-R1 Shocks Global AI With Open-Weight RL Reasoning",
+      "title": "DeepSeek-R1: Open-Weight RL Reasoning Model",
       "shortTitle": "DeepSeek-R1",
       "category": "models",
       "region": "China",
@@ -718,7 +718,7 @@
       "region": "Global",
       "org": "Google DeepMind & Project Zero",
       "significance": 5,
-      "tldr": "In a historic first for cyber defense, Google's Big Sleep AI agent isolated a critical SQLite memory-corruption zero-day (CVE-2025-6965) from threat telemetry before hackers could weaponize it.",
+      "tldr": "Google's Big Sleep AI agent isolated a critical SQLite memory-corruption zero-day (CVE-2025-6965) from threat telemetry before public exploitation.",
       "details": [
         "When Google Threat Intelligence learned attackers were preparing an unknown SQLite exploit, Big Sleep analyzed the codebase and pinpointed the exact flaw proactively.",
         "Marked the start of automated AI vulnerability hunting across critical open-source software like SQLite, OpenSSL, and FFmpeg."
@@ -784,7 +784,7 @@
       "region": "Global",
       "org": "Google DeepMind & OpenAI",
       "significance": 5,
-      "tldr": "General-purpose AI models crossed a historic math milestone: solving 5 of 6 Olympiad proof problems in natural language for an official 35/42 IMO Gold Medal score.",
+      "tldr": "General-purpose models solved 5 of 6 IMO 2025 proof problems in natural language for an official 35/42 Gold Medal score.",
       "details": [
         "Unlike earlier specialized formal-math tools, both OpenAI's experimental reasoning model (Jul 19) and DeepMind's officially certified Gemini Deep Think (Jul 21) wrote full human-readable mathematical proofs.",
         "Foreshadowed 2026's wave of AI solutions to decades-old open research conjectures and Millennium Prize formalizations."
@@ -1131,8 +1131,8 @@
       "significance": 5,
       "tldr": "Autoformalization agent Gauss completes Terence Tao & Alex Kontorovich's multi-year Lean 4 Strong Prime Number Theorem challenge in ~3 weeks, proving AI can compress formal math timelines by 10x+.",
       "details": [
-        "Tao and Kontorovich had projected years of expert human effort to formalize the strong Prime Number Theorem inside Lean 4 Mathlib.",
-        "Marked the pivotal inflection point from Olympiad puzzles to compressing multi-year research-level formalization projects into weeks."
+        "Tao and Kontorovich had estimated years of expert human work to formalize the strong Prime Number Theorem inside Lean 4 Mathlib.",
+        "Showed automated formalization agents could compress multi-year research-level Lean 4 projects into weeks."
       ],
       "related": [
         "aristotle-erdos-728",
@@ -1359,7 +1359,7 @@
       "country": "France",
       "org": "Mistral AI",
       "significance": 4,
-      "tldr": "Paris-based Mistral AI ships Mistral Large 3, cementing France as Europe's primary frontier lab with strong coding, multilingual reasoning, and strict EU data residency.",
+      "tldr": "Paris-based Mistral AI releases Mistral Large 3 for enterprise coding, multilingual reasoning, and EU data-residency deployments.",
       "details": [
         "Positioned European enterprises with a non-US, non-China flagship capable of running on sovereign European clouds.",
         "Bridged Mistral's 2025 enterprise wave to its open-weights Mistral Large 4 leap in Nov 2026."
@@ -1835,7 +1835,7 @@
       "id": "alphaevolve-ramsey-2026",
       "date": "2026-03-10",
       "dateLabel": "Mar 10, 2026",
-      "title": "AlphaEvolve Shatters 20-Year Classical Ramsey Number Records",
+      "title": "AlphaEvolve Improves 9 Classical Ramsey Number Lower Bounds",
       "shortTitle": "AlphaEvolve: Ramsey",
       "category": "math-rsi",
       "region": "Global",
@@ -1980,7 +1980,7 @@
       "country": "China",
       "org": "Xiaomi",
       "significance": 4,
-      "tldr": "Hardware giant Xiaomi shocks the open-weights market with MIT-licensed MiMo-V2.5 (310B) and MiMo-V2.5-Pro (1.02T total / 42B active)—native omnimodal MoEs with 1M context and Day-0 silicon support.",
+      "tldr": "Xiaomi releases MIT-licensed MiMo-V2.5 (310B) and MiMo-V2.5-Pro (1.02T total / 42B active): native omnimodal MoEs with 1M context and Day-0 silicon support.",
       "details": [
         "Launched with Day-0 inference support across AWS Trainium, AMD ROCm, NVIDIA, and domestic Chinese accelerators for edge-to-cloud agents.",
         "Showed Chinese consumer-hardware giants (not just dedicated AI labs) are shipping trillion-parameter MIT-licensed models."
@@ -2112,7 +2112,7 @@
       "region": "US",
       "org": "OpenAI",
       "significance": 5,
-      "tldr": "An unreleased OpenAI reasoning model stunned mathematicians by disproving Paul Erdős's 1946 planar unit-distance conjecture—synthesizing unexpected algebraic number theory to build a counterexample.",
+      "tldr": "An unreleased OpenAI reasoning model disproved Paul Erdős's 1946 planar unit-distance conjecture by constructing an algebraic number-theory counterexample.",
       "details": [
         "Rather than brute-force search, the model bridged discrete geometry and algebraic number theory in a way human specialists had missed for eight decades.",
         "Signaled that AI had moved past competition math into overturning landmark 20th-century conjectures."
@@ -2523,7 +2523,7 @@
       "region": "Global",
       "org": "Terence Tao, Peter Scholze, Yu Deng + 22 Medalists",
       "significance": 4,
-      "tldr": "Days after OpenAI's Navier–Stokes drop, 25 Fields Medalists jointly warned that AI labs treating historic theorems as speed-run benchmarks threatens peer review and human comprehension.",
+      "tldr": "Days after OpenAI's Navier–Stokes release, 25 Fields Medalists warned that treating major open theorems as benchmark races strains peer review and human verification.",
       "details": [
         "Argued that flooding mathematics with unreadable machine outputs bypasses academic priority norms and erodes the intergenerational transmission of mathematical insight."
       ],
@@ -2716,7 +2716,7 @@
       "id": "jais-3-375b",
       "date": "2026-10-15",
       "dateLabel": "Oct 15, 2026",
-      "title": "UAE Launches Jais 3 (Up to 375B MoE, 512K Context): Gulf's Frontier Leap",
+      "title": "UAE Releases Jais 3 (Up to 375B MoE, 512K Context)",
       "shortTitle": "Jais 3 375B (UAE)",
       "category": "models",
       "region": "Gulf",
@@ -2881,14 +2881,14 @@
       "id": "mistral-large-4",
       "date": "2026-11-05",
       "dateLabel": "Nov 5, 2026",
-      "title": "Mistral Large 4 Goes GA With Open Weights as Europe's Frontier Answer",
+      "title": "Mistral Large 4 GA With Open Weights",
       "shortTitle": "Mistral Large 4 (EU)",
       "category": "models",
       "region": "Europe",
       "country": "France",
       "org": "Mistral AI",
       "significance": 5,
-      "tldr": "Following its Oct 6 preview, France's Mistral AI releases Mistral Large 4 generally available with open weights—Europe's sharpest bid to stay within striking distance of US and Chinese labs.",
+      "tldr": "Following its Oct 6 preview, Mistral AI releases Mistral Large 4 generally available with open weights for sovereign European deployments.",
       "details": [
         "Gave European enterprises and governments a frontier-class open-weight option immune to extraterritorial API dependencies.",
         "Highlights the global trend: open weights became the default survival weapon for non-US labs (Europe, China, Gulf, India)."
@@ -3085,7 +3085,7 @@
       "date": "2026-11-20",
       "dateLabel": "Nov 20–21, 2026",
       "title": "Levent Alpöge & Claude Complete Lean 4 / Mathlib-Certified Proof of the Riemann Hypothesis",
-      "shortTitle": "Riemann Hypothesis!",
+      "shortTitle": "Riemann Hypothesis",
       "category": "math-rsi",
       "region": "Global",
       "org": "Levent Alpöge & Anthropic (Claude) / Lean Mathlib",
@@ -3369,14 +3369,14 @@
       "id": "minimax-m4",
       "date": "2026-12-03",
       "dateLabel": "Dec 3, 2026",
-      "title": "MiniMax Ships M4 Flagship After Blistering 6-Release 2026 Cadence",
+      "title": "MiniMax Releases M4 (Sixth Major Model Update of 2026)",
       "shortTitle": "MiniMax M4 (China)",
       "category": "models",
       "region": "China",
       "country": "China",
       "org": "MiniMax",
       "significance": 4,
-      "tldr": "MiniMax launches M4 on Dec 3, 2026—capping a relentless year (M2.5 → M2.7 → M3 → M3.1 Flash → M4) of ultra-fast agentic coding, long-context, and native voice models.",
+      "tldr": "MiniMax releases M4 on Dec 3, 2026, following M2.5, M2.7, M3, and M3.1 Flash across agentic coding, long-context, and native voice.",
       "details": [
         "Illustrates China's extreme iteration velocity: frontier Chinese labs compressed major generational upgrades from ~12 months down to 2–4 months.",
         "Paired with Qwen4-Max, Kimi K3, GLM-5.3, and DeepSeek V4 to keep US–China open/API parity razor-thin."

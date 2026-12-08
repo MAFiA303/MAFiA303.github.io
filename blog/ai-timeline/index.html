@@ -18,8 +18,8 @@
   <link rel="canonical" href="https://mafium.com/blog/ai-timeline/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="mafium">
-  <meta property="og:title" content="The Living AI Horizon — Global AI & Cyber Trend Map (2025–2026)">
-  <meta property="og:description" content="Zoomable 3-lane trend map of AI math/RSI breakthroughs, 11-nation frontier models, sandbox escapes, and global cyber shockwaves.">
+  <meta property="og:title" content="AI Timeline (2025–2026) — mafium">
+  <meta property="og:description" content="102 verified formal math proofs, global model releases, and security incidents plotted on one interactive timeline.">
   <meta property="og:url" content="https://mafium.com/blog/ai-timeline/">
   <meta property="og:image" content="https://mafium.com/images/brand/og-image.png?v=8">
   <meta property="og:image:type" content="image/png">
@@ -27,7 +27,7 @@
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-07">
   <meta name="twitter:card" content="summary_large_image">
-  <title>The Living AI Horizon Timeline — mafium blog</title>
+  <title>AI Timeline (2025–2026) — mafium</title>
   <link rel="icon" href="../../images/brand/favicon-32.png?v=8" type="image/png" sizes="32x32">
   <link rel="icon" href="../../favicon.ico?v=8" sizes="48x48">
   <link rel="apple-touch-icon" href="../../images/brand/apple-touch-icon.png?v=8" sizes="180x180">
@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@300..700&family=Metamorphous&display=swap">
-  <link rel="stylesheet" href="../blog.css?v=7">
+  <link rel="stylesheet" href="../blog.css?v=8">
   <script type="module" src="../theme.js?v=6"></script>
   <script src="../../js/analytics.js?v=1" defer fetchpriority="low"></script>
   <style>
@@ -44,92 +44,72 @@
       margin-inline: auto;
     }
 
-    /* Live Forecast / Trend Signal Strip */
-    .trend-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .trend-card {
-      padding: 10px 14px;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--rule);
-      background: var(--sheet);
-      display: grid;
-      gap: 2px;
-    }
-    .trend-k { font: 600 .66rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-    .trend-v { font: 700 1.05rem/1.2 var(--mono); color: var(--ink); }
-    .trend-s { font: 400 .73rem/1.25 var(--sans); color: var(--muted); }
-
-    /* Compact Filter Bar */
+    /* Flat Monochrome Filter Bar */
     .tl-toolbar {
       display: grid;
-      gap: 10px;
-      padding: 12px clamp(14px, 2vw, 18px);
+      gap: 8px;
+      padding: 10px 14px;
       border: 1px solid var(--rule);
-      border-radius: var(--radius-xl);
+      border-radius: var(--radius-lg);
       background: var(--sheet);
-      box-shadow: 0 18px 42px -30px rgb(0 0 0 / 0.45);
     }
     .cat-pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      min-block-size: 32px;
-      padding: 4px 11px;
-      border-radius: var(--radius-pill);
+      gap: 6px;
+      min-block-size: 29px;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--rule);
-      background: var(--well);
+      background: transparent;
       color: var(--muted);
-      font: 600 .77rem/1 var(--sans);
+      font: 500 .75rem/1 var(--mono);
       cursor: pointer;
-      transition: all 150ms ease;
+      transition: color 130ms ease, border-color 130ms ease, opacity 130ms ease;
     }
     .cat-pill .c-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: var(--pill-c, var(--vermilion));
+      background: var(--pill-c, var(--ink));
       flex-shrink: 0;
     }
     .cat-pill[aria-pressed="true"] {
-      background: color-mix(in oklab, var(--pill-c, var(--vermilion)) 15%, var(--sheet));
-      border-color: color-mix(in oklab, var(--pill-c, var(--vermilion)) 50%, var(--rule));
+      border-color: var(--rule-strong);
+      background: var(--well);
       color: var(--ink);
     }
-    .cat-pill[aria-pressed="false"] { opacity: .48; }
-    .cat-pill:hover { opacity: 1; }
+    .cat-pill[aria-pressed="false"] { opacity: .45; }
+    .cat-pill:hover { opacity: 1; color: var(--ink); }
 
     .search-input {
-      min-block-size: 32px;
-      padding: 4px 12px;
-      border-radius: var(--radius-pill);
+      min-block-size: 29px;
+      padding: 3px 10px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--rule);
       background: var(--well);
       color: var(--ink);
-      font: 400 .8rem/1.2 var(--sans);
-      width: min(230px, 100%);
+      font: 400 .78rem/1.2 var(--mono);
+      width: min(220px, 100%);
     }
     .search-input::placeholder { color: var(--muted); }
 
     .reg-dot {
       display: inline-block;
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       margin-right: 5px;
       vertical-align: middle;
     }
 
-    /* Visual Swimlane Stage (+ Fullscreen Focus Mode) */
+    /* Visual Swimlane Instrument Stage (+ Fullscreen Mode) */
     .map-stage-card {
       position: relative;
       border: 1px solid var(--rule);
-      border-radius: var(--radius-xl);
+      border-radius: var(--radius-lg);
       background: var(--sheet);
       overflow: hidden;
-      box-shadow: 0 22px 54px -32px rgb(0 0 0 / 0.55);
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto 1fr auto auto;
@@ -148,7 +128,6 @@
       width: 100vw;
       max-width: 100vw;
       height: 100dvh;
-      box-shadow: none;
     }
     .map-hud {
       display: flex;
@@ -156,30 +135,29 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px 10px;
-      padding: 10px 14px;
+      padding: 8px 12px;
       border-bottom: 1px solid var(--rule);
-      background: color-mix(in oklab, var(--well) 70%, var(--sheet));
+      background: var(--sheet);
     }
     .zoom-chip {
       border: 1px solid var(--rule);
-      background: var(--sheet);
+      background: transparent;
       color: var(--muted);
-      border-radius: var(--radius-pill);
-      padding: 5px 10px;
-      font: 600 .73rem/1 var(--mono);
+      border-radius: var(--radius-sm);
+      padding: 4px 9px;
+      font: 500 .72rem/1 var(--mono);
       cursor: pointer;
-      transition: all 140ms ease;
+      transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
       white-space: nowrap;
     }
-    .zoom-chip:hover { color: var(--ink); border-color: var(--vermilion); }
+    .zoom-chip:hover { color: var(--ink); border-color: var(--rule-strong); }
     .zoom-chip.is-active {
       background: var(--ink);
       color: var(--paper);
       border-color: var(--ink);
     }
     .zoom-chip.is-accent {
-      border-color: color-mix(in oklab, var(--vermilion) 55%, var(--rule));
-      background: color-mix(in oklab, var(--vermilion) 14%, var(--sheet));
+      border-color: var(--rule-strong);
       color: var(--ink);
     }
 
@@ -230,9 +208,7 @@
       overflow-x: hidden;
       padding: 18px;
     }
-    .map-stage-card.is-fullscreen .stage-body.has-reader .fs-reader {
-      display: block;
-    }
+    .map-stage-card.is-fullscreen .stage-body.has-reader .fs-reader { display: block; }
     .fs-only { display: none; }
     .map-stage-card.is-fullscreen .fs-only { display: inline-flex; }
 
@@ -242,11 +218,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px 14px;
-      min-block-size: 40px;
-      padding: 7px 16px;
+      min-block-size: 38px;
+      padding: 6px 14px;
       border-top: 1px solid var(--rule);
-      background: color-mix(in oklab, var(--well) 82%, var(--sheet));
-      font: 500 .78rem/1.25 var(--sans);
+      background: var(--sheet);
+      font: 400 .78rem/1.25 var(--sans);
       color: var(--muted);
     }
     .hover-bar-main {
@@ -257,27 +233,27 @@
       overflow: hidden;
     }
     .hover-bar-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--hb-c, var(--muted));
       flex-shrink: 0;
     }
     .hover-bar-date {
-      font: 600 .72rem/1 var(--mono);
-      color: var(--hb-c, var(--muted));
+      font: 500 .72rem/1 var(--mono);
+      color: var(--muted);
       white-space: nowrap;
       flex-shrink: 0;
     }
     .hover-bar-title {
-      font: 600 .82rem/1.2 var(--display);
+      font: 500 .8rem/1.2 var(--sans);
       color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .hover-bar-hint {
-      font: 500 .71rem/1 var(--mono);
+      font: 400 .7rem/1 var(--mono);
       color: var(--muted);
       white-space: nowrap;
       flex-shrink: 0;
@@ -295,7 +271,7 @@
       display: block;
       width: 100%;
       max-width: 100%;
-      height: 62px;
+      height: 60px;
       cursor: pointer;
       touch-action: none;
     }
@@ -305,29 +281,36 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px 12px;
-      font: 500 .71rem/1.2 var(--mono);
+      font: 400 .71rem/1.2 var(--mono);
       color: var(--muted);
     }
 
-    /* Selected Event Spotlight Card */
+    /* Selected Event Reader Panel (flat hairline, zero neon stripe) */
     .spotlight-card {
       border: 1px solid var(--rule);
-      border-radius: var(--radius-xl);
+      border-radius: var(--radius-lg);
       background: var(--sheet);
-      padding: clamp(18px, 3vw, 26px);
-      box-shadow: 0 18px 42px -30px rgb(0 0 0 / 0.45);
+      padding: clamp(18px, 2.8vw, 24px);
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 14px;
-      border-top: 3px solid var(--spot-accent, var(--vermilion));
       max-width: 100%;
       overflow-wrap: anywhere;
     }
     .spot-inner {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
+      gap: 13px;
       min-width: 0;
+    }
+    .spot-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      font: 500 .74rem/1.2 var(--mono);
+      color: var(--muted);
     }
     .causal-grid {
       display: grid;
@@ -345,79 +328,62 @@
       align-content: start;
     }
     .causal-head {
-      font: 600 .68rem/1.1 var(--mono);
+      font: 500 .68rem/1.1 var(--mono);
       text-transform: uppercase;
-      letter-spacing: .05em;
+      letter-spacing: .04em;
       color: var(--muted);
     }
     .rel-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 10px;
-      border-radius: var(--radius-pill);
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--rule);
       background: var(--sheet);
       color: var(--ink);
-      font: 500 .76rem/1.15 var(--sans);
+      font: 500 .75rem/1.15 var(--sans);
       cursor: pointer;
       text-decoration: none;
-      transition: border-color 140ms ease, color 140ms ease;
+      transition: border-color 130ms ease;
       text-align: left;
     }
-    .rel-chip:hover {
-      border-color: var(--vermilion);
-      color: var(--vermilion);
-    }
-    .rel-meta {
-      font: 500 .68rem/1 var(--mono);
-      color: var(--muted);
-    }
+    .rel-chip:hover { border-color: var(--rule-strong); }
+    .rel-meta { font: 400 .68rem/1 var(--mono); color: var(--muted); }
 
-    /* Chronological Feed Mode */
+    /* Chronological List Mode */
     .feed-list {
       display: grid;
-      gap: 10px;
+      border-top: 1px solid var(--rule);
     }
     .feed-card {
       display: grid;
-      gap: 7px;
-      padding: 14px 18px;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--rule);
-      border-left: 4px solid var(--feed-c, var(--vermilion));
-      background: var(--sheet);
+      gap: 6px;
+      padding: 14px 4px;
+      border-bottom: 1px solid var(--rule);
       cursor: pointer;
-      transition: border-color 140ms ease, background-color 140ms ease;
+      transition: background-color 120ms ease;
     }
-    .feed-card:hover { background: var(--well); }
-    .feed-card.is-selected {
-      border-color: var(--feed-c, var(--vermilion));
-      background: var(--well);
-    }
+    .feed-card:hover { background: color-mix(in oklab, var(--ink) 3%, transparent); }
+    .feed-card.is-selected { background: var(--well); padding-inline: 12px; }
 
-    /* Subtle Footer Data Drawer */
-    .stat-row {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
+    .data-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
+      font: 400 .75rem/1.4 var(--mono);
+      color: var(--muted);
     }
-    .mini-stat {
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--rule);
-      background: var(--sheet);
-      display: grid;
-      gap: 2px;
-    }
-    .mini-stat-label { font: 600 .66rem/1.2 var(--mono); text-transform: uppercase; color: var(--muted); }
-    .mini-stat-val { font: 700 1.02rem/1.2 var(--mono); color: var(--ink); }
+    .data-foot a { text-decoration: underline; text-underline-offset: 3px; }
+    .data-foot a:hover { color: var(--ink); }
 
     body.has-fs-map { overflow: hidden; }
 
     @media (max-width: 960px) {
-      .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .trend-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .map-stage-card.is-fullscreen .stage-body.has-reader {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: minmax(220px, 1fr) minmax(170px, 38dvh);
@@ -475,54 +441,48 @@
   </header>
 
   <main class="wide-frame blog-main stack-lg">
-    <div>
-      <a class="article-back" href="../">← All Blog Posts</a>
-
-      <!-- Compact Hero -->
-      <header class="card stack-sm">
-        <div class="row-between">
-          <span id="db-updated-badge" class="badge mono">Dec 7, 2026 · 102 Events</span>
-          <button type="button" class="pill-btn" data-share-btn aria-label="Share timeline">
-            <span data-share-label>Share ↗</span>
+    <header class="article-header">
+      <div class="article-meta-row">
+        <div class="row-wrap" style="gap: 10px;">
+          <a class="article-back" href="../">← Blog</a>
+          <span>·</span>
+          <span id="db-updated-badge">2026-12-07 · 102 events</span>
+        </div>
+        <div class="row-wrap" style="gap: 6px;">
+          <button type="button" class="tts-btn" data-tts-id="intro" aria-label="Listen to overview" title="Listen"></button>
+          <button type="button" class="ghost-btn" data-share-btn aria-label="Share timeline">
+            <span data-share-label>Share</span>
           </button>
         </div>
+      </div>
 
-        <h1 class="article-title">
-          The Living AI Horizon: Breakthroughs, Global Models &amp; Cyber Shockwaves
-        </h1>
+      <h1 class="article-title">AI Timeline (2025–2026)</h1>
 
-        <div class="speakable">
-          <p class="article-lede">
-            102 verified 2025–2026 milestones across <button type="button" class="term" data-term="rsi">RSI</button> &amp; <button type="button" class="term" data-term="lean4">Lean 4</button> math breakthroughs, 11-nation frontier models, and major cyber incidents. Click any node or zoom in.
-          </p>
-          <button type="button" class="tts-btn" data-tts-id="intro" aria-label="Listen to intro" title="Listen (Ava Neural)"></button>
-        </div>
-      </header>
-    </div>
+      <p class="article-lede">
+        A running log of <button type="button" class="term" data-term="lean4">Lean 4</button> &amp; <button type="button" class="term" data-term="rsi">RSI</button> proofs, global model releases, and major security incidents plotted on one axis to watch capability curves and lag.
+      </p>
+    </header>
 
-    <!-- Live Trend Signal Strip -->
-    <section id="trend-strip" class="trend-strip" aria-label="Live AI trend signals"></section>
-
-    <!-- Compact Filter Bar -->
+    <!-- Flat Filter Bar -->
     <section class="tl-toolbar" aria-label="Timeline filters">
       <div class="row-between">
         <div class="row-wrap" role="group" aria-label="Filter lanes">
           <button type="button" class="cat-pill" data-cat="math-rsi" aria-pressed="true" style="--pill-c: var(--cyan);"><span class="c-dot"></span>Math &amp; RSI</button>
           <button type="button" class="cat-pill" data-cat="models" aria-pressed="true" style="--pill-c: var(--cobalt);"><span class="c-dot"></span>Global Models</button>
-          <button type="button" class="cat-pill" data-cat="security" aria-pressed="true" style="--pill-c: var(--vermilion);"><span class="c-dot"></span>Hacks &amp; Cyber</button>
+          <button type="button" class="cat-pill" data-cat="security" aria-pressed="true" style="--pill-c: var(--vermilion);"><span class="c-dot"></span>Security</button>
         </div>
 
         <div class="row-wrap">
           <div class="seg-group" role="group" aria-label="View mode">
             <button type="button" data-view="map" class="seg-btn view-btn is-active">Map</button>
-            <button type="button" data-view="feed" class="seg-btn view-btn">Feed</button>
+            <button type="button" data-view="feed" class="seg-btn view-btn">List</button>
           </div>
-          <input id="search-input" class="search-input" type="search" placeholder="Search (Riemann, Jais, GLM)…" aria-label="Filter timeline events">
+          <input id="search-input" class="search-input" type="search" placeholder="Filter (Riemann, Jais, GLM)…" aria-label="Filter timeline events">
         </div>
       </div>
 
       <div class="row-wrap" style="padding-top: 7px; border-top: 1px solid var(--rule);" role="group" aria-label="Filter or hover by origin">
-        <button type="button" data-region="ALL" class="zoom-chip reg-btn is-active">All Origins</button>
+        <button type="button" data-region="ALL" class="zoom-chip reg-btn is-active">All</button>
         <button type="button" data-region="US" class="zoom-chip reg-btn"><span class="reg-dot" style="background: var(--cobalt);"></span>US</button>
         <button type="button" data-region="China" class="zoom-chip reg-btn"><span class="reg-dot" style="background: var(--amber);"></span>China</button>
         <button type="button" data-region="Gulf" class="zoom-chip reg-btn"><span class="reg-dot" style="background: var(--emerald);"></span>Gulf</button>
@@ -591,28 +551,19 @@
     <!-- CHRONOLOGICAL FEED VIEW -->
     <section id="feed-stage" class="feed-list" hidden aria-label="Chronological event feed"></section>
 
-    <!-- SELECTED EVENT SPOTLIGHT CARD (NORMAL VIEW) -->
-    <article id="spotlight" class="spotlight-card fade-in" aria-live="polite"></article>
+    <!-- SELECTED EVENT SPOTLIGHT PANEL -->
+    <article id="spotlight" class="spotlight-card" aria-live="polite"></article>
 
-    <!-- SUBTLE COLLAPSED DATA & DAILY PIPELINE DRAWER -->
-    <details class="more-drawer">
-      <summary>
-        <span>Data Sources &amp; Daily Auto-Update Pipeline (30 primary feeds · 06:00 UTC)</span>
-        <span class="drawer-chev">Inspect</span>
-      </summary>
-      <div class="drawer-body">
-        <div id="infra-stats" class="stat-row"></div>
-        <p class="muted-text" style="font-size: .82rem;">
-          Polls 30 primary feeds daily via GitHub Actions (OpenAI, DeepMind, Anthropic, Epoch AI, METR, Terence Tao, arXiv cs.LO/AI/CR, Project Zero, Mandiant, Krebs, BleepingComputer, The Record, vLLM Day-0 &amp; top analysts), stages vetted candidates into a rolling daily PR, and validates schema &amp; causal links before live publish.
-        </p>
-        <div class="row-wrap" style="font-size: .78rem;">
-          <a class="rel-chip" href="./data/events.json" target="_blank" rel="noopener noreferrer">events.json ↗</a>
-          <a class="rel-chip" href="./data/schema.json" target="_blank" rel="noopener noreferrer">schema.json ↗</a>
-          <a class="rel-chip" href="./data/candidates.json" target="_blank" rel="noopener noreferrer">Staging Queue ↗</a>
-          <a class="rel-chip" href="https://github.com/MAFiA303/MAFiA303.github.io/tree/master/scripts/ai-timeline" target="_blank" rel="noopener noreferrer">Daily Collector Scripts ↗</a>
-        </div>
+    <!-- QUIET DATA FOOTER -->
+    <div class="data-foot">
+      <span id="data-foot-meta">Updated 2026-12-07 · 30 daily RSS/Atom feeds</span>
+      <div class="row-wrap" style="gap: 14px;">
+        <a href="./data/events.json" target="_blank" rel="noopener noreferrer">events.json</a>
+        <a href="./data/schema.json" target="_blank" rel="noopener noreferrer">schema.json</a>
+        <a href="./data/candidates.json" target="_blank" rel="noopener noreferrer">staging queue</a>
+        <a href="https://github.com/MAFiA303/MAFiA303.github.io/tree/master/scripts/ai-timeline" target="_blank" rel="noopener noreferrer">collector scripts</a>
       </div>
-    </details>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -1879,30 +1830,34 @@
 
       return `
         <div class="spot-inner">
-          <div class="row-wrap">
-            <span class="badge tint-${catInfo.colorToken}"><span class="badge-dot" style="background:${accent};"></span>${catInfo.label}</span>
-            <span class="badge mono">${ev.dateLabel}</span>
-            <span class="badge">${loc} · ${ev.org}</span>
+          <div class="spot-meta">
+            <div class="row-wrap" style="gap: 8px;">
+              <span style="display:inline-flex;align-items:center;gap:6px;color:var(--ink);"><span style="width:7px;height:7px;border-radius:50%;background:${accent};"></span>${catInfo.short}</span>
+              <span>·</span>
+              <span>${ev.dateLabel}</span>
+              <span>·</span>
+              <span>${loc}</span>
+              <span>·</span>
+              <span>${ev.org}</span>
+            </div>
+            ${ttsButtonHtml(ev.id, 'Listen to summary')}
           </div>
 
-          <h2 class="sec-h2" style="font-size: clamp(1.12rem, 1rem + .65vw, 1.52rem);">${ev.title}</h2>
+          <h2 class="sec-h2" style="font-size: clamp(1.12rem, 1rem + .55vw, 1.44rem);">${ev.title}</h2>
 
-          <div class="speakable">
-            <p class="body-text" style="font-size: .93rem;">${ev.tldr}</p>
-            ${ttsButtonHtml(ev.id, 'Listen to milestone summary')}
-          </div>
+          <p class="body-text">${ev.tldr}</p>
 
           <details class="more-drawer">
             <summary>
-              <span>Deep dive (${ev.details.length} notes)</span>
+              <span>Notes (${ev.details.length})</span>
               <span class="drawer-chev">Expand</span>
             </summary>
             <div class="drawer-body">
               <div class="speakable">
-                <ul class="list-clean" style="margin: 0; padding-left: 18px; display: grid; gap: 7px; font-size: .86rem; color: var(--muted);">
+                <ul style="margin: 0; padding-left: 18px; display: grid; gap: 7px; font-size: .86rem; color: var(--muted);">
                   ${ev.details.map(d => `<li>${d}</li>`).join('')}
                 </ul>
-                ${ttsButtonHtml(ev.id + '-details', 'Listen to deep dive notes')}
+                ${ttsButtonHtml(ev.id + '-details', 'Listen to notes')}
               </div>
             </div>
           </details>
@@ -1911,22 +1866,22 @@
             <div class="causal-grid">
               ${upstream.length ? `
                 <div class="causal-box">
-                  <span class="causal-head">← Led Here (${upstream.length})</span>
+                  <span class="causal-head">← Led here (${upstream.length})</span>
                   <div class="row-wrap" style="gap: 6px;">${upstream.map(chipHtml).join('')}</div>
                 </div>
               ` : ''}
               ${downstream.length ? `
                 <div class="causal-box">
-                  <span class="causal-head">Triggered / Followed → (${downstream.length})</span>
+                  <span class="causal-head">Followed → (${downstream.length})</span>
                   <div class="row-wrap" style="gap: 6px;">${downstream.map(chipHtml).join('')}</div>
                 </div>
               ` : ''}
             </div>
           ` : ''}
 
-          <div class="row-wrap" style="padding-top: 8px; border-top: 1px solid var(--rule);">
-            ${ev.sources.map(s => `<a class="rel-chip" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label} ↗</a>`).join('')}
-            ${ev.internalLink ? `<a class="cta-pill" href="${ev.internalLink}" style="min-block-size: 32px; padding: 0 13px; font-size: .78rem;"><span>Open Lab</span><span class="arrow">→</span></a>` : ''}
+          <div class="row-wrap" style="gap: 14px; padding-top: 8px; border-top: 1px solid var(--rule); font: 500 .76rem/1.2 var(--mono);">
+            ${ev.sources.map(s => `<a class="text-link" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label} ↗</a>`).join('')}
+            ${ev.internalLink ? `<a class="text-link" href="${ev.internalLink}">Open lab →</a>` : ''}
           </div>
         </div>
       `;
@@ -1973,19 +1928,21 @@
         return;
       }
       feed.innerHTML = items.map(ev => {
-        const catInfo = db.categories[ev.category] || { short: ev.category, colorToken: 'vermilion' };
+        const catInfo = db.categories[ev.category] || { short: ev.category };
         const loc = ev.country || ev.region;
         return `
-          <div data-feed-id="${ev.id}" class="feed-card ${ev.id === selectedId ? 'is-selected' : ''}" style="--feed-c: ${eventCssColor(ev)};">
-            <div class="row-wrap">
-              <span class="badge tint-${catInfo.colorToken}">${catInfo.short}</span>
-              <span class="mono" style="font-size: .74rem; color: var(--muted);">${ev.dateLabel} · ${loc} · ${ev.org}</span>
+          <div data-feed-id="${ev.id}" class="feed-card ${ev.id === selectedId ? 'is-selected' : ''}">
+            <div class="row-wrap" style="font: 500 .73rem/1.2 var(--mono); color: var(--muted); gap: 8px;">
+              <span style="display:inline-flex;align-items:center;gap:5px;color:var(--ink);"><span style="width:6px;height:6px;border-radius:50%;background:${eventCssColor(ev)};"></span>${catInfo.short}</span>
+              <span>·</span>
+              <span>${ev.dateLabel}</span>
+              <span>·</span>
+              <span>${loc}</span>
+              <span>·</span>
+              <span>${ev.org}</span>
             </div>
             <strong style="font-size: .95rem;">${ev.title}</strong>
-            <div class="speakable">
-              <p class="muted-text" style="font-size: .85rem;">${ev.tldr}</p>
-              ${ttsButtonHtml(ev.id, 'Listen to milestone')}
-            </div>
+            <p class="muted-text" style="font-size: .85rem;">${ev.tldr}</p>
           </div>
         `;
       }).join('');
@@ -1999,51 +1956,14 @@
       }
     }
 
-    function renderTrendStrip() {
-      const evs = db.events;
-      const y25 = evs.filter(e => e.date.startsWith('2025')).length;
-      const y26 = evs.filter(e => e.date.startsWith('2026')).length;
-      const pace = y25 ? (y26 / y25).toFixed(1) : '—';
-      const models = evs.filter(e => e.category === 'models');
-      const modelCountries = new Set(models.map(e => e.country || e.region));
-      const nonUsModels = models.filter(e => e.region !== 'US').length;
-      const math26 = evs.filter(e => e.category === 'math-rsi' && e.date.startsWith('2026')).length;
-      const sec26 = evs.filter(e => e.category === 'security' && e.date.startsWith('2026')).length;
-      document.getElementById('trend-strip').innerHTML = `
-        <div class="trend-card">
-          <span class="trend-k">2026 vs 2025 Pace</span>
-          <span class="trend-v" style="color: var(--vermilion);">${pace}× faster</span>
-          <span class="trend-s">${y25} in 2025 → ${y26} in 2026</span>
-        </div>
-        <div class="trend-card">
-          <span class="trend-k">Sovereign Spread</span>
-          <span class="trend-v" style="color: var(--emerald);">${modelCountries.size} nations</span>
-          <span class="trend-s">${nonUsModels}/${models.length} models outside US</span>
-        </div>
-        <div class="trend-card">
-          <span class="trend-k">2026 Proof Surge</span>
-          <span class="trend-v" style="color: var(--cyan);">${math26} breakthroughs</span>
-          <span class="trend-s">Lean 4 + RSI formalization wave</span>
-        </div>
-        <div class="trend-card">
-          <span class="trend-k">2026 Cyber Shock</span>
-          <span class="trend-v" style="color: var(--amber);">${sec26} incidents</span>
-          <span class="trend-s">Escapes, 0-days &amp; worms rising</span>
-        </div>
-      `;
-    }
-
-    function renderInfraStats() {
+    function renderDataFoot() {
       const counts = { 'math-rsi': 0, models: 0, security: 0 };
       for (const ev of db.events) if (counts[ev.category] !== undefined) counts[ev.category]++;
-      const countries = new Set(db.events.filter(e => e.category === 'models').map(e => e.country || e.region)).size;
-      document.getElementById('infra-stats').innerHTML = `
-        <div class="mini-stat"><span class="mini-stat-label">Verified Events</span><span class="mini-stat-val">${db.events.length}</span></div>
-        <div class="mini-stat"><span class="mini-stat-label">Math &amp; RSI</span><span class="mini-stat-val" style="color: var(--cyan);">${counts['math-rsi']}</span></div>
-        <div class="mini-stat"><span class="mini-stat-label">Global Models</span><span class="mini-stat-val" style="color: var(--cobalt);">${counts.models} (${countries} nations)</span></div>
-        <div class="mini-stat"><span class="mini-stat-label">Hacks &amp; Cyber</span><span class="mini-stat-val" style="color: var(--vermilion);">${counts.security}</span></div>
-        <div class="mini-stat"><span class="mini-stat-label">Daily Feeds</span><span class="mini-stat-val">30 · ${candidatesCount} queued</span></div>
-      `;
+      const nations = new Set(db.events.filter(e => e.category === 'models').map(e => e.country || e.region)).size;
+      const el = document.getElementById('data-foot-meta');
+      if (el) {
+        el.textContent = `Updated ${db.updated_at} · ${counts['math-rsi']} math/RSI · ${counts.models} models (${nations} nations) · ${counts.security} security · ${candidatesCount} staged`;
+      }
     }
 
     // =========================================================================
@@ -2233,8 +2153,8 @@
     // =========================================================================
     async function boot() {
       const [evRes, candRes] = await Promise.all([
-        fetch('./data/events.json?v=3'),
-        fetch('./data/candidates.json?v=3').catch(() => null),
+        fetch('./data/events.json?v=4'),
+        fetch('./data/candidates.json?v=4').catch(() => null),
       ]);
       db = await evRes.json();
       if (candRes?.ok) {
@@ -2252,9 +2172,8 @@
         }
       }
 
-      document.getElementById('db-updated-badge').textContent = `${db.updated_at} · ${db.events.length} Events`;
-      renderTrendStrip();
-      renderInfraStats();
+      document.getElementById('db-updated-badge').textContent = `${db.updated_at} · ${db.events.length} events`;
+      renderDataFoot();
 
       const hashId = window.location.hash.replace(/^#/, '');
       const hashEv = db.events.find(e => e.id === hashId);
