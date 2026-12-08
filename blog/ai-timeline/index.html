@@ -12,14 +12,14 @@
       }
     } catch {}
   </script>
-  <meta name="description" content="Interactive 3-lane timeline tracking 102 verified 2025–2026 milestones across formal math & RSI proofs, global models, and security incidents.">
-  <meta name="theme-color" content="#0b0a0d" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Interactive pixel-art AI Lab and 3-lane hardware timeline tracking 102 verified 2025–2026 milestones across formal math proofs, global models, and security incidents.">
+  <meta name="theme-color" content="#0d0e11" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f7f5f6" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="https://mafium.com/blog/ai-timeline/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="mafium">
   <meta property="og:title" content="AI Timeline (2025–2026) — mafium">
-  <meta property="og:description" content="102 verified formal math proofs, global model releases, and security incidents plotted on one interactive timeline.">
+  <meta property="og:description" content="102 verified formal math proofs, global model releases, and security incidents plotted on a custom pixel-art AI Lab console.">
   <meta property="og:url" content="https://mafium.com/blog/ai-timeline/">
   <meta property="og:image" content="https://mafium.com/images/brand/og-image.png?v=8">
   <meta property="og:image:type" content="image/png">
@@ -39,21 +39,67 @@
   <script type="module" src="../theme.js?v=6"></script>
   <script src="../../js/analytics.js?v=1" defer fetchpriority="low"></script>
   <style>
+    /* Oddmeter-Sibling Studio Hardware Tokens */
+    :root {
+      --lab-panel: #15171e;
+      --lab-surface: #1d2029;
+      --lab-surface-hover: #262b38;
+      --lab-well: #0f1118;
+      --lab-line: #292e3b;
+      --lab-line-strong: #464e62;
+      --lab-coral: #ff5d4f;
+      --lab-amber: #ffb04f;
+      --lab-emerald: #4ce3a8;
+      --lab-sky: #6cb4ff;
+      --lab-cyan: #38bdf8;
+      --lab-violet: #9b7bf0;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) {
+        --lab-panel: #f5f2ed;
+        --lab-surface: #ebe6de;
+        --lab-surface-hover: #e1dbd0;
+        --lab-well: #faf8f4;
+        --lab-line: #d4cdc2;
+        --lab-line-strong: #a79e91;
+        --lab-coral: #d93829;
+        --lab-amber: #c7770a;
+        --lab-emerald: #138a5c;
+        --lab-sky: #2563eb;
+        --lab-cyan: #0369a1;
+        --lab-violet: #6d28d9;
+      }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      --lab-panel: #f5f2ed;
+      --lab-surface: #ebe6de;
+      --lab-surface-hover: #e1dbd0;
+      --lab-well: #faf8f4;
+      --lab-line: #d4cdc2;
+      --lab-line-strong: #a79e91;
+      --lab-coral: #d93829;
+      --lab-amber: #c7770a;
+      --lab-emerald: #138a5c;
+      --lab-sky: #2563eb;
+      --lab-cyan: #0369a1;
+      --lab-violet: #6d28d9;
+    }
+
     .wide-frame {
       width: min(1240px, calc(100% - clamp(20px, 4vw, 56px)));
       margin-inline: auto;
     }
 
-    /* Single-Stage Timeline Instrument */
+    /* Unified Oddmeter-Sibling Hardware Console */
     .map-stage-card {
       position: relative;
-      border: 1px solid var(--rule);
-      border-radius: var(--radius-lg);
-      background: var(--sheet);
+      border: 1px solid var(--lab-line);
+      border-radius: 10px;
+      background: var(--lab-panel);
       overflow: hidden;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto auto 1fr auto;
       max-width: 100%;
     }
     .map-stage-card > * {
@@ -69,9 +115,55 @@
       width: 100vw;
       max-width: 100vw;
       height: 100dvh;
+      grid-template-rows: auto 1fr auto;
     }
 
-    /* One Quiet Control Bar */
+    /* Top Pixel-Art AI Research Lab Stage (Oddmeter Drummer Sibling) */
+    .lab-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(134px, 16vw, 178px);
+      background: #0d101b;
+      border-bottom: 1px solid var(--lab-line);
+      overflow: hidden;
+    }
+    .map-stage-card.is-fullscreen .lab-stage {
+      display: none;
+    }
+    .lab-canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+    }
+    .lab-badge {
+      position: absolute;
+      top: 9px;
+      left: 11px;
+      z-index: 2;
+      padding: 3px 8px;
+      border: 1px solid #353e56;
+      border-radius: 4px;
+      background: rgba(13, 16, 27, 0.86);
+      color: #cbd5e1;
+      font: 500 .67rem/1.2 var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      pointer-events: none;
+      max-width: calc(100% - 22px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lab-badge[data-lane="math-rsi"] { border-color: #38bdf8; color: #bae6fd; }
+    .lab-badge[data-lane="models"] { border-color: #ffb04f; color: #fde68a; }
+    .lab-badge[data-lane="security"] { border-color: #ff5d4f; color: #fecaca; }
+
+    /* Single Hardware Console Control Bar */
     .map-hud {
       display: flex;
       flex-wrap: wrap;
@@ -79,14 +171,15 @@
       justify-content: space-between;
       gap: 8px 14px;
       padding: 8px 12px;
-      border-bottom: 1px solid var(--rule);
-      background: var(--sheet);
+      border-bottom: 1px solid var(--lab-line);
+      background: var(--lab-panel);
     }
     .hud-range {
-      font: 500 .74rem/1 var(--mono);
+      font: 500 .73rem/1 var(--mono);
+      letter-spacing: .04em;
+      text-transform: uppercase;
       color: var(--muted);
     }
-
     .hud-actions {
       display: flex;
       flex-wrap: wrap;
@@ -97,36 +190,38 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-block-size: 27px;
-      padding: 3px 9px;
-      border: 1px solid var(--rule);
-      border-radius: var(--radius-sm);
-      background: transparent;
-      color: var(--muted);
+      min-block-size: 28px;
+      padding: 3px 10px;
+      border: 1px solid var(--lab-line-strong);
+      border-radius: 6px;
+      background: var(--lab-surface);
+      color: var(--ink);
       font: 500 .72rem/1 var(--mono);
       cursor: pointer;
       white-space: nowrap;
-      transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 90ms ease;
     }
-    .hud-btn:hover { color: var(--ink); border-color: var(--rule-strong); }
+    .hud-btn:hover { background: var(--lab-surface-hover); border-color: var(--ink); }
+    .hud-btn:active { transform: scale(0.97); }
     .hud-btn.is-active {
-      background: var(--ink);
-      color: var(--paper);
-      border-color: var(--ink);
+      background: var(--lab-coral);
+      color: #140d0c;
+      border-color: var(--lab-coral);
+      font-weight: 600;
     }
     .hud-btn.is-step {
-      min-inline-size: 28px;
+      min-inline-size: 30px;
       padding-inline: 7px;
     }
     .hud-btn[hidden] { display: none; }
 
-    /* Stage Body: Canvas + Auto-Opening Fullscreen Side Reader */
+    /* Stage Body: Pixel-Sprite Hardware Tracks + Auto Fullscreen Reader */
     .stage-body {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       min-width: 0;
       min-height: 0;
-      background: var(--well);
+      background: var(--lab-well);
       overflow: hidden;
     }
     .map-stage-card.is-fullscreen .stage-body.has-reader {
@@ -134,11 +229,11 @@
     }
     .canvas-stage-wrap {
       position: relative;
-      background: var(--well);
+      background: var(--lab-well);
       min-width: 0;
       min-height: 0;
       width: 100%;
-      height: 440px;
+      height: 416px;
       max-width: 100%;
       overflow: hidden;
     }
@@ -163,15 +258,15 @@
       display: none;
       min-width: 0;
       max-width: 100%;
-      border-left: 1px solid var(--rule);
-      background: var(--sheet);
+      border-left: 1px solid var(--lab-line);
+      background: var(--lab-panel);
       overflow-y: auto;
       overflow-x: hidden;
       padding: 16px 18px;
     }
     .map-stage-card.is-fullscreen .stage-body.has-reader .fs-reader { display: block; }
 
-    /* Clean 1-Line Docked Hover Bar */
+    /* Clean 1-Line Hardware Status Readout */
     .hover-bar {
       display: flex;
       align-items: center;
@@ -179,8 +274,8 @@
       gap: 10px 14px;
       min-block-size: 36px;
       padding: 6px 14px;
-      border-top: 1px solid var(--rule);
-      background: var(--sheet);
+      border-top: 1px solid var(--lab-line);
+      background: var(--lab-panel);
       font: 400 .78rem/1.25 var(--sans);
       color: var(--muted);
     }
@@ -191,10 +286,10 @@
       min-width: 0;
       overflow: hidden;
     }
-    .hover-bar-dot {
+    .hover-bar-led {
       width: 7px;
       height: 7px;
-      border-radius: 50%;
+      border-radius: 2px;
       background: var(--hb-c, var(--muted));
       flex-shrink: 0;
     }
@@ -218,11 +313,12 @@
       flex-shrink: 0;
     }
 
-    /* Compact Selected Event Reader (Only Visible When an Event Is Active) */
+    /* Compact Console Event Reader (Hidden Until an Event Is Active) */
     .spotlight-card {
-      border: 1px solid var(--rule);
-      border-radius: var(--radius-lg);
-      background: var(--sheet);
+      border: 1px solid var(--lab-line);
+      border-left: 3px solid var(--spot-accent, var(--lab-coral));
+      border-radius: 10px;
+      background: var(--lab-panel);
       padding: clamp(16px, 2.4vw, 20px) clamp(18px, 2.8vw, 24px);
       max-width: 100%;
       overflow-wrap: anywhere;
@@ -257,12 +353,12 @@
       max-width: 68ch;
     }
 
-    /* Flat Inline Connection Links (No Nested Boxes) */
+    /* Inline Circuit Connection Links */
     .rel-rows {
       display: grid;
       gap: 6px;
-      padding-top: 8px;
-      border-top: 1px solid var(--rule);
+      padding-top: 9px;
+      border-top: 1px solid var(--lab-line);
     }
     .rel-row {
       display: flex;
@@ -278,34 +374,37 @@
     .rel-chip {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 8px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--rule);
-      background: transparent;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--lab-line-strong);
+      background: var(--lab-surface);
       color: var(--ink);
       font: 500 .75rem/1.2 var(--sans);
       cursor: pointer;
       transition: border-color 120ms ease, background-color 120ms ease;
     }
     .rel-chip:hover {
-      border-color: var(--rule-strong);
-      background: var(--well);
+      border-color: var(--ink);
+      background: var(--lab-surface-hover);
+    }
+    .rel-sq {
+      width: 6px;
+      height: 6px;
+      border-radius: 1px;
+      flex-shrink: 0;
     }
 
-    /* Subtle Inline Notes Toggle + Links Footer */
     .spot-foot {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px 14px;
-      padding-top: 6px;
+      padding-top: 4px;
       font: 500 .74rem/1.3 var(--mono);
       color: var(--muted);
     }
-    .spot-notes {
-      padding-top: 4px;
-    }
+    .spot-notes { padding-top: 2px; }
     .spot-notes > summary {
       display: inline-flex;
       align-items: center;
@@ -335,15 +434,16 @@
       width: 24px;
       height: 24px;
       border: 1px solid transparent;
-      border-radius: var(--radius-sm);
+      border-radius: 5px;
       background: transparent;
       color: var(--muted);
-      font: 500 .8rem/1 var(--mono);
+      font: 500 .82rem/1 var(--mono);
       cursor: pointer;
     }
     .spot-close:hover {
       color: var(--ink);
-      border-color: var(--rule);
+      border-color: var(--lab-line-strong);
+      background: var(--lab-surface);
     }
 
     .data-foot {
@@ -369,15 +469,16 @@
       }
       .map-stage-card.is-fullscreen .fs-reader {
         border-left: 0;
-        border-top: 1px solid var(--rule);
+        border-top: 1px solid var(--lab-line);
         padding: 12px 14px;
       }
     }
     @media (max-width: 620px) {
-      .canvas-stage-wrap { height: 365px; }
+      .lab-stage { height: 122px; }
+      .canvas-stage-wrap { height: 356px; }
       .hover-bar-hint { display: none; }
       .map-hud { padding: 7px 10px; gap: 6px; }
-      .hud-btn { padding: 3px 7px; font-size: .7rem; }
+      .hud-btn { padding: 3px 8px; font-size: .7rem; }
     }
   </style>
 </head>
@@ -435,11 +536,16 @@
 
       <h1 class="article-title">AI Timeline (2025–2026)</h1>
 
-      <p class="article-lede">Formal math proofs, global models, and security incidents on one axis.</p>
+      <p class="article-lede">Formal math proofs, global models, and security incidents tracked in one lab console.</p>
     </header>
 
-    <!-- SINGLE MINIMAL TIMELINE STAGE -->
-    <section id="map-stage" class="map-stage-card" aria-label="Interactive 3-lane timeline">
+    <!-- PIXEL-ART AI LAB + HARDWARE SPRITE TIMELINE CONSOLE -->
+    <section id="map-stage" class="map-stage-card" aria-label="Interactive AI Lab and timeline">
+      <div id="lab-stage" class="lab-stage" aria-label="Pixel-art AI Research Lab">
+        <canvas id="lab-canvas" class="lab-canvas" aria-label="Interactive pixel-art AI Lab reacting to timeline events"></canvas>
+        <span id="lab-badge" class="lab-badge" data-lane="idle" aria-hidden="true">TAP A STATION</span>
+      </div>
+
       <div class="map-hud">
         <span id="hud-range" class="hud-range">Jan 2025 – Dec 2026</span>
 
@@ -454,18 +560,18 @@
 
       <div id="stage-body" class="stage-body">
         <div class="canvas-stage-wrap">
-          <canvas id="timeline-canvas" aria-label="Interactive 3-lane chronological AI timeline"></canvas>
+          <canvas id="timeline-canvas" aria-label="Interactive 3-lane pixel-sprite AI timeline"></canvas>
         </div>
         <aside id="fs-reader" class="fs-reader" aria-label="Selected milestone"></aside>
       </div>
 
       <div id="hover-bar" class="hover-bar" aria-live="polite">
         <div class="hover-bar-main">
-          <span class="hover-bar-dot"></span>
+          <span class="hover-bar-led"></span>
           <span class="hover-bar-date">Jan 2025 – Dec 2026</span>
           <span class="hover-bar-title">102 events</span>
         </div>
-        <span class="hover-bar-hint">Scroll to zoom · Click any dot</span>
+        <span class="hover-bar-hint">Scroll to zoom · Click any marker</span>
       </div>
     </section>
 
@@ -499,11 +605,12 @@
 
   <script type="module">
     import { themeToken, initParagraphTTS, ttsButtonHtml } from '../theme.js?v=6';
+    import { createLabStage } from './lab-stage.js?v=1';
 
     initParagraphTTS({ audioBase: './audio', voiceLabel: 'Ava Neural' });
 
     // =========================================================================
-    // STATE & DATA (3 LANES · AUTOMATIC CHAIN FOCUS · WHITE TIME LINE)
+    // STATE & DATA (3 PIXEL-SPRITE HARDWARE LANES · CIRCUIT CHAINS · LAB STAGE)
     // =========================================================================
     const LANE_ORDER = ['math-rsi', 'models', 'security'];
     const MIN_TS = Date.parse('2024-12-20T00:00:00Z');
@@ -511,8 +618,8 @@
 
     let db = { categories: {}, events: [] };
     const connectedMap = new Map();
+    const stationCursor = { 'math-rsi': 0, models: 0, security: 0 };
 
-    const activeCategories = new Set(LANE_ORDER);
     let playheadOn = false;
     let playheadTs = Date.parse('2026-01-01T12:00:00Z');
     let isFullscreen = false;
@@ -531,35 +638,63 @@
     let screenClusters = [];
     let playheadScreenX = null;
 
+    // Boot interactive Pixel-Art AI Lab above the timeline!
+    const labStage = createLabStage({
+      canvas: document.getElementById('lab-canvas'),
+      badgeEl: document.getElementById('lab-badge'),
+      onClickStation(lane) {
+        const laneEvs = db.events.filter(e => e.category === lane && e.significance >= 5);
+        const pool = laneEvs.length ? laneEvs : db.events.filter(e => e.category === lane);
+        if (!pool.length) return;
+        const pick = pool[stationCursor[lane] % pool.length];
+        stationCursor[lane]++;
+        selectEvent(pick.id, { ensureVisible: true });
+      },
+    });
+
+    function isLightTheme() {
+      const meta = document.querySelector('meta[name="color-scheme"]')?.content || '';
+      if (meta === 'light') return true;
+      if (meta === 'dark') return false;
+      return Boolean(window.matchMedia?.('(prefers-color-scheme: light)').matches);
+    }
+
     function palette() {
+      const light = isLightTheme();
       return {
-        paper: themeToken('paper') || '#0b0a0d',
-        sheet: themeToken('sheet') || '#131216',
-        well: themeToken('well') || '#0e0d11',
-        ink: themeToken('ink') || '#f2eef2',
-        muted: themeToken('muted') || '#9c96a4',
-        rule: themeToken('rule') || '#242129',
-        ruleStrong: themeToken('rule-strong') || '#383440',
-        vermilion: themeToken('vermilion') || '#df2b68',
-        cobalt: themeToken('cobalt') || '#8d6be6',
-        emerald: themeToken('emerald') || '#34d399',
-        amber: themeToken('amber') || '#f59e0b',
-        crimson: themeToken('crimson') || '#fb7185',
-        cyan: themeToken('cyan') || '#38bdf8',
-        sky: '#60a5fa',
-        teal: '#2dd4bf',
-        violet: '#a78bfa',
+        light,
+        paper: themeToken('paper') || (light ? '#f7f5f6' : '#0b0a0d'),
+        panel: light ? '#f5f2ed' : '#15171e',
+        surface: light ? '#ebe6de' : '#1d2029',
+        well: light ? '#faf8f4' : '#0f1118',
+        railBg: light ? '#efeae2' : '#131620',
+        outline: light ? '#1f1c18' : '#090b12',
+        ink: themeToken('ink') || (light ? '#16131a' : '#f3f2ef'),
+        muted: themeToken('muted') || (light ? '#645d6b' : '#9aa1b2'),
+        rule: light ? '#d8d1c5' : '#262b38',
+        ruleStrong: light ? '#b5ac9d' : '#3d4558',
+        coral: light ? '#d93829' : '#ff5d4f',
+        amber: light ? '#c7770a' : '#ffb04f',
+        emerald: light ? '#138a5c' : '#4ce3a8',
+        cyan: light ? '#0284c7' : '#38bdf8',
+        cobalt: light ? '#6d28d9' : '#9b7bf0',
+        sky: light ? '#2563eb' : '#6cb4ff',
+        teal: light ? '#0d9488' : '#2dd4bf',
+        crimson: light ? '#be123c' : '#fb7185',
+        violet: light ? '#7c3aed' : '#b18cff',
       };
     }
 
     function catColor(cat, c) {
-      const token = db.categories[cat]?.colorToken || 'vermilion';
-      return c[token] || c.vermilion;
+      if (cat === 'math-rsi') return c.cyan;
+      if (cat === 'models') return c.cobalt;
+      return c.coral;
     }
 
     function catCssVar(cat) {
-      const token = db.categories[cat]?.colorToken || 'vermilion';
-      return `var(--${token})`;
+      if (cat === 'math-rsi') return 'var(--lab-cyan)';
+      if (cat === 'models') return 'var(--lab-violet)';
+      return 'var(--lab-coral)';
     }
 
     function originColor(region, c) {
@@ -578,15 +713,15 @@
 
     function originCssColor(region) {
       switch (region) {
-        case 'US': return 'var(--cobalt)';
-        case 'China': return 'var(--amber)';
-        case 'Gulf': return 'var(--emerald)';
-        case 'Europe': return '#60a5fa';
+        case 'US': return 'var(--lab-violet)';
+        case 'China': return 'var(--lab-amber)';
+        case 'Gulf': return 'var(--lab-emerald)';
+        case 'Europe': return 'var(--lab-sky)';
         case 'India': return '#2dd4bf';
-        case 'Russia': return 'var(--crimson)';
+        case 'Russia': return '#fb7185';
         case 'Asia': return '#14b8a6';
-        case 'Canada': return '#a78bfa';
-        default: return 'var(--cobalt)';
+        case 'Canada': return '#b18cff';
+        default: return 'var(--lab-violet)';
       }
     }
 
@@ -604,10 +739,6 @@
 
     function getConnectedSet(id) {
       return connectedMap.get(id) || new Set();
-    }
-
-    function getFilteredEvents() {
-      return db.events.filter(ev => activeCategories.has(ev.category));
     }
 
     function syncResetButton() {
@@ -656,16 +787,115 @@
 
     function getMapGeometry(rectW) {
       const compact = rectW < 640;
-      const leftPad = compact ? 14 : 112;
-      const rightPad = 22;
-      const topPad = 38;
-      const bottomPad = 22;
+      const leftPad = compact ? 14 : 118;
+      const rightPad = 24;
+      const topPad = 36;
+      const bottomPad = 18;
       const plotW = Math.max(120, rectW - leftPad - rightPad);
       return { compact, leftPad, rightPad, topPad, bottomPad, plotW };
     }
 
     // =========================================================================
-    // 3-LANE CANVAS RENDERER
+    // CUSTOM PIXEL-ART SPRITE MARKERS (REPLACING GENERIC CIRCLES!)
+    //   Math     -> Crisp Pixel Crystal / Proof Diamond
+    //   Models   -> Crisp Pixel Microchip / GPU Die (with side pins)
+    //   Security -> Crisp Pixel Shield / Alert Emblem
+    // =========================================================================
+    function drawPixelSprite(ctx, cat, cx, cy, col, c, { active = false, major = false } = {}) {
+      const px = active ? 2 : 1.75; // crisp uniform square pixel size
+      const ox = Math.round(cx);
+      const oy = Math.round(cy);
+
+      const drawGrid = (rows, map) => {
+        const h = rows.length;
+        const w = rows[0].length;
+        const startX = Math.round(ox - (w * px) / 2);
+        const startY = Math.round(oy - (h * px) / 2);
+        for (let r = 0; r < h; r++) {
+          for (let k = 0; k < w; k++) {
+            const ch = rows[r][k];
+            if (ch === '.') continue;
+            ctx.fillStyle = map[ch];
+            ctx.fillRect(Math.round(startX + k * px), Math.round(startY + r * px), Math.ceil(px), Math.ceil(px));
+          }
+        }
+      };
+
+      const fill = active ? col : (major ? col : c.surface);
+      const hi = active ? '#ffffff' : (major ? '#ffffff' : col);
+      const pin = active ? '#e2e8f0' : c.muted;
+      const map = { O: c.outline, F: fill, C: col, H: hi, P: pin };
+
+      if (cat === 'math-rsi') {
+        // 9x9 Pixel Proof Crystal / Diamond
+        const art = [
+          '....O....',
+          '...OCO...',
+          '..OCHCO..',
+          '.OCFFFCO.',
+          'OCFFHFFCO',
+          '.OCFFFCO.',
+          '..OCCCO..',
+          '...OCO...',
+          '....O....',
+        ];
+        drawGrid(art, map);
+      } else if (cat === 'models') {
+        // 9x9 Pixel Microchip / GPU Die with metallic edge pins
+        const art = [
+          '..P.P.P..',
+          '.OOOOOOO.',
+          'POCCCCCO.',
+          '.OCHFFCOP',
+          'POCFFFCO.',
+          '.OCFFFCOP',
+          'POCCCCCO.',
+          '.OOOOOOO.',
+          '..P.P.P..',
+        ];
+        drawGrid(art, map);
+      } else {
+        // 9x9 Pixel Security Shield
+        const art = [
+          '.OOOOOOO.',
+          'OCCCCCCCO',
+          'OCHFFFFCO',
+          'OCFFHFFCO',
+          'OCFFFFFCO',
+          '.OCFFFCO.',
+          '..OCCCO..',
+          '...OCO...',
+          '....O....',
+        ];
+        drawGrid(art, map);
+      }
+    }
+
+    // Miniature 7x7 lane header pixel icon
+    function drawMiniLaneIcon(ctx, cat, x, y, col, outline) {
+      const s = 2;
+      const draw = (rows) => {
+        const sy = Math.round(y - (rows.length * s) / 2);
+        for (let r = 0; r < rows.length; r++) {
+          for (let k = 0; k < rows[r].length; k++) {
+            const ch = rows[r][k];
+            if (ch === '.') continue;
+            ctx.fillStyle = ch === 'O' ? outline : (ch === 'H' ? '#ffffff' : col);
+            ctx.fillRect(x + k * s, sy + r * s, s, s);
+          }
+        }
+      };
+      if (cat === 'math-rsi') {
+        draw(['..O..', '.OCO.', 'OCHCO', '.OCO.', '..O..']);
+      } else if (cat === 'models') {
+        draw(['OOOOO', 'OCFCO', 'OHFCO', 'OCFCO', 'OOOOO'].map(r => r.replace(/F/g, 'C')));
+      } else {
+        draw(['OOOOO', 'OHCCO', 'OCCCO', '.OCO.', '..O..']);
+      }
+    }
+
+    // =========================================================================
+    // 3-LANE HARDWARE CONSOLE CANVAS RENDERER
     // =========================================================================
     function drawMap() {
       const canvas = document.getElementById('timeline-canvas');
@@ -693,20 +923,31 @@
 
       const { compact, leftPad, rightPad, topPad, bottomPad, plotW } = getMapGeometry(w);
       const plotH = h - topPad - bottomPad;
-
-      const visibleLanes = LANE_ORDER.filter(cat => activeCategories.has(cat));
-      const lanes = visibleLanes.length ? visibleLanes : LANE_ORDER;
+      const lanes = LANE_ORDER;
       const laneH = plotH / lanes.length;
 
       const toX = (ts) => leftPad + ((ts - viewStart) / (viewEnd - viewStart)) * plotW;
 
-      // 1. Subtle Time Grid
+      // 1. Hardware Ruler Header Strip + Recessed Sidebar Background (Oddmeter Sequencer Feel)
+      ctx.fillStyle = c.panel;
+      ctx.fillRect(0, 0, w, topPad);
+      ctx.fillStyle = c.rule;
+      ctx.fillRect(0, topPad - 1, w, 1);
+
+      if (!compact) {
+        ctx.fillStyle = c.railBg;
+        ctx.fillRect(0, topPad, leftPad - 2, h - topPad);
+        ctx.fillStyle = c.rule;
+        ctx.fillRect(leftPad - 2, 0, 1, h);
+      }
+
+      // Time Grid & Month/Year Ticks
       const spanDays = (viewEnd - viewStart) / 86400000;
       const stepMonths = spanDays > 480 ? 3 : 1;
       const d = new Date(Date.UTC(2025, 0, 1));
-      ctx.font = '500 10.5px "IBM Plex Mono", monospace';
+      ctx.font = '600 10.5px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
+      ctx.textBaseline = 'middle';
 
       while (d.getTime() <= MAX_TS) {
         const ts = d.getTime();
@@ -716,20 +957,23 @@
           ctx.strokeStyle = isJan ? c.ruleStrong : c.rule;
           ctx.lineWidth = isJan ? 1.3 : 0.8;
           ctx.beginPath();
-          ctx.moveTo(x, topPad - 6);
+          ctx.moveTo(x, topPad);
           ctx.lineTo(x, h - bottomPad);
           ctx.stroke();
 
+          // Small ruler notch tick
           ctx.fillStyle = isJan ? c.ink : c.muted;
+          ctx.fillRect(Math.round(x) - 0.5, topPad - 5, 1.5, 5);
+
           const lbl = isJan
             ? String(d.getUTCFullYear())
             : d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
-          ctx.fillText(lbl, x, 12);
+          ctx.fillText(lbl, x, topPad / 2 - 1);
         }
         d.setUTCMonth(d.getUTCMonth() + stepMonths);
       }
 
-      // 2. Swimlanes
+      // 2. Three Tactile Hardware Track Lanes (Oddmeter Beat / Subdiv style)
       const laneNames = { 'math-rsi': 'Math', models: 'Models', security: 'Security' };
       const laneCenterY = {};
       lanes.forEach((cat, idx) => {
@@ -739,39 +983,36 @@
         const col = catColor(cat, c);
 
         if (idx % 2 === 1) {
-          ctx.fillStyle = c.sheet;
-          ctx.globalAlpha = 0.35;
-          ctx.fillRect(0, y0, w, laneH);
+          ctx.fillStyle = c.panel;
+          ctx.globalAlpha = 0.32;
+          ctx.fillRect(compact ? 0 : leftPad - 1, y0, w, laneH);
           ctx.globalAlpha = 1;
         }
 
-        ctx.strokeStyle = c.rule;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(0, Math.round(y0) + 0.5);
-        ctx.lineTo(w, Math.round(y0) + 0.5);
-        ctx.stroke();
+        // Lane divider seam
+        ctx.fillStyle = c.rule;
+        ctx.fillRect(0, Math.round(y0), w, 1);
 
-        ctx.strokeStyle = col;
-        ctx.globalAlpha = 0.2;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(leftPad, cy);
-        ctx.lineTo(w - rightPad, cy);
-        ctx.stroke();
+        // Recessed center hardware track rail (thick 3px track channel)
+        ctx.fillStyle = c.rule;
+        ctx.globalAlpha = 0.55;
+        ctx.fillRect(leftPad, Math.round(cy) - 1, w - rightPad - leftPad, 3);
+        ctx.fillStyle = col;
+        ctx.globalAlpha = 0.25;
+        ctx.fillRect(leftPad, Math.round(cy), w - rightPad - leftPad, 1);
         ctx.globalAlpha = 1;
 
         const label = laneNames[cat] || cat;
         if (!compact) {
+          // Oddmeter-style 3px colored left accent bar on each lane rail!
           ctx.fillStyle = col;
-          ctx.beginPath();
-          ctx.arc(16, cy, 4, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillRect(0, Math.round(y0) + 8, 3, Math.max(12, Math.round(laneH) - 16));
+          drawMiniLaneIcon(ctx, cat, 14, cy, col, c.outline);
           ctx.fillStyle = c.ink;
           ctx.font = '600 12px "Lexend", system-ui, sans-serif';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
-          ctx.fillText(label, 27, cy, leftPad - 32);
+          ctx.fillText(label, 30, cy, leftPad - 36);
         } else {
           ctx.fillStyle = col;
           ctx.font = '600 10px "IBM Plex Mono", monospace';
@@ -785,9 +1026,8 @@
       const focusRelated = getConnectedSet(focusId);
       const mustUnpack = new Set([focusId, ...focusRelated]);
 
-      // 3. Layout Events + Burst Clustering (Unpacks Focused Chain)
-      const filtered = getFilteredEvents();
-      const inWindow = filtered.filter(ev => {
+      // 3. Layout Visible Events + Burst Clustering
+      const inWindow = db.events.filter(ev => {
         const ts = evTs(ev);
         return ts >= viewStart - 86400000 * 10 && ts <= viewEnd + 86400000 * 10;
       });
@@ -804,7 +1044,7 @@
           .map(e => ({ ev: e, ts: evTs(e), x: toX(evTs(e)) }))
           .sort((a, b) => a.x - b.x);
 
-        const staggerOff = Math.min(28, laneH * 0.28);
+        const staggerOff = Math.min(27, laneH * 0.27);
 
         const placeStandalone = (items) => {
           items.forEach((g, idxInGroup) => {
@@ -822,8 +1062,8 @@
               dy = prev.y <= cy ? staggerOff * 0.85 : -staggerOff * 0.85;
             }
             const isKey = g.ev.id === focusId || focusRelated.has(g.ev.id);
-            const r = isKey ? 8 : (g.ev.significance >= 5 ? 7 : 5.6);
-            const node = { ev: g.ev, ts: g.ts, x: g.x, y: cy + dy, r, col: eventColor(g.ev, c) };
+            const r = isKey ? 9 : 8;
+            const node = { ev: g.ev, ts: g.ts, x: Math.round(g.x), y: Math.round(cy + dy), r, col: eventColor(g.ev, c) };
             screenNodes.push(node);
             posById.set(g.ev.id, { x: node.x, y: node.y });
           });
@@ -840,14 +1080,14 @@
           if (pinnedOut.length) placeStandalone(pinnedOut);
 
           if (rest.length >= 3 && clusterPx > 0) {
-            const avgX = rest.reduce((s, g) => s + g.x, 0) / rest.length;
+            const avgX = Math.round(rest.reduce((s, g) => s + g.x, 0) / rest.length);
             const minD = Date.parse(rest[0].ev.date + 'T00:00:00Z');
             const maxD = Date.parse(rest[rest.length - 1].ev.date + 'T00:00:00Z');
             const avgTs = rest.reduce((s, g) => s + g.ts, 0) / rest.length;
             screenClusters.push({
               x: avgX,
-              y: cy + (pinnedOut.length ? staggerOff * 0.55 : 0),
-              r: 13.5,
+              y: Math.round(cy + (pinnedOut.length ? staggerOff * 0.55 : 0)),
+              r: 13,
               cat,
               ts: avgTs,
               count: rest.length,
@@ -855,7 +1095,7 @@
               maxD,
               events: rest.map(g => g.ev),
             });
-            for (const g of rest) posById.set(g.ev.id, { x: avgX, y: cy });
+            for (const g of rest) posById.set(g.ev.id, { x: avgX, y: Math.round(cy) });
           } else if (rest.length) {
             placeStandalone(rest);
           }
@@ -867,7 +1107,7 @@
       const chainActive = !playheadOn && Boolean(focusId) && focusRelated.size > 0;
       const isChainDimmed = (ev) => chainActive && ev.id !== focusId && !focusRelated.has(ev.id);
 
-      // 4. Causal Connection Arcs
+      // 4. Stepped PCB Circuit Traces for Connected Milestones!
       const drawnPairs = new Set();
       for (const ev of inWindow) {
         const p1 = posById.get(ev.id);
@@ -889,64 +1129,80 @@
 
           ctx.save();
           ctx.beginPath();
-          const midX = (fromP.x + toP.x) / 2;
-          const curveBend = Math.abs(fromP.y - toP.y) < 12 ? -34 : (fromP.y < toP.y ? -22 : 22);
-          const midY = (fromP.y + toP.y) / 2 + curveBend;
-          ctx.moveTo(fromP.x, fromP.y);
-          ctx.quadraticCurveTo(midX, midY, toP.x, toP.y);
+          const dx = toP.x - fromP.x;
+          const dy = toP.y - fromP.y;
+
+          if (Math.abs(dy) < 10) {
+            // Same-row stepped PCB bridge
+            const lift = fromP.y <= laneCenterY[fromEv.category] ? -18 : 18;
+            const elbow = Math.min(18, Math.max(6, Math.abs(dx) * 0.16));
+            ctx.moveTo(fromP.x, fromP.y);
+            ctx.lineTo(fromP.x + elbow, fromP.y + lift);
+            ctx.lineTo(toP.x - elbow, toP.y + lift);
+            ctx.lineTo(toP.x, toP.y);
+          } else {
+            // Cross-lane 45-degree chamfered PCB circuit trace!
+            const midX = Math.round((fromP.x + toP.x) / 2);
+            const diag = Math.min(Math.abs(dy) * 0.5, Math.max(8, Math.abs(dx) * 0.25));
+            ctx.moveTo(fromP.x, fromP.y);
+            ctx.lineTo(midX - diag, fromP.y);
+            ctx.lineTo(midX + diag, toP.y);
+            ctx.lineTo(toP.x, toP.y);
+          }
 
           if (isFocused) {
             ctx.strokeStyle = eventColor(toEv, c);
             ctx.lineWidth = 2.2;
-            ctx.globalAlpha = futureArc ? 0.25 : 0.88;
+            ctx.lineJoin = 'miter';
+            ctx.globalAlpha = futureArc ? 0.25 : 0.92;
             ctx.stroke();
 
-            const t = 0.84;
-            const ax = (1 - t) * (1 - t) * fromP.x + 2 * (1 - t) * t * midX + t * t * toP.x;
-            const ay = (1 - t) * (1 - t) * fromP.y + 2 * (1 - t) * t * midY + t * t * toP.y;
-            const dx = 2 * (1 - t) * (midX - fromP.x) + 2 * t * (toP.x - midX);
-            const dy = 2 * (1 - t) * (midY - fromP.y) + 2 * t * (toP.y - midY);
-            const ang = Math.atan2(dy, dx);
+            // Crisp pixel chevron arrow right before destination sprite
+            const arrowX = toP.x - (Math.abs(dx) > 18 ? 14 : 9);
+            const arrowY = Math.abs(dy) < 10 ? toP.y : toP.y;
             ctx.fillStyle = eventColor(toEv, c);
             ctx.beginPath();
-            ctx.moveTo(ax, ay);
-            ctx.lineTo(ax - 7 * Math.cos(ang - 0.48), ay - 7 * Math.sin(ang - 0.48));
-            ctx.lineTo(ax - 7 * Math.cos(ang + 0.48), ay - 7 * Math.sin(ang + 0.48));
+            ctx.moveTo(arrowX + 6, arrowY);
+            ctx.lineTo(arrowX, arrowY - 4);
+            ctx.lineTo(arrowX, arrowY + 4);
             ctx.closePath();
             ctx.fill();
           } else {
             ctx.strokeStyle = c.muted;
             ctx.lineWidth = 1;
-            ctx.globalAlpha = futureArc ? 0.08 : 0.14;
+            ctx.globalAlpha = futureArc ? 0.05 : 0.1;
             ctx.stroke();
           }
           ctx.restore();
         }
       }
 
-      // 5. Cluster Bubbles
+      // 5. Pixel-Beveled Hardware Cartridge Badges for Burst Clusters (+N)
       for (const cl of screenClusters) {
         const col = catColor(cl.cat, c);
         const dim = isAfterPlayhead(cl.ts) || chainActive;
+        const bw2 = 26;
+        const bh2 = 18;
+        const bx = Math.round(cl.x - bw2 / 2);
+        const by = Math.round(cl.y - bh2 / 2);
         ctx.save();
         ctx.globalAlpha = dim ? 0.22 : 1;
-        ctx.beginPath();
-        ctx.arc(cl.x, cl.y, cl.r, 0, Math.PI * 2);
-        ctx.fillStyle = c.sheet;
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 2;
-        ctx.fill();
-        ctx.stroke();
+        ctx.fillStyle = c.outline;
+        ctx.fillRect(bx - 1, by - 1, bw2 + 2, bh2 + 2);
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(bx, by, bw2, bh2);
         ctx.fillStyle = col;
+        ctx.fillRect(bx, by, bw2, 2);
+        ctx.fillStyle = c.ink;
         ctx.font = '600 10px "IBM Plex Mono", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`+${cl.count}`, cl.x, cl.y);
+        ctx.fillText(`+${cl.count}`, cl.x, cl.y + 1);
         ctx.restore();
       }
 
-      // 6. Event Nodes & Labels
-      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 520);
+      // 6. Custom Pixel-Art Sprite Markers + Obstacle-Aware Label Plaques
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 500);
       const orderedNodes = [...screenNodes].sort((a, b) => {
         const score = (n) => (n.ev.id === selectedId ? 4 : n.ev.id === hoveredNode?.ev?.id ? 3 : focusRelated.has(n.ev.id) ? 2 : 0);
         return score(a) - score(b);
@@ -960,40 +1216,41 @@
         const dimmed = afterLine || isChainDimmed(n.ev);
 
         ctx.save();
-        ctx.globalAlpha = (isSel || isHov) ? (afterLine ? 0.55 : 1) : (dimmed ? 0.22 : 1);
+        ctx.globalAlpha = (isSel || isHov) ? (afterLine ? 0.55 : 1) : (dimmed ? 0.2 : 1);
 
+        // Crisp square pixel selection bracket around active/hovered/connected sprites!
         if (isSel || isHov || isRel) {
-          ctx.beginPath();
-          const haloR = n.r + (isSel ? 7 + pulse * 2.5 : isHov ? 5.5 : 4);
-          ctx.arc(n.x, n.y, haloR, 0, Math.PI * 2);
+          const pad = isSel ? Math.round(11 + pulse * 2) : (isHov ? 11 : 10);
           ctx.fillStyle = n.col;
-          ctx.globalAlpha *= (isSel ? 0.28 : isHov ? 0.24 : 0.18);
-          ctx.fill();
-          ctx.globalAlpha = (isSel || isHov) ? (afterLine ? 0.55 : 1) : (dimmed ? 0.22 : 1);
+          ctx.globalAlpha *= (isSel ? 0.22 : 0.16);
+          ctx.fillRect(n.x - pad, n.y - pad, pad * 2, pad * 2);
+          ctx.globalAlpha = (isSel || isHov) ? (afterLine ? 0.65 : 1) : (dimmed ? 0.2 : 0.9);
+          // 4 crisp corner target brackets (studio/arcade feel!)
+          const b = pad;
+          const leg = 4;
+          ctx.fillStyle = isSel ? c.ink : n.col;
+          ctx.fillRect(n.x - b, n.y - b, leg, 1.5);
+          ctx.fillRect(n.x - b, n.y - b, 1.5, leg);
+          ctx.fillRect(n.x + b - leg, n.y - b, leg, 1.5);
+          ctx.fillRect(n.x + b - 1.5, n.y - b, 1.5, leg);
+          ctx.fillRect(n.x - b, n.y + b - 1.5, leg, 1.5);
+          ctx.fillRect(n.x - b, n.y + b - leg, 1.5, leg);
+          ctx.fillRect(n.x + b - leg, n.y + b - 1.5, leg, 1.5);
+          ctx.fillRect(n.x + b - 1.5, n.y + b - leg, 1.5, leg);
         }
 
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, isSel ? n.r + 1.6 : n.r, 0, Math.PI * 2);
-        ctx.fillStyle = (isSel || isHov || isRel) ? n.col : c.sheet;
-        ctx.strokeStyle = (isSel && playheadOn) ? c.ink : n.col;
-        ctx.lineWidth = isSel ? 2.8 : isRel ? 2.4 : 1.9;
-        ctx.fill();
-        ctx.stroke();
-
-        if (!isSel && !isHov && !isRel && n.ev.significance >= 5) {
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, 2.5, 0, Math.PI * 2);
-          ctx.fillStyle = n.col;
-          ctx.fill();
-        }
+        drawPixelSprite(ctx, n.ev.category, n.x, n.y, n.col, c, {
+          active: isSel || isHov || isRel,
+          major: n.ev.significance >= 5,
+        });
         ctx.restore();
       }
 
-      // Collision-Free Labels + Guaranteed Connected Labels
+      // Collision-Free Labels + Guaranteed Connected Plaques
       const occupiedLabels = [];
       const nodeObstacles = [
         ...screenNodes.map(n => ({ id: n.ev.id, x1: n.x - n.r - 4, x2: n.x + n.r + 4, y1: n.y - n.r - 4, y2: n.y + n.r + 4 })),
-        ...screenClusters.map(cl => ({ id: null, x1: cl.x - cl.r - 4, x2: cl.x + cl.r + 4, y1: cl.y - cl.r - 4, y2: cl.y + cl.r + 4 })),
+        ...screenClusters.map(cl => ({ id: null, x1: cl.x - 15, x2: cl.x + 15, y1: cl.y - 11, y2: cl.y + 11 })),
       ];
       const rectsOverlap = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
 
@@ -1019,10 +1276,10 @@
         if (!showLabel) continue;
 
         const font = (isSel || isHov)
-          ? '600 11.2px "Lexend", system-ui, sans-serif'
+          ? '600 11px "IBM Plex Mono", monospace'
           : isRel
-            ? '600 10.6px "Lexend", system-ui, sans-serif'
-            : '500 10px "Lexend", system-ui, sans-serif';
+            ? '600 10.2px "IBM Plex Mono", monospace'
+            : '500 9.8px "IBM Plex Mono", monospace';
         ctx.font = font;
         const tw = ctx.measureText(n.ev.shortTitle).width + 12;
         const minCx = leftPad + tw / 2 + 4;
@@ -1031,14 +1288,14 @@
 
         const preferAbove = n.y <= laneCenterY[n.ev.category];
         const ySlots = preferAbove
-          ? [n.y - n.r - 13, n.y + n.r + 13, n.y - n.r - 30, n.y + n.r + 30]
-          : [n.y + n.r + 13, n.y - n.r - 13, n.y + n.r + 30, n.y - n.r - 30];
+          ? [n.y - n.r - 14, n.y + n.r + 14, n.y - n.r - 31, n.y + n.r + 31]
+          : [n.y + n.r + 14, n.y - n.r - 14, n.y + n.r + 31, n.y - n.r - 31];
         const xShifts = (isSel || isHov || isRel) ? [0, -28, 28] : [0];
 
         let chosen = null;
         outer:
         for (const ly of ySlots) {
-          if (ly < topPad + 7 || ly > h - bottomPad - 7) continue;
+          if (ly < topPad + 9 || ly > h - bottomPad - 9) continue;
           for (const dx of xShifts) {
             const lx = Math.max(minCx, Math.min(maxCx, baseLx + dx));
             const box = { x1: lx - tw / 2, x2: lx + tw / 2, y1: ly - 9, y2: ly + 9 };
@@ -1052,9 +1309,19 @@
         }
 
         if (!chosen && (isSel || isHov || isRel)) {
-          const ly = (preferAbove && ySlots[0] >= topPad + 7) ? ySlots[0] : (ySlots[1] <= h - bottomPad - 7 ? ySlots[1] : ySlots[0]);
-          const box = { x1: baseLx - tw / 2, x2: baseLx + tw / 2, y1: ly - 9, y2: ly + 9 };
-          chosen = { lx: baseLx, ly, box, tw, font, n, isSel, isHov, isRel, afterLine };
+          let best = null;
+          let bestPenalty = Infinity;
+          for (const ly of ySlots) {
+            if (ly < topPad + 9 || ly > h - bottomPad - 9) continue;
+            const box = { x1: baseLx - tw / 2, x2: baseLx + tw / 2, y1: ly - 9, y2: ly + 9 };
+            const penalty = occupiedLabels.filter(b => rectsOverlap(box, b)).length * 10
+              + nodeObstacles.filter(ob => ob.id !== n.ev.id && rectsOverlap(box, ob)).length;
+            if (penalty < bestPenalty) {
+              bestPenalty = penalty;
+              best = { lx: baseLx, ly, box, tw, font, n, isSel, isHov, isRel, afterLine };
+            }
+          }
+          chosen = best || { lx: baseLx, ly: ySlots[0], box: { x1: baseLx - tw / 2, x2: baseLx + tw / 2, y1: ySlots[0] - 9, y2: ySlots[0] + 9 }, tw, font, n, isSel, isHov, isRel, afterLine };
         }
 
         if (chosen) {
@@ -1072,20 +1339,22 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         if (isSel || isHov || isRel) {
-          ctx.fillStyle = c.sheet;
-          ctx.strokeStyle = n.col;
-          ctx.lineWidth = (isSel || isHov) ? 1.5 : 1.1;
-          ctx.beginPath();
-          ctx.roundRect?.(box.x1 - 2, box.y1 - 1, tw + 4, 20, 5);
-          ctx.fill();
-          ctx.stroke();
+          const rx = Math.round(box.x1 - 2);
+          const ry = Math.round(box.y1 - 1);
+          const rw = Math.round(tw + 4);
+          ctx.fillStyle = c.outline;
+          ctx.fillRect(rx - 1, ry - 1, rw + 2, 22);
+          ctx.fillStyle = c.panel;
+          ctx.fillRect(rx, ry, rw, 20);
+          ctx.fillStyle = n.col;
+          ctx.fillRect(rx, ry, 3, 20);
         }
         ctx.fillStyle = (isSel || isHov || isRel) ? c.ink : c.muted;
-        ctx.fillText(n.ev.shortTitle, lx, ly);
+        ctx.fillText(n.ev.shortTitle, lx + (isSel || isHov || isRel ? 1 : 0), ly);
         ctx.restore();
       }
 
-      // 7. Optional Crisp White Sliding Time Line (Vivid Left / Dimmed Right)
+      // 7. Crisp White Sliding Time Line (Oddmeter Playhead Style — Vivid Left / Dimmed Right)
       playheadScreenX = null;
       if (playheadOn) {
         const px = Math.max(leftPad, Math.min(w - rightPad, toX(playheadTs)));
@@ -1093,54 +1362,34 @@
         const lineCol = c.ink;
 
         ctx.save();
-        ctx.fillStyle = c.paper;
-        ctx.globalAlpha = 0.34;
+        ctx.fillStyle = c.well;
+        ctx.globalAlpha = 0.48;
         ctx.fillRect(px, topPad, Math.max(0, w - rightPad - px), h - topPad - bottomPad);
         ctx.globalAlpha = 1;
 
-        ctx.strokeStyle = c.ruleStrong;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(leftPad, topPad - 5);
-        ctx.lineTo(w - rightPad, topPad - 5);
-        ctx.stroke();
-
-        ctx.strokeStyle = lineCol;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(leftPad, topPad - 5);
-        ctx.lineTo(px, topPad - 5);
-        ctx.stroke();
-
-        ctx.strokeStyle = lineCol;
-        ctx.globalAlpha = 0.22;
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.moveTo(Math.round(px) + 0.5, topPad - 6);
-        ctx.lineTo(Math.round(px) + 0.5, h - bottomPad + 4);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-
-        ctx.strokeStyle = lineCol;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(Math.round(px) + 0.5, topPad - 8);
-        ctx.lineTo(Math.round(px) + 0.5, h - bottomPad + 4);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(px, topPad - 5, 4.8, 0, Math.PI * 2);
+        // Top progress rail
+        ctx.fillStyle = c.ruleStrong;
+        ctx.fillRect(leftPad, topPad - 3, w - rightPad - leftPad, 2);
         ctx.fillStyle = lineCol;
-        ctx.fill();
+        ctx.fillRect(leftPad, topPad - 3, Math.max(0, px - leftPad), 2.5);
 
+        // Luminous playhead glow + crisp vertical white scanline
+        ctx.fillStyle = lineCol;
+        ctx.globalAlpha = 0.16;
+        ctx.fillRect(Math.round(px) - 4, topPad, 9, h - topPad - bottomPad + 4);
+        ctx.globalAlpha = 1;
+        ctx.fillRect(Math.round(px) - 1, topPad - 5, 2.5, h - topPad - bottomPad + 9);
+
+        // Chunky pixel-styled draggable date badge on ruler
         const pillText = `◀ ${formatShortDate(playheadTs)} ▶`;
         ctx.font = '600 10px "IBM Plex Mono", monospace';
-        const pw = ctx.measureText(pillText).width + 16;
+        const pw = Math.round(ctx.measureText(pillText).width + 16);
         const pCx = Math.max(leftPad + pw / 2, Math.min(w - rightPad - pw / 2, px));
+        const px0 = Math.round(pCx - pw / 2);
+        ctx.fillStyle = c.outline;
+        ctx.fillRect(px0 - 1, 5, pw + 2, 22);
         ctx.fillStyle = lineCol;
-        ctx.beginPath();
-        ctx.roundRect?.(pCx - pw / 2, 5, pw, 22, 11);
-        ctx.fill();
+        ctx.fillRect(px0, 6, pw, 20);
         ctx.fillStyle = c.paper;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1165,7 +1414,7 @@
         hoverBar.style.setProperty('--hb-c', eventCssColor(ev));
         hoverBar.innerHTML = `
           <div class="hover-bar-main">
-            <span class="hover-bar-dot"></span>
+            <span class="hover-bar-led"></span>
             <span class="hover-bar-date">${ev.dateLabel} · ${loc}</span>
             <span class="hover-bar-title">${ev.title}</span>
           </div>
@@ -1176,7 +1425,7 @@
         hoverBar.style.setProperty('--hb-c', catCssVar(cl.cat));
         hoverBar.innerHTML = `
           <div class="hover-bar-main">
-            <span class="hover-bar-dot"></span>
+            <span class="hover-bar-led"></span>
             <span class="hover-bar-date">+${cl.count}</span>
             <span class="hover-bar-title">${cl.events.map(e => e.shortTitle).join(' · ')}</span>
           </div>
@@ -1190,7 +1439,7 @@
           hoverBar.style.setProperty('--hb-c', playheadOn ? 'var(--ink)' : eventCssColor(sel));
           hoverBar.innerHTML = `
             <div class="hover-bar-main">
-              <span class="hover-bar-dot"></span>
+              <span class="hover-bar-led"></span>
               <span class="hover-bar-date">${sel.dateLabel} · ${loc}</span>
               <span class="hover-bar-title">${sel.title}</span>
             </div>
@@ -1200,11 +1449,11 @@
           hoverBar.style.setProperty('--hb-c', 'var(--muted)');
           hoverBar.innerHTML = `
             <div class="hover-bar-main">
-              <span class="hover-bar-dot"></span>
+              <span class="hover-bar-led"></span>
               <span class="hover-bar-date">${formatMonthYear(viewStart)} – ${formatMonthYear(viewEnd)}</span>
-              <span class="hover-bar-title">${getFilteredEvents().length} events</span>
+              <span class="hover-bar-title">${db.events.length} events</span>
             </div>
-            <span class="hover-bar-hint">Scroll to zoom · Click a dot</span>
+            <span class="hover-bar-hint">Scroll to zoom · Click any marker</span>
           `;
         }
       }
@@ -1221,7 +1470,7 @@
         }
       }
       for (const cl of screenClusters) {
-        if (Math.hypot(mx - cl.x, my - cl.y) <= cl.r + 6) return { type: 'cluster', item: cl };
+        if (Math.abs(mx - cl.x) <= 16 && Math.abs(my - cl.y) <= 12) return { type: 'cluster', item: cl };
       }
       for (let i = screenNodes.length - 1; i >= 0; i--) {
         const n = screenNodes[i];
@@ -1234,22 +1483,23 @@
       const { leftPad, plotW } = getMapGeometry(rectW);
       const ratio = Math.max(0, Math.min(1, (mx - leftPad) / plotW));
       playheadTs = viewStart + ratio * (viewEnd - viewStart);
+      labStage.setProgress((playheadTs - MIN_TS) / (MAX_TS - MIN_TS));
       syncSelectionToPlayhead(playheadTs);
       renderHoverBar();
       drawMap();
     }
 
     function syncSelectionToPlayhead(ts) {
-      const list = getFilteredEvents();
-      if (!list.length) return;
+      if (!db.events.length) return;
       let reached = null;
-      for (const ev of list) {
+      for (const ev of db.events) {
         if (evTs(ev) <= ts + 43200000) reached = ev;
         else break;
       }
-      if (!reached) reached = list[0];
+      if (!reached) reached = db.events[0];
       if (reached && reached.id !== selectedId) {
         selectedId = reached.id;
+        labStage.setEvent(reached, { pulse: true });
         renderReaders(reached);
         try { window.history.replaceState(null, '', `#${reached.id}`); } catch {}
       }
@@ -1258,6 +1508,7 @@
     function clearSelection() {
       if (!selectedId) return;
       selectedId = null;
+      labStage.setEvent(null);
       renderReaders(null);
       renderHoverBar();
       drawMap();
@@ -1322,7 +1573,11 @@
         const changed = hoveredNode?.ev?.id !== hit.item.ev.id;
         hoveredNode = hit.item;
         hoveredCluster = null;
-        if (changed) { renderHoverBar(); drawMap(); }
+        if (changed) {
+          labStage.setEvent(hit.item.ev, { pulse: false });
+          renderHoverBar();
+          drawMap();
+        }
       } else if (hit?.type === 'cluster') {
         const changed = hoveredCluster !== hit.item || hoveredNode !== null;
         hoveredNode = null;
@@ -1331,6 +1586,8 @@
       } else if (hoveredNode || hoveredCluster) {
         hoveredNode = null;
         hoveredCluster = null;
+        const selEv = selectedId ? db.events.find(x => x.id === selectedId) : null;
+        labStage.setEvent(selEv || null, { pulse: false });
         renderHoverBar();
         drawMap();
       }
@@ -1358,6 +1615,8 @@
       if (hoveredNode || hoveredCluster) {
         hoveredNode = null;
         hoveredCluster = null;
+        const selEv = selectedId ? db.events.find(x => x.id === selectedId) : null;
+        labStage.setEvent(selEv || null, { pulse: false });
         renderHoverBar();
         drawMap();
       }
@@ -1384,7 +1643,7 @@
     }, { passive: false });
 
     // =========================================================================
-    // COMPACT READER (ONLY SHOWN WHEN AN EVENT IS SELECTED)
+    // COMPACT CONSOLE EVENT READER (ONLY SHOWN WHEN AN EVENT IS SELECTED)
     // =========================================================================
     function selectEvent(id, { ensureVisible = false } = {}) {
       const ev = db.events.find(e => e.id === id);
@@ -1400,6 +1659,7 @@
         }
       }
 
+      labStage.setEvent(ev, { pulse: true });
       renderReaders(ev);
       renderHoverBar();
       drawMap();
@@ -1421,7 +1681,7 @@
 
       const chipHtml = (r) => `
         <button type="button" class="rel-chip jump-rel" data-jump-id="${r.id}">
-          <span style="width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: ${eventCssColor(r)};"></span>
+          <span class="rel-sq" style="background: ${eventCssColor(r)};"></span>
           <span>${r.shortTitle}</span>
         </button>
       `;
@@ -1430,7 +1690,7 @@
         <div class="spot-inner">
           <div class="spot-meta">
             <div class="row-wrap" style="gap: 7px;">
-              <span style="width:7px;height:7px;border-radius:50%;background:${accent};flex-shrink:0;"></span>
+              <span class="rel-sq" style="background:${accent};"></span>
               <span>${ev.dateLabel}</span>
               <span>·</span>
               <span>${ev.org}</span>
@@ -1519,6 +1779,7 @@
       }
 
       const html = buildReaderHtml(ev);
+      spot.style.setProperty('--spot-accent', eventCssColor(ev));
       spot.hidden = false;
       spot.innerHTML = html;
       wireReader(spot);
@@ -1546,9 +1807,11 @@
       if (playheadOn) {
         const sel = selectedId ? db.events.find(x => x.id === selectedId) : null;
         playheadTs = sel ? evTs(sel) : Math.round((viewStart + viewEnd) / 2);
+        labStage.setProgress((playheadTs - MIN_TS) / (MAX_TS - MIN_TS));
         syncSelectionToPlayhead(playheadTs);
       } else {
         selectedId = null;
+        labStage.setEvent(null);
         renderReaders(null);
       }
       renderHoverBar();
@@ -1556,10 +1819,7 @@
     }
 
     document.getElementById('toggle-playhead').addEventListener('click', () => togglePlayhead());
-
-    document.getElementById('reset-zoom').addEventListener('click', () => {
-      animateWindowTo(MIN_TS, MAX_TS);
-    });
+    document.getElementById('reset-zoom').addEventListener('click', () => animateWindowTo(MIN_TS, MAX_TS));
 
     function setFullscreen(next) {
       isFullscreen = next;
@@ -1571,17 +1831,19 @@
       fsBtn.textContent = isFullscreen ? '✕' : '⤢';
       fsBtn.title = isFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen (F)';
       drawMap();
-      requestAnimationFrame(() => drawMap());
+      requestAnimationFrame(() => {
+        drawMap();
+        if (!isFullscreen) labStage.resize();
+      });
     }
 
     document.getElementById('toggle-fs').addEventListener('click', () => setFullscreen(!isFullscreen));
 
     function stepSelected(delta) {
-      const list = getFilteredEvents();
-      if (!list.length) return;
-      const curIdx = list.findIndex(e => e.id === selectedId);
-      const nextIdx = curIdx === -1 ? (delta > 0 ? 0 : list.length - 1) : (curIdx + delta + list.length) % list.length;
-      selectEvent(list[nextIdx].id, { ensureVisible: true });
+      if (!db.events.length) return;
+      const curIdx = db.events.findIndex(e => e.id === selectedId);
+      const nextIdx = curIdx === -1 ? (delta > 0 ? 0 : db.events.length - 1) : (curIdx + delta + db.events.length) % db.events.length;
+      selectEvent(db.events[nextIdx].id, { ensureVisible: true });
     }
     document.getElementById('ev-prev').addEventListener('click', () => stepSelected(-1));
     document.getElementById('ev-next').addEventListener('click', () => stepSelected(1));
@@ -1623,6 +1885,7 @@
       selectedId = hashEv ? hashEv.id : null;
       playheadTs = Math.round((MIN_TS + MAX_TS) / 2);
 
+      labStage.setEvent(hashEv || null, { pulse: false });
       renderReaders(hashEv || null);
       renderHoverBar();
       syncResetButton();

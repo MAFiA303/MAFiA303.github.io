@@ -46,142 +46,176 @@ function getPalette() {
 function prepCanvas(canvas) {
   const rect = canvas.getBoundingClientRect();
   if (rect.width < 20 || rect.height < 20) return null;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(rect.width * dpr);
-  canvas.height = Math.round(rect.height * dpr);
+  const dpr = Math.max(2, Math.min(window.devicePixelRatio || 1, 3));
+  const bw = Math.round(rect.width * dpr);
+  const bh = Math.round(rect.height * dpr);
+  canvas.width = bw;
+  canvas.height = bh;
   const ctx = canvas.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.setTransform(bw / rect.width, 0, 0, bh / rect.height, 0, 0);
   return { ctx, w: rect.width, h: rect.height };
 }
 
-// 1. Mini 3-lane country-coded swimlane map for "The Living AI Horizon"
+// 1. Mini Pixel-Art AI Lab + 3-lane pixel-sprite console preview for "AI Timeline (2025–2026)"
 function drawAiTimelinePreview(canvas, c) {
   const prep = prepCanvas(canvas);
   if (!prep) return;
   const { ctx, w, h } = prep;
+  const dark = isDark();
+  const out = dark ? '#090b12' : '#1f1c18';
 
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = c.bg;
+  ctx.fillStyle = dark ? '#0f1118' : '#f5f2ed';
   ctx.fillRect(0, 0, w, h);
 
-  const padL = 16;
-  const padR = 16;
-  const padT = 18;
-  const sparkH = 26;
-  const padB = sparkH + 14;
+  // Top mini pixel-art AI Lab diorama strip (3 stations: Chalkboard | GPU Racks + Flag | Security Radar)
+  const labH = Math.round(h * 0.34);
+  ctx.fillStyle = '#121624';
+  ctx.fillRect(0, 0, w, labH);
+  ctx.fillStyle = '#1e1827';
+  ctx.fillRect(0, labH - 12, w, 12);
+  ctx.fillStyle = '#292e3b';
+  ctx.fillRect(0, labH - 1, w, 1);
+
+  const cx = Math.round(w / 2);
+  // Left chalkboard + emerald check
+  const bx = Math.max(12, Math.round(w * 0.12));
+  ctx.fillStyle = '#5c3c28';
+  ctx.fillRect(bx, 10, 44, 24);
+  ctx.fillStyle = '#14322a';
+  ctx.fillRect(bx + 2, 12, 40, 20);
+  ctx.fillStyle = '#7dd3fc';
+  ctx.fillRect(bx + 6, 16, 14, 2);
+  ctx.fillRect(bx + 6, 21, 10, 2);
+  ctx.fillStyle = '#4ce3a8';
+  ctx.fillRect(bx + 30, 23, 3, 3);
+  ctx.fillRect(bx + 33, 20, 3, 3);
+  ctx.fillRect(bx + 36, 17, 3, 3);
+
+  // Center twin GPU racks + pixel researcher + glowing LEDs
+  const drawMiniRack = (rx) => {
+    ctx.fillStyle = '#1b2236';
+    ctx.fillRect(rx, 10, 18, labH - 16);
+    for (let s = 0; s < 4; s++) {
+      ctx.fillStyle = '#0d111e';
+      ctx.fillRect(rx + 2, 13 + s * 8, 14, 5);
+      ctx.fillStyle = s % 2 === 0 ? '#4ce3a8' : '#ffb04f';
+      ctx.fillRect(rx + 4, 15 + s * 8, 3, 2);
+      ctx.fillStyle = '#6cb4ff';
+      ctx.fillRect(rx + 9, 15 + s * 8, 3, 2);
+    }
+  };
+  drawMiniRack(cx - 34);
+  drawMiniRack(cx + 16);
+  // Mini researcher silhouette + headphones
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(cx - 6, labH - 28, 12, 2);
+  ctx.fillStyle = '#f2c29b';
+  ctx.fillRect(cx - 5, labH - 25, 10, 8);
+  ctx.fillStyle = '#2d3b96';
+  ctx.fillRect(cx - 8, labH - 17, 16, 11);
+  ctx.fillStyle = '#df2b68';
+  ctx.fillRect(cx - 2, labH - 13, 4, 3);
+
+  // Right security radar + red beacon
+  const sx = Math.min(w - 56, Math.round(w * 0.72));
+  ctx.fillStyle = '#1f263b';
+  ctx.fillRect(sx, 10, 38, 22);
+  ctx.fillStyle = '#240d16';
+  ctx.fillRect(sx + 2, 12, 34, 18);
+  ctx.fillStyle = '#ff5d4f';
+  ctx.fillRect(sx + 7, 16, 8, 8);
+  ctx.fillStyle = '#2d0f1a';
+  ctx.fillRect(sx + 9, 18, 4, 4);
+  ctx.fillStyle = '#ff5d4f';
+  ctx.fillRect(sx + 20, 15, 12, 2);
+  ctx.fillRect(sx + 20, 20, 9, 2);
+  ctx.fillRect(sx + 20, 25, 6, 2);
+
+  // Lower 3 Hardware Track Lanes with Pixel Sprites & PCB Circuit Traces
+  const padL = 14;
+  const padR = 14;
+  const padT = labH + 10;
+  const padB = 10;
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
+  const coral = dark ? '#ff5d4f' : '#d93829';
+  const amber = dark ? '#ffb04f' : '#c7770a';
+  const emerald = dark ? '#4ce3a8' : '#138a5c';
   const lanes = [
-    { color: c.cyan, pts: [0.16, 0.28, 0.36, 0.56, 0.69, 0.81, 0.90, 0.96], hi: 6 },
+    { kind: 'math', color: c.cyan, pts: [0.16, 0.34, 0.56, 0.72, 0.88], hi: 4 },
     {
+      kind: 'models',
       color: c.cobalt,
-      pts: [0.05, 0.14, 0.22, 0.31, 0.38, 0.48, 0.57, 0.65, 0.76, 0.85, 0.92, 0.96],
-      colors: [c.amber, c.cobalt, c.emerald, c.cobalt, c.amber, c.emerald, c.amber, '#2dd4bf', c.cobalt, c.emerald, '#60a5fa', c.crimson],
-      hi: 9,
+      pts: [0.06, 0.22, 0.38, 0.50, 0.65, 0.80, 0.93],
+      colors: [amber, c.cobalt, emerald, amber, c.cobalt, '#6cb4ff', coral],
+      hi: 4,
     },
-    { color: c.vermilion, pts: [0.09, 0.25, 0.35, 0.45, 0.56, 0.63, 0.72, 0.80, 0.88, 0.95], hi: 8 },
+    { kind: 'sec', color: coral, pts: [0.12, 0.30, 0.48, 0.68, 0.86, 0.94], hi: 5 },
   ];
-
-  // Subtle vertical year/quarter lines
-  ctx.strokeStyle = c.rule;
-  ctx.lineWidth = 1;
-  for (const frac of [0.03, 0.27, 0.50, 0.74, 0.97]) {
-    const x = Math.round(padL + frac * plotW) + 0.5;
-    ctx.beginPath();
-    ctx.moveTo(x, padT - 4);
-    ctx.lineTo(x, padT + plotH);
-    ctx.stroke();
-  }
-
-  ctx.font = '500 9.5px "IBM Plex Mono", ui-monospace, monospace';
-  ctx.fillStyle = c.muted;
-  ctx.textAlign = 'left';
-  ctx.fillText('2025', padL + 4, 12);
-  ctx.textAlign = 'center';
-  ctx.fillText('2026', padL + plotW * 0.50, 12);
-  ctx.textAlign = 'right';
-  ctx.fillText('DEC 2026', w - padR, 12);
 
   const laneH = plotH / lanes.length;
   const coords = lanes.map((lane, i) => {
-    const cy = padT + laneH * (i + 0.5);
+    const cy = Math.round(padT + laneH * (i + 0.5));
+    // Left Oddmeter-style colored bar + thick 2px rail
+    ctx.fillStyle = lane.color;
+    ctx.fillRect(4, Math.round(padT + i * laneH) + 3, 3, Math.max(6, Math.round(laneH) - 6));
+    ctx.fillStyle = c.rule;
+    ctx.fillRect(padL, cy - 1, plotW, 2);
     return lane.pts.map((f, idx) => ({
-      x: padL + f * plotW,
-      y: cy + (i === 1 ? ((idx % 3) - 1) * 5 : (idx % 2 === 0 ? -3.5 : 3.5)),
+      x: Math.round(padL + f * plotW),
+      y: cy + (idx % 2 === 0 ? -4 : 4),
       col: lane.colors ? lane.colors[idx] : lane.color,
     }));
   });
 
-  // Lane guide rails
-  lanes.forEach((lane, i) => {
-    const cy = padT + laneH * (i + 0.5);
-    ctx.strokeStyle = lane.color;
-    ctx.globalAlpha = 0.22;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(padL, cy);
-    ctx.lineTo(w - padR, cy);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  });
-
-  // Causal Bezier arcs across 3 lanes
-  const arcs = [
-    [coords[0][0], coords[0][6], c.cyan, 1.8, 0.8],
-    [coords[1][8], coords[0][6], c.cobalt, 1.5, 0.65],
-    [coords[0][6], coords[0][7], c.cyan, 1.5, 0.75],
-    [coords[2][6], coords[2][9], c.vermilion, 1.5, 0.65],
-    [coords[0][5], coords[2][9], c.vermilion, 1.2, 0.45],
-    [coords[1][2], coords[1][9], c.emerald, 1.2, 0.5],
+  // Stepped PCB circuit traces
+  const traces = [
+    [coords[0][0], coords[0][4], c.cyan],
+    [coords[1][0], coords[0][2], c.cyan],
+    [coords[1][0], coords[1][4], amber],
+    [coords[2][3], coords[2][5], coral],
   ];
-  for (const [p1, p2, col, lw, alpha] of arcs) {
+  for (const [p1, p2, col] of traces) {
     ctx.save();
     ctx.strokeStyle = col;
-    ctx.lineWidth = lw;
-    ctx.globalAlpha = alpha;
+    ctx.lineWidth = 1.6;
+    ctx.globalAlpha = 0.85;
+    const midX = Math.round((p1.x + p2.x) / 2);
     ctx.beginPath();
-    const mx = (p1.x + p2.x) / 2;
-    const my = (p1.y + p2.y) / 2 - 18;
     ctx.moveTo(p1.x, p1.y);
-    ctx.quadraticCurveTo(mx, my, p2.x, p2.y);
+    ctx.lineTo(midX - 5, p1.y);
+    ctx.lineTo(midX + 5, p2.y);
+    ctx.lineTo(p2.x, p2.y);
     ctx.stroke();
     ctx.restore();
   }
 
-  // Nodes
+  // Pixel sprites (diamond / microchip / shield)
   lanes.forEach((lane, li) => {
     coords[li].forEach((p, idx) => {
-      const isHi = idx === lane.hi;
-      if (isHi) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+      const hi = idx === lane.hi;
+      const sz = hi ? 8 : 6;
+      const x0 = Math.round(p.x - sz / 2);
+      const y0 = Math.round(p.y - sz / 2);
+      if (hi) {
         ctx.fillStyle = p.col;
-        ctx.globalAlpha = 0.24;
-        ctx.fill();
+        ctx.globalAlpha = 0.25;
+        ctx.fillRect(x0 - 3, y0 - 3, sz + 6, sz + 6);
         ctx.globalAlpha = 1;
       }
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, isHi ? 4.8 : 3.2, 0, Math.PI * 2);
-      ctx.fillStyle = isHi ? p.col : c.surface;
-      ctx.strokeStyle = p.col;
-      ctx.lineWidth = isHi ? 2 : 1.5;
-      ctx.fill();
-      ctx.stroke();
+      ctx.fillStyle = out;
+      ctx.fillRect(x0 - 1, y0 - 1, sz + 2, sz + 2);
+      ctx.fillStyle = hi ? p.col : (dark ? '#1d2029' : '#ebe6de');
+      ctx.fillRect(x0, y0, sz, sz);
+      ctx.fillStyle = p.col;
+      ctx.fillRect(x0, y0, sz, 2);
+      if (hi) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x0 + 2, y0 + 2, 2, 2);
+      }
     });
   });
-
-  // Mini stacked monthly velocity sparkline + acceleration line
-  const bars = [1, 3, 2, 4, 4, 2, 6, 4, 5, 2, 3, 4, 1, 5, 4, 3, 3, 2, 4, 3, 6, 7, 11, 5];
-  const maxBar = Math.max(...bars);
-  const barY0 = h - 7;
-  const barW = plotW / bars.length;
-  bars.forEach((val, idx) => {
-    const bh = Math.max(2, (val / maxBar) * (sparkH - 4));
-    ctx.fillStyle = idx >= 18 ? c.vermilion : idx % 3 === 0 ? c.cyan : c.cobalt;
-    ctx.globalAlpha = idx >= 18 ? 0.72 : 0.45;
-    ctx.fillRect(padL + idx * barW + 1, barY0 - bh, Math.max(2, barW - 2), bh);
-  });
-  ctx.globalAlpha = 1;
 }
 
 // 2. Mini 2D Lattice & Post-Quantum Shift visual for "The 2026 Encryption Shake-Up"
