@@ -53,7 +53,7 @@
       overflow: hidden;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto 1fr auto auto;
+      grid-template-rows: auto 1fr auto;
       max-width: 100%;
     }
     .map-stage-card > * {
@@ -242,21 +242,6 @@
       flex-shrink: 0;
     }
 
-    /* Slim Overview Brush Scrubber (Zero Buttons) */
-    .density-wrap {
-      border-top: 1px solid var(--rule);
-      background: var(--sheet);
-      padding: 6px 12px 7px;
-    }
-    #density-canvas {
-      display: block;
-      width: 100%;
-      max-width: 100%;
-      height: 38px;
-      cursor: pointer;
-      touch-action: none;
-    }
-
     /* Compact Selected Event Reader (Only Visible When an Event Is Active) */
     .spotlight-card {
       border: 1px solid var(--rule);
@@ -417,8 +402,6 @@
       .hover-bar-hint { display: none; }
       .map-hud { padding: 7px 10px; gap: 6px; }
       .hud-btn { padding: 3px 7px; font-size: .7rem; }
-      .density-wrap { padding: 5px 10px 6px; }
-      #density-canvas { height: 32px; }
     }
   </style>
 </head>
@@ -511,10 +494,6 @@
           <span class="hover-bar-title">102 events</span>
         </div>
         <span class="hover-bar-hint">Scroll to zoom · Click any dot</span>
-      </div>
-
-      <div class="density-wrap">
-        <canvas id="density-canvas" aria-label="Timeline zoom scrubber"></canvas>
       </div>
     </section>
 
@@ -680,7 +659,6 @@
         viewEnd += (targetEnd - viewEnd) * 0.24;
         syncResetButton();
         drawMap();
-        drawDensity();
         if (Math.abs(targetStart - viewStart) > 1e6 || Math.abs(targetEnd - viewEnd) > 1e6) {
           zoomAnimRaf = requestAnimationFrame(step);
         } else {
@@ -690,7 +668,6 @@
           syncResetButton();
           renderHoverBar();
           drawMap();
-          drawDensity();
         }
       }
       zoomAnimRaf = requestAnimationFrame(step);
@@ -1191,93 +1168,9 @@
     }
 
     // =========================================================================
-    // SLIM OVERVIEW BRUSH SCRUBBER
-    // =========================================================================
-    function drawDensity() {
-      const canvas = document.getElementById('density-canvas');
-      const wrap = canvas?.parentElement;
-      if (!canvas || !wrap || wrap.clientWidth === 0) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cs = getComputedStyle(wrap);
-      const w = Math.max(120, wrap.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0));
-      const h = canvas.clientHeight || 38;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const c = palette();
-      ctx.clearRect(0, 0, w, h);
-
-      const byLane = {
-        'math-rsi': new Array(24).fill(0),
-        models: new Array(24).fill(0),
-        security: new Array(24).fill(0),
-      };
-      for (const ev of getFilteredEvents()) {
-        const dt = new Date(ev.date + 'T12:00:00Z');
-        const idx = (dt.getUTCFullYear() - 2025) * 12 + dt.getUTCMonth();
-        if (idx >= 0 && idx < 24 && byLane[ev.category]) byLane[ev.category][idx]++;
-      }
-      const totals = Array.from({ length: 24 }, (_, i) => byLane['math-rsi'][i] + byLane.models[i] + byLane.security[i]);
-      const barW = w / 24;
-      const maxT = Math.max(1, ...totals);
-      const usableH = h - 8;
-
-      for (let i = 0; i < 24; i++) {
-        let yCursor = h - 2;
-        const x = i * barW + 2;
-        const bw = Math.max(2, barW - 4);
-        if (totals[i] === 0) {
-          ctx.fillStyle = c.ruleStrong;
-          ctx.globalAlpha = 0.25;
-          ctx.fillRect(x, h - 4, bw, 2);
-          ctx.globalAlpha = 1;
-          continue;
-        }
-        for (const [key, col] of [['math-rsi', c.cyan], ['models', c.cobalt], ['security', c.vermilion]]) {
-          const val = byLane[key][i];
-          if (!val) continue;
-          const sh = Math.max(2, (val / maxT) * usableH);
-          ctx.fillStyle = col;
-          ctx.globalAlpha = 0.65;
-          ctx.fillRect(x, yCursor - sh, bw, sh);
-          yCursor -= sh;
-        }
-      }
-      ctx.globalAlpha = 1;
-
-      if (playheadOn) {
-        const phX = ((playheadTs - MIN_TS) / (MAX_TS - MIN_TS)) * w;
-        ctx.strokeStyle = c.ink;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(phX, 0);
-        ctx.lineTo(phX, h);
-        ctx.stroke();
-      }
-
-      const x1 = Math.max(0, ((viewStart - MIN_TS) / (MAX_TS - MIN_TS)) * w);
-      const x2 = Math.min(w, ((viewEnd - MIN_TS) / (MAX_TS - MIN_TS)) * w);
-      const boxW = Math.max(14, x2 - x1);
-      ctx.fillStyle = c.ink;
-      ctx.globalAlpha = 0.08;
-      ctx.fillRect(x1, 0, boxW, h);
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = c.ruleStrong;
-      ctx.lineWidth = 1.4;
-      ctx.strokeRect(x1 + 0.5, 0.5, boxW - 1, h - 1);
-
-      ctx.fillStyle = c.ink;
-      ctx.fillRect(x1, h / 2 - 8, 3, 16);
-      ctx.fillRect(Math.min(w - 3, x1 + boxW - 3), h / 2 - 8, 3, 16);
-    }
-
-    // =========================================================================
     // HOVER BAR & CANVAS INTERACTIONS
     // =========================================================================
     const mapCanvas = document.getElementById('timeline-canvas');
-    const densityCanvas = document.getElementById('density-canvas');
     const hoverBar = document.getElementById('hover-bar');
     let dragState = null;
 
@@ -1362,7 +1255,6 @@
       syncSelectionToPlayhead(playheadTs);
       renderHoverBar();
       drawMap();
-      drawDensity();
     }
 
     function syncSelectionToPlayhead(ts) {
@@ -1387,7 +1279,6 @@
       renderReaders(null);
       renderHoverBar();
       drawMap();
-      drawDensity();
       try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
     }
 
@@ -1438,7 +1329,6 @@
           viewEnd = targetEnd = Math.min(MAX_TS, ne);
           syncResetButton();
           drawMap();
-          drawDensity();
           return;
         }
       }
@@ -1509,69 +1399,7 @@
       syncResetButton();
       renderHoverBar();
       drawMap();
-      drawDensity();
     }, { passive: false });
-
-    // Slim Brush-to-Zoom Scrubber
-    let brushState = null;
-    densityCanvas.addEventListener('pointerdown', (e) => {
-      const rect = densityCanvas.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const x1 = ((viewStart - MIN_TS) / (MAX_TS - MIN_TS)) * rect.width;
-      const x2 = ((viewEnd - MIN_TS) / (MAX_TS - MIN_TS)) * rect.width;
-      let mode = 'jump';
-      if (Math.abs(mx - x1) <= 10) mode = 'left';
-      else if (Math.abs(mx - x2) <= 10) mode = 'right';
-      else if (mx > x1 && mx < x2) mode = 'move';
-
-      if (mode === 'jump') {
-        const ratio = Math.max(0, Math.min(1, mx / rect.width));
-        const center = MIN_TS + ratio * (MAX_TS - MIN_TS);
-        const half = (viewEnd - viewStart) / 2;
-        let ns = center - half;
-        let ne = center + half;
-        if (ns < MIN_TS) { ne += (MIN_TS - ns); ns = MIN_TS; }
-        if (ne > MAX_TS) { ns -= (ne - MAX_TS); ne = MAX_TS; }
-        animateWindowTo(ns, ne);
-        return;
-      }
-      brushState = { mode, startX: mx, origStart: viewStart, origEnd: viewEnd, width: rect.width };
-      densityCanvas.setPointerCapture?.(e.pointerId);
-    });
-
-    densityCanvas.addEventListener('pointermove', (e) => {
-      const rect = densityCanvas.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      if (!brushState) {
-        const x1 = ((viewStart - MIN_TS) / (MAX_TS - MIN_TS)) * rect.width;
-        const x2 = ((viewEnd - MIN_TS) / (MAX_TS - MIN_TS)) * rect.width;
-        if (Math.abs(mx - x1) <= 10 || Math.abs(mx - x2) <= 10) densityCanvas.style.cursor = 'ew-resize';
-        else if (mx > x1 && mx < x2) densityCanvas.style.cursor = 'grab';
-        else densityCanvas.style.cursor = 'pointer';
-        return;
-      }
-      const deltaTs = ((mx - brushState.startX) / brushState.width) * (MAX_TS - MIN_TS);
-      const minSpan = 86400000 * 24;
-      let ns = brushState.origStart;
-      let ne = brushState.origEnd;
-      if (brushState.mode === 'left') {
-        ns = Math.max(MIN_TS, Math.min(ne - minSpan, brushState.origStart + deltaTs));
-      } else if (brushState.mode === 'right') {
-        ne = Math.min(MAX_TS, Math.max(ns + minSpan, brushState.origEnd + deltaTs));
-      } else if (brushState.mode === 'move') {
-        const span = brushState.origEnd - brushState.origStart;
-        ns = Math.max(MIN_TS, Math.min(MAX_TS - span, brushState.origStart + deltaTs));
-        ne = ns + span;
-      }
-      viewStart = targetStart = ns;
-      viewEnd = targetEnd = ne;
-      syncResetButton();
-      renderHoverBar();
-      drawMap();
-      drawDensity();
-    });
-
-    densityCanvas.addEventListener('pointerup', () => { brushState = null; });
 
     // =========================================================================
     // COMPACT READER (ONLY SHOWN WHEN AN EVENT IS SELECTED)
@@ -1593,7 +1421,6 @@
       renderReaders(ev);
       renderHoverBar();
       drawMap();
-      drawDensity();
       try { window.history.replaceState(null, '', `#${id}`); } catch {}
     }
 
@@ -1706,7 +1533,7 @@
         spot.innerHTML = '';
         if (fsReader) fsReader.innerHTML = '';
         if (stageBody) stageBody.classList.remove('has-reader');
-        if (isFullscreen) requestAnimationFrame(() => { drawMap(); drawDensity(); });
+        if (isFullscreen) requestAnimationFrame(() => drawMap());
         return;
       }
 
@@ -1721,7 +1548,7 @@
       }
       const hadReader = stageBody?.classList.contains('has-reader');
       if (stageBody) stageBody.classList.add('has-reader');
-      if (isFullscreen && !hadReader) requestAnimationFrame(() => { drawMap(); drawDensity(); });
+      if (isFullscreen && !hadReader) requestAnimationFrame(() => drawMap());
     }
 
     // =========================================================================
@@ -1746,7 +1573,6 @@
         }
         renderHoverBar();
         drawMap();
-        drawDensity();
       });
     }
 
@@ -1765,7 +1591,6 @@
       }
       renderHoverBar();
       drawMap();
-      drawDensity();
     }
 
     document.getElementById('toggle-playhead').addEventListener('click', () => togglePlayhead());
@@ -1783,7 +1608,7 @@
       fsBtn.setAttribute('aria-pressed', String(isFullscreen));
       fsBtn.textContent = isFullscreen ? '✕' : '⤢';
       fsBtn.title = isFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen (F)';
-      requestAnimationFrame(() => { drawMap(); drawDensity(); });
+      requestAnimationFrame(() => drawMap());
     }
 
     document.getElementById('toggle-fs').addEventListener('click', () => setFullscreen(!isFullscreen));
@@ -1839,7 +1664,6 @@
       renderHoverBar();
       syncResetButton();
       drawMap();
-      drawDensity();
 
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       if (!reducedMotion.matches) {
@@ -1855,10 +1679,10 @@
       }
     }
 
-    window.addEventListener('mafium:themechange', () => { drawMap(); drawDensity(); });
-    window.addEventListener('resize', () => { drawMap(); drawDensity(); });
+    window.addEventListener('mafium:themechange', () => drawMap());
+    window.addEventListener('resize', () => drawMap());
     if (typeof ResizeObserver !== 'undefined') {
-      const ro = new ResizeObserver(() => { drawMap(); drawDensity(); });
+      const ro = new ResizeObserver(() => drawMap());
       ro.observe(document.getElementById('map-stage'));
     }
 
