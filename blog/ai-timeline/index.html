@@ -12,14 +12,14 @@
       }
     } catch {}
   </script>
-  <meta name="description" content="Interactive pixel-art AI Lab and 3-lane hardware timeline tracking 102 verified 2025–2026 milestones across formal math proofs, global models, and security incidents.">
+  <meta name="description" content="Interactive pixel-art AI Lab and 3-lane timeline tracking 102 verified 2025–2026 milestones across formal math proofs, global models by pixel flag, and security incidents.">
   <meta name="theme-color" content="#0d0e11" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f7f5f6" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="https://mafium.com/blog/ai-timeline/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="mafium">
   <meta property="og:title" content="AI Timeline (2025–2026) — mafium">
-  <meta property="og:description" content="102 verified formal math proofs, global model releases, and security incidents plotted on a custom pixel-art AI Lab console.">
+  <meta property="og:description" content="102 verified formal math proofs, global model releases, and security incidents in an integrated pixel-art spread and timeline.">
   <meta property="og:url" content="https://mafium.com/blog/ai-timeline/">
   <meta property="og:image" content="https://mafium.com/images/brand/og-image.png?v=8">
   <meta property="og:image:type" content="image/png">
@@ -39,58 +39,80 @@
   <script type="module" src="../theme.js?v=6"></script>
   <script src="../../js/analytics.js?v=1" defer fetchpriority="low"></script>
   <style>
-    /* Oddmeter-Sibling Studio Hardware Tokens */
     :root {
-      --lab-panel: #15171e;
-      --lab-surface: #1d2029;
-      --lab-surface-hover: #262b38;
-      --lab-well: #0f1118;
-      --lab-line: #292e3b;
-      --lab-line-strong: #464e62;
+      --lab-panel: #151822;
+      --lab-surface: #1e2230;
+      --lab-surface-hover: #282e40;
+      --lab-well: #10131c;
+      --lab-line: #2a3040;
+      --lab-line-strong: #464f66;
       --lab-coral: #ff5d4f;
       --lab-amber: #ffb04f;
       --lab-emerald: #4ce3a8;
-      --lab-sky: #6cb4ff;
       --lab-cyan: #38bdf8;
       --lab-violet: #9b7bf0;
     }
     @media (prefers-color-scheme: light) {
       :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) {
-        --lab-panel: #f5f2ed;
-        --lab-surface: #ebe6de;
-        --lab-surface-hover: #e1dbd0;
-        --lab-well: #faf8f4;
+        --lab-panel: #f6f3ee;
+        --lab-surface: #ece7df;
+        --lab-surface-hover: #e1dad0;
+        --lab-well: #fbf9f6;
         --lab-line: #d4cdc2;
         --lab-line-strong: #a79e91;
         --lab-coral: #d93829;
         --lab-amber: #c7770a;
         --lab-emerald: #138a5c;
-        --lab-sky: #2563eb;
         --lab-cyan: #0369a1;
         --lab-violet: #6d28d9;
       }
     }
     :root:has(> head > meta[name="color-scheme"][content="light"]) {
-      --lab-panel: #f5f2ed;
-      --lab-surface: #ebe6de;
-      --lab-surface-hover: #e1dbd0;
-      --lab-well: #faf8f4;
+      --lab-panel: #f6f3ee;
+      --lab-surface: #ece7df;
+      --lab-surface-hover: #e1dad0;
+      --lab-well: #fbf9f6;
       --lab-line: #d4cdc2;
       --lab-line-strong: #a79e91;
       --lab-coral: #d93829;
       --lab-amber: #c7770a;
       --lab-emerald: #138a5c;
-      --lab-sky: #2563eb;
       --lab-cyan: #0369a1;
       --lab-violet: #6d28d9;
     }
 
     .wide-frame {
-      width: min(1240px, calc(100% - clamp(20px, 4vw, 56px)));
+      width: min(1260px, calc(100% - clamp(20px, 4vw, 56px)));
       margin-inline: auto;
     }
 
-    /* Unified Oddmeter-Sibling Hardware Console */
+    /* Compact Single-Row Page Header so Spread + Timeline Fit in One Screen */
+    .tl-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 4px 0 6px;
+    }
+    .tl-head-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 14px;
+    }
+    .tl-title {
+      margin: 0;
+      font: 700 clamp(1.32rem, 1.12rem + 1vw, 1.85rem)/1.12 var(--sans);
+      letter-spacing: -.025em;
+      color: var(--ink);
+    }
+    .tl-meta {
+      font: 500 .75rem/1 var(--mono);
+      color: var(--muted);
+    }
+
+    /* Unified Console: Split Spread (Pixel Scene + Story) Directly Above Timeline */
     .map-stage-card {
       position: relative;
       border: 1px solid var(--lab-line);
@@ -118,17 +140,24 @@
       grid-template-rows: auto 1fr auto;
     }
 
-    /* Top Pixel-Art AI Research Lab Stage (Oddmeter Drummer Sibling) */
-    .lab-stage {
-      position: relative;
-      width: 100%;
-      height: clamp(134px, 16vw, 178px);
-      background: #0d101b;
+    /* #1 SPLIT SPREAD: Zoomed-In Pixel Scene (Left) + Readable Story (Right) */
+    .hero-spread {
+      display: grid;
+      grid-template-columns: minmax(280px, 43%) minmax(0, 1fr);
       border-bottom: 1px solid var(--lab-line);
-      overflow: hidden;
+      background: var(--lab-panel);
+      min-height: 224px;
     }
-    .map-stage-card.is-fullscreen .lab-stage {
+    .map-stage-card.is-fullscreen .hero-spread {
       display: none;
+    }
+
+    .spread-visual {
+      position: relative;
+      background: #0d101b;
+      border-right: 1px solid var(--lab-line);
+      min-height: 224px;
+      overflow: hidden;
     }
     .lab-canvas {
       position: absolute;
@@ -143,18 +172,18 @@
     .lab-badge {
       position: absolute;
       top: 9px;
-      left: 11px;
+      left: 10px;
       z-index: 2;
       padding: 3px 8px;
       border: 1px solid #353e56;
       border-radius: 4px;
-      background: rgba(13, 16, 27, 0.86);
+      background: rgba(13, 16, 27, 0.88);
       color: #cbd5e1;
-      font: 500 .67rem/1.2 var(--mono);
-      letter-spacing: .06em;
+      font: 500 .66rem/1.2 var(--mono);
+      letter-spacing: .05em;
       text-transform: uppercase;
       pointer-events: none;
-      max-width: calc(100% - 22px);
+      max-width: calc(100% - 20px);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -163,14 +192,150 @@
     .lab-badge[data-lane="models"] { border-color: #ffb04f; color: #fde68a; }
     .lab-badge[data-lane="security"] { border-color: #ff5d4f; color: #fecaca; }
 
-    /* Single Hardware Console Control Bar */
+    .spread-story {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(14px, 2vw, 20px) clamp(16px, 2.4vw, 24px);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .story-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 9px;
+      min-width: 0;
+    }
+    .story-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      font: 500 .73rem/1.2 var(--mono);
+      color: var(--muted);
+    }
+    .story-title {
+      margin: 0;
+      font: 600 clamp(1.04rem, .96rem + .38vw, 1.24rem)/1.26 var(--sans);
+      letter-spacing: -.015em;
+      color: var(--ink);
+    }
+    .story-summary {
+      margin: 0;
+      font: 400 .9rem/1.55 var(--sans);
+      color: var(--muted);
+      max-width: 62ch;
+    }
+
+    .rel-rows {
+      display: grid;
+      gap: 5px;
+      padding-top: 7px;
+      border-top: 1px solid var(--lab-line);
+    }
+    .rel-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .rel-dir {
+      font: 500 .69rem/1 var(--mono);
+      color: var(--muted);
+      min-inline-size: 46px;
+    }
+    .rel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--lab-line-strong);
+      background: var(--lab-surface);
+      color: var(--ink);
+      font: 500 .74rem/1.2 var(--sans);
+      cursor: pointer;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+    .rel-chip:hover {
+      border-color: var(--ink);
+      background: var(--lab-surface-hover);
+    }
+    .rel-sq {
+      width: 6px;
+      height: 6px;
+      border-radius: 1px;
+      flex-shrink: 0;
+    }
+
+    .story-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+      font: 500 .73rem/1.25 var(--mono);
+      color: var(--muted);
+    }
+    .story-notes > summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      list-style: none;
+      cursor: pointer;
+      font: 500 .73rem/1.2 var(--mono);
+      color: var(--muted);
+      user-select: none;
+    }
+    .story-notes > summary::-webkit-details-marker { display: none; }
+    .story-notes > summary:hover { color: var(--ink); }
+    .story-notes-list {
+      margin: 7px 0 0;
+      padding-left: 17px;
+      display: grid;
+      gap: 4px;
+      font: 400 .83rem/1.5 var(--sans);
+      color: var(--muted);
+      max-width: 60ch;
+    }
+
+    .spot-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--muted);
+      font: 500 .82rem/1 var(--mono);
+      cursor: pointer;
+    }
+    .spot-close:hover {
+      color: var(--ink);
+      border-color: var(--lab-line-strong);
+      background: var(--lab-surface);
+    }
+
+    /* Idle Overview Quick-Jump Row */
+    .idle-picks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 4px;
+    }
+
+    /* Single Control Bar */
     .map-hud {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px 14px;
-      padding: 8px 12px;
+      padding: 7px 12px;
       border-bottom: 1px solid var(--lab-line);
       background: var(--lab-panel);
     }
@@ -190,7 +355,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-block-size: 28px;
+      min-block-size: 27px;
       padding: 3px 10px;
       border: 1px solid var(--lab-line-strong);
       border-radius: 6px;
@@ -209,13 +374,10 @@
       border-color: var(--lab-coral);
       font-weight: 600;
     }
-    .hud-btn.is-step {
-      min-inline-size: 30px;
-      padding-inline: 7px;
-    }
+    .hud-btn.is-step { min-inline-size: 29px; padding-inline: 7px; }
     .hud-btn[hidden] { display: none; }
 
-    /* Stage Body: Pixel-Sprite Hardware Tracks + Auto Fullscreen Reader */
+    /* High-Readability 3-Lane Timeline Canvas + Fullscreen Side Reader */
     .stage-body {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -225,7 +387,7 @@
       overflow: hidden;
     }
     .map-stage-card.is-fullscreen .stage-body.has-reader {
-      grid-template-columns: minmax(0, 1fr) 360px;
+      grid-template-columns: minmax(0, 1fr) 370px;
     }
     .canvas-stage-wrap {
       position: relative;
@@ -233,7 +395,7 @@
       min-width: 0;
       min-height: 0;
       width: 100%;
-      height: 416px;
+      height: 368px;
       max-width: 100%;
       overflow: hidden;
     }
@@ -266,14 +428,14 @@
     }
     .map-stage-card.is-fullscreen .stage-body.has-reader .fs-reader { display: block; }
 
-    /* Clean 1-Line Hardware Status Readout */
+    /* Clean 1-Line Bottom Hover Status */
     .hover-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px 14px;
-      min-block-size: 36px;
-      padding: 6px 14px;
+      min-block-size: 34px;
+      padding: 5px 14px;
       border-top: 1px solid var(--lab-line);
       background: var(--lab-panel);
       font: 400 .78rem/1.25 var(--sans);
@@ -313,147 +475,13 @@
       flex-shrink: 0;
     }
 
-    /* Compact Console Event Reader (Hidden Until an Event Is Active) */
-    .spotlight-card {
-      border: 1px solid var(--lab-line);
-      border-left: 3px solid var(--spot-accent, var(--lab-coral));
-      border-radius: 10px;
-      background: var(--lab-panel);
-      padding: clamp(16px, 2.4vw, 20px) clamp(18px, 2.8vw, 24px);
-      max-width: 100%;
-      overflow-wrap: anywhere;
-    }
-    .spotlight-card[hidden] { display: none; }
-
-    .spot-inner {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
-      min-width: 0;
-    }
-    .spot-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px 10px;
-      font: 500 .73rem/1.2 var(--mono);
-      color: var(--muted);
-    }
-    .spot-title {
-      margin: 0;
-      font: 600 clamp(1.04rem, .96rem + .4vw, 1.24rem)/1.28 var(--sans);
-      letter-spacing: -.015em;
-      color: var(--ink);
-    }
-    .spot-summary {
-      margin: 0;
-      font: 400 .91rem/1.55 var(--sans);
-      color: var(--muted);
-      max-width: 68ch;
-    }
-
-    /* Inline Circuit Connection Links */
-    .rel-rows {
-      display: grid;
-      gap: 6px;
-      padding-top: 9px;
-      border-top: 1px solid var(--lab-line);
-    }
-    .rel-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-    .rel-dir {
-      font: 500 .7rem/1 var(--mono);
-      color: var(--muted);
-      min-inline-size: 46px;
-    }
-    .rel-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 8px;
-      border-radius: 5px;
-      border: 1px solid var(--lab-line-strong);
-      background: var(--lab-surface);
-      color: var(--ink);
-      font: 500 .75rem/1.2 var(--sans);
-      cursor: pointer;
-      transition: border-color 120ms ease, background-color 120ms ease;
-    }
-    .rel-chip:hover {
-      border-color: var(--ink);
-      background: var(--lab-surface-hover);
-    }
-    .rel-sq {
-      width: 6px;
-      height: 6px;
-      border-radius: 1px;
-      flex-shrink: 0;
-    }
-
-    .spot-foot {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px 14px;
-      padding-top: 4px;
-      font: 500 .74rem/1.3 var(--mono);
-      color: var(--muted);
-    }
-    .spot-notes { padding-top: 2px; }
-    .spot-notes > summary {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      list-style: none;
-      cursor: pointer;
-      font: 500 .74rem/1.2 var(--mono);
-      color: var(--muted);
-      user-select: none;
-    }
-    .spot-notes > summary::-webkit-details-marker { display: none; }
-    .spot-notes > summary:hover { color: var(--ink); }
-    .spot-notes-list {
-      margin: 8px 0 0;
-      padding-left: 17px;
-      display: grid;
-      gap: 5px;
-      font: 400 .84rem/1.55 var(--sans);
-      color: var(--muted);
-      max-width: 66ch;
-    }
-
-    .spot-close {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      border: 1px solid transparent;
-      border-radius: 5px;
-      background: transparent;
-      color: var(--muted);
-      font: 500 .82rem/1 var(--mono);
-      cursor: pointer;
-    }
-    .spot-close:hover {
-      color: var(--ink);
-      border-color: var(--lab-line-strong);
-      background: var(--lab-surface);
-    }
-
     .data-foot {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 6px 14px;
-      padding-top: 10px;
-      border-top: 1px solid var(--rule);
+      padding-top: 8px;
       font: 400 .73rem/1.4 var(--mono);
       color: var(--muted);
     }
@@ -462,7 +490,15 @@
 
     body.has-fs-map { overflow: hidden; }
 
-    @media (max-width: 960px) {
+    @media (max-width: 900px) {
+      .hero-spread {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .spread-visual {
+        border-right: 0;
+        border-bottom: 1px solid var(--lab-line);
+        min-height: 175px;
+      }
       .map-stage-card.is-fullscreen .stage-body.has-reader {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: minmax(220px, 1fr) minmax(160px, 38dvh);
@@ -474,8 +510,8 @@
       }
     }
     @media (max-width: 620px) {
-      .lab-stage { height: 122px; }
-      .canvas-stage-wrap { height: 356px; }
+      .spread-visual { min-height: 150px; }
+      .canvas-stage-wrap { height: 344px; }
       .hover-bar-hint { display: none; }
       .map-hud { padding: 7px 10px; gap: 6px; }
       .hud-btn { padding: 3px 8px; font-size: .7rem; }
@@ -518,32 +554,30 @@
     </div>
   </header>
 
-  <main class="wide-frame blog-main stack-md">
-    <header class="article-header">
-      <div class="article-meta-row">
-        <div class="row-wrap" style="gap: 10px;">
-          <a class="article-back" href="../">← Blog</a>
-          <span>·</span>
-          <span id="db-updated-badge">2026-12-07 · 102 events</span>
-        </div>
-        <div class="row-wrap" style="gap: 6px;">
-          <button type="button" class="tts-btn" data-tts-id="intro" aria-label="Listen to overview" title="Listen"></button>
-          <button type="button" class="ghost-btn" data-share-btn aria-label="Share timeline">
-            <span data-share-label>Share</span>
-          </button>
-        </div>
+  <main class="wide-frame blog-main stack-sm" style="padding-top: clamp(14px, 2vw, 22px);">
+    <header class="tl-head">
+      <div class="tl-head-left">
+        <a class="article-back" href="../">← Blog</a>
+        <h1 class="tl-title">AI Timeline (2025–2026)</h1>
+        <span id="db-updated-badge" class="tl-meta">2026-12-07 · 102 events</span>
       </div>
-
-      <h1 class="article-title">AI Timeline (2025–2026)</h1>
-
-      <p class="article-lede">Formal math proofs, global models, and security incidents tracked in one lab console.</p>
+      <div class="row-wrap" style="gap: 6px;">
+        <button type="button" class="tts-btn" data-tts-id="intro" aria-label="Listen to overview" title="Listen"></button>
+        <button type="button" class="ghost-btn" data-share-btn aria-label="Share timeline">
+          <span data-share-label>Share</span>
+        </button>
+      </div>
     </header>
 
-    <!-- PIXEL-ART AI LAB + HARDWARE SPRITE TIMELINE CONSOLE -->
-    <section id="map-stage" class="map-stage-card" aria-label="Interactive AI Lab and timeline">
-      <div id="lab-stage" class="lab-stage" aria-label="Pixel-art AI Research Lab">
-        <canvas id="lab-canvas" class="lab-canvas" aria-label="Interactive pixel-art AI Lab reacting to timeline events"></canvas>
-        <span id="lab-badge" class="lab-badge" data-lane="idle" aria-hidden="true">TAP A STATION</span>
+    <!-- INTEGRATED SPLIT SPREAD (PIXEL SCENE + STORY) DIRECTLY ABOVE READABLE TIMELINE -->
+    <section id="map-stage" class="map-stage-card" aria-label="Interactive AI Timeline">
+      <div class="hero-spread">
+        <div class="spread-visual" aria-label="Interactive pixel-art scene">
+          <canvas id="lab-canvas" class="lab-canvas" aria-label="Close-up pixel-art AI Lab scene synced to timeline"></canvas>
+          <span id="lab-badge" class="lab-badge" data-lane="idle" aria-hidden="true">AI LAB · CLICK A STATION</span>
+        </div>
+
+        <article id="spread-story" class="spread-story" aria-live="polite"></article>
       </div>
 
       <div class="map-hud">
@@ -560,7 +594,7 @@
 
       <div id="stage-body" class="stage-body">
         <div class="canvas-stage-wrap">
-          <canvas id="timeline-canvas" aria-label="Interactive 3-lane pixel-sprite AI timeline"></canvas>
+          <canvas id="timeline-canvas" aria-label="Interactive 3-lane timeline with Math gems, Model pixel flags, and Security shields"></canvas>
         </div>
         <aside id="fs-reader" class="fs-reader" aria-label="Selected milestone"></aside>
       </div>
@@ -571,14 +605,10 @@
           <span class="hover-bar-date">Jan 2025 – Dec 2026</span>
           <span class="hover-bar-title">102 events</span>
         </div>
-        <span class="hover-bar-hint">Scroll to zoom · Click any marker</span>
+        <span class="hover-bar-hint">Hover to preview · Click to lock · Scroll to zoom</span>
       </div>
     </section>
 
-    <!-- COMPACT SELECTED EVENT READER (HIDDEN UNTIL A POINT IS SELECTED) -->
-    <article id="spotlight" class="spotlight-card" hidden aria-live="polite"></article>
-
-    <!-- QUIET 1-LINE DATA FOOTER -->
     <div class="data-foot">
       <span id="data-foot-meta">Updated 2026-12-07 · 30 daily feeds</span>
       <div class="row-wrap" style="gap: 12px;">
@@ -605,12 +635,12 @@
 
   <script type="module">
     import { themeToken, initParagraphTTS, ttsButtonHtml } from '../theme.js?v=6';
-    import { createLabStage } from './lab-stage.js?v=1';
+    import { createLabStage, drawPixelFlag } from './lab-stage.js?v=2';
 
     initParagraphTTS({ audioBase: './audio', voiceLabel: 'Ava Neural' });
 
     // =========================================================================
-    // STATE & DATA (3 PIXEL-SPRITE HARDWARE LANES · CIRCUIT CHAINS · LAB STAGE)
+    // STATE & DATA (SPLIT SPREAD · PIXEL FLAGS FOR MODELS · HIGH READABILITY)
     // =========================================================================
     const LANE_ORDER = ['math-rsi', 'models', 'security'];
     const MIN_TS = Date.parse('2024-12-20T00:00:00Z');
@@ -623,7 +653,7 @@
     let playheadOn = false;
     let playheadTs = Date.parse('2026-01-01T12:00:00Z');
     let isFullscreen = false;
-    let selectedId = null;
+    let selectedId = null; // locked event (null = all 102 markers vivid)
     let hoveredNode = null;
     let hoveredCluster = null;
 
@@ -638,7 +668,6 @@
     let screenClusters = [];
     let playheadScreenX = null;
 
-    // Boot interactive Pixel-Art AI Lab above the timeline!
     const labStage = createLabStage({
       canvas: document.getElementById('lab-canvas'),
       badgeEl: document.getElementById('lab-badge'),
@@ -664,73 +693,35 @@
       return {
         light,
         paper: themeToken('paper') || (light ? '#f7f5f6' : '#0b0a0d'),
-        panel: light ? '#f5f2ed' : '#15171e',
-        surface: light ? '#ebe6de' : '#1d2029',
-        well: light ? '#faf8f4' : '#0f1118',
-        railBg: light ? '#efeae2' : '#131620',
+        panel: light ? '#f6f3ee' : '#151822',
+        surface: light ? '#ece7df' : '#1e2230',
+        well: light ? '#fbf9f6' : '#10131c',
+        wellAlt: light ? '#f3efe8' : '#141824',
+        railBg: light ? '#efeae2' : '#141721',
         outline: light ? '#1f1c18' : '#090b12',
         ink: themeToken('ink') || (light ? '#16131a' : '#f3f2ef'),
-        muted: themeToken('muted') || (light ? '#645d6b' : '#9aa1b2'),
-        rule: light ? '#d8d1c5' : '#262b38',
-        ruleStrong: light ? '#b5ac9d' : '#3d4558',
-        coral: light ? '#d93829' : '#ff5d4f',
-        amber: light ? '#c7770a' : '#ffb04f',
-        emerald: light ? '#138a5c' : '#4ce3a8',
+        muted: themeToken('muted') || (light ? '#5b5461' : '#a4acbe'),
+        rule: light ? '#dad3c7' : '#262c3d',
+        ruleStrong: light ? '#b5ac9d' : '#404960',
         cyan: light ? '#0284c7' : '#38bdf8',
-        cobalt: light ? '#6d28d9' : '#9b7bf0',
-        sky: light ? '#2563eb' : '#6cb4ff',
-        teal: light ? '#0d9488' : '#2dd4bf',
-        crimson: light ? '#be123c' : '#fb7185',
-        violet: light ? '#7c3aed' : '#b18cff',
+        models: light ? '#b45309' : '#ffb04f',
+        coral: light ? '#d93829' : '#ff5d4f',
+        emerald: light ? '#138a5c' : '#4ce3a8',
+        labelBg: light ? 'rgba(251, 249, 246, 0.94)' : 'rgba(16, 19, 28, 0.92)',
       };
     }
 
-    function catColor(cat, c) {
+    // 3 simple lane colors only — Models uses actual pixel country flags instead of arbitrary colors!
+    function laneColor(cat, c) {
       if (cat === 'math-rsi') return c.cyan;
-      if (cat === 'models') return c.cobalt;
+      if (cat === 'models') return c.models;
       return c.coral;
     }
 
-    function catCssVar(cat) {
+    function laneCssColor(cat) {
       if (cat === 'math-rsi') return 'var(--lab-cyan)';
-      if (cat === 'models') return 'var(--lab-violet)';
+      if (cat === 'models') return 'var(--lab-amber)';
       return 'var(--lab-coral)';
-    }
-
-    function originColor(region, c) {
-      switch (region) {
-        case 'US': return c.cobalt;
-        case 'China': return c.amber;
-        case 'Gulf': return c.emerald;
-        case 'Europe': return c.sky;
-        case 'India': return c.teal;
-        case 'Russia': return c.crimson;
-        case 'Asia': return '#14b8a6';
-        case 'Canada': return c.violet;
-        default: return c.cobalt;
-      }
-    }
-
-    function originCssColor(region) {
-      switch (region) {
-        case 'US': return 'var(--lab-violet)';
-        case 'China': return 'var(--lab-amber)';
-        case 'Gulf': return 'var(--lab-emerald)';
-        case 'Europe': return 'var(--lab-sky)';
-        case 'India': return '#2dd4bf';
-        case 'Russia': return '#fb7185';
-        case 'Asia': return '#14b8a6';
-        case 'Canada': return '#b18cff';
-        default: return 'var(--lab-violet)';
-      }
-    }
-
-    function eventColor(ev, c) {
-      return ev.category === 'models' ? originColor(ev.region, c) : catColor(ev.category, c);
-    }
-
-    function eventCssColor(ev) {
-      return ev.category === 'models' ? originCssColor(ev.region) : catCssVar(ev.category);
     }
 
     function evTs(ev) {
@@ -787,115 +778,100 @@
 
     function getMapGeometry(rectW) {
       const compact = rectW < 640;
-      const leftPad = compact ? 14 : 118;
+      const leftPad = compact ? 14 : 112;
       const rightPad = 24;
-      const topPad = 36;
-      const bottomPad = 18;
+      const topPad = 34;
+      const bottomPad = 14;
       const plotW = Math.max(120, rectW - leftPad - rightPad);
       return { compact, leftPad, rightPad, topPad, bottomPad, plotW };
     }
 
     // =========================================================================
-    // CUSTOM PIXEL-ART SPRITE MARKERS (REPLACING GENERIC CIRCLES!)
-    //   Math     -> Crisp Pixel Crystal / Proof Diamond
-    //   Models   -> Crisp Pixel Microchip / GPU Die (with side pins)
-    //   Security -> Crisp Pixel Shield / Alert Emblem
+    // HIGH-CONTRAST READABLE PIXEL MARKERS:
+    //   Math     -> Bright filled cyan pixel gem
+    //   Models   -> Crisp miniature PIXEL COUNTRY FLAG (zero color-code guessing!)
+    //   Security -> Bright filled coral-red pixel shield
     // =========================================================================
-    function drawPixelSprite(ctx, cat, cx, cy, col, c, { active = false, major = false } = {}) {
-      const px = active ? 2 : 1.75; // crisp uniform square pixel size
+    function drawMarker(ctx, ev, cx, cy, c, { active = false, major = false } = {}) {
       const ox = Math.round(cx);
       const oy = Math.round(cy);
 
-      const drawGrid = (rows, map) => {
+      if (ev.category === 'models') {
+        // Crisp pixel country flag right on the timeline!
+        const fw = active ? 18 : (major ? 16 : 13);
+        const fh = active ? 12 : (major ? 10 : 8);
+        drawPixelFlag(ctx, ox - fw / 2, oy - fh / 2, fw, fh, ev.country || ev.region, {
+          outline: active ? c.ink : c.outline,
+          border: true,
+        });
+        return;
+      }
+
+      const px = active ? 2 : (major ? 1.85 : 1.55);
+      const col = laneColor(ev.category, c);
+      const drawGrid = (rows) => {
         const h = rows.length;
         const w = rows[0].length;
-        const startX = Math.round(ox - (w * px) / 2);
-        const startY = Math.round(oy - (h * px) / 2);
+        const sx = Math.round(ox - (w * px) / 2);
+        const sy = Math.round(oy - (h * px) / 2);
         for (let r = 0; r < h; r++) {
           for (let k = 0; k < w; k++) {
             const ch = rows[r][k];
             if (ch === '.') continue;
-            ctx.fillStyle = map[ch];
-            ctx.fillRect(Math.round(startX + k * px), Math.round(startY + r * px), Math.ceil(px), Math.ceil(px));
+            ctx.fillStyle = ch === 'O' ? (active ? c.ink : c.outline) : (ch === 'H' ? '#ffffff' : col);
+            ctx.fillRect(Math.round(sx + k * px), Math.round(sy + r * px), Math.ceil(px), Math.ceil(px));
           }
         }
       };
 
-      const fill = active ? col : (major ? col : c.surface);
-      const hi = active ? '#ffffff' : (major ? '#ffffff' : col);
-      const pin = active ? '#e2e8f0' : c.muted;
-      const map = { O: c.outline, F: fill, C: col, H: hi, P: pin };
-
-      if (cat === 'math-rsi') {
-        // 9x9 Pixel Proof Crystal / Diamond
-        const art = [
-          '....O....',
-          '...OCO...',
-          '..OCHCO..',
-          '.OCFFFCO.',
-          'OCFFHFFCO',
-          '.OCFFFCO.',
-          '..OCCCO..',
-          '...OCO...',
-          '....O....',
-        ];
-        drawGrid(art, map);
-      } else if (cat === 'models') {
-        // 9x9 Pixel Microchip / GPU Die with metallic edge pins
-        const art = [
-          '..P.P.P..',
-          '.OOOOOOO.',
-          'POCCCCCO.',
-          '.OCHFFCOP',
-          'POCFFFCO.',
-          '.OCFFFCOP',
-          'POCCCCCO.',
-          '.OOOOOOO.',
-          '..P.P.P..',
-        ];
-        drawGrid(art, map);
+      if (ev.category === 'math-rsi') {
+        // Bright filled cyan crystal diamond
+        drawGrid([
+          '...O...',
+          '..OCO..',
+          '.OCHCO.',
+          'OCCHCCO',
+          '.OCCCO.',
+          '..OCO..',
+          '...O...',
+        ]);
       } else {
-        // 9x9 Pixel Security Shield
-        const art = [
-          '.OOOOOOO.',
-          'OCCCCCCCO',
-          'OCHFFFFCO',
-          'OCFFHFFCO',
-          'OCFFFFFCO',
-          '.OCFFFCO.',
-          '..OCCCO..',
-          '...OCO...',
-          '....O....',
-        ];
-        drawGrid(art, map);
+        // Bright filled coral-red security shield
+        drawGrid([
+          '.OOOOO.',
+          'OCCCCCO',
+          'OHCCCCO',
+          'OCCCCCO',
+          '.OCCCO.',
+          '..OCO..',
+          '...O...',
+        ]);
       }
     }
 
-    // Miniature 7x7 lane header pixel icon
-    function drawMiniLaneIcon(ctx, cat, x, y, col, outline) {
+    function drawMiniLaneIcon(ctx, cat, x, y, c) {
+      if (cat === 'models') {
+        drawPixelFlag(ctx, x, y - 4, 12, 8, 'Global', { outline: c.outline, border: true });
+        return;
+      }
       const s = 2;
-      const draw = (rows) => {
-        const sy = Math.round(y - (rows.length * s) / 2);
-        for (let r = 0; r < rows.length; r++) {
-          for (let k = 0; k < rows[r].length; k++) {
-            const ch = rows[r][k];
-            if (ch === '.') continue;
-            ctx.fillStyle = ch === 'O' ? outline : (ch === 'H' ? '#ffffff' : col);
-            ctx.fillRect(x + k * s, sy + r * s, s, s);
-          }
+      const col = laneColor(cat, c);
+      const rows = cat === 'math-rsi'
+        ? ['..O..', '.OCO.', 'OCHCO', '.OCO.', '..O..']
+        : ['OOOOO', 'OHCCO', 'OCCCO', '.OCO.', '..O..'];
+      const sy = Math.round(y - (rows.length * s) / 2);
+      for (let r = 0; r < rows.length; r++) {
+        for (let k = 0; k < rows[r].length; k++) {
+          const ch = rows[r][k];
+          if (ch === '.') continue;
+          ctx.fillStyle = ch === 'O' ? c.outline : (ch === 'H' ? '#ffffff' : col);
+          ctx.fillRect(x + k * s, sy + r * s, s, s);
         }
-      };
-      if (cat === 'math-rsi') {
-        draw(['..O..', '.OCO.', 'OCHCO', '.OCO.', '..O..']);
-      } else if (cat === 'models') {
-        draw(['OOOOO', 'OCFCO', 'OHFCO', 'OCFCO', 'OOOOO'].map(r => r.replace(/F/g, 'C')));
-      } else {
-        draw(['OOOOO', 'OHCCO', 'OCCCO', '.OCO.', '..O..']);
       }
     }
 
     // =========================================================================
-    // 3-LANE HARDWARE CONSOLE CANVAS RENDERER
+    // CLEAN, HIGH-READABILITY 3-LANE TIMELINE RENDERER
     // =========================================================================
     function drawMap() {
       const canvas = document.getElementById('timeline-canvas');
@@ -925,10 +901,9 @@
       const plotH = h - topPad - bottomPad;
       const lanes = LANE_ORDER;
       const laneH = plotH / lanes.length;
-
       const toX = (ts) => leftPad + ((ts - viewStart) / (viewEnd - viewStart)) * plotW;
 
-      // 1. Hardware Ruler Header Strip + Recessed Sidebar Background (Oddmeter Sequencer Feel)
+      // 1. Clean Ruler Header & Left Lane Column
       ctx.fillStyle = c.panel;
       ctx.fillRect(0, 0, w, topPad);
       ctx.fillStyle = c.rule;
@@ -941,11 +916,51 @@
         ctx.fillRect(leftPad - 2, 0, 1, h);
       }
 
-      // Time Grid & Month/Year Ticks
+      // Alternating lane bands (improves horizontal tracking)
+      const laneNames = { 'math-rsi': 'Math', models: 'Models', security: 'Security' };
+      const laneCenterY = {};
+      lanes.forEach((cat, idx) => {
+        const y0 = topPad + idx * laneH;
+        const cy = y0 + laneH / 2;
+        laneCenterY[cat] = cy;
+        const col = laneColor(cat, c);
+
+        if (idx % 2 === 1) {
+          ctx.fillStyle = c.wellAlt;
+          ctx.fillRect(compact ? 0 : leftPad - 1, y0, w, laneH);
+        }
+
+        ctx.fillStyle = c.rule;
+        ctx.fillRect(0, Math.round(y0), w, 1);
+
+        // Clean center track line
+        ctx.fillStyle = c.rule;
+        ctx.fillRect(leftPad, Math.round(cy), w - rightPad - leftPad, 2);
+
+        const label = laneNames[cat] || cat;
+        if (!compact) {
+          ctx.fillStyle = col;
+          ctx.fillRect(0, Math.round(y0) + 10, 3, Math.max(12, Math.round(laneH) - 20));
+          drawMiniLaneIcon(ctx, cat, 13, cy, c);
+          ctx.fillStyle = c.ink;
+          ctx.font = '600 12px "Lexend", system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, 31, cy, leftPad - 36);
+        } else {
+          ctx.fillStyle = col;
+          ctx.font = '600 10px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(label.toUpperCase(), leftPad, y0 + 5);
+        }
+      });
+
+      // Vertical Month/Year Gridlines + Clear Ruler Labels
       const spanDays = (viewEnd - viewStart) / 86400000;
       const stepMonths = spanDays > 480 ? 3 : 1;
       const d = new Date(Date.UTC(2025, 0, 1));
-      ctx.font = '600 10.5px "IBM Plex Mono", monospace';
+      ctx.font = '600 11px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
@@ -955,13 +970,12 @@
           const x = Math.round(toX(ts)) + 0.5;
           const isJan = d.getUTCMonth() === 0;
           ctx.strokeStyle = isJan ? c.ruleStrong : c.rule;
-          ctx.lineWidth = isJan ? 1.3 : 0.8;
+          ctx.lineWidth = isJan ? 1.2 : 0.7;
           ctx.beginPath();
           ctx.moveTo(x, topPad);
           ctx.lineTo(x, h - bottomPad);
           ctx.stroke();
 
-          // Small ruler notch tick
           ctx.fillStyle = isJan ? c.ink : c.muted;
           ctx.fillRect(Math.round(x) - 0.5, topPad - 5, 1.5, 5);
 
@@ -973,60 +987,11 @@
         d.setUTCMonth(d.getUTCMonth() + stepMonths);
       }
 
-      // 2. Three Tactile Hardware Track Lanes (Oddmeter Beat / Subdiv style)
-      const laneNames = { 'math-rsi': 'Math', models: 'Models', security: 'Security' };
-      const laneCenterY = {};
-      lanes.forEach((cat, idx) => {
-        const y0 = topPad + idx * laneH;
-        const cy = y0 + laneH / 2;
-        laneCenterY[cat] = cy;
-        const col = catColor(cat, c);
-
-        if (idx % 2 === 1) {
-          ctx.fillStyle = c.panel;
-          ctx.globalAlpha = 0.32;
-          ctx.fillRect(compact ? 0 : leftPad - 1, y0, w, laneH);
-          ctx.globalAlpha = 1;
-        }
-
-        // Lane divider seam
-        ctx.fillStyle = c.rule;
-        ctx.fillRect(0, Math.round(y0), w, 1);
-
-        // Recessed center hardware track rail (thick 3px track channel)
-        ctx.fillStyle = c.rule;
-        ctx.globalAlpha = 0.55;
-        ctx.fillRect(leftPad, Math.round(cy) - 1, w - rightPad - leftPad, 3);
-        ctx.fillStyle = col;
-        ctx.globalAlpha = 0.25;
-        ctx.fillRect(leftPad, Math.round(cy), w - rightPad - leftPad, 1);
-        ctx.globalAlpha = 1;
-
-        const label = laneNames[cat] || cat;
-        if (!compact) {
-          // Oddmeter-style 3px colored left accent bar on each lane rail!
-          ctx.fillStyle = col;
-          ctx.fillRect(0, Math.round(y0) + 8, 3, Math.max(12, Math.round(laneH) - 16));
-          drawMiniLaneIcon(ctx, cat, 14, cy, col, c.outline);
-          ctx.fillStyle = c.ink;
-          ctx.font = '600 12px "Lexend", system-ui, sans-serif';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(label, 30, cy, leftPad - 36);
-        } else {
-          ctx.fillStyle = col;
-          ctx.font = '600 10px "IBM Plex Mono", monospace';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'top';
-          ctx.fillText(label.toUpperCase(), leftPad, y0 + 5);
-        }
-      });
-
       const focusId = hoveredNode?.ev?.id || selectedId;
       const focusRelated = getConnectedSet(focusId);
       const mustUnpack = new Set([focusId, ...focusRelated]);
 
-      // 3. Layout Visible Events + Burst Clustering
+      // 2. Layout Events + Burst Clustering
       const inWindow = db.events.filter(ev => {
         const ts = evTs(ev);
         return ts >= viewStart - 86400000 * 10 && ts <= viewEnd + 86400000 * 10;
@@ -1035,7 +1000,7 @@
       screenNodes = [];
       screenClusters = [];
       const posById = new Map();
-      const clusterPx = spanDays > 420 ? 22 : spanDays > 210 ? 18 : 0;
+      const clusterPx = spanDays > 420 ? 24 : spanDays > 210 ? 19 : 0;
 
       for (const cat of lanes) {
         const cy = laneCenterY[cat];
@@ -1044,26 +1009,19 @@
           .map(e => ({ ev: e, ts: evTs(e), x: toX(evTs(e)) }))
           .sort((a, b) => a.x - b.x);
 
-        const staggerOff = Math.min(27, laneH * 0.27);
+        const staggerOff = Math.min(22, laneH * 0.22);
 
         const placeStandalone = (items) => {
           items.forEach((g, idxInGroup) => {
-            let dy = 0;
-            if (cat === 'models') {
-              if (g.ev.region === 'US') dy = -staggerOff * 0.82;
-              else if (g.ev.region === 'China') dy = 0;
-              else dy = staggerOff * 0.86;
-            } else {
-              const slots = [-staggerOff * 0.78, staggerOff * 0.78, 0];
-              dy = items.length === 1 ? 0 : slots[idxInGroup % slots.length];
-            }
+            const slots = [-staggerOff, staggerOff, 0];
+            let dy = items.length === 1 ? 0 : slots[idxInGroup % slots.length];
             const prev = screenNodes.filter(n => n.ev.category === cat).at(-1);
-            if (prev && Math.abs(g.x - prev.x) < 62 && Math.abs((cy + dy) - prev.y) < 16) {
-              dy = prev.y <= cy ? staggerOff * 0.85 : -staggerOff * 0.85;
+            if (prev && Math.abs(g.x - prev.x) < 42 && Math.abs((cy + dy) - prev.y) < 16) {
+              dy = prev.y <= cy ? staggerOff : -staggerOff;
             }
             const isKey = g.ev.id === focusId || focusRelated.has(g.ev.id);
-            const r = isKey ? 9 : 8;
-            const node = { ev: g.ev, ts: g.ts, x: Math.round(g.x), y: Math.round(cy + dy), r, col: eventColor(g.ev, c) };
+            const r = isKey ? 10 : 8.5;
+            const node = { ev: g.ev, ts: g.ts, x: Math.round(g.x), y: Math.round(cy + dy), r, col: laneColor(g.ev.category, c) };
             screenNodes.push(node);
             posById.set(g.ev.id, { x: node.x, y: node.y });
           });
@@ -1086,7 +1044,7 @@
             const avgTs = rest.reduce((s, g) => s + g.ts, 0) / rest.length;
             screenClusters.push({
               x: avgX,
-              y: Math.round(cy + (pinnedOut.length ? staggerOff * 0.55 : 0)),
+              y: Math.round(cy + (pinnedOut.length ? staggerOff * 0.7 : 0)),
               r: 13,
               cat,
               ts: avgTs,
@@ -1107,79 +1065,63 @@
       const chainActive = !playheadOn && Boolean(focusId) && focusRelated.size > 0;
       const isChainDimmed = (ev) => chainActive && ev.id !== focusId && !focusRelated.has(ev.id);
 
-      // 4. Stepped PCB Circuit Traces for Connected Milestones!
-      const drawnPairs = new Set();
-      for (const ev of inWindow) {
-        const p1 = posById.get(ev.id);
-        if (!p1) continue;
-        for (const relId of getConnectedSet(ev.id)) {
-          const p2 = posById.get(relId);
-          if (!p2) continue;
-          const pairKey = [ev.id, relId].sort().join('::');
-          if (drawnPairs.has(pairKey)) continue;
-          drawnPairs.add(pairKey);
+      // 3. Crisp 45° PCB Circuit Traces — DRAWN ONLY FOR ACTIVE/HOVERED CHAIN (Zero background cobweb noise!)
+      if (focusId) {
+        const pFocus = posById.get(focusId);
+        const focusEv = db.events.find(x => x.id === focusId);
+        if (pFocus && focusEv) {
+          for (const relId of focusRelated) {
+            const pRel = posById.get(relId);
+            const other = db.events.find(x => x.id === relId);
+            if (!pRel || !other) continue;
 
-          const other = db.events.find(x => x.id === relId);
-          if (!other) continue;
-          const isFocused = Boolean(focusId) && (ev.id === focusId || relId === focusId);
-          if (!isFocused && chainActive) continue;
+            const [fromEv, fromP, toEv, toP] = evTs(focusEv) <= evTs(other)
+              ? [focusEv, pFocus, other, pRel]
+              : [other, pRel, focusEv, pFocus];
+            const futureArc = isAfterPlayhead(evTs(toEv));
+            const traceCol = laneColor(toEv.category, c);
 
-          const [fromEv, fromP, toEv, toP] = evTs(ev) <= evTs(other) ? [ev, p1, other, p2] : [other, p2, ev, p1];
-          const futureArc = isAfterPlayhead(evTs(toEv));
-
-          ctx.save();
-          ctx.beginPath();
-          const dx = toP.x - fromP.x;
-          const dy = toP.y - fromP.y;
-
-          if (Math.abs(dy) < 10) {
-            // Same-row stepped PCB bridge
-            const lift = fromP.y <= laneCenterY[fromEv.category] ? -18 : 18;
-            const elbow = Math.min(18, Math.max(6, Math.abs(dx) * 0.16));
-            ctx.moveTo(fromP.x, fromP.y);
-            ctx.lineTo(fromP.x + elbow, fromP.y + lift);
-            ctx.lineTo(toP.x - elbow, toP.y + lift);
-            ctx.lineTo(toP.x, toP.y);
-          } else {
-            // Cross-lane 45-degree chamfered PCB circuit trace!
-            const midX = Math.round((fromP.x + toP.x) / 2);
-            const diag = Math.min(Math.abs(dy) * 0.5, Math.max(8, Math.abs(dx) * 0.25));
-            ctx.moveTo(fromP.x, fromP.y);
-            ctx.lineTo(midX - diag, fromP.y);
-            ctx.lineTo(midX + diag, toP.y);
-            ctx.lineTo(toP.x, toP.y);
-          }
-
-          if (isFocused) {
-            ctx.strokeStyle = eventColor(toEv, c);
+            ctx.save();
+            ctx.beginPath();
+            const dx = toP.x - fromP.x;
+            const dy = toP.y - fromP.y;
+            if (Math.abs(dy) < 10) {
+              const lift = fromP.y <= laneCenterY[fromEv.category] ? -17 : 17;
+              const elbow = Math.min(16, Math.max(6, Math.abs(dx) * 0.16));
+              ctx.moveTo(fromP.x, fromP.y);
+              ctx.lineTo(fromP.x + elbow, fromP.y + lift);
+              ctx.lineTo(toP.x - elbow, toP.y + lift);
+              ctx.lineTo(toP.x, toP.y);
+            } else {
+              const midX = Math.round((fromP.x + toP.x) / 2);
+              const diag = Math.min(Math.abs(dy) * 0.5, Math.max(8, Math.abs(dx) * 0.25));
+              ctx.moveTo(fromP.x, fromP.y);
+              ctx.lineTo(midX - diag, fromP.y);
+              ctx.lineTo(midX + diag, toP.y);
+              ctx.lineTo(toP.x, toP.y);
+            }
+            ctx.strokeStyle = traceCol;
             ctx.lineWidth = 2.2;
-            ctx.lineJoin = 'miter';
             ctx.globalAlpha = futureArc ? 0.25 : 0.92;
             ctx.stroke();
 
-            // Crisp pixel chevron arrow right before destination sprite
-            const arrowX = toP.x - (Math.abs(dx) > 18 ? 14 : 9);
-            const arrowY = Math.abs(dy) < 10 ? toP.y : toP.y;
-            ctx.fillStyle = eventColor(toEv, c);
+            // Directional arrowhead before target sprite
+            const arrowX = toP.x - (Math.abs(dx) > 20 ? 15 : 10);
+            ctx.fillStyle = traceCol;
             ctx.beginPath();
-            ctx.moveTo(arrowX + 6, arrowY);
-            ctx.lineTo(arrowX, arrowY - 4);
-            ctx.lineTo(arrowX, arrowY + 4);
+            ctx.moveTo(arrowX + 6, toP.y);
+            ctx.lineTo(arrowX, toP.y - 4);
+            ctx.lineTo(arrowX, toP.y + 4);
             ctx.closePath();
             ctx.fill();
-          } else {
-            ctx.strokeStyle = c.muted;
-            ctx.lineWidth = 1;
-            ctx.globalAlpha = futureArc ? 0.05 : 0.1;
-            ctx.stroke();
+            ctx.restore();
           }
-          ctx.restore();
         }
       }
 
-      // 5. Pixel-Beveled Hardware Cartridge Badges for Burst Clusters (+N)
+      // 4. Clean Burst Cluster Badges (+N)
       for (const cl of screenClusters) {
-        const col = catColor(cl.cat, c);
+        const col = laneColor(cl.cat, c);
         const dim = isAfterPlayhead(cl.ts) || chainActive;
         const bw2 = 26;
         const bh2 = 18;
@@ -1201,7 +1143,7 @@
         ctx.restore();
       }
 
-      // 6. Custom Pixel-Art Sprite Markers + Obstacle-Aware Label Plaques
+      // 5. High-Contrast Readable Markers (Math Gems · Model Pixel Flags · Security Shields)
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 500);
       const orderedNodes = [...screenNodes].sort((a, b) => {
         const score = (n) => (n.ev.id === selectedId ? 4 : n.ev.id === hoveredNode?.ev?.id ? 3 : focusRelated.has(n.ev.id) ? 2 : 0);
@@ -1216,40 +1158,38 @@
         const dimmed = afterLine || isChainDimmed(n.ev);
 
         ctx.save();
-        ctx.globalAlpha = (isSel || isHov) ? (afterLine ? 0.55 : 1) : (dimmed ? 0.2 : 1);
+        ctx.globalAlpha = (isSel || isHov) ? (afterLine ? 0.6 : 1) : (dimmed ? 0.2 : 1);
 
-        // Crisp square pixel selection bracket around active/hovered/connected sprites!
         if (isSel || isHov || isRel) {
-          const pad = isSel ? Math.round(11 + pulse * 2) : (isHov ? 11 : 10);
+          const padX = (n.ev.category === 'models' ? 13 : 10) + (isSel ? Math.round(pulse * 2) : 0);
+          const padY = (n.ev.category === 'models' ? 10 : 10) + (isSel ? Math.round(pulse * 2) : 0);
           ctx.fillStyle = n.col;
-          ctx.globalAlpha *= (isSel ? 0.22 : 0.16);
-          ctx.fillRect(n.x - pad, n.y - pad, pad * 2, pad * 2);
-          ctx.globalAlpha = (isSel || isHov) ? (afterLine ? 0.65 : 1) : (dimmed ? 0.2 : 0.9);
-          // 4 crisp corner target brackets (studio/arcade feel!)
-          const b = pad;
+          ctx.globalAlpha *= (isSel ? 0.22 : 0.14);
+          ctx.fillRect(n.x - padX, n.y - padY, padX * 2, padY * 2);
+          ctx.globalAlpha = (isSel || isHov) ? (afterLine ? 0.65 : 1) : (dimmed ? 0.2 : 0.95);
           const leg = 4;
           ctx.fillStyle = isSel ? c.ink : n.col;
-          ctx.fillRect(n.x - b, n.y - b, leg, 1.5);
-          ctx.fillRect(n.x - b, n.y - b, 1.5, leg);
-          ctx.fillRect(n.x + b - leg, n.y - b, leg, 1.5);
-          ctx.fillRect(n.x + b - 1.5, n.y - b, 1.5, leg);
-          ctx.fillRect(n.x - b, n.y + b - 1.5, leg, 1.5);
-          ctx.fillRect(n.x - b, n.y + b - leg, 1.5, leg);
-          ctx.fillRect(n.x + b - leg, n.y + b - 1.5, leg, 1.5);
-          ctx.fillRect(n.x + b - 1.5, n.y + b - leg, 1.5, leg);
+          ctx.fillRect(n.x - padX, n.y - padY, leg, 1.5);
+          ctx.fillRect(n.x - padX, n.y - padY, 1.5, leg);
+          ctx.fillRect(n.x + padX - leg, n.y - padY, leg, 1.5);
+          ctx.fillRect(n.x + padX - 1.5, n.y - padY, 1.5, leg);
+          ctx.fillRect(n.x - padX, n.y + padY - 1.5, leg, 1.5);
+          ctx.fillRect(n.x - padX, n.y + padY - leg, 1.5, leg);
+          ctx.fillRect(n.x + padX - leg, n.y + padY - 1.5, leg, 1.5);
+          ctx.fillRect(n.x + padX - 1.5, n.y + padY - leg, 1.5, leg);
         }
 
-        drawPixelSprite(ctx, n.ev.category, n.x, n.y, n.col, c, {
+        drawMarker(ctx, n.ev, n.x, n.y, c, {
           active: isSel || isHov || isRel,
           major: n.ev.significance >= 5,
         });
         ctx.restore();
       }
 
-      // Collision-Free Labels + Guaranteed Connected Plaques
+      // 6. Clean, Legible Lexend Labels with Dark-Backed Plaques
       const occupiedLabels = [];
       const nodeObstacles = [
-        ...screenNodes.map(n => ({ id: n.ev.id, x1: n.x - n.r - 4, x2: n.x + n.r + 4, y1: n.y - n.r - 4, y2: n.y + n.r + 4 })),
+        ...screenNodes.map(n => ({ id: n.ev.id, x1: n.x - 11, x2: n.x + 11, y1: n.y - 9, y2: n.y + 9 })),
         ...screenClusters.map(cl => ({ id: null, x1: cl.x - 15, x2: cl.x + 15, y1: cl.y - 11, y2: cl.y + 11 })),
       ];
       const rectsOverlap = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
@@ -1272,30 +1212,30 @@
         const afterLine = isAfterPlayhead(n.ts);
 
         if (!isSel && !isHov && !isRel && chainActive) continue;
-        const showLabel = isSel || isHov || isRel || n.ev.significance >= 5 || spanDays < 210;
+        const showLabel = isSel || isHov || isRel || n.ev.significance >= 5 || spanDays < 200;
         if (!showLabel) continue;
 
         const font = (isSel || isHov)
-          ? '600 11px "IBM Plex Mono", monospace'
+          ? '600 11.5px "Lexend", system-ui, sans-serif'
           : isRel
-            ? '600 10.2px "IBM Plex Mono", monospace'
-            : '500 9.8px "IBM Plex Mono", monospace';
+            ? '600 11px "Lexend", system-ui, sans-serif'
+            : '500 10.8px "Lexend", system-ui, sans-serif';
         ctx.font = font;
         const tw = ctx.measureText(n.ev.shortTitle).width + 12;
         const minCx = leftPad + tw / 2 + 4;
-        const maxCx = w - rightPad - tw / 2 + 10;
+        const maxCx = w - rightPad - tw / 2 + 8;
         const baseLx = Math.max(minCx, Math.min(maxCx, n.x));
 
         const preferAbove = n.y <= laneCenterY[n.ev.category];
         const ySlots = preferAbove
-          ? [n.y - n.r - 14, n.y + n.r + 14, n.y - n.r - 31, n.y + n.r + 31]
-          : [n.y + n.r + 14, n.y - n.r - 14, n.y + n.r + 31, n.y - n.r - 31];
+          ? [n.y - 18, n.y + 18, n.y - 34, n.y + 34]
+          : [n.y + 18, n.y - 18, n.y + 34, n.y - 34];
         const xShifts = (isSel || isHov || isRel) ? [0, -28, 28] : [0];
 
         let chosen = null;
         outer:
         for (const ly of ySlots) {
-          if (ly < topPad + 9 || ly > h - bottomPad - 9) continue;
+          if (ly < topPad + 10 || ly > h - bottomPad - 10) continue;
           for (const dx of xShifts) {
             const lx = Math.max(minCx, Math.min(maxCx, baseLx + dx));
             const box = { x1: lx - tw / 2, x2: lx + tw / 2, y1: ly - 9, y2: ly + 9 };
@@ -1312,7 +1252,7 @@
           let best = null;
           let bestPenalty = Infinity;
           for (const ly of ySlots) {
-            if (ly < topPad + 9 || ly > h - bottomPad - 9) continue;
+            if (ly < topPad + 10 || ly > h - bottomPad - 10) continue;
             const box = { x1: baseLx - tw / 2, x2: baseLx + tw / 2, y1: ly - 9, y2: ly + 9 };
             const penalty = occupiedLabels.filter(b => rectsOverlap(box, b)).length * 10
               + nodeObstacles.filter(ob => ob.id !== n.ev.id && rectsOverlap(box, ob)).length;
@@ -1338,23 +1278,30 @@
         ctx.font = font;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
+        const rx = Math.round(box.x1 - 2);
+        const ry = Math.round(box.y1 - 1);
+        const rw = Math.round(tw + 4);
         if (isSel || isHov || isRel) {
-          const rx = Math.round(box.x1 - 2);
-          const ry = Math.round(box.y1 - 1);
-          const rw = Math.round(tw + 4);
           ctx.fillStyle = c.outline;
           ctx.fillRect(rx - 1, ry - 1, rw + 2, 22);
           ctx.fillStyle = c.panel;
           ctx.fillRect(rx, ry, rw, 20);
           ctx.fillStyle = n.col;
           ctx.fillRect(rx, ry, 3, 20);
+          ctx.fillStyle = c.ink;
+          ctx.fillText(n.ev.shortTitle, lx + 1, ly);
+        } else {
+          // Subtle readable backing pill for default labels so they never clash with track lines!
+          ctx.fillStyle = c.labelBg;
+          ctx.fillRect(rx, ry + 1, rw, 18);
+          ctx.fillStyle = c.ink;
+          ctx.globalAlpha = afterLine ? 0.32 : 0.84;
+          ctx.fillText(n.ev.shortTitle, lx, ly);
         }
-        ctx.fillStyle = (isSel || isHov || isRel) ? c.ink : c.muted;
-        ctx.fillText(n.ev.shortTitle, lx + (isSel || isHov || isRel ? 1 : 0), ly);
         ctx.restore();
       }
 
-      // 7. Crisp White Sliding Time Line (Oddmeter Playhead Style — Vivid Left / Dimmed Right)
+      // 7. Crisp White Sliding Time Line (Vivid Left / Dimmed Right)
       playheadScreenX = null;
       if (playheadOn) {
         const px = Math.max(leftPad, Math.min(w - rightPad, toX(playheadTs)));
@@ -1363,24 +1310,21 @@
 
         ctx.save();
         ctx.fillStyle = c.well;
-        ctx.globalAlpha = 0.48;
+        ctx.globalAlpha = 0.5;
         ctx.fillRect(px, topPad, Math.max(0, w - rightPad - px), h - topPad - bottomPad);
         ctx.globalAlpha = 1;
 
-        // Top progress rail
         ctx.fillStyle = c.ruleStrong;
         ctx.fillRect(leftPad, topPad - 3, w - rightPad - leftPad, 2);
         ctx.fillStyle = lineCol;
         ctx.fillRect(leftPad, topPad - 3, Math.max(0, px - leftPad), 2.5);
 
-        // Luminous playhead glow + crisp vertical white scanline
         ctx.fillStyle = lineCol;
         ctx.globalAlpha = 0.16;
         ctx.fillRect(Math.round(px) - 4, topPad, 9, h - topPad - bottomPad + 4);
         ctx.globalAlpha = 1;
         ctx.fillRect(Math.round(px) - 1, topPad - 5, 2.5, h - topPad - bottomPad + 9);
 
-        // Chunky pixel-styled draggable date badge on ruler
         const pillText = `◀ ${formatShortDate(playheadTs)} ▶`;
         ctx.font = '600 10px "IBM Plex Mono", monospace';
         const pw = Math.round(ctx.measureText(pillText).width + 16);
@@ -1399,6 +1343,162 @@
     }
 
     // =========================================================================
+    // INTEGRATED SPLIT SPREAD STORY PANEL (IDLE OVERVIEW OR ACTIVE EVENT)
+    // =========================================================================
+    function buildIdleStoryHtml() {
+      const picks = [
+        { id: 'riemann-hypothesis-lean4', label: 'Riemann (Lean 4)', col: 'var(--lab-cyan)' },
+        { id: 'deepseek-r1', label: 'DeepSeek-R1', col: 'var(--lab-amber)' },
+        { id: 'rsa-896-factored', label: 'RSA-896 on GPUs', col: 'var(--lab-coral)' },
+      ].filter(p => db.events.some(e => e.id === p.id));
+
+      return `
+        <div class="story-inner">
+          <div class="story-meta">
+            <span>2025–2026 · ${db.events.length} VERIFIED MILESTONES</span>
+          </div>
+          <h2 class="story-title">Formal proofs, global models, and security on one timeline</h2>
+          <p class="story-summary">
+            Hover any marker below to preview it here, or click to lock its causal circuit. Models are marked by their country flag; Math uses cyan gems and Security uses red shields.
+          </p>
+          ${picks.length ? `
+            <div class="idle-picks">
+              <span class="rel-dir" style="min-inline-size: auto; margin-right: 2px;">Start with:</span>
+              ${picks.map(p => `
+                <button type="button" class="rel-chip jump-rel" data-jump-id="${p.id}">
+                  <span class="rel-sq" style="background: ${p.col};"></span>
+                  <span>${p.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function buildEventStoryHtml(ev, { isPreview = false } = {}) {
+      const accent = laneCssColor(ev.category);
+      const loc = ev.country || ev.region;
+      const curTs = evTs(ev);
+
+      const linked = [...getConnectedSet(ev.id)]
+        .map(rid => db.events.find(x => x.id === rid))
+        .filter(Boolean)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const upstream = linked.filter(r => evTs(r) < curTs);
+      const downstream = linked.filter(r => evTs(r) >= curTs);
+
+      const chipHtml = (r) => `
+        <button type="button" class="rel-chip jump-rel" data-jump-id="${r.id}">
+          <span class="rel-sq" style="background: ${laneCssColor(r.category)};"></span>
+          <span>${r.shortTitle}</span>
+        </button>
+      `;
+
+      return `
+        <div class="story-inner">
+          <div class="story-meta">
+            <div class="row-wrap" style="gap: 7px;">
+              <span class="rel-sq" style="background:${accent};"></span>
+              <span>${ev.dateLabel}</span>
+              <span>·</span>
+              <span>${ev.org}</span>
+              <span>·</span>
+              <span>${loc}</span>
+            </div>
+            <div class="row-wrap" style="gap: 4px;">
+              ${ttsButtonHtml(ev.id, 'Listen to summary')}
+              ${!isPreview ? '<button type="button" class="spot-close" data-clear-sel aria-label="Back to overview">×</button>' : ''}
+            </div>
+          </div>
+
+          <h2 class="story-title">${ev.title}</h2>
+          <p class="story-summary">${ev.tldr}</p>
+
+          ${linked.length ? `
+            <div class="rel-rows">
+              ${upstream.length ? `
+                <div class="rel-row">
+                  <span class="rel-dir">← Before</span>
+                  ${upstream.map(chipHtml).join('')}
+                </div>
+              ` : ''}
+              ${downstream.length ? `
+                <div class="rel-row">
+                  <span class="rel-dir">After →</span>
+                  ${downstream.map(chipHtml).join('')}
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          <div class="story-foot">
+            ${ev.sources.map(s => `<a class="text-link" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label} ↗</a>`).join('')}
+            ${ev.internalLink ? `<a class="text-link" href="${ev.internalLink}">Open lab →</a>` : ''}
+          </div>
+
+          ${ev.details?.length && !isPreview ? `
+            <details class="story-notes">
+              <summary>+ More notes (${ev.details.length})</summary>
+              <div class="speakable">
+                <ul class="story-notes-list">
+                  ${ev.details.map(d => `<li>${d}</li>`).join('')}
+                </ul>
+                ${ttsButtonHtml(ev.id + '-details', 'Listen to notes')}
+              </div>
+            </details>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function wireStory(container) {
+      for (const btn of container.querySelectorAll('.jump-rel')) {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.jumpId;
+          if (db.events.some(x => x.id === targetId)) {
+            selectEvent(targetId, { ensureVisible: true });
+          }
+        });
+      }
+      const closeBtn = container.querySelector('[data-clear-sel]');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          if (playheadOn) togglePlayhead(false);
+          else clearSelection();
+        });
+      }
+    }
+
+    function renderSpread(ev, { isPreview = false } = {}) {
+      const spreadStory = document.getElementById('spread-story');
+      const fsReader = document.getElementById('fs-reader');
+      const stageBody = document.getElementById('stage-body');
+
+      if (!ev) {
+        spreadStory.innerHTML = buildIdleStoryHtml();
+        wireStory(spreadStory);
+        if (fsReader) fsReader.innerHTML = '';
+        if (stageBody) stageBody.classList.remove('has-reader');
+        if (isFullscreen) { drawMap(); requestAnimationFrame(() => drawMap()); }
+        return;
+      }
+
+      const html = buildEventStoryHtml(ev, { isPreview });
+      spreadStory.innerHTML = html;
+      wireStory(spreadStory);
+
+      if (!isPreview && fsReader) {
+        fsReader.innerHTML = html;
+        wireStory(fsReader);
+        const hadReader = stageBody?.classList.contains('has-reader');
+        if (stageBody) stageBody.classList.add('has-reader');
+        if (isFullscreen && !hadReader) { drawMap(); requestAnimationFrame(() => drawMap()); }
+      }
+    }
+
+    // =========================================================================
     // HOVER BAR & CANVAS INTERACTIONS
     // =========================================================================
     const mapCanvas = document.getElementById('timeline-canvas');
@@ -1411,7 +1511,7 @@
         const ev = hoveredNode.ev;
         const loc = ev.country || ev.region;
         const conn = getConnectedSet(ev.id).size;
-        hoverBar.style.setProperty('--hb-c', eventCssColor(ev));
+        hoverBar.style.setProperty('--hb-c', laneCssColor(ev.category));
         hoverBar.innerHTML = `
           <div class="hover-bar-main">
             <span class="hover-bar-led"></span>
@@ -1422,7 +1522,7 @@
         `;
       } else if (hoveredCluster) {
         const cl = hoveredCluster;
-        hoverBar.style.setProperty('--hb-c', catCssVar(cl.cat));
+        hoverBar.style.setProperty('--hb-c', laneCssColor(cl.cat));
         hoverBar.innerHTML = `
           <div class="hover-bar-main">
             <span class="hover-bar-led"></span>
@@ -1436,14 +1536,14 @@
         if (sel) {
           const loc = sel.country || sel.region;
           const conn = getConnectedSet(sel.id).size;
-          hoverBar.style.setProperty('--hb-c', playheadOn ? 'var(--ink)' : eventCssColor(sel));
+          hoverBar.style.setProperty('--hb-c', playheadOn ? 'var(--ink)' : laneCssColor(sel.category));
           hoverBar.innerHTML = `
             <div class="hover-bar-main">
               <span class="hover-bar-led"></span>
               <span class="hover-bar-date">${sel.dateLabel} · ${loc}</span>
               <span class="hover-bar-title">${sel.title}</span>
             </div>
-            <span class="hover-bar-hint">${conn ? `${conn} linked` : sel.org}</span>
+            <span class="hover-bar-hint">${conn ? `${conn} linked · Click empty space to unlock` : 'Click empty space to unlock'}</span>
           `;
         } else {
           hoverBar.style.setProperty('--hb-c', 'var(--muted)');
@@ -1453,7 +1553,7 @@
               <span class="hover-bar-date">${formatMonthYear(viewStart)} – ${formatMonthYear(viewEnd)}</span>
               <span class="hover-bar-title">${db.events.length} events</span>
             </div>
-            <span class="hover-bar-hint">Scroll to zoom · Click any marker</span>
+            <span class="hover-bar-hint">Hover to preview · Click to lock · Scroll to zoom</span>
           `;
         }
       }
@@ -1462,12 +1562,8 @@
     function hitTest(mx, my, rectW) {
       if (playheadOn) {
         const { leftPad, topPad } = getMapGeometry(rectW || mapCanvas.clientWidth || 800);
-        if (playheadScreenX !== null && Math.abs(mx - playheadScreenX) <= 18) {
-          return { type: 'playhead' };
-        }
-        if (my <= topPad + 6 && mx >= leftPad) {
-          return { type: 'ruler' };
-        }
+        if (playheadScreenX !== null && Math.abs(mx - playheadScreenX) <= 18) return { type: 'playhead' };
+        if (my <= topPad + 6 && mx >= leftPad) return { type: 'ruler' };
       }
       for (const cl of screenClusters) {
         if (Math.abs(mx - cl.x) <= 16 && Math.abs(my - cl.y) <= 12) return { type: 'cluster', item: cl };
@@ -1500,16 +1596,37 @@
       if (reached && reached.id !== selectedId) {
         selectedId = reached.id;
         labStage.setEvent(reached, { pulse: true });
-        renderReaders(reached);
+        renderSpread(reached, { isPreview: false });
         try { window.history.replaceState(null, '', `#${reached.id}`); } catch {}
       }
+    }
+
+    function selectEvent(id, { ensureVisible = false } = {}) {
+      const ev = db.events.find(e => e.id === id);
+      if (!ev) return;
+      selectedId = id;
+      if (playheadOn) playheadTs = evTs(ev);
+
+      if (ensureVisible) {
+        const ts = evTs(ev);
+        if (ts < viewStart || ts > viewEnd) {
+          const half = (viewEnd - viewStart) / 2;
+          animateWindowTo(ts - half, ts + half);
+        }
+      }
+
+      labStage.setEvent(ev, { pulse: true });
+      renderSpread(ev, { isPreview: false });
+      renderHoverBar();
+      drawMap();
+      try { window.history.replaceState(null, '', `#${id}`); } catch {}
     }
 
     function clearSelection() {
       if (!selectedId) return;
       selectedId = null;
       labStage.setEvent(null);
-      renderReaders(null);
+      renderSpread(null);
       renderHoverBar();
       drawMap();
       try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
@@ -1574,7 +1691,11 @@
         hoveredNode = hit.item;
         hoveredCluster = null;
         if (changed) {
-          labStage.setEvent(hit.item.ev, { pulse: false });
+          // If no event is locked, hover directly previews in the Split Spread above!
+          if (!selectedId) {
+            labStage.setEvent(hit.item.ev, { pulse: false });
+            renderSpread(hit.item.ev, { isPreview: true });
+          }
           renderHoverBar();
           drawMap();
         }
@@ -1586,8 +1707,10 @@
       } else if (hoveredNode || hoveredCluster) {
         hoveredNode = null;
         hoveredCluster = null;
-        const selEv = selectedId ? db.events.find(x => x.id === selectedId) : null;
-        labStage.setEvent(selEv || null, { pulse: false });
+        if (!selectedId) {
+          labStage.setEvent(null);
+          renderSpread(null);
+        }
         renderHoverBar();
         drawMap();
       }
@@ -1615,8 +1738,10 @@
       if (hoveredNode || hoveredCluster) {
         hoveredNode = null;
         hoveredCluster = null;
-        const selEv = selectedId ? db.events.find(x => x.id === selectedId) : null;
-        labStage.setEvent(selEv || null, { pulse: false });
+        if (!selectedId) {
+          labStage.setEvent(null);
+          renderSpread(null);
+        }
         renderHoverBar();
         drawMap();
       }
@@ -1643,161 +1768,7 @@
     }, { passive: false });
 
     // =========================================================================
-    // COMPACT CONSOLE EVENT READER (ONLY SHOWN WHEN AN EVENT IS SELECTED)
-    // =========================================================================
-    function selectEvent(id, { ensureVisible = false } = {}) {
-      const ev = db.events.find(e => e.id === id);
-      if (!ev) return;
-      selectedId = id;
-      if (playheadOn) playheadTs = evTs(ev);
-
-      if (ensureVisible) {
-        const ts = evTs(ev);
-        if (ts < viewStart || ts > viewEnd) {
-          const half = (viewEnd - viewStart) / 2;
-          animateWindowTo(ts - half, ts + half);
-        }
-      }
-
-      labStage.setEvent(ev, { pulse: true });
-      renderReaders(ev);
-      renderHoverBar();
-      drawMap();
-      try { window.history.replaceState(null, '', `#${id}`); } catch {}
-    }
-
-    function buildReaderHtml(ev) {
-      const accent = eventCssColor(ev);
-      const loc = ev.country || ev.region;
-      const curTs = evTs(ev);
-
-      const linked = [...getConnectedSet(ev.id)]
-        .map(rid => db.events.find(x => x.id === rid))
-        .filter(Boolean)
-        .sort((a, b) => a.date.localeCompare(b.date));
-
-      const upstream = linked.filter(r => evTs(r) < curTs);
-      const downstream = linked.filter(r => evTs(r) >= curTs);
-
-      const chipHtml = (r) => `
-        <button type="button" class="rel-chip jump-rel" data-jump-id="${r.id}">
-          <span class="rel-sq" style="background: ${eventCssColor(r)};"></span>
-          <span>${r.shortTitle}</span>
-        </button>
-      `;
-
-      return `
-        <div class="spot-inner">
-          <div class="spot-meta">
-            <div class="row-wrap" style="gap: 7px;">
-              <span class="rel-sq" style="background:${accent};"></span>
-              <span>${ev.dateLabel}</span>
-              <span>·</span>
-              <span>${ev.org}</span>
-              <span>·</span>
-              <span>${loc}</span>
-            </div>
-            <div class="row-wrap" style="gap: 4px;">
-              ${ttsButtonHtml(ev.id, 'Listen to summary')}
-              <button type="button" class="spot-close" data-clear-sel aria-label="Close">×</button>
-            </div>
-          </div>
-
-          <h2 class="spot-title">${ev.title}</h2>
-          <p class="spot-summary">${ev.tldr}</p>
-
-          ${linked.length ? `
-            <div class="rel-rows">
-              ${upstream.length ? `
-                <div class="rel-row">
-                  <span class="rel-dir">← Before</span>
-                  ${upstream.map(chipHtml).join('')}
-                </div>
-              ` : ''}
-              ${downstream.length ? `
-                <div class="rel-row">
-                  <span class="rel-dir">After →</span>
-                  ${downstream.map(chipHtml).join('')}
-                </div>
-              ` : ''}
-            </div>
-          ` : ''}
-
-          <div class="spot-foot">
-            ${ev.sources.map(s => `<a class="text-link" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label} ↗</a>`).join('')}
-            ${ev.internalLink ? `<a class="text-link" href="${ev.internalLink}">Open lab →</a>` : ''}
-          </div>
-
-          ${ev.details?.length ? `
-            <details class="spot-notes">
-              <summary>+ More notes (${ev.details.length})</summary>
-              <div class="speakable">
-                <ul class="spot-notes-list">
-                  ${ev.details.map(d => `<li>${d}</li>`).join('')}
-                </ul>
-                ${ttsButtonHtml(ev.id + '-details', 'Listen to notes')}
-              </div>
-            </details>
-          ` : ''}
-        </div>
-      `;
-    }
-
-    function wireReader(container) {
-      for (const btn of container.querySelectorAll('.jump-rel')) {
-        btn.addEventListener('click', () => {
-          const targetId = btn.dataset.jumpId;
-          const targetEv = db.events.find(x => x.id === targetId);
-          if (!targetEv) return;
-          selectEvent(targetId, { ensureVisible: true });
-        });
-      }
-      const closeBtn = container.querySelector('[data-clear-sel]');
-      if (closeBtn) {
-        closeBtn.addEventListener('click', () => {
-          if (playheadOn) togglePlayhead(false);
-          else clearSelection();
-        });
-      }
-    }
-
-    function renderReaders(ev) {
-      const spot = document.getElementById('spotlight');
-      const fsReader = document.getElementById('fs-reader');
-      const stageBody = document.getElementById('stage-body');
-
-      if (!ev) {
-        spot.hidden = true;
-        spot.innerHTML = '';
-        if (fsReader) fsReader.innerHTML = '';
-        if (stageBody) stageBody.classList.remove('has-reader');
-        if (isFullscreen) {
-          drawMap();
-          requestAnimationFrame(() => drawMap());
-        }
-        return;
-      }
-
-      const html = buildReaderHtml(ev);
-      spot.style.setProperty('--spot-accent', eventCssColor(ev));
-      spot.hidden = false;
-      spot.innerHTML = html;
-      wireReader(spot);
-
-      if (fsReader) {
-        fsReader.innerHTML = html;
-        wireReader(fsReader);
-      }
-      const hadReader = stageBody?.classList.contains('has-reader');
-      if (stageBody) stageBody.classList.add('has-reader');
-      if (isFullscreen && !hadReader) {
-        drawMap();
-        requestAnimationFrame(() => drawMap());
-      }
-    }
-
-    // =========================================================================
-    // MINIMAL CONTROLS & KEYBOARD SHORTCUTS
+    // CONTROLS & KEYBOARD SHORTCUTS
     // =========================================================================
     function togglePlayhead(forceState) {
       playheadOn = typeof forceState === 'boolean' ? forceState : !playheadOn;
@@ -1812,7 +1783,7 @@
       } else {
         selectedId = null;
         labStage.setEvent(null);
-        renderReaders(null);
+        renderSpread(null);
       }
       renderHoverBar();
       drawMap();
@@ -1886,7 +1857,7 @@
       playheadTs = Math.round((MIN_TS + MAX_TS) / 2);
 
       labStage.setEvent(hashEv || null, { pulse: false });
-      renderReaders(hashEv || null);
+      renderSpread(hashEv || null, { isPreview: false });
       renderHoverBar();
       syncResetButton();
       drawMap();
@@ -1916,9 +1887,7 @@
     }
 
     boot().catch(err => {
-      const spot = document.getElementById('spotlight');
-      spot.hidden = false;
-      spot.innerHTML = `<p class="muted-text">Could not load timeline database: ${String(err)}</p>`;
+      document.getElementById('spread-story').innerHTML = `<p class="muted-text">Could not load timeline database: ${String(err)}</p>`;
     });
   </script>
 </body>

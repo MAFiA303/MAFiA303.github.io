@@ -1,5 +1,6 @@
 // Live, theme-aware miniature visuals directly derived from each mafium.com blog post.
 // Zero dependencies; syncs automatically with <meta name="color-scheme"> and prefers-color-scheme.
+import { drawPixelFlag } from './ai-timeline/lab-stage.js?v=2';
 
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -146,10 +147,10 @@ function drawAiTimelinePreview(canvas, c) {
     { kind: 'math', color: c.cyan, pts: [0.16, 0.34, 0.56, 0.72, 0.88], hi: 4 },
     {
       kind: 'models',
-      color: c.cobalt,
-      pts: [0.06, 0.22, 0.38, 0.50, 0.65, 0.80, 0.93],
-      colors: [amber, c.cobalt, emerald, amber, c.cobalt, '#6cb4ff', coral],
-      hi: 4,
+      color: amber,
+      pts: [0.08, 0.23, 0.38, 0.52, 0.67, 0.81, 0.93],
+      flags: ['China', 'US', 'UAE', 'China', 'France', 'India', 'Russia'],
+      hi: 1,
     },
     { kind: 'sec', color: coral, pts: [0.12, 0.30, 0.48, 0.68, 0.86, 0.94], hi: 5 },
   ];
@@ -165,7 +166,8 @@ function drawAiTimelinePreview(canvas, c) {
     return lane.pts.map((f, idx) => ({
       x: Math.round(padL + f * plotW),
       y: cy + (idx % 2 === 0 ? -4 : 4),
-      col: lane.colors ? lane.colors[idx] : lane.color,
+      col: lane.color,
+      flag: lane.flags ? lane.flags[idx] : null,
     }));
   });
 
@@ -173,7 +175,6 @@ function drawAiTimelinePreview(canvas, c) {
   const traces = [
     [coords[0][0], coords[0][4], c.cyan],
     [coords[1][0], coords[0][2], c.cyan],
-    [coords[1][0], coords[1][4], amber],
     [coords[2][3], coords[2][5], coral],
   ];
   for (const [p1, p2, col] of traces) {
@@ -191,25 +192,23 @@ function drawAiTimelinePreview(canvas, c) {
     ctx.restore();
   }
 
-  // Pixel sprites (diamond / microchip / shield)
+  // Pixel sprites: bright cyan Math gems, miniature pixel country flags for Models, coral Security shields
   lanes.forEach((lane, li) => {
     coords[li].forEach((p, idx) => {
       const hi = idx === lane.hi;
+      if (p.flag) {
+        const fw = hi ? 13 : 11;
+        const fh = hi ? 8 : 7;
+        drawPixelFlag(ctx, p.x - fw / 2, p.y - fh / 2, fw, fh, p.flag, { outline: out, border: true });
+        return;
+      }
       const sz = hi ? 8 : 6;
       const x0 = Math.round(p.x - sz / 2);
       const y0 = Math.round(p.y - sz / 2);
-      if (hi) {
-        ctx.fillStyle = p.col;
-        ctx.globalAlpha = 0.25;
-        ctx.fillRect(x0 - 3, y0 - 3, sz + 6, sz + 6);
-        ctx.globalAlpha = 1;
-      }
       ctx.fillStyle = out;
       ctx.fillRect(x0 - 1, y0 - 1, sz + 2, sz + 2);
-      ctx.fillStyle = hi ? p.col : (dark ? '#1d2029' : '#ebe6de');
-      ctx.fillRect(x0, y0, sz, sz);
       ctx.fillStyle = p.col;
-      ctx.fillRect(x0, y0, sz, 2);
+      ctx.fillRect(x0, y0, sz, sz);
       if (hi) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(x0 + 2, y0 + 2, 2, 2);

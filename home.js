@@ -1,5 +1,5 @@
 import { startLogoSwimIntro } from './js/logo-swim.js?v=8';
-import { renderAllBlogPreviews } from './blog/previews.js?v=3';
+import { renderAllBlogPreviews } from './blog/previews.js?v=4';
 
 // Dynamic single-page controller:
 // - Scrollspy (native scroll-target-group + IntersectionObserver fallback)
