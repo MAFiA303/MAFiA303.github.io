@@ -1007,6 +1007,32 @@
       letter-spacing: .05em;
     }
 
+    .focus-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 8px 12px;
+      border: 1px solid var(--rpt-rule-strong);
+      border-radius: 4px;
+      background: var(--rpt-sheet);
+      font: 500 .74rem/1.3 var(--mono);
+      color: var(--rpt-ink-2);
+    }
+    .focus-role {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      border-radius: 2px;
+      border: 1px solid var(--rpt-rule-strong);
+      background: var(--rpt-surface);
+      color: var(--rpt-ink);
+      font: 600 .62rem/1.2 var(--mono);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
     .show-more-btn {
       justify-self: start;
       margin-top: 8px;
@@ -1270,6 +1296,7 @@
     let viewStart = Date.parse('2026-11-01T00:00:00Z');
     let viewEnd = Date.parse('2026-12-14T00:00:00Z');
     let selectedId = null;
+    let chronicleFocus = false;
     let hoveredId = null;
     let playheadOn = false;
     let playheadTs = Date.parse('2026-12-12T12:00:00Z');
@@ -1874,7 +1901,7 @@
         });
         el.addEventListener('click', (e) => {
           e.stopPropagation();
-          selectEvent(id, { scrollFeed: true });
+          selectEvent(id, { focusChronicle: true });
         });
       }
 
@@ -1951,10 +1978,47 @@
       }
 
       let curves = `<line class="hover-guide" x1="${pFocus.x.toFixed(1)}" y1="0" x2="${pFocus.x.toFixed(1)}" y2="${currentTotalPlotH}"/>`;
+      let offLeftCount = 0;
+      let offRightCount = 0;
       for (const relId of related) {
         const pRel = nodeCoords.get(relId);
         const other = db.events.find(x => x.id === relId);
-        if (!pRel || !other) continue;
+        if (!other) continue;
+        if (!pRel) {
+          // Linked milestone lies outside the current zoomed date window: draw a subtle dashed off-window trace
+          const otherTs = evTs(other);
+          const col = LANE_META[other.category]?.css || 'var(--rpt-muted)';
+          if (otherTs < viewStart) {
+            const targetY = Math.max(14, Math.min(currentTotalPlotH - 14, pFocus.y + (offLeftCount % 2 === 0 ? -12 : 12) * Math.ceil((offLeftCount + 1) / 2)));
+            offLeftCount++;
+            curves += `
+              <path
+                d="M 4 ${targetY.toFixed(1)} C ${(pFocus.x * 0.35).toFixed(1)} ${targetY.toFixed(1)}, ${(pFocus.x * 0.65).toFixed(1)} ${pFocus.y.toFixed(1)}, ${pFocus.x.toFixed(1)} ${pFocus.y.toFixed(1)}"
+                fill="none"
+                stroke="${col}"
+                stroke-width="1.4"
+                stroke-dasharray="4 3"
+                stroke-opacity="0.7"
+              />
+              <polygon points="4,${targetY.toFixed(1)} 10,${(targetY - 3.5).toFixed(1)} 10,${(targetY + 3.5).toFixed(1)}" fill="${col}" fill-opacity="0.8"/>
+            `;
+          } else if (otherTs > viewEnd) {
+            const targetY = Math.max(14, Math.min(currentTotalPlotH - 14, pFocus.y + (offRightCount % 2 === 0 ? -12 : 12) * Math.ceil((offRightCount + 1) / 2)));
+            offRightCount++;
+            curves += `
+              <path
+                d="M ${pFocus.x.toFixed(1)} ${pFocus.y.toFixed(1)} C ${(pFocus.x + (currentPlotW - pFocus.x) * 0.4).toFixed(1)} ${pFocus.y.toFixed(1)}, ${(pFocus.x + (currentPlotW - pFocus.x) * 0.7).toFixed(1)} ${targetY.toFixed(1)}, ${(currentPlotW - 4).toFixed(1)} ${targetY.toFixed(1)}"
+                fill="none"
+                stroke="${col}"
+                stroke-width="1.4"
+                stroke-dasharray="4 3"
+                stroke-opacity="0.7"
+              />
+              <polygon points="${(currentPlotW - 4).toFixed(1)},${targetY.toFixed(1)} ${(currentPlotW - 10).toFixed(1)},${(targetY - 3.5).toFixed(1)} ${(currentPlotW - 10).toFixed(1)},${(targetY + 3.5).toFixed(1)}" fill="${col}" fill-opacity="0.8"/>
+            `;
+          }
+          continue;
+        }
 
         const [fromP, toEv, toP] = evTs(focusEv) <= evTs(other)
           ? [pFocus, other, pRel]
@@ -2026,8 +2090,9 @@
         if (!reached && vis.length) reached = vis[0];
         if (reached && reached.id !== selectedId) {
           selectedId = reached.id;
+          chronicleFocus = true;
           renderDossier();
-          highlightChronicleRow(reached.id, false);
+          renderChronicle();
           renderHoverBar();
           try { window.history.replaceState(null, '', `#${reached.id}`); } catch {}
         }
@@ -2064,14 +2129,19 @@
       if (activeEv) {
         const meta = LANE_META[activeEv.category];
         const loc = activeEv.country || activeEv.region;
-        const conn = getConnectedSet(activeEv.id).size;
+        const relSet = getConnectedSet(activeEv.id);
+        const conn = relSet.size;
+        const offWin = [...relSet].filter(rid => !nodeCoords.has(rid)).length;
+        const linkNote = conn
+          ? `${conn} linked${offWin ? ` (${offWin} earlier)` : ''} · ${hoveredId ? 'Click to focus' : 'Click empty space to reset'}`
+          : (hoveredId ? 'Click to focus' : 'Click empty space to reset');
         bar.innerHTML = `
           <div class="hover-bar-main">
             <span class="mk ${meta.mk}" style="--chip-c:${meta.css};"></span>
             <span class="hover-bar-date">${esc(activeEv.dateLabel)} · ${esc(loc)}</span>
             <span class="hover-bar-title">${esc(activeEv.title)}</span>
           </div>
-          <span class="hover-bar-hint">${conn ? `${conn} linked · ${hoveredId ? 'Click to pin' : 'Click empty space to reset'}` : (hoveredId ? 'Click to pin dossier' : 'Click empty space to reset')}</span>
+          <span class="hover-bar-hint">${linkNote}</span>
         `;
       } else {
         const vis = getVisibleEvents();
@@ -2240,7 +2310,7 @@
           e.stopPropagation();
           const targetId = btn.dataset.jumpId;
           if (db.events.some(x => x.id === targetId)) {
-            selectEvent(targetId, { ensureVisible: true, scrollFeed: true });
+            selectEvent(targetId, { ensureVisible: true, focusChronicle: true });
           }
         });
       }
@@ -2281,12 +2351,91 @@
     // =========================================================================
     // EXHIBIT 2B: FULL READABLE EDITORIAL CHRONICLE (SYNCED TO ACTIVE WINDOW)
     // =========================================================================
+    function renderEntryArticleHtml(ev, { roleLabel = '' } = {}) {
+      const meta = LANE_META[ev.category];
+      const loc = ev.country || ev.region;
+      const connCount = getConnectedSet(ev.id).size;
+      const active = ev.id === selectedId;
+      return `
+        <article id="entry-${ev.id}" data-entry-id="${ev.id}" class="entry-row ${active ? 'is-active' : ''}" style="--entry-accent:${meta.css};">
+          <div class="entry-meta">
+            <div class="row-wrap" style="gap:7px;">
+              <span class="mk ${meta.mk}" style="--chip-c:${meta.css};"></span>
+              ${roleLabel ? `<span class="focus-role">${esc(roleLabel)}</span>` : ''}
+              ${isRecentEvent(ev) ? '<span class="new-tag">NEW</span>' : ''}
+              <span>${esc(ev.dateLabel)}</span>
+              <span>·</span>
+              <span style="color:var(--rpt-ink);">${esc(meta.short)}</span>
+              <span>·</span>
+              <span>${esc(ev.org)}</span>
+              <span>·</span>
+              <span>${esc(loc)}</span>
+            </div>
+            <div class="row-wrap" style="gap:4px;">
+              ${ttsButtonHtml(ev.id, 'Listen to summary')}
+            </div>
+          </div>
+          <h4 class="entry-title">${esc(ev.title)}</h4>
+          <p class="entry-tldr">${esc(ev.tldr)}</p>
+          ${ev.details?.length ? `
+            <ul class="entry-details">
+              ${ev.details.map(d => `<li>${esc(d)}</li>`).join('')}
+            </ul>
+          ` : ''}
+          <div class="entry-foot">
+            ${ev.sources.map(s => `<a class="text-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join('')}
+            ${ev.internalLink ? `<a class="text-link" href="${esc(ev.internalLink)}">Open lab →</a>` : ''}
+            ${connCount ? `<span>· ${connCount} linked on exhibit</span>` : ''}
+          </div>
+        </article>
+      `;
+    }
+
     function renderChronicle() {
       const feed = document.getElementById('chronicle-feed');
       const countEl = document.getElementById('chronicle-count');
       if (!feed) return;
 
       const vis = getVisibleEvents();
+
+      // FOCUS MODE: when an event is clicked on the timeline/dossier, filter Chronicle to Selected + Connected Chain!
+      if (chronicleFocus && selectedId) {
+        const selEv = db.events.find(e => e.id === selectedId);
+        if (selEv) {
+          const selTs = evTs(selEv);
+          const linked = [...getConnectedSet(selEv.id)]
+            .map(rid => db.events.find(x => x.id === rid))
+            .filter(Boolean)
+            .sort((a, b) => b.date.localeCompare(a.date));
+          const totalFocused = 1 + linked.length;
+
+          if (countEl) {
+            countEl.textContent = `Focused chain: 1 selected + ${linked.length} connected (of ${vis.length} in window)`;
+          }
+
+          let html = `
+            <div class="focus-banner">
+              <span>Showing <strong>${esc(cleanChipLabel(selEv))}</strong>${linked.length ? ` and ${linked.length} connected ${linked.length === 1 ? 'milestone' : 'milestones'}` : ''}</span>
+              <button type="button" id="clear-focus-btn" class="rpt-btn">Show all ${vis.length} ×</button>
+            </div>
+            <section class="month-group">
+              ${renderEntryArticleHtml(selEv, { roleLabel: 'Selected' })}
+              ${linked.map(r => renderEntryArticleHtml(r, { roleLabel: evTs(r) < selTs ? '← Preceded by' : 'Led to →' })).join('')}
+            </section>
+          `;
+
+          feed.innerHTML = html;
+          document.getElementById('clear-focus-btn')?.addEventListener('click', () => clearSelection());
+          for (const row of feed.querySelectorAll('.entry-row')) {
+            row.addEventListener('click', (e) => {
+              if (e.target.closest('a, .tts-btn, button')) return;
+              selectEvent(row.dataset.entryId, { ensureVisible: true, focusChronicle: true });
+            });
+          }
+          return;
+        }
+      }
+
       let list = vis.filter(ev => feedLane === 'all' || ev.category === feedLane);
       list = [...list].sort((a, b) => b.date.localeCompare(a.date) || b.significance - a.significance);
 
@@ -2311,44 +2460,7 @@
       let html = '';
       for (const [monthLabel, items] of groups.entries()) {
         html += `<section class="month-group"><h3 class="month-heading">${esc(monthLabel)}</h3>`;
-        for (const ev of items) {
-          const meta = LANE_META[ev.category];
-          const loc = ev.country || ev.region;
-          const connCount = getConnectedSet(ev.id).size;
-          const active = ev.id === selectedId;
-          html += `
-            <article id="entry-${ev.id}" data-entry-id="${ev.id}" class="entry-row ${active ? 'is-active' : ''}" style="--entry-accent:${meta.css};">
-              <div class="entry-meta">
-                <div class="row-wrap" style="gap:7px;">
-                  <span class="mk ${meta.mk}" style="--chip-c:${meta.css};"></span>
-                  ${isRecentEvent(ev) ? '<span class="new-tag">NEW</span>' : ''}
-                  <span>${esc(ev.dateLabel)}</span>
-                  <span>·</span>
-                  <span style="color:var(--rpt-ink);">${esc(meta.short)}</span>
-                  <span>·</span>
-                  <span>${esc(ev.org)}</span>
-                  <span>·</span>
-                  <span>${esc(loc)}</span>
-                </div>
-                <div class="row-wrap" style="gap:4px;">
-                  ${ttsButtonHtml(ev.id, 'Listen to summary')}
-                </div>
-              </div>
-              <h4 class="entry-title">${esc(ev.title)}</h4>
-              <p class="entry-tldr">${esc(ev.tldr)}</p>
-              ${ev.details?.length ? `
-                <ul class="entry-details">
-                  ${ev.details.map(d => `<li>${esc(d)}</li>`).join('')}
-                </ul>
-              ` : ''}
-              <div class="entry-foot">
-                ${ev.sources.map(s => `<a class="text-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join('')}
-                ${ev.internalLink ? `<a class="text-link" href="${esc(ev.internalLink)}">Open lab →</a>` : ''}
-                ${connCount ? `<span>· ${connCount} linked on exhibit</span>` : ''}
-              </div>
-            </article>
-          `;
-        }
+        for (const ev of items) html += renderEntryArticleHtml(ev);
         html += `</section>`;
       }
 
@@ -2361,7 +2473,7 @@
       for (const row of feed.querySelectorAll('.entry-row')) {
         row.addEventListener('click', (e) => {
           if (e.target.closest('a, .tts-btn, button')) return;
-          selectEvent(row.dataset.entryId, { ensureVisible: true, scrollFeed: false });
+          selectEvent(row.dataset.entryId, { ensureVisible: true, focusChronicle: false });
         });
       }
 
@@ -2374,33 +2486,16 @@
       }
     }
 
-    function highlightChronicleRow(id, scrollIntoView = false) {
-      let targetEl = id ? document.getElementById(`entry-${id}`) : null;
-      if (id && !targetEl) {
-        const ev = db.events.find(x => x.id === id);
-        if (ev) {
-          if (feedLane !== 'all' && feedLane !== ev.category) {
-            feedLane = 'all';
-            for (const b of document.querySelectorAll('.lf-btn')) b.classList.toggle('is-active', b.dataset.lane === 'all');
-          }
-          feedLimit = Math.max(feedLimit, db.events.length);
-          renderChronicle();
-          targetEl = document.getElementById(`entry-${id}`);
-        }
-      }
+    function highlightChronicleRow(id) {
+      const targetEl = id ? document.getElementById(`entry-${id}`) : null;
       for (const row of document.querySelectorAll('.entry-row.is-active')) row.classList.remove('is-active');
-      if (targetEl) {
-        targetEl.classList.add('is-active');
-        if (scrollIntoView && !isFullscreen) {
-          targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-      }
+      if (targetEl) targetEl.classList.add('is-active');
     }
 
     // =========================================================================
-    // SELECTION, STEPPING, PLAYHEAD & FULLSCREEN CONTROLS
+    // SELECTION, STEPPING, PLAYHEAD & FULLSCREEN CONTROLS (ZERO SCROLL JUMP!)
     // =========================================================================
-    function selectEvent(id, { ensureVisible = false, scrollFeed = true } = {}) {
+    function selectEvent(id, { ensureVisible = false, focusChronicle = true } = {}) {
       const ev = db.events.find(e => e.id === id);
       if (!ev) return;
 
@@ -2416,30 +2511,32 @@
       }
 
       selectedId = id;
+      chronicleFocus = Boolean(focusChronicle);
       if (playheadOn) playheadTs = evTs(ev);
 
       if (windowChanged) {
         syncHeaderControls();
         renderVelocityChart();
         renderTimeline();
-        renderChronicle();
       } else {
         applyFocusStates();
         updateScrubberPosition();
       }
 
       renderDossier();
-      highlightChronicleRow(id, scrollFeed);
+      if (chronicleFocus || windowChanged) renderChronicle();
+      else highlightChronicleRow(id);
       renderHoverBar();
       try { window.history.replaceState(null, '', `#${id}`); } catch {}
     }
 
     function clearSelection() {
-      if (!selectedId) return;
+      if (!selectedId && !chronicleFocus) return;
       selectedId = null;
+      chronicleFocus = false;
       applyFocusStates();
       renderDossier();
-      highlightChronicleRow(null, false);
+      renderChronicle();
       renderHoverBar();
       try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
     }
@@ -2451,7 +2548,7 @@
       let nextIdx;
       if (curIdx === -1) nextIdx = delta > 0 ? 0 : pool.length - 1;
       else nextIdx = Math.max(0, Math.min(pool.length - 1, curIdx + delta));
-      selectEvent(pool[nextIdx].id, { ensureVisible: false, scrollFeed: true });
+      selectEvent(pool[nextIdx].id, { ensureVisible: false, focusChronicle: true });
     }
 
     function togglePlayhead(force) {
@@ -2472,8 +2569,9 @@
           playheadTs = midEv ? evTs(midEv) : (viewStart + viewEnd) / 2;
           if (midEv) {
             selectedId = midEv.id;
+            chronicleFocus = true;
             renderDossier();
-            highlightChronicleRow(midEv.id, false);
+            renderChronicle();
           }
         }
       }
@@ -2509,6 +2607,7 @@
     for (const btn of document.querySelectorAll('.lf-btn')) {
       btn.addEventListener('click', () => {
         feedLane = btn.dataset.lane || 'all';
+        chronicleFocus = false;
         for (const b of document.querySelectorAll('.lf-btn')) b.classList.toggle('is-active', b === btn);
         renderChronicle();
       });
@@ -2596,6 +2695,7 @@
           viewEnd = Math.min(MAX_TS, ts + DAY_MS * 20);
         }
         selectedId = hashEv.id;
+        chronicleFocus = true;
       }
 
       const rerender = () => {
