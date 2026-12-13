@@ -307,11 +307,21 @@ function extractScreenTag(ev) {
   if (rsa) return rsa[0].toUpperCase();
   const cvss = hay.match(/CVSS\s*10/i);
   if (cvss) return 'CVSS 10';
+  if (/erh.+abc|abc.+erh/i.test(hay)) return 'ERH+ABC';
+  if (/abc\s+conjecture/i.test(hay)) return 'ABC LEAN';
   if (/riemann/i.test(hay)) return 'ZETA 0';
   if (/yang.?mills/i.test(hay)) return 'YM 4D';
   if (/vp.+vnp/i.test(hay)) return 'VP VNP';
   if (/lean\s*4/i.test(hay)) return 'LEAN 4';
   if (/cnsa/i.test(hay)) return 'CNSA 2';
+  if (/146\s+firefox|146\s+bugs/i.test(hay)) return '146 BUGS';
+  if (/81\s+u\.?s\.?\s+gov/i.test(hay)) return '81 GOV';
+  if (/cyber\s+command/i.test(hay)) return 'CYBERCOM';
+  if (/4,300/i.test(hay)) return '4.3K GIT';
+  if (/terraform/i.test(hay)) return 'HCP TF';
+  if (/nano\s+banana\s+3/i.test(hay)) return 'NANO 3';
+  if (/gpt-6\.3/i.test(hay)) return 'GPT 6.3';
+  if (/glm-5\.3/i.test(hay)) return 'GLM 5.3';
   if (/deepseek.?r1/i.test(hay)) return 'R1 RL';
   if (/deepseek.?v4/i.test(hay)) return 'V4';
   if (/deepseek.?v3/i.test(hay)) return 'V3.2';
@@ -361,6 +371,8 @@ export function createLabStage({ canvas, badgeEl = null, onClickStation = null }
     lane: null,
     country: 'US',
     screenTag: '',
+    minTs: Date.parse('2025-01-01T00:00:00Z'),
+    maxTs: Date.parse('2026-12-31T00:00:00Z'),
     progress: 0.65,
     flash: 0,
   };
@@ -424,11 +436,9 @@ export function createLabStage({ canvas, badgeEl = null, onClickStation = null }
     state.country = ev.country || ev.region || 'US';
     state.screenTag = extractScreenTag(ev);
 
-    const minTs = Date.parse('2025-01-01T00:00:00Z');
-    const maxTs = Date.parse('2026-12-31T00:00:00Z');
     const ts = Date.parse((ev.date || '2026-06-01') + 'T12:00:00Z');
-    if (Number.isFinite(ts)) {
-      state.progress = Math.max(0.05, Math.min(1, (ts - minTs) / (maxTs - minTs)));
+    if (Number.isFinite(ts) && state.maxTs > state.minTs) {
+      state.progress = Math.max(0.05, Math.min(1, (ts - state.minTs) / (state.maxTs - state.minTs)));
     }
 
     if (prevLane === null) resize();
@@ -447,6 +457,13 @@ export function createLabStage({ canvas, badgeEl = null, onClickStation = null }
         badgeEl.textContent = `SECURITY ALERT · ${ev.dateLabel}`;
       }
       badgeEl.dataset.lane = ev.category;
+    }
+  }
+
+  function setRange(minTs, maxTs) {
+    if (Number.isFinite(minTs) && Number.isFinite(maxTs) && maxTs > minTs) {
+      state.minTs = minTs;
+      state.maxTs = maxTs;
     }
   }
 
@@ -944,6 +961,7 @@ export function createLabStage({ canvas, badgeEl = null, onClickStation = null }
 
   return {
     setEvent,
+    setRange,
     setProgress,
     resize() { resize(); render(); },
     destroy() {

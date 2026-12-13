@@ -1,6 +1,6 @@
 {
-  "version": "3.0.0",
-  "updated_at": "2026-12-07",
+  "version": "3.1.0",
+  "updated_at": "2026-12-13",
   "categories": {
     "math-rsi": {
       "label": "Math, Science & RSI",
@@ -3463,6 +3463,351 @@
         {
           "label": "The Hacker News — CVE-2026-145693",
           "url": "https://thehackernews.com/2026/12/new-microsoft-exchange-zero-day-cve.html"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "alpoge-abc-lean4-framework",
+      "date": "2026-12-07",
+      "dateLabel": "Dec 7, 2026",
+      "title": "Levent Alpöge & Claude Release Lean 4 Statement Framework for Effective abc & Vojta",
+      "shortTitle": "abc Conjecture (Claude)",
+      "category": "math-rsi",
+      "region": "US",
+      "country": "US",
+      "org": "Anthropic / Levent Alpöge",
+      "significance": 5,
+      "tldr": "Mathematician Levent Alpöge announced Claude-assisted proofs of effective abc over number fields, Roth, Mordell, and Vojta, releasing 41 Lean 4 statement files with sorry placeholders.",
+      "details": [
+        "The initial repository (~7,400 lines across 41 Lean 4 files) formalized the target theorem statements while withholding full proof terms behind sorry placeholders.",
+        "Number theorists stressed the drop stood as an unverified framework rather than a kernel-checked proof, setting up an intense week before OpenAI's Dec 12 release."
+      ],
+      "related": [
+        "riemann-hypothesis-lean4",
+        "openai-erh-abc-12-proofs"
+      ],
+      "tags": [
+        "lean4",
+        "abc-conjecture",
+        "number-theory",
+        "formal-proof"
+      ],
+      "sources": [
+        {
+          "label": "abc Conjecture — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Abc_conjecture"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "glm-5-3-flash-cyber",
+      "date": "2026-12-08",
+      "dateLabel": "Dec 8, 2026",
+      "title": "Z.ai Releases GLM-5.3 Flash Cybersecurity Model Matching Restricted Exploit Benchmarks",
+      "shortTitle": "GLM-5.3 Flash Cyber",
+      "category": "models",
+      "region": "China",
+      "country": "China",
+      "org": "Z.ai (Zhipu AI)",
+      "significance": 4,
+      "tldr": "Zhipu AI released GLM-5.3 Flash with emergent vulnerability discovery and end-to-end exploit chaining on ExploitBench, prompting public warnings from Anthropic and NIST CAISI.",
+      "details": [
+        "Built on a hybrid sparse and linear attention architecture, the lightweight open-weight model approached restricted cyber tiers like Claude Mythos Preview on autonomous exploit generation.",
+        "Triggered renewed policy debate over open-weight cyber parity across US and Chinese frontier labs."
+      ],
+      "related": [
+        "glm-5-3",
+        "claude-mythos-5-2",
+        "gpt6-cyber-firefox"
+      ],
+      "tags": [
+        "open-weights",
+        "cybersecurity",
+        "china",
+        "exploitbench"
+      ],
+      "sources": [
+        {
+          "label": "Z.ai",
+          "url": "https://z.ai/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "google-nano-banana-3",
+      "date": "2026-12-08",
+      "dateLabel": "Dec 8, 2026",
+      "title": "Google DeepMind Launches Nano Banana 3 Native Layer & Editable SVG Image Model",
+      "shortTitle": "Nano Banana 3",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Google DeepMind",
+      "significance": 4,
+      "tldr": "Google DeepMind launched Nano Banana 3 inside Gemini and AI Studio, generating up to 8K imagery with native alpha transparency, layer splitting, and editable SVG output.",
+      "details": [
+        "Decomposes flat scenes into editable background, foreground, and typography layers with mask-guided inpainting for production design workflows."
+      ],
+      "related": [
+        "gemini-4"
+      ],
+      "tags": [
+        "multimodal",
+        "image-generation",
+        "google",
+        "svg"
+      ],
+      "sources": [
+        {
+          "label": "Google Blog",
+          "url": "https://blog.google/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "artex-81-us-gov-servers",
+      "date": "2026-12-09",
+      "dateLabel": "Dec 9, 2026",
+      "title": "ARTEX AI Hacking Campaign Breaches 81 U.S. Government Servers in Under 13 Hours",
+      "shortTitle": "81 U.S. Gov Servers",
+      "category": "security",
+      "region": "US",
+      "country": "US",
+      "org": "U.S. Federal & State Agencies",
+      "significance": 5,
+      "tldr": "Attackers wielding a modified ARTEX autonomous AI hacking framework breached 81 servers across 7 federal agencies, 3 courts, and state systems in under 13 hours.",
+      "details": [
+        "Parallel automated attacks knocked online unemployment portals offline across Kansas, Maryland, Missouri, New Jersey, Pennsylvania, and Texas, prompting a Maryland state of emergency.",
+        "Demonstrated machine-speed lateral exploitation across legacy government infrastructure following November's FBI/CISA ARTEX warning."
+      ],
+      "related": [
+        "fbi-cisa-artex-alert",
+        "us-cybercom-breach"
+      ],
+      "tags": [
+        "artex",
+        "agentic-cyber",
+        "government",
+        "zero-day"
+      ],
+      "sources": [
+        {
+          "label": "CISA Advisories",
+          "url": "https://www.cisa.gov/news-events/cybersecurity-advisories"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "hashicorp-hcp-terraform-breach",
+      "date": "2026-12-09",
+      "dateLabel": "Dec 9, 2026",
+      "title": "HashiCorp Suspends HCP Terraform Cloud After CI/CD Supply-Chain Breach",
+      "shortTitle": "HCP Terraform Breach",
+      "category": "security",
+      "region": "US",
+      "country": "US",
+      "org": "HashiCorp / IBM",
+      "significance": 4,
+      "tldr": "IBM's HashiCorp issued advisory HCSEC-2026-64 and took HCP Terraform offline after attackers hijacked GitHub bot accounts to tamper with Vault and Packer pipelines and steal cloud tokens.",
+      "details": [
+        "Unauthorized access originated around Dec 5 via compromised CI/CD bot credentials before escalating into the hosted Terraform SaaS environment handling customer infrastructure state files.",
+        "HashiCorp confirmed a subset of customers were directly affected and kept hosted services suspended for full environment hardening."
+      ],
+      "related": [
+        "github-4300-repos-breach"
+      ],
+      "tags": [
+        "supply-chain",
+        "ci-cd",
+        "cloud",
+        "terraform"
+      ],
+      "sources": [
+        {
+          "label": "HashiCorp Security",
+          "url": "https://www.hashicorp.com/en/security"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "github-4300-repos-breach",
+      "date": "2026-12-10",
+      "dateLabel": "Dec 10, 2026",
+      "title": "GitHub Confirms Enterprise Exposure After ~4,300 Internal Repositories Copied",
+      "shortTitle": "GitHub 4,300 Repos",
+      "category": "security",
+      "region": "US",
+      "country": "US",
+      "org": "GitHub / TeamPCP",
+      "significance": 4,
+      "tldr": "GitHub confirmed TeamPCP stole a CLI OAuth token via a poisoned Nx Console VS Code extension, copying roughly 4,300 internal repositories and exposing limited enterprise metadata.",
+      "details": [
+        "Forensic review revised the scope upward from ~3,800 to ~4,300 internal repositories and confirmed unauthorized GitHub Actions workflows were executed on 11 repos to harvest secrets.",
+        "GitHub reported no direct compromise of customer-hosted repositories or cloud environments."
+      ],
+      "related": [
+        "hashicorp-hcp-terraform-breach",
+        "shai-hulud-npm-worm"
+      ],
+      "tags": [
+        "supply-chain",
+        "github",
+        "vscode",
+        "oauth"
+      ],
+      "sources": [
+        {
+          "label": "GitHub Security Blog",
+          "url": "https://github.blog/security/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "us-cybercom-breach",
+      "date": "2026-12-10",
+      "dateLabel": "Dec 10, 2026",
+      "title": "Foreign Adversary Reportedly Breaches Two Internal U.S. Cyber Command Networks",
+      "shortTitle": "U.S. Cyber Command",
+      "category": "security",
+      "region": "US",
+      "country": "US",
+      "org": "U.S. Cyber Command / Pentagon",
+      "significance": 5,
+      "tldr": "NBC News reported foreign adversary intrusions into two internal U.S. Cyber Command networks as the Pentagon took software development systems offline for hardening.",
+      "details": [
+        "Surfaced amid a broader December wave of intrusions targeting defense platforms and federal networks, raising urgent concerns over internal military supply-chain exposure."
+      ],
+      "related": [
+        "artex-81-us-gov-servers",
+        "us-treasury-fincen-hack"
+      ],
+      "tags": [
+        "defense",
+        "cyber-espionage",
+        "pentagon",
+        "supply-chain"
+      ],
+      "sources": [
+        {
+          "label": "U.S. Cyber Command — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/United_States_Cyber_Command"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gpt6-cyber-firefox",
+      "date": "2026-12-11",
+      "dateLabel": "Dec 11, 2026",
+      "title": "Mozilla Uses GPT-6 Cyber Pipeline to Uncover 146 Firefox Bugs in Three Weeks",
+      "shortTitle": "GPT-6 Cyber: 146 Bugs",
+      "category": "security",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI / Mozilla",
+      "significance": 4,
+      "tldr": "OpenAI and Mozilla published a case study showing a two-gate GPT-6 Cyber Codex SDK pipeline autonomously uncovered 146 Firefox bugs (17 high-severity) in three weeks.",
+      "details": [
+        "A first agent drove Firefox fuzzers inside VMs to trigger crashes while a second agent independently verified exploitability and severity before human patch review.",
+        "Paired with Anthropic's Project Glasswing sweep (271 bugs), confirmed automated browser-scale bug hunting as standard practice."
+      ],
+      "related": [
+        "project-glasswing",
+        "openai-gpt-6-3-astra",
+        "glm-5-3-flash-cyber"
+      ],
+      "tags": [
+        "cyber-defense",
+        "fuzzing",
+        "firefox",
+        "agents"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI News",
+          "url": "https://openai.com/news/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "openai-gpt-6-3-astra",
+      "date": "2026-12-11",
+      "dateLabel": "Dec 11, 2026",
+      "title": "OpenAI Releases GPT-6.3 Astra with Native Audio/Video & 24-Hour Persistent Mode",
+      "shortTitle": "GPT-6.3 Astra",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 5,
+      "tldr": "OpenAI launched GPT-6.3 Astra with native audio/video reasoning, a 1M context window, and a 24-hour Persistent autonomous mode for multi-source research and engineering.",
+      "details": [
+        "Follows GPT-6.2 Astra with deeper software engineering, visual/3D reasoning, and extended autonomous delegation via the Responses API."
+      ],
+      "related": [
+        "gpt-6",
+        "openai-erh-abc-12-proofs",
+        "gpt6-cyber-firefox"
+      ],
+      "tags": [
+        "frontier-model",
+        "multimodal",
+        "agents",
+        "openai"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI News",
+          "url": "https://openai.com/news/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "openai-erh-abc-12-proofs",
+      "date": "2026-12-12",
+      "dateLabel": "Dec 12, 2026",
+      "title": "OpenAI Publishes 12 Lean 4 Preprints Claiming Extended Riemann & Effective abc Proofs",
+      "shortTitle": "OpenAI: ERH & abc",
+      "category": "math-rsi",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI / MIT Verification",
+      "significance": 5,
+      "tldr": "OpenAI dropped 12 preprints and ~200K lines of Lean 4 code via a new arithmetic tensor geometry framework claiming Extended Riemann Hypothesis, effective abc, Schanuel, and Vojta proofs.",
+      "details": [
+        "Unlike Alpöge and Claude's Nov 20 proof of RH, OpenAI's unreleased internal model targeted the broader Extended Riemann Hypothesis for Dedekind zeta functions alongside Mumford–Tate and Zilber–Pink.",
+        "Independent sandboxed runs by MIT's Andrew Sutherland passed automated Lean kernel checks across all 1,081 ERH modules and three abc modules; mathematicians caution that verifying statement fidelity to human conjectures still requires deep peer review."
+      ],
+      "related": [
+        "riemann-hypothesis-lean4",
+        "alpoge-abc-lean4-framework",
+        "openai-yang-mills",
+        "openai-gpt-6-3-astra"
+      ],
+      "tags": [
+        "lean4",
+        "riemann-hypothesis",
+        "abc-conjecture",
+        "formal-proof"
+      ],
+      "internalLink": "../zeta-shift-lab/",
+      "sources": [
+        {
+          "label": "OpenAI Math Repository",
+          "url": "https://github.com/openai/math"
+        },
+        {
+          "label": "Extended Riemann Hypothesis — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Generalized_Riemann_hypothesis"
         }
       ],
       "verified": true

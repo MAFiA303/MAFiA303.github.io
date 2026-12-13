@@ -319,13 +319,27 @@
       background: var(--lab-surface);
     }
 
-    /* Idle Overview Quick-Jump Row */
+    /* Idle Overview Quick-Jump Row & NEW Tag */
     .idle-picks {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
       padding-top: 4px;
+    }
+    .new-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid color-mix(in oklab, var(--lab-emerald) 65%, transparent);
+      color: var(--lab-emerald);
+      font: 600 .64rem/1.2 var(--mono);
+      letter-spacing: .05em;
+    }
+    .pick-date {
+      font: 400 .67rem/1 var(--mono);
+      color: var(--muted);
     }
 
     /* Single Control Bar */
@@ -558,8 +572,8 @@
     <header class="tl-head">
       <div class="tl-head-left">
         <a class="article-back" href="../">← Blog</a>
-        <h1 class="tl-title">AI Timeline (2025–2026)</h1>
-        <span id="db-updated-badge" class="tl-meta">2026-12-07 · 102 events</span>
+        <h1 id="page-title" class="tl-title">AI Timeline (2025–2026)</h1>
+        <span id="db-updated-badge" class="tl-meta">2026-12-13 · 112 events</span>
       </div>
       <div class="row-wrap" style="gap: 6px;">
         <button type="button" class="tts-btn" data-tts-id="intro" aria-label="Listen to overview" title="Listen"></button>
@@ -584,7 +598,8 @@
         <span id="hud-range" class="hud-range">Jan 2025 – Dec 2026</span>
 
         <div class="hud-actions">
-          <button type="button" id="reset-zoom" class="hud-btn" hidden>Reset</button>
+          <button type="button" id="reset-zoom" class="hud-btn" hidden>All</button>
+          <button type="button" id="toggle-latest" class="hud-btn" aria-pressed="false" title="Zoom into the most recent 40 days">Latest</button>
           <button type="button" id="toggle-playhead" class="hud-btn" aria-pressed="false" title="Toggle white sliding Time Line">Time Line</button>
           <button type="button" id="ev-prev" class="hud-btn is-step" aria-label="Previous event" title="Previous event (←)">←</button>
           <button type="button" id="ev-next" class="hud-btn is-step" aria-label="Next event" title="Next event (→)">→</button>
@@ -635,22 +650,29 @@
 
   <script type="module">
     import { themeToken, initParagraphTTS, ttsButtonHtml } from '../theme.js?v=6';
-    import { createLabStage, drawPixelFlag } from './lab-stage.js?v=2';
+    import { createLabStage, drawPixelFlag } from './lab-stage.js?v=3';
 
     initParagraphTTS({ audioBase: './audio', voiceLabel: 'Ava Neural' });
 
     // =========================================================================
-    // STATE & DATA (SPLIT SPREAD · PIXEL FLAGS FOR MODELS · HIGH READABILITY)
+    // STATE & DATA (DYNAMIC MULTI-YEAR · SPLIT SPREAD · PIXEL FLAGS · NEW FOCUS)
     // =========================================================================
     const LANE_ORDER = ['math-rsi', 'models', 'security'];
-    const MIN_TS = Date.parse('2024-12-20T00:00:00Z');
-    const MAX_TS = Date.parse('2027-01-05T00:00:00Z');
+    const DAY_MS = 86400000;
+    let DATA_MIN_TS = Date.parse('2025-01-01T00:00:00Z');
+    let DATA_MAX_TS = Date.parse('2026-12-13T12:00:00Z');
+    let MIN_TS = DATA_MIN_TS - DAY_MS * 14;
+    let MAX_TS = DATA_MAX_TS + DAY_MS * 28;
+    let MIN_YEAR = 2025;
+    let MAX_YEAR = 2026;
+    let RECENT_CUTOFF_TS = DATA_MAX_TS - DAY_MS * 10;
 
     let db = { categories: {}, events: [] };
     const connectedMap = new Map();
     const stationCursor = { 'math-rsi': 0, models: 0, security: 0 };
 
     let playheadOn = false;
+    let latestMode = false;
     let playheadTs = Date.parse('2026-01-01T12:00:00Z');
     let isFullscreen = false;
     let selectedId = null; // locked event (null = all 102 markers vivid)
@@ -732,20 +754,30 @@
       return connectedMap.get(id) || new Set();
     }
 
+    function isRecentEvent(ev) {
+      return evTs(ev) >= RECENT_CUTOFF_TS;
+    }
+
     function syncResetButton() {
       const btn = document.getElementById('reset-zoom');
-      if (!btn) return;
-      const isZoomed = (viewStart - MIN_TS) > 86400000 * 5 || (MAX_TS - viewEnd) > 86400000 * 5;
-      btn.hidden = !isZoomed;
+      const latestBtn = document.getElementById('toggle-latest');
+      const isZoomed = (viewStart - MIN_TS) > DAY_MS * 5 || (MAX_TS - viewEnd) > DAY_MS * 5;
+      if (btn) btn.hidden = !isZoomed;
+      const inLatest = isZoomed && Math.abs((viewEnd - viewStart) - DAY_MS * 46) < DAY_MS * 14 && (MAX_TS - viewEnd) < DAY_MS * 32;
+      latestMode = inLatest;
+      if (latestBtn) {
+        latestBtn.setAttribute('aria-pressed', String(latestMode));
+        latestBtn.classList.toggle('is-active', latestMode);
+      }
     }
 
     function animateWindowTo(newStart, newEnd) {
       targetStart = Math.max(MIN_TS, newStart);
       targetEnd = Math.min(MAX_TS, newEnd);
-      if (targetEnd - targetStart < 86400000 * 24) {
+      if (targetEnd - targetStart < DAY_MS * 14) {
         const mid = (targetStart + targetEnd) / 2;
-        targetStart = Math.max(MIN_TS, mid - 86400000 * 12);
-        targetEnd = Math.min(MAX_TS, mid + 86400000 * 12);
+        targetStart = Math.max(MIN_TS, mid - DAY_MS * 7);
+        targetEnd = Math.min(MAX_TS, mid + DAY_MS * 7);
       }
       if (zoomAnimRaf) cancelAnimationFrame(zoomAnimRaf);
       function step() {
@@ -768,7 +800,10 @@
     }
 
     function formatMonthYear(ts) {
-      const clamped = Math.max(Date.parse('2025-01-01T00:00:00Z'), Math.min(Date.parse('2026-12-31T00:00:00Z'), ts));
+      const clamped = Math.max(DATA_MIN_TS, Math.min(DATA_MAX_TS, ts));
+      if ((viewEnd - viewStart) <= DAY_MS * 75) {
+        return new Date(clamped).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+      }
       return new Date(clamped).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
     }
 
@@ -956,35 +991,59 @@
         }
       });
 
-      // Vertical Month/Year Gridlines + Clear Ruler Labels
-      const spanDays = (viewEnd - viewStart) / 86400000;
-      const stepMonths = spanDays > 480 ? 3 : 1;
-      const d = new Date(Date.UTC(2025, 0, 1));
+      // Dynamic Multi-Year Adaptive Ruler Ticks (Weekly in Latest -> Monthly -> Quarterly -> Semi-Annual as years grow)
+      const spanDays = (viewEnd - viewStart) / DAY_MS;
       ctx.font = '600 11px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      while (d.getTime() <= MAX_TS) {
-        const ts = d.getTime();
-        if (ts >= viewStart && ts <= viewEnd) {
+      if (spanDays <= 75) {
+        // Weekly / 7-day ticks for effortless reading of brand-new events!
+        const startDay = Math.floor(viewStart / DAY_MS) * DAY_MS;
+        let lastX = -999;
+        for (let ts = startDay; ts <= viewEnd; ts += DAY_MS * 7) {
           const x = Math.round(toX(ts)) + 0.5;
-          const isJan = d.getUTCMonth() === 0;
-          ctx.strokeStyle = isJan ? c.ruleStrong : c.rule;
-          ctx.lineWidth = isJan ? 1.2 : 0.7;
+          if (x < leftPad + 18 || x > w - rightPad - 18 || x - lastX < 58) continue;
+          lastX = x;
+          const dt = new Date(ts);
+          const isJan1 = dt.getUTCMonth() === 0 && dt.getUTCDate() <= 7;
+          ctx.strokeStyle = isJan1 ? c.ruleStrong : c.rule;
+          ctx.lineWidth = isJan1 ? 1.2 : 0.7;
           ctx.beginPath();
           ctx.moveTo(x, topPad);
           ctx.lineTo(x, h - bottomPad);
           ctx.stroke();
 
-          ctx.fillStyle = isJan ? c.ink : c.muted;
+          ctx.fillStyle = isJan1 ? c.ink : c.muted;
           ctx.fillRect(Math.round(x) - 0.5, topPad - 5, 1.5, 5);
-
-          const lbl = isJan
-            ? String(d.getUTCFullYear())
-            : d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+          const lbl = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
           ctx.fillText(lbl, x, topPad / 2 - 1);
         }
-        d.setUTCMonth(d.getUTCMonth() + stepMonths);
+      } else {
+        const stepMonths = spanDays > 950 ? 6 : (spanDays > 450 ? 3 : 1);
+        const d = new Date(Date.UTC(MIN_YEAR, 0, 1));
+        while (d.getTime() <= MAX_TS + DAY_MS * 31) {
+          const ts = d.getTime();
+          if (ts >= viewStart && ts <= viewEnd) {
+            const x = Math.round(toX(ts)) + 0.5;
+            const isJan = d.getUTCMonth() === 0;
+            ctx.strokeStyle = isJan ? c.ruleStrong : c.rule;
+            ctx.lineWidth = isJan ? 1.2 : 0.7;
+            ctx.beginPath();
+            ctx.moveTo(x, topPad);
+            ctx.lineTo(x, h - bottomPad);
+            ctx.stroke();
+
+            ctx.fillStyle = isJan ? c.ink : c.muted;
+            ctx.fillRect(Math.round(x) - 0.5, topPad - 5, 1.5, 5);
+
+            const lbl = isJan
+              ? String(d.getUTCFullYear())
+              : d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+            ctx.fillText(lbl, x, topPad / 2 - 1);
+          }
+          d.setUTCMonth(d.getUTCMonth() + stepMonths);
+        }
       }
 
       const focusId = hoveredNode?.ev?.id || selectedId;
@@ -1183,6 +1242,16 @@
           active: isSel || isHov || isRel,
           major: n.ev.significance >= 5,
         });
+
+        // Subtle emerald NEW pip on milestones from the last 10 days
+        if (isRecentEvent(n.ev) && !dimmed) {
+          const pxOff = n.ev.category === 'models' ? 8 : 6;
+          const pyOff = n.ev.category === 'models' ? -6 : -7;
+          ctx.fillStyle = c.outline;
+          ctx.fillRect(n.x + pxOff - 1, n.y + pyOff - 1, 5, 5);
+          ctx.fillStyle = c.emerald;
+          ctx.fillRect(n.x + pxOff, n.y + pyOff, 3, 3);
+        }
         ctx.restore();
       }
 
@@ -1212,7 +1281,7 @@
         const afterLine = isAfterPlayhead(n.ts);
 
         if (!isSel && !isHov && !isRel && chainActive) continue;
-        const showLabel = isSel || isHov || isRel || n.ev.significance >= 5 || spanDays < 200;
+        const showLabel = isSel || isHov || isRel || isRecentEvent(n.ev) || n.ev.significance >= 5 || spanDays < 180;
         if (!showLabel) continue;
 
         const font = (isSel || isHov)
@@ -1343,31 +1412,31 @@
     }
 
     // =========================================================================
-    // INTEGRATED SPLIT SPREAD STORY PANEL (IDLE OVERVIEW OR ACTIVE EVENT)
+    // INTEGRATED SPLIT SPREAD STORY PANEL (DYNAMIC LATEST OVERVIEW OR ACTIVE EVENT)
     // =========================================================================
     function buildIdleStoryHtml() {
-      const picks = [
-        { id: 'riemann-hypothesis-lean4', label: 'Riemann (Lean 4)', col: 'var(--lab-cyan)' },
-        { id: 'deepseek-r1', label: 'DeepSeek-R1', col: 'var(--lab-amber)' },
-        { id: 'rsa-896-factored', label: 'RSA-896 on GPUs', col: 'var(--lab-coral)' },
-      ].filter(p => db.events.some(e => e.id === p.id));
+      const yearSpan = MIN_YEAR === MAX_YEAR ? String(MIN_YEAR) : `${MIN_YEAR}–${MAX_YEAR}`;
+      const newest = [...db.events]
+        .sort((a, b) => b.date.localeCompare(a.date) || b.significance - a.significance)
+        .slice(0, 4);
 
       return `
         <div class="story-inner">
           <div class="story-meta">
-            <span>2025–2026 · ${db.events.length} VERIFIED MILESTONES</span>
+            <span>${yearSpan} · ${db.events.length} VERIFIED MILESTONES · UPDATED ${db.updated_at}</span>
           </div>
           <h2 class="story-title">Formal proofs, global models, and security on one timeline</h2>
           <p class="story-summary">
-            Hover any marker below to preview it here, or click to lock its causal circuit. Models are marked by their country flag; Math uses cyan gems and Security uses red shields.
+            Hover any marker below to preview here, or click to lock its causal circuit. Models show country flags; emerald dots mark the newest additions.
           </p>
-          ${picks.length ? `
+          ${newest.length ? `
             <div class="idle-picks">
-              <span class="rel-dir" style="min-inline-size: auto; margin-right: 2px;">Start with:</span>
-              ${picks.map(p => `
-                <button type="button" class="rel-chip jump-rel" data-jump-id="${p.id}">
-                  <span class="rel-sq" style="background: ${p.col};"></span>
-                  <span>${p.label}</span>
+              <span class="new-tag">LATEST</span>
+              ${newest.map(ev => `
+                <button type="button" class="rel-chip jump-rel" data-jump-id="${ev.id}">
+                  <span class="rel-sq" style="background: ${laneCssColor(ev.category)};"></span>
+                  <span>${ev.shortTitle}</span>
+                  <span class="pick-date">${ev.date.slice(5)}</span>
                 </button>
               `).join('')}
             </div>
@@ -1401,6 +1470,7 @@
           <div class="story-meta">
             <div class="row-wrap" style="gap: 7px;">
               <span class="rel-sq" style="background:${accent};"></span>
+              ${isRecentEvent(ev) ? '<span class="new-tag">NEW</span>' : ''}
               <span>${ev.dateLabel}</span>
               <span>·</span>
               <span>${ev.org}</span>
@@ -1791,6 +1861,15 @@
 
     document.getElementById('toggle-playhead').addEventListener('click', () => togglePlayhead());
     document.getElementById('reset-zoom').addEventListener('click', () => animateWindowTo(MIN_TS, MAX_TS));
+    document.getElementById('toggle-latest').addEventListener('click', () => {
+      if (latestMode) {
+        animateWindowTo(MIN_TS, MAX_TS);
+      } else {
+        const end = Math.min(MAX_TS, DATA_MAX_TS + DAY_MS * 6);
+        const start = Math.max(MIN_TS, DATA_MAX_TS - DAY_MS * 40);
+        animateWindowTo(start, end);
+      }
+    });
 
     function setFullscreen(next) {
       isFullscreen = next;
@@ -1835,8 +1914,29 @@
     // BOOTSTRAP
     // =========================================================================
     async function boot() {
-      const evRes = await fetch('./data/events.json?v=4');
+      const evRes = await fetch('./data/events.json', { cache: 'no-cache' });
       db = await evRes.json();
+
+      // Dynamically derive multi-year timeline span (auto-extends to 2027, 2028+ as events arrive!)
+      if (db.events.length) {
+        const tsList = db.events.map(evTs).filter(Number.isFinite);
+        DATA_MIN_TS = Math.min(...tsList);
+        DATA_MAX_TS = Math.max(...tsList);
+        MIN_YEAR = new Date(DATA_MIN_TS).getUTCFullYear();
+        MAX_YEAR = new Date(DATA_MAX_TS).getUTCFullYear();
+        MIN_TS = Date.UTC(MIN_YEAR, 0, 1) - DAY_MS * 14;
+        MAX_TS = DATA_MAX_TS + DAY_MS * 28;
+        const updatedTs = Date.parse((db.updated_at || '') + 'T23:59:59Z');
+        RECENT_CUTOFF_TS = (Number.isFinite(updatedTs) ? updatedTs : DATA_MAX_TS) - DAY_MS * 10;
+        viewStart = targetStart = MIN_TS;
+        viewEnd = targetEnd = MAX_TS;
+        labStage.setRange(DATA_MIN_TS, DATA_MAX_TS);
+
+        const yearLabel = MIN_YEAR === MAX_YEAR ? String(MIN_YEAR) : `${MIN_YEAR}–${MAX_YEAR}`;
+        const h1 = document.getElementById('page-title');
+        if (h1) h1.textContent = `AI Timeline (${yearLabel})`;
+        document.title = `AI Timeline (${yearLabel}) — mafium`;
+      }
 
       connectedMap.clear();
       for (const ev of db.events) {
