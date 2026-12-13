@@ -12,20 +12,20 @@
       }
     } catch {}
   </script>
-  <meta name="description" content="Interactive pixel-art AI Lab and 3-lane timeline tracking 102 verified 2025–2026 milestones across formal math proofs, global models by pixel flag, and security incidents.">
-  <meta name="theme-color" content="#0d0e11" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Interactive pixel-art AI Lab, 3-lane timeline, and readable chronicle tracking verified AI math proofs, global models by country flag, and major cybersecurity incidents.">
+  <meta name="theme-color" content="#0b0a0d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f7f5f6" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="https://mafium.com/blog/ai-timeline/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="mafium">
   <meta property="og:title" content="AI Timeline (2025–2026) — mafium">
-  <meta property="og:description" content="102 verified formal math proofs, global model releases, and security incidents in an integrated pixel-art spread and timeline.">
+  <meta property="og:description" content="Verified formal math proofs, global model releases, and security incidents in an interactive timeline and readable chronicle.">
   <meta property="og:url" content="https://mafium.com/blog/ai-timeline/">
   <meta property="og:image" content="https://mafium.com/images/brand/og-image.png?v=8">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="article:published_time" content="2026-12-07">
+  <meta property="article:published_time" content="2026-12-13">
   <meta name="twitter:card" content="summary_large_image">
   <title>AI Timeline (2025–2026) — mafium</title>
   <link rel="icon" href="../../images/brand/favicon-32.png?v=8" type="image/png" sizes="32x32">
@@ -39,61 +39,62 @@
   <script type="module" src="../theme.js?v=6"></script>
   <script src="../../js/analytics.js?v=1" defer fetchpriority="low"></script>
   <style>
+    /* Cohesive Warm Obsidian / Archival Stone Palette (Matches mafium.com) */
     :root {
-      --lab-panel: #151822;
-      --lab-surface: #1e2230;
-      --lab-surface-hover: #282e40;
-      --lab-well: #10131c;
-      --lab-line: #2a3040;
-      --lab-line-strong: #464f66;
-      --lab-coral: #ff5d4f;
-      --lab-amber: #ffb04f;
-      --lab-emerald: #4ce3a8;
-      --lab-cyan: #38bdf8;
-      --lab-violet: #9b7bf0;
+      --tl-panel: #141318;
+      --tl-surface: #1c1a22;
+      --tl-surface-hover: #25222e;
+      --tl-well: #0f0e13;
+      --tl-well-alt: #131218;
+      --tl-line: #282530;
+      --tl-line-strong: #433e50;
+      --tl-math: #4cc9f0;
+      --tl-models: #f4b942;
+      --tl-sec: #f2545b;
+      --tl-new: #34d399;
     }
     @media (prefers-color-scheme: light) {
       :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) {
-        --lab-panel: #f6f3ee;
-        --lab-surface: #ece7df;
-        --lab-surface-hover: #e1dad0;
-        --lab-well: #fbf9f6;
-        --lab-line: #d4cdc2;
-        --lab-line-strong: #a79e91;
-        --lab-coral: #d93829;
-        --lab-amber: #c7770a;
-        --lab-emerald: #138a5c;
-        --lab-cyan: #0369a1;
-        --lab-violet: #6d28d9;
+        --tl-panel: #ffffff;
+        --tl-surface: #f2efe9;
+        --tl-surface-hover: #e7e2d9;
+        --tl-well: #faf8f4;
+        --tl-well-alt: #f3efe8;
+        --tl-line: #ddd7cc;
+        --tl-line-strong: #b4aba0;
+        --tl-math: #0284c7;
+        --tl-models: #b45309;
+        --tl-sec: #dc2626;
+        --tl-new: #0f8a5f;
       }
     }
     :root:has(> head > meta[name="color-scheme"][content="light"]) {
-      --lab-panel: #f6f3ee;
-      --lab-surface: #ece7df;
-      --lab-surface-hover: #e1dad0;
-      --lab-well: #fbf9f6;
-      --lab-line: #d4cdc2;
-      --lab-line-strong: #a79e91;
-      --lab-coral: #d93829;
-      --lab-amber: #c7770a;
-      --lab-emerald: #138a5c;
-      --lab-cyan: #0369a1;
-      --lab-violet: #6d28d9;
+      --tl-panel: #ffffff;
+      --tl-surface: #f2efe9;
+      --tl-surface-hover: #e7e2d9;
+      --tl-well: #faf8f4;
+      --tl-well-alt: #f3efe8;
+      --tl-line: #ddd7cc;
+      --tl-line-strong: #b4aba0;
+      --tl-math: #0284c7;
+      --tl-models: #b45309;
+      --tl-sec: #dc2626;
+      --tl-new: #0f8a5f;
     }
 
     .wide-frame {
-      width: min(1260px, calc(100% - clamp(20px, 4vw, 56px)));
+      width: min(1240px, calc(100% - clamp(20px, 4vw, 56px)));
       margin-inline: auto;
     }
 
-    /* Compact Single-Row Page Header so Spread + Timeline Fit in One Screen */
+    /* Compact Single-Row Page Header */
     .tl-head {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
       gap: 8px 16px;
-      padding: 4px 0 6px;
+      padding: 4px 0 4px;
     }
     .tl-head-left {
       display: flex;
@@ -103,7 +104,7 @@
     }
     .tl-title {
       margin: 0;
-      font: 700 clamp(1.32rem, 1.12rem + 1vw, 1.85rem)/1.12 var(--sans);
+      font: 700 clamp(1.36rem, 1.15rem + 1vw, 1.9rem)/1.12 var(--sans);
       letter-spacing: -.025em;
       color: var(--ink);
     }
@@ -112,16 +113,18 @@
       color: var(--muted);
     }
 
-    /* Unified Console: Split Spread (Pixel Scene + Story) Directly Above Timeline */
+    /* =========================================================================
+       TOP TIMELINE STAGE (100% FIXED HEIGHT — ZERO LAYOUT SHIFT ON HOVER!)
+       ========================================================================= */
     .map-stage-card {
       position: relative;
-      border: 1px solid var(--lab-line);
+      border: 1px solid var(--tl-line);
       border-radius: 10px;
-      background: var(--lab-panel);
+      background: var(--tl-panel);
       overflow: hidden;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto 1fr auto;
+      grid-template-rows: auto 1fr auto;
       max-width: 100%;
     }
     .map-stage-card > * {
@@ -137,224 +140,20 @@
       width: 100vw;
       max-width: 100vw;
       height: 100dvh;
-      grid-template-rows: auto 1fr auto;
     }
 
-    /* #1 SPLIT SPREAD: Zoomed-In Pixel Scene (Left) + Readable Story (Right) */
-    .hero-spread {
-      display: grid;
-      grid-template-columns: minmax(280px, 43%) minmax(0, 1fr);
-      border-bottom: 1px solid var(--lab-line);
-      background: var(--lab-panel);
-      min-height: 224px;
-    }
-    .map-stage-card.is-fullscreen .hero-spread {
-      display: none;
-    }
-
-    .spread-visual {
-      position: relative;
-      background: #0d101b;
-      border-right: 1px solid var(--lab-line);
-      min-height: 224px;
-      overflow: hidden;
-    }
-    .lab-canvas {
-      position: absolute;
-      inset: 0;
-      display: block;
-      width: 100%;
-      height: 100%;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-      cursor: pointer;
-    }
-    .lab-badge {
-      position: absolute;
-      top: 9px;
-      left: 10px;
-      z-index: 2;
-      padding: 3px 8px;
-      border: 1px solid #353e56;
-      border-radius: 4px;
-      background: rgba(13, 16, 27, 0.88);
-      color: #cbd5e1;
-      font: 500 .66rem/1.2 var(--mono);
-      letter-spacing: .05em;
-      text-transform: uppercase;
-      pointer-events: none;
-      max-width: calc(100% - 20px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .lab-badge[data-lane="math-rsi"] { border-color: #38bdf8; color: #bae6fd; }
-    .lab-badge[data-lane="models"] { border-color: #ffb04f; color: #fde68a; }
-    .lab-badge[data-lane="security"] { border-color: #ff5d4f; color: #fecaca; }
-
-    .spread-story {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: clamp(14px, 2vw, 20px) clamp(16px, 2.4vw, 24px);
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
-    .story-inner {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 9px;
-      min-width: 0;
-    }
-    .story-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px 10px;
-      font: 500 .73rem/1.2 var(--mono);
-      color: var(--muted);
-    }
-    .story-title {
-      margin: 0;
-      font: 600 clamp(1.04rem, .96rem + .38vw, 1.24rem)/1.26 var(--sans);
-      letter-spacing: -.015em;
-      color: var(--ink);
-    }
-    .story-summary {
-      margin: 0;
-      font: 400 .9rem/1.55 var(--sans);
-      color: var(--muted);
-      max-width: 62ch;
-    }
-
-    .rel-rows {
-      display: grid;
-      gap: 5px;
-      padding-top: 7px;
-      border-top: 1px solid var(--lab-line);
-    }
-    .rel-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-    }
-    .rel-dir {
-      font: 500 .69rem/1 var(--mono);
-      color: var(--muted);
-      min-inline-size: 46px;
-    }
-    .rel-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 8px;
-      border-radius: 5px;
-      border: 1px solid var(--lab-line-strong);
-      background: var(--lab-surface);
-      color: var(--ink);
-      font: 500 .74rem/1.2 var(--sans);
-      cursor: pointer;
-      transition: border-color 120ms ease, background-color 120ms ease;
-    }
-    .rel-chip:hover {
-      border-color: var(--ink);
-      background: var(--lab-surface-hover);
-    }
-    .rel-sq {
-      width: 6px;
-      height: 6px;
-      border-radius: 1px;
-      flex-shrink: 0;
-    }
-
-    .story-foot {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px 14px;
-      font: 500 .73rem/1.25 var(--mono);
-      color: var(--muted);
-    }
-    .story-notes > summary {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      list-style: none;
-      cursor: pointer;
-      font: 500 .73rem/1.2 var(--mono);
-      color: var(--muted);
-      user-select: none;
-    }
-    .story-notes > summary::-webkit-details-marker { display: none; }
-    .story-notes > summary:hover { color: var(--ink); }
-    .story-notes-list {
-      margin: 7px 0 0;
-      padding-left: 17px;
-      display: grid;
-      gap: 4px;
-      font: 400 .83rem/1.5 var(--sans);
-      color: var(--muted);
-      max-width: 60ch;
-    }
-
-    .spot-close {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      border: 1px solid transparent;
-      border-radius: 5px;
-      background: transparent;
-      color: var(--muted);
-      font: 500 .82rem/1 var(--mono);
-      cursor: pointer;
-    }
-    .spot-close:hover {
-      color: var(--ink);
-      border-color: var(--lab-line-strong);
-      background: var(--lab-surface);
-    }
-
-    /* Idle Overview Quick-Jump Row & NEW Tag */
-    .idle-picks {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      padding-top: 4px;
-    }
-    .new-tag {
-      display: inline-flex;
-      align-items: center;
-      padding: 1px 5px;
-      border-radius: 3px;
-      border: 1px solid color-mix(in oklab, var(--lab-emerald) 65%, transparent);
-      color: var(--lab-emerald);
-      font: 600 .64rem/1.2 var(--mono);
-      letter-spacing: .05em;
-    }
-    .pick-date {
-      font: 400 .67rem/1 var(--mono);
-      color: var(--muted);
-    }
-
-    /* Single Control Bar */
     .map-hud {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px 14px;
-      padding: 7px 12px;
-      border-bottom: 1px solid var(--lab-line);
-      background: var(--lab-panel);
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--tl-line);
+      background: var(--tl-panel);
     }
     .hud-range {
-      font: 500 .73rem/1 var(--mono);
+      font: 500 .74rem/1 var(--mono);
       letter-spacing: .04em;
       text-transform: uppercase;
       color: var(--muted);
@@ -369,47 +168,46 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-block-size: 27px;
+      min-block-size: 28px;
       padding: 3px 10px;
-      border: 1px solid var(--lab-line-strong);
+      border: 1px solid var(--tl-line-strong);
       border-radius: 6px;
-      background: var(--lab-surface);
+      background: var(--tl-surface);
       color: var(--ink);
       font: 500 .72rem/1 var(--mono);
       cursor: pointer;
       white-space: nowrap;
       transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 90ms ease;
     }
-    .hud-btn:hover { background: var(--lab-surface-hover); border-color: var(--ink); }
+    .hud-btn:hover { background: var(--tl-surface-hover); border-color: var(--ink); }
     .hud-btn:active { transform: scale(0.97); }
     .hud-btn.is-active {
-      background: var(--lab-coral);
-      color: #140d0c;
-      border-color: var(--lab-coral);
+      background: var(--tl-sec);
+      color: #ffffff;
+      border-color: var(--tl-sec);
       font-weight: 600;
     }
     .hud-btn.is-step { min-inline-size: 29px; padding-inline: 7px; }
     .hud-btn[hidden] { display: none; }
 
-    /* High-Readability 3-Lane Timeline Canvas + Fullscreen Side Reader */
     .stage-body {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       min-width: 0;
       min-height: 0;
-      background: var(--lab-well);
+      background: var(--tl-well);
       overflow: hidden;
     }
     .map-stage-card.is-fullscreen .stage-body.has-reader {
-      grid-template-columns: minmax(0, 1fr) 370px;
+      grid-template-columns: minmax(0, 1fr) 380px;
     }
     .canvas-stage-wrap {
       position: relative;
-      background: var(--lab-well);
+      background: var(--tl-well);
       min-width: 0;
       min-height: 0;
       width: 100%;
-      height: 368px;
+      height: 318px;
       max-width: 100%;
       overflow: hidden;
     }
@@ -429,42 +227,42 @@
     #timeline-canvas.is-hovering { cursor: pointer; }
     #timeline-canvas.is-scrubbing { cursor: ew-resize; }
 
-    /* Fullscreen Side Reader */
     .fs-reader {
       display: none;
       min-width: 0;
       max-width: 100%;
-      border-left: 1px solid var(--lab-line);
-      background: var(--lab-panel);
+      border-left: 1px solid var(--tl-line);
+      background: var(--tl-panel);
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 16px 18px;
+      padding: 18px;
     }
     .map-stage-card.is-fullscreen .stage-body.has-reader .fs-reader { display: block; }
 
-    /* Clean 1-Line Bottom Hover Status */
+    /* Fixed-Height 1-Line Docked Hover Bar (Zero Shift!) */
     .hover-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px 14px;
-      min-block-size: 34px;
-      padding: 5px 14px;
-      border-top: 1px solid var(--lab-line);
-      background: var(--lab-panel);
-      font: 400 .78rem/1.25 var(--sans);
+      height: 38px;
+      padding: 0 14px;
+      border-top: 1px solid var(--tl-line);
+      background: var(--tl-panel);
+      font: 400 .8rem/1 var(--sans);
       color: var(--muted);
+      overflow: hidden;
     }
     .hover-bar-main {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       min-width: 0;
       overflow: hidden;
     }
     .hover-bar-led {
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 2px;
       background: var(--hb-c, var(--muted));
       flex-shrink: 0;
@@ -476,7 +274,7 @@
       flex-shrink: 0;
     }
     .hover-bar-title {
-      font: 500 .8rem/1.2 var(--sans);
+      font: 500 .82rem/1.2 var(--sans);
       color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
@@ -489,13 +287,307 @@
       flex-shrink: 0;
     }
 
+    /* =========================================================================
+       TWO-COLUMN READING DESK (STICKY PIXEL LAB + EFFORTLESS CHRONICLE)
+       ========================================================================= */
+    .reading-desk {
+      display: grid;
+      grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+      gap: clamp(18px, 2.6vw, 28px);
+      align-items: start;
+      padding-top: 6px;
+    }
+
+    .desk-sidebar {
+      position: sticky;
+      top: 76px;
+      display: grid;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .lab-card {
+      border: 1px solid var(--tl-line);
+      border-radius: 10px;
+      background: var(--tl-panel);
+      overflow: hidden;
+    }
+    .lab-visual {
+      position: relative;
+      width: 100%;
+      height: 196px;
+      background: #0d101b;
+      border-bottom: 1px solid var(--tl-line);
+      overflow: hidden;
+    }
+    .lab-canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+    }
+    .lab-badge {
+      position: absolute;
+      top: 8px;
+      left: 9px;
+      z-index: 2;
+      padding: 3px 7px;
+      border: 1px solid #353e56;
+      border-radius: 4px;
+      background: rgba(13, 16, 27, 0.88);
+      color: #cbd5e1;
+      font: 500 .64rem/1.2 var(--mono);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      pointer-events: none;
+      max-width: calc(100% - 18px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lab-badge[data-lane="math-rsi"] { border-color: #4cc9f0; color: #bae6fd; }
+    .lab-badge[data-lane="models"] { border-color: #f4b942; color: #fde68a; }
+    .lab-badge[data-lane="security"] { border-color: #f2545b; color: #fecaca; }
+
+    .lab-inspector {
+      padding: 14px 16px;
+      display: grid;
+      gap: 10px;
+    }
+    .insp-kicker {
+      font: 500 .7rem/1.2 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+    }
+    .insp-title {
+      margin: 0;
+      font: 600 .95rem/1.3 var(--sans);
+      color: var(--ink);
+    }
+    .insp-note {
+      margin: 0;
+      font: 400 .83rem/1.5 var(--sans);
+      color: var(--muted);
+    }
+
+    /* Clean Chronicle Reading Column */
+    .chronicle-col {
+      min-width: 0;
+      display: grid;
+      gap: 14px;
+    }
+    .chronicle-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--tl-line);
+    }
+    .chronicle-count {
+      font: 500 .76rem/1.2 var(--mono);
+      color: var(--muted);
+    }
+    .lane-filter {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .lf-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border: 1px solid var(--tl-line);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font: 500 .73rem/1 var(--mono);
+      cursor: pointer;
+      transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+    }
+    .lf-btn:hover { color: var(--ink); border-color: var(--tl-line-strong); }
+    .lf-btn.is-active {
+      background: var(--tl-surface);
+      border-color: var(--tl-line-strong);
+      color: var(--ink);
+    }
+    .lf-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Month Groups & Crisp Editorial Story Entries */
+    .month-group {
+      display: grid;
+      gap: 0;
+    }
+    .month-heading {
+      position: sticky;
+      top: 64px;
+      z-index: 4;
+      margin: 0;
+      padding: 8px 0;
+      background: var(--paper);
+      border-bottom: 1px solid var(--tl-line);
+      font: 600 .74rem/1 var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .entry-row {
+      display: grid;
+      gap: 8px;
+      padding: 16px 14px;
+      border-bottom: 1px solid var(--tl-line);
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      transition: background-color 130ms ease, border-color 130ms ease;
+    }
+    .entry-row:hover {
+      background: color-mix(in oklab, var(--ink) 3%, transparent);
+    }
+    .entry-row.is-active {
+      background: var(--tl-panel);
+      border-left-color: var(--entry-accent, var(--tl-math));
+      border-radius: 0 8px 8px 0;
+    }
+    .entry-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      font: 500 .73rem/1.2 var(--mono);
+      color: var(--muted);
+    }
+    .entry-title {
+      margin: 0;
+      font: 600 clamp(1.02rem, .96rem + .28vw, 1.15rem)/1.32 var(--sans);
+      letter-spacing: -.012em;
+      color: var(--ink);
+    }
+    .entry-tldr {
+      margin: 0;
+      font: 400 .92rem/1.62 var(--sans);
+      color: var(--ink);
+      opacity: .88;
+      max-width: 66ch;
+    }
+    .entry-details {
+      margin: 2px 0 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 5px;
+      font: 400 .86rem/1.58 var(--sans);
+      color: var(--muted);
+      max-width: 64ch;
+    }
+    .entry-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+      padding-top: 4px;
+      font: 500 .74rem/1.3 var(--mono);
+      color: var(--muted);
+    }
+
+    .new-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid color-mix(in oklab, var(--tl-new) 70%, transparent);
+      color: var(--tl-new);
+      font: 600 .63rem/1.2 var(--mono);
+      letter-spacing: .05em;
+    }
+
+    .rel-rows {
+      display: grid;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px solid var(--tl-line);
+    }
+    .rel-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .rel-dir {
+      font: 500 .68rem/1 var(--mono);
+      color: var(--muted);
+      width: 100%;
+    }
+    .rel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--tl-line-strong);
+      background: var(--tl-surface);
+      color: var(--ink);
+      font: 500 .74rem/1.2 var(--sans);
+      cursor: pointer;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+    .rel-chip:hover { border-color: var(--ink); background: var(--tl-surface-hover); }
+    .rel-sq {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .show-more-btn {
+      justify-self: start;
+      margin-top: 4px;
+      padding: 8px 16px;
+      border: 1px solid var(--tl-line-strong);
+      border-radius: 6px;
+      background: var(--tl-surface);
+      color: var(--ink);
+      font: 500 .78rem/1 var(--mono);
+      cursor: pointer;
+    }
+    .show-more-btn:hover { background: var(--tl-surface-hover); border-color: var(--ink); }
+
+    .spot-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--muted);
+      font: 500 .82rem/1 var(--mono);
+      cursor: pointer;
+    }
+    .spot-close:hover { color: var(--ink); border-color: var(--tl-line-strong); background: var(--tl-surface); }
+
     .data-foot {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 6px 14px;
-      padding-top: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--tl-line);
       font: 400 .73rem/1.4 var(--mono);
       color: var(--muted);
     }
@@ -504,31 +596,31 @@
 
     body.has-fs-map { overflow: hidden; }
 
-    @media (max-width: 900px) {
-      .hero-spread {
+    @media (max-width: 960px) {
+      .reading-desk {
         grid-template-columns: minmax(0, 1fr);
       }
-      .spread-visual {
-        border-right: 0;
-        border-bottom: 1px solid var(--lab-line);
-        min-height: 175px;
+      .desk-sidebar {
+        position: static;
       }
+      .lab-visual { height: 168px; }
       .map-stage-card.is-fullscreen .stage-body.has-reader {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: minmax(220px, 1fr) minmax(160px, 38dvh);
+        grid-template-rows: minmax(220px, 1fr) minmax(170px, 40dvh);
       }
       .map-stage-card.is-fullscreen .fs-reader {
         border-left: 0;
-        border-top: 1px solid var(--lab-line);
-        padding: 12px 14px;
+        border-top: 1px solid var(--tl-line);
+        padding: 14px;
       }
     }
     @media (max-width: 620px) {
-      .spread-visual { min-height: 150px; }
-      .canvas-stage-wrap { height: 344px; }
+      .canvas-stage-wrap { height: 292px; }
       .hover-bar-hint { display: none; }
       .map-hud { padding: 7px 10px; gap: 6px; }
       .hud-btn { padding: 3px 8px; font-size: .7rem; }
+      .entry-row { padding: 14px 8px; }
+      .month-heading { top: 58px; }
     }
   </style>
 </head>
@@ -568,7 +660,7 @@
     </div>
   </header>
 
-  <main class="wide-frame blog-main stack-sm" style="padding-top: clamp(14px, 2vw, 22px);">
+  <main class="wide-frame blog-main stack-md" style="padding-top: clamp(14px, 2vw, 22px);">
     <header class="tl-head">
       <div class="tl-head-left">
         <a class="article-back" href="../">← Blog</a>
@@ -583,17 +675,8 @@
       </div>
     </header>
 
-    <!-- INTEGRATED SPLIT SPREAD (PIXEL SCENE + STORY) DIRECTLY ABOVE READABLE TIMELINE -->
+    <!-- FIXED-HEIGHT INTERACTIVE TIMELINE (ZERO SHIFT ON HOVER · STRICT PLOT CLIP) -->
     <section id="map-stage" class="map-stage-card" aria-label="Interactive AI Timeline">
-      <div class="hero-spread">
-        <div class="spread-visual" aria-label="Interactive pixel-art scene">
-          <canvas id="lab-canvas" class="lab-canvas" aria-label="Close-up pixel-art AI Lab scene synced to timeline"></canvas>
-          <span id="lab-badge" class="lab-badge" data-lane="idle" aria-hidden="true">AI LAB · CLICK A STATION</span>
-        </div>
-
-        <article id="spread-story" class="spread-story" aria-live="polite"></article>
-      </div>
-
       <div class="map-hud">
         <span id="hud-range" class="hud-range">Jan 2025 – Dec 2026</span>
 
@@ -618,14 +701,41 @@
         <div class="hover-bar-main">
           <span class="hover-bar-led"></span>
           <span class="hover-bar-date">Jan 2025 – Dec 2026</span>
-          <span class="hover-bar-title">102 events</span>
+          <span class="hover-bar-title">112 events</span>
         </div>
-        <span class="hover-bar-hint">Hover to preview · Click to lock · Scroll to zoom</span>
+        <span class="hover-bar-hint">Click any marker to focus · Scroll to zoom</span>
+      </div>
+    </section>
+
+    <!-- TWO-COLUMN READING DESK: STICKY PIXEL SCENE + FULL READABLE CHRONICLE -->
+    <section class="reading-desk" aria-label="Readable AI Timeline Chronicle">
+      <aside class="desk-sidebar" aria-label="Live pixel scene and causal chain">
+        <div class="lab-card">
+          <div class="lab-visual">
+            <canvas id="lab-canvas" class="lab-canvas" aria-label="Interactive pixel-art AI Lab scene synced to active story"></canvas>
+            <span id="lab-badge" class="lab-badge" data-lane="idle" aria-hidden="true">AI LAB · TAP A STATION</span>
+          </div>
+          <div id="lab-inspector" class="lab-inspector" aria-live="polite"></div>
+        </div>
+      </aside>
+
+      <div class="chronicle-col">
+        <div class="chronicle-bar">
+          <span id="chronicle-count" class="chronicle-count">Showing latest milestones</span>
+          <div class="lane-filter" role="group" aria-label="Filter reading list by lane">
+            <button type="button" class="lf-btn is-active" data-lane="all">All</button>
+            <button type="button" class="lf-btn" data-lane="math-rsi"><span class="lf-dot" style="background: var(--tl-math);"></span>Math</button>
+            <button type="button" class="lf-btn" data-lane="models"><span class="lf-dot" style="background: var(--tl-models);"></span>Models</button>
+            <button type="button" class="lf-btn" data-lane="security"><span class="lf-dot" style="background: var(--tl-sec);"></span>Security</button>
+          </div>
+        </div>
+
+        <div id="chronicle-feed" aria-label="Chronological milestone log"></div>
       </div>
     </section>
 
     <div class="data-foot">
-      <span id="data-foot-meta">Updated 2026-12-07 · 30 daily feeds</span>
+      <span id="data-foot-meta">Updated 2026-12-13 · 30 daily feeds</span>
       <div class="row-wrap" style="gap: 12px;">
         <a href="./data/events.json" target="_blank" rel="noopener noreferrer">events.json</a>
         <a href="https://github.com/MAFiA303/MAFiA303.github.io/tree/master/scripts/ai-timeline" target="_blank" rel="noopener noreferrer">collector</a>
@@ -655,7 +765,7 @@
     initParagraphTTS({ audioBase: './audio', voiceLabel: 'Ava Neural' });
 
     // =========================================================================
-    // STATE & DATA (DYNAMIC MULTI-YEAR · SPLIT SPREAD · PIXEL FLAGS · NEW FOCUS)
+    // STATE & DATA (ZERO-SHIFT HOVER · STRICT CLIP · FULL READABLE CHRONICLE)
     // =========================================================================
     const LANE_ORDER = ['math-rsi', 'models', 'security'];
     const DAY_MS = 86400000;
@@ -673,16 +783,18 @@
 
     let playheadOn = false;
     let latestMode = false;
-    let playheadTs = Date.parse('2026-01-01T12:00:00Z');
     let isFullscreen = false;
-    let selectedId = null; // locked event (null = all 102 markers vivid)
+    let selectedId = null;
     let hoveredNode = null;
     let hoveredCluster = null;
+    let feedLane = 'all';
+    let feedLimit = 18;
 
     let viewStart = MIN_TS;
     let viewEnd = MAX_TS;
     let targetStart = MIN_TS;
     let targetEnd = MAX_TS;
+    let playheadTs = Date.parse('2026-06-01T12:00:00Z');
     let zoomAnimRaf = null;
     let pulseRaf = null;
 
@@ -697,9 +809,9 @@
         const laneEvs = db.events.filter(e => e.category === lane && e.significance >= 5);
         const pool = laneEvs.length ? laneEvs : db.events.filter(e => e.category === lane);
         if (!pool.length) return;
-        const pick = pool[stationCursor[lane] % pool.length];
+        const pick = pool[pool.length - 1 - (stationCursor[lane] % pool.length)];
         stationCursor[lane]++;
-        selectEvent(pick.id, { ensureVisible: true });
+        selectEvent(pick.id, { ensureVisible: true, scrollFeed: false });
       },
     });
 
@@ -715,47 +827,46 @@
       return {
         light,
         paper: themeToken('paper') || (light ? '#f7f5f6' : '#0b0a0d'),
-        panel: light ? '#f6f3ee' : '#151822',
-        surface: light ? '#ece7df' : '#1e2230',
-        well: light ? '#fbf9f6' : '#10131c',
-        wellAlt: light ? '#f3efe8' : '#141824',
-        railBg: light ? '#efeae2' : '#141721',
-        outline: light ? '#1f1c18' : '#090b12',
-        ink: themeToken('ink') || (light ? '#16131a' : '#f3f2ef'),
-        muted: themeToken('muted') || (light ? '#5b5461' : '#a4acbe'),
-        rule: light ? '#dad3c7' : '#262c3d',
-        ruleStrong: light ? '#b5ac9d' : '#404960',
-        cyan: light ? '#0284c7' : '#38bdf8',
-        models: light ? '#b45309' : '#ffb04f',
-        coral: light ? '#d93829' : '#ff5d4f',
-        emerald: light ? '#138a5c' : '#4ce3a8',
-        labelBg: light ? 'rgba(251, 249, 246, 0.94)' : 'rgba(16, 19, 28, 0.92)',
+        panel: light ? '#ffffff' : '#141318',
+        surface: light ? '#f2efe9' : '#1c1a22',
+        well: light ? '#faf8f4' : '#0f0e13',
+        wellAlt: light ? '#f3efe8' : '#131218',
+        railBg: light ? '#f2efe9' : '#131218',
+        outline: light ? '#1f1c18' : '#09080c',
+        ink: themeToken('ink') || (light ? '#16131a' : '#f3f1f5'),
+        muted: themeToken('muted') || (light ? '#5b5563' : '#a19ba9'),
+        rule: light ? '#ddd7cc' : '#282530',
+        ruleStrong: light ? '#b4aba0' : '#433e50',
+        math: light ? '#0284c7' : '#4cc9f0',
+        models: light ? '#b45309' : '#f4b942',
+        sec: light ? '#dc2626' : '#f2545b',
+        emerald: light ? '#0f8a5f' : '#34d399',
+        labelBg: light ? 'rgba(250, 248, 244, 0.95)' : 'rgba(15, 14, 19, 0.94)',
       };
     }
 
-    // 3 simple lane colors only — Models uses actual pixel country flags instead of arbitrary colors!
     function laneColor(cat, c) {
-      if (cat === 'math-rsi') return c.cyan;
+      if (cat === 'math-rsi') return c.math;
       if (cat === 'models') return c.models;
-      return c.coral;
+      return c.sec;
     }
 
     function laneCssColor(cat) {
-      if (cat === 'math-rsi') return 'var(--lab-cyan)';
-      if (cat === 'models') return 'var(--lab-amber)';
-      return 'var(--lab-coral)';
+      if (cat === 'math-rsi') return 'var(--tl-math)';
+      if (cat === 'models') return 'var(--tl-models)';
+      return 'var(--tl-sec)';
     }
 
     function evTs(ev) {
       return Date.parse(ev.date + 'T12:00:00Z');
     }
 
-    function getConnectedSet(id) {
-      return connectedMap.get(id) || new Set();
-    }
-
     function isRecentEvent(ev) {
       return evTs(ev) >= RECENT_CUTOFF_TS;
+    }
+
+    function getConnectedSet(id) {
+      return connectedMap.get(id) || new Set();
     }
 
     function syncResetButton() {
@@ -763,7 +874,7 @@
       const latestBtn = document.getElementById('toggle-latest');
       const isZoomed = (viewStart - MIN_TS) > DAY_MS * 5 || (MAX_TS - viewEnd) > DAY_MS * 5;
       if (btn) btn.hidden = !isZoomed;
-      const inLatest = isZoomed && Math.abs((viewEnd - viewStart) - DAY_MS * 46) < DAY_MS * 14 && (MAX_TS - viewEnd) < DAY_MS * 32;
+      const inLatest = isZoomed && Math.abs((viewEnd - viewStart) - DAY_MS * 46) < DAY_MS * 16 && (MAX_TS - viewEnd) < DAY_MS * 32;
       latestMode = inLatest;
       if (latestBtn) {
         latestBtn.setAttribute('aria-pressed', String(latestMode));
@@ -771,7 +882,7 @@
       }
     }
 
-    function animateWindowTo(newStart, newEnd) {
+    function animateWindowTo(newStart, newEnd, { syncFeed = true } = {}) {
       targetStart = Math.max(MIN_TS, newStart);
       targetEnd = Math.min(MAX_TS, newEnd);
       if (targetEnd - targetStart < DAY_MS * 14) {
@@ -794,6 +905,7 @@
           syncResetButton();
           renderHoverBar();
           drawMap();
+          if (syncFeed) renderChronicle();
         }
       }
       zoomAnimRaf = requestAnimationFrame(step);
@@ -813,28 +925,27 @@
 
     function getMapGeometry(rectW) {
       const compact = rectW < 640;
-      const leftPad = compact ? 14 : 112;
+      const leftPad = compact ? 14 : 114;
       const rightPad = 24;
-      const topPad = 34;
+      const topPad = 32;
       const bottomPad = 14;
       const plotW = Math.max(120, rectW - leftPad - rightPad);
       return { compact, leftPad, rightPad, topPad, bottomPad, plotW };
     }
 
     // =========================================================================
-    // HIGH-CONTRAST READABLE PIXEL MARKERS:
-    //   Math     -> Bright filled cyan pixel gem
-    //   Models   -> Crisp miniature PIXEL COUNTRY FLAG (zero color-code guessing!)
-    //   Security -> Bright filled coral-red pixel shield
+    // LARGER, BOLDER, INSTANTLY READABLE PIXEL MARKERS:
+    //   Math     -> Crisp 16–18px sky-cyan pixel diamond
+    //   Models   -> Crisp 20x13px (24x15px active) pixel country flag
+    //   Security -> Crisp 16–18px crimson-coral pixel shield
     // =========================================================================
     function drawMarker(ctx, ev, cx, cy, c, { active = false, major = false } = {}) {
       const ox = Math.round(cx);
       const oy = Math.round(cy);
 
       if (ev.category === 'models') {
-        // Crisp pixel country flag right on the timeline!
-        const fw = active ? 18 : (major ? 16 : 13);
-        const fh = active ? 12 : (major ? 10 : 8);
+        const fw = active ? 24 : (major ? 20 : 17);
+        const fh = active ? 15 : (major ? 13 : 11);
         drawPixelFlag(ctx, ox - fw / 2, oy - fh / 2, fw, fh, ev.country || ev.region, {
           outline: active ? c.ink : c.outline,
           border: true,
@@ -842,7 +953,7 @@
         return;
       }
 
-      const px = active ? 2 : (major ? 1.85 : 1.55);
+      const px = active ? 2.5 : (major ? 2.25 : 1.95);
       const col = laneColor(ev.category, c);
       const drawGrid = (rows) => {
         const h = rows.length;
@@ -860,7 +971,6 @@
       };
 
       if (ev.category === 'math-rsi') {
-        // Bright filled cyan crystal diamond
         drawGrid([
           '...O...',
           '..OCO..',
@@ -871,7 +981,6 @@
           '...O...',
         ]);
       } else {
-        // Bright filled coral-red security shield
         drawGrid([
           '.OOOOO.',
           'OCCCCCO',
@@ -886,10 +995,10 @@
 
     function drawMiniLaneIcon(ctx, cat, x, y, c) {
       if (cat === 'models') {
-        drawPixelFlag(ctx, x, y - 4, 12, 8, 'Global', { outline: c.outline, border: true });
+        drawPixelFlag(ctx, x, y - 5, 14, 9, 'Global', { outline: c.outline, border: true });
         return;
       }
-      const s = 2;
+      const s = 2.2;
       const col = laneColor(cat, c);
       const rows = cat === 'math-rsi'
         ? ['..O..', '.OCO.', 'OCHCO', '.OCO.', '..O..']
@@ -900,13 +1009,13 @@
           const ch = rows[r][k];
           if (ch === '.') continue;
           ctx.fillStyle = ch === 'O' ? c.outline : (ch === 'H' ? '#ffffff' : col);
-          ctx.fillRect(x + k * s, sy + r * s, s, s);
+          ctx.fillRect(Math.round(x + k * s), Math.round(sy + r * s), Math.ceil(s), Math.ceil(s));
         }
       }
     }
 
     // =========================================================================
-    // CLEAN, HIGH-READABILITY 3-LANE TIMELINE RENDERER
+    // 3-LANE TIMELINE RENDERER (STRICTLY CLIPPED TO PLOT AREA!)
     // =========================================================================
     function drawMap() {
       const canvas = document.getElementById('timeline-canvas');
@@ -938,72 +1047,40 @@
       const laneH = plotH / lanes.length;
       const toX = (ts) => leftPad + ((ts - viewStart) / (viewEnd - viewStart)) * plotW;
 
-      // 1. Clean Ruler Header & Left Lane Column
+      // 1. Clean Ruler Bar & Alternating Lane Tracks
       ctx.fillStyle = c.panel;
       ctx.fillRect(0, 0, w, topPad);
       ctx.fillStyle = c.rule;
       ctx.fillRect(0, topPad - 1, w, 1);
 
-      if (!compact) {
-        ctx.fillStyle = c.railBg;
-        ctx.fillRect(0, topPad, leftPad - 2, h - topPad);
-        ctx.fillStyle = c.rule;
-        ctx.fillRect(leftPad - 2, 0, 1, h);
-      }
-
-      // Alternating lane bands (improves horizontal tracking)
       const laneNames = { 'math-rsi': 'Math', models: 'Models', security: 'Security' };
       const laneCenterY = {};
       lanes.forEach((cat, idx) => {
         const y0 = topPad + idx * laneH;
         const cy = y0 + laneH / 2;
         laneCenterY[cat] = cy;
-        const col = laneColor(cat, c);
 
         if (idx % 2 === 1) {
           ctx.fillStyle = c.wellAlt;
           ctx.fillRect(compact ? 0 : leftPad - 1, y0, w, laneH);
         }
-
         ctx.fillStyle = c.rule;
         ctx.fillRect(0, Math.round(y0), w, 1);
-
-        // Clean center track line
-        ctx.fillStyle = c.rule;
         ctx.fillRect(leftPad, Math.round(cy), w - rightPad - leftPad, 2);
-
-        const label = laneNames[cat] || cat;
-        if (!compact) {
-          ctx.fillStyle = col;
-          ctx.fillRect(0, Math.round(y0) + 10, 3, Math.max(12, Math.round(laneH) - 20));
-          drawMiniLaneIcon(ctx, cat, 13, cy, c);
-          ctx.fillStyle = c.ink;
-          ctx.font = '600 12px "Lexend", system-ui, sans-serif';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(label, 31, cy, leftPad - 36);
-        } else {
-          ctx.fillStyle = col;
-          ctx.font = '600 10px "IBM Plex Mono", monospace';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'top';
-          ctx.fillText(label.toUpperCase(), leftPad, y0 + 5);
-        }
       });
 
-      // Dynamic Multi-Year Adaptive Ruler Ticks (Weekly in Latest -> Monthly -> Quarterly -> Semi-Annual as years grow)
+      // 2. Dynamic Adaptive Ruler Ticks (Weekly in Latest -> Monthly -> Quarterly -> Semi-Annual)
       const spanDays = (viewEnd - viewStart) / DAY_MS;
       ctx.font = '600 11px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
       if (spanDays <= 75) {
-        // Weekly / 7-day ticks for effortless reading of brand-new events!
         const startDay = Math.floor(viewStart / DAY_MS) * DAY_MS;
         let lastX = -999;
         for (let ts = startDay; ts <= viewEnd; ts += DAY_MS * 7) {
           const x = Math.round(toX(ts)) + 0.5;
-          if (x < leftPad + 18 || x > w - rightPad - 18 || x - lastX < 58) continue;
+          if (x < leftPad + 22 || x > w - rightPad - 18 || x - lastX < 62) continue;
           lastX = x;
           const dt = new Date(ts);
           const isJan1 = dt.getUTCMonth() === 0 && dt.getUTCDate() <= 7;
@@ -1026,21 +1103,22 @@
           const ts = d.getTime();
           if (ts >= viewStart && ts <= viewEnd) {
             const x = Math.round(toX(ts)) + 0.5;
-            const isJan = d.getUTCMonth() === 0;
-            ctx.strokeStyle = isJan ? c.ruleStrong : c.rule;
-            ctx.lineWidth = isJan ? 1.2 : 0.7;
-            ctx.beginPath();
-            ctx.moveTo(x, topPad);
-            ctx.lineTo(x, h - bottomPad);
-            ctx.stroke();
+            if (x >= leftPad + 6 && x <= w - rightPad + 8) {
+              const isJan = d.getUTCMonth() === 0;
+              ctx.strokeStyle = isJan ? c.ruleStrong : c.rule;
+              ctx.lineWidth = isJan ? 1.2 : 0.7;
+              ctx.beginPath();
+              ctx.moveTo(x, topPad);
+              ctx.lineTo(x, h - bottomPad);
+              ctx.stroke();
 
-            ctx.fillStyle = isJan ? c.ink : c.muted;
-            ctx.fillRect(Math.round(x) - 0.5, topPad - 5, 1.5, 5);
-
-            const lbl = isJan
-              ? String(d.getUTCFullYear())
-              : d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
-            ctx.fillText(lbl, x, topPad / 2 - 1);
+              ctx.fillStyle = isJan ? c.ink : c.muted;
+              ctx.fillRect(Math.round(x) - 0.5, topPad - 5, 1.5, 5);
+              const lbl = isJan
+                ? String(d.getUTCFullYear())
+                : d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+              ctx.fillText(lbl, x, topPad / 2 - 1);
+            }
           }
           d.setUTCMonth(d.getUTCMonth() + stepMonths);
         }
@@ -1050,36 +1128,37 @@
       const focusRelated = getConnectedSet(focusId);
       const mustUnpack = new Set([focusId, ...focusRelated]);
 
-      // 2. Layout Events + Burst Clustering
+      // 3. Layout Visible Events STRICTLY INSIDE [viewStart, viewEnd] (NEVER overlaps left lane names!)
       const inWindow = db.events.filter(ev => {
         const ts = evTs(ev);
-        return ts >= viewStart - 86400000 * 10 && ts <= viewEnd + 86400000 * 10;
+        return ts >= viewStart && ts <= viewEnd;
       });
 
       screenNodes = [];
       screenClusters = [];
       const posById = new Map();
-      const clusterPx = spanDays > 420 ? 24 : spanDays > 210 ? 19 : 0;
+      const clusterPx = spanDays > 420 ? 28 : spanDays > 210 ? 22 : 0;
 
       for (const cat of lanes) {
         const cy = laneCenterY[cat];
         const laneEvs = inWindow
           .filter(e => e.category === cat)
           .map(e => ({ ev: e, ts: evTs(e), x: toX(evTs(e)) }))
+          .filter(g => g.x >= leftPad + 6 && g.x <= w - rightPad + 4)
           .sort((a, b) => a.x - b.x);
 
-        const staggerOff = Math.min(22, laneH * 0.22);
+        const staggerOff = Math.min(20, laneH * 0.22);
 
         const placeStandalone = (items) => {
           items.forEach((g, idxInGroup) => {
             const slots = [-staggerOff, staggerOff, 0];
             let dy = items.length === 1 ? 0 : slots[idxInGroup % slots.length];
             const prev = screenNodes.filter(n => n.ev.category === cat).at(-1);
-            if (prev && Math.abs(g.x - prev.x) < 42 && Math.abs((cy + dy) - prev.y) < 16) {
+            if (prev && Math.abs(g.x - prev.x) < 44 && Math.abs((cy + dy) - prev.y) < 16) {
               dy = prev.y <= cy ? staggerOff : -staggerOff;
             }
             const isKey = g.ev.id === focusId || focusRelated.has(g.ev.id);
-            const r = isKey ? 10 : 8.5;
+            const r = isKey ? 12 : 10;
             const node = { ev: g.ev, ts: g.ts, x: Math.round(g.x), y: Math.round(cy + dy), r, col: laneColor(g.ev.category, c) };
             screenNodes.push(node);
             posById.set(g.ev.id, { x: node.x, y: node.y });
@@ -1097,14 +1176,14 @@
           if (pinnedOut.length) placeStandalone(pinnedOut);
 
           if (rest.length >= 3 && clusterPx > 0) {
-            const avgX = Math.round(rest.reduce((s, g) => s + g.x, 0) / rest.length);
+            const avgX = Math.max(leftPad + 16, Math.round(rest.reduce((s, g) => s + g.x, 0) / rest.length));
             const minD = Date.parse(rest[0].ev.date + 'T00:00:00Z');
             const maxD = Date.parse(rest[rest.length - 1].ev.date + 'T00:00:00Z');
             const avgTs = rest.reduce((s, g) => s + g.ts, 0) / rest.length;
             screenClusters.push({
               x: avgX,
               y: Math.round(cy + (pinnedOut.length ? staggerOff * 0.7 : 0)),
-              r: 13,
+              r: 14,
               cat,
               ts: avgTs,
               count: rest.length,
@@ -1124,7 +1203,13 @@
       const chainActive = !playheadOn && Boolean(focusId) && focusRelated.size > 0;
       const isChainDimmed = (ev) => chainActive && ev.id !== focusId && !focusRelated.has(ev.id);
 
-      // 3. Crisp 45° PCB Circuit Traces — DRAWN ONLY FOR ACTIVE/HOVERED CHAIN (Zero background cobweb noise!)
+      // 4. STRICT CLIP ON PLOT AREA SO NO TRACE, MARKER, OR LABEL CAN EVER TOUCH LEFT ROW NAMES!
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(compact ? 0 : leftPad - 1, topPad, w - (compact ? 0 : leftPad - 1), h - topPad);
+      ctx.clip();
+
+      // PCB Circuit Traces (ONLY for active/hovered chain — zero cobwebs)
       if (focusId) {
         const pFocus = posById.get(focusId);
         const focusEv = db.events.find(x => x.id === focusId);
@@ -1145,7 +1230,7 @@
             const dx = toP.x - fromP.x;
             const dy = toP.y - fromP.y;
             if (Math.abs(dy) < 10) {
-              const lift = fromP.y <= laneCenterY[fromEv.category] ? -17 : 17;
+              const lift = fromP.y <= laneCenterY[fromEv.category] ? -18 : 18;
               const elbow = Math.min(16, Math.max(6, Math.abs(dx) * 0.16));
               ctx.moveTo(fromP.x, fromP.y);
               ctx.lineTo(fromP.x + elbow, fromP.y + lift);
@@ -1160,12 +1245,11 @@
               ctx.lineTo(toP.x, toP.y);
             }
             ctx.strokeStyle = traceCol;
-            ctx.lineWidth = 2.2;
-            ctx.globalAlpha = futureArc ? 0.25 : 0.92;
+            ctx.lineWidth = 2.4;
+            ctx.globalAlpha = futureArc ? 0.3 : 0.94;
             ctx.stroke();
 
-            // Directional arrowhead before target sprite
-            const arrowX = toP.x - (Math.abs(dx) > 20 ? 15 : 10);
+            const arrowX = toP.x - (Math.abs(dx) > 24 ? 17 : 11);
             ctx.fillStyle = traceCol;
             ctx.beginPath();
             ctx.moveTo(arrowX + 6, toP.y);
@@ -1178,31 +1262,31 @@
         }
       }
 
-      // 4. Clean Burst Cluster Badges (+N)
+      // Burst Cluster Badges (+N)
       for (const cl of screenClusters) {
         const col = laneColor(cl.cat, c);
         const dim = isAfterPlayhead(cl.ts) || chainActive;
-        const bw2 = 26;
-        const bh2 = 18;
+        const bw2 = 28;
+        const bh2 = 20;
         const bx = Math.round(cl.x - bw2 / 2);
         const by = Math.round(cl.y - bh2 / 2);
         ctx.save();
-        ctx.globalAlpha = dim ? 0.22 : 1;
+        ctx.globalAlpha = dim ? 0.35 : 1;
         ctx.fillStyle = c.outline;
         ctx.fillRect(bx - 1, by - 1, bw2 + 2, bh2 + 2);
         ctx.fillStyle = c.surface;
         ctx.fillRect(bx, by, bw2, bh2);
         ctx.fillStyle = col;
-        ctx.fillRect(bx, by, bw2, 2);
+        ctx.fillRect(bx, by, bw2, 2.5);
         ctx.fillStyle = c.ink;
-        ctx.font = '600 10px "IBM Plex Mono", monospace';
+        ctx.font = '600 10.5px "IBM Plex Mono", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(`+${cl.count}`, cl.x, cl.y + 1);
         ctx.restore();
       }
 
-      // 5. High-Contrast Readable Markers (Math Gems · Model Pixel Flags · Security Shields)
+      // Bold Readable Markers (Math Gems · Model Pixel Flags · Security Shields)
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 500);
       const orderedNodes = [...screenNodes].sort((a, b) => {
         const score = (n) => (n.ev.id === selectedId ? 4 : n.ev.id === hoveredNode?.ev?.id ? 3 : focusRelated.has(n.ev.id) ? 2 : 0);
@@ -1217,25 +1301,25 @@
         const dimmed = afterLine || isChainDimmed(n.ev);
 
         ctx.save();
-        ctx.globalAlpha = (isSel || isHov) ? (afterLine ? 0.6 : 1) : (dimmed ? 0.2 : 1);
+        ctx.globalAlpha = (isSel || isHov) ? (afterLine ? 0.65 : 1) : (dimmed ? 0.36 : 1);
 
         if (isSel || isHov || isRel) {
-          const padX = (n.ev.category === 'models' ? 13 : 10) + (isSel ? Math.round(pulse * 2) : 0);
-          const padY = (n.ev.category === 'models' ? 10 : 10) + (isSel ? Math.round(pulse * 2) : 0);
+          const padX = (n.ev.category === 'models' ? 16 : 12) + (isSel ? Math.round(pulse * 2) : 0);
+          const padY = (n.ev.category === 'models' ? 12 : 12) + (isSel ? Math.round(pulse * 2) : 0);
           ctx.fillStyle = n.col;
           ctx.globalAlpha *= (isSel ? 0.22 : 0.14);
           ctx.fillRect(n.x - padX, n.y - padY, padX * 2, padY * 2);
-          ctx.globalAlpha = (isSel || isHov) ? (afterLine ? 0.65 : 1) : (dimmed ? 0.2 : 0.95);
-          const leg = 4;
+          ctx.globalAlpha = (isSel || isHov) ? (afterLine ? 0.7 : 1) : (dimmed ? 0.36 : 0.95);
+          const leg = 4.5;
           ctx.fillStyle = isSel ? c.ink : n.col;
-          ctx.fillRect(n.x - padX, n.y - padY, leg, 1.5);
-          ctx.fillRect(n.x - padX, n.y - padY, 1.5, leg);
-          ctx.fillRect(n.x + padX - leg, n.y - padY, leg, 1.5);
-          ctx.fillRect(n.x + padX - 1.5, n.y - padY, 1.5, leg);
-          ctx.fillRect(n.x - padX, n.y + padY - 1.5, leg, 1.5);
-          ctx.fillRect(n.x - padX, n.y + padY - leg, 1.5, leg);
-          ctx.fillRect(n.x + padX - leg, n.y + padY - 1.5, leg, 1.5);
-          ctx.fillRect(n.x + padX - 1.5, n.y + padY - leg, 1.5, leg);
+          ctx.fillRect(n.x - padX, n.y - padY, leg, 1.8);
+          ctx.fillRect(n.x - padX, n.y - padY, 1.8, leg);
+          ctx.fillRect(n.x + padX - leg, n.y - padY, leg, 1.8);
+          ctx.fillRect(n.x + padX - 1.8, n.y - padY, 1.8, leg);
+          ctx.fillRect(n.x - padX, n.y + padY - 1.8, leg, 1.8);
+          ctx.fillRect(n.x - padX, n.y + padY - leg, 1.8, leg);
+          ctx.fillRect(n.x + padX - leg, n.y + padY - 1.8, leg, 1.8);
+          ctx.fillRect(n.x + padX - 1.8, n.y + padY - leg, 1.8, leg);
         }
 
         drawMarker(ctx, n.ev, n.x, n.y, c, {
@@ -1245,21 +1329,21 @@
 
         // Subtle emerald NEW pip on milestones from the last 10 days
         if (isRecentEvent(n.ev) && !dimmed) {
-          const pxOff = n.ev.category === 'models' ? 8 : 6;
-          const pyOff = n.ev.category === 'models' ? -6 : -7;
+          const pxOff = n.ev.category === 'models' ? 10 : 8;
+          const pyOff = n.ev.category === 'models' ? -8 : -9;
           ctx.fillStyle = c.outline;
-          ctx.fillRect(n.x + pxOff - 1, n.y + pyOff - 1, 5, 5);
+          ctx.fillRect(n.x + pxOff - 1, n.y + pyOff - 1, 6, 6);
           ctx.fillStyle = c.emerald;
-          ctx.fillRect(n.x + pxOff, n.y + pyOff, 3, 3);
+          ctx.fillRect(n.x + pxOff, n.y + pyOff, 4, 4);
         }
         ctx.restore();
       }
 
-      // 6. Clean, Legible Lexend Labels with Dark-Backed Plaques
+      // Collision-Free Legible Lexend Labels
       const occupiedLabels = [];
       const nodeObstacles = [
-        ...screenNodes.map(n => ({ id: n.ev.id, x1: n.x - 11, x2: n.x + 11, y1: n.y - 9, y2: n.y + 9 })),
-        ...screenClusters.map(cl => ({ id: null, x1: cl.x - 15, x2: cl.x + 15, y1: cl.y - 11, y2: cl.y + 11 })),
+        ...screenNodes.map(n => ({ id: n.ev.id, x1: n.x - 13, x2: n.x + 13, y1: n.y - 10, y2: n.y + 10 })),
+        ...screenClusters.map(cl => ({ id: null, x1: cl.x - 16, x2: cl.x + 16, y1: cl.y - 12, y2: cl.y + 12 })),
       ];
       const rectsOverlap = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
 
@@ -1268,6 +1352,7 @@
           if (n.ev.id === hoveredNode?.ev?.id) return 100;
           if (n.ev.id === selectedId) return 90;
           if (focusRelated.has(n.ev.id)) return 70;
+          if (isRecentEvent(n.ev)) return 50;
           return n.ev.significance * 4;
         };
         return prio(b) - prio(a);
@@ -1291,20 +1376,20 @@
             : '500 10.8px "Lexend", system-ui, sans-serif';
         ctx.font = font;
         const tw = ctx.measureText(n.ev.shortTitle).width + 12;
-        const minCx = leftPad + tw / 2 + 4;
-        const maxCx = w - rightPad - tw / 2 + 8;
+        const minCx = leftPad + tw / 2 + 6;
+        const maxCx = w - rightPad - tw / 2 + 6;
         const baseLx = Math.max(minCx, Math.min(maxCx, n.x));
 
         const preferAbove = n.y <= laneCenterY[n.ev.category];
         const ySlots = preferAbove
-          ? [n.y - 18, n.y + 18, n.y - 34, n.y + 34]
-          : [n.y + 18, n.y - 18, n.y + 34, n.y - 34];
-        const xShifts = (isSel || isHov || isRel) ? [0, -28, 28] : [0];
+          ? [n.y - 20, n.y + 20, n.y - 36, n.y + 36]
+          : [n.y + 20, n.y - 20, n.y + 36, n.y - 36];
+        const xShifts = (isSel || isHov || isRel) ? [0, -30, 30] : [0];
 
         let chosen = null;
         outer:
         for (const ly of ySlots) {
-          if (ly < topPad + 10 || ly > h - bottomPad - 10) continue;
+          if (ly < topPad + 11 || ly > h - bottomPad - 11) continue;
           for (const dx of xShifts) {
             const lx = Math.max(minCx, Math.min(maxCx, baseLx + dx));
             const box = { x1: lx - tw / 2, x2: lx + tw / 2, y1: ly - 9, y2: ly + 9 };
@@ -1321,7 +1406,7 @@
           let best = null;
           let bestPenalty = Infinity;
           for (const ly of ySlots) {
-            if (ly < topPad + 10 || ly > h - bottomPad - 10) continue;
+            if (ly < topPad + 11 || ly > h - bottomPad - 11) continue;
             const box = { x1: baseLx - tw / 2, x2: baseLx + tw / 2, y1: ly - 9, y2: ly + 9 };
             const penalty = occupiedLabels.filter(b => rectsOverlap(box, b)).length * 10
               + nodeObstacles.filter(ob => ob.id !== n.ev.id && rectsOverlap(box, ob)).length;
@@ -1360,17 +1445,51 @@
           ctx.fillStyle = c.ink;
           ctx.fillText(n.ev.shortTitle, lx + 1, ly);
         } else {
-          // Subtle readable backing pill for default labels so they never clash with track lines!
           ctx.fillStyle = c.labelBg;
           ctx.fillRect(rx, ry + 1, rw, 18);
           ctx.fillStyle = c.ink;
-          ctx.globalAlpha = afterLine ? 0.32 : 0.84;
+          ctx.globalAlpha = afterLine ? 0.35 : 0.88;
           ctx.fillText(n.ev.shortTitle, lx, ly);
         }
         ctx.restore();
       }
 
-      // 7. Crisp White Sliding Time Line (Vivid Left / Dimmed Right)
+      // Restore clip BEFORE drawing left lane column & top ruler playhead pill!
+      ctx.restore();
+
+      // 5. Crisp Left Lane Sidebar Column (Always cleanly above everything!)
+      if (!compact) {
+        ctx.fillStyle = c.railBg;
+        ctx.fillRect(0, topPad, leftPad - 2, h - topPad);
+        ctx.fillStyle = c.rule;
+        ctx.fillRect(leftPad - 2, 0, 1, h);
+        lanes.forEach((cat, idx) => {
+          const y0 = topPad + idx * laneH;
+          const cy = laneCenterY[cat];
+          const col = laneColor(cat, c);
+          ctx.fillStyle = c.rule;
+          ctx.fillRect(0, Math.round(y0), leftPad - 2, 1);
+          ctx.fillStyle = col;
+          ctx.fillRect(0, Math.round(y0) + 10, 3.5, Math.max(12, Math.round(laneH) - 20));
+          drawMiniLaneIcon(ctx, cat, 14, cy, c);
+          ctx.fillStyle = c.ink;
+          ctx.font = '600 12.5px "Lexend", system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(laneNames[cat] || cat, 34, cy, leftPad - 38);
+        });
+      } else {
+        lanes.forEach((cat, idx) => {
+          const y0 = topPad + idx * laneH;
+          ctx.fillStyle = laneColor(cat, c);
+          ctx.font = '600 10px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText((laneNames[cat] || cat).toUpperCase(), leftPad, y0 + 5);
+        });
+      }
+
+      // 6. Crisp White Sliding Time Line
       playheadScreenX = null;
       if (playheadOn) {
         const px = Math.max(leftPad, Math.min(w - rightPad, toX(playheadTs)));
@@ -1400,52 +1519,21 @@
         const pCx = Math.max(leftPad + pw / 2, Math.min(w - rightPad - pw / 2, px));
         const px0 = Math.round(pCx - pw / 2);
         ctx.fillStyle = c.outline;
-        ctx.fillRect(px0 - 1, 5, pw + 2, 22);
+        ctx.fillRect(px0 - 1, 4, pw + 2, 22);
         ctx.fillStyle = lineCol;
-        ctx.fillRect(px0, 6, pw, 20);
+        ctx.fillRect(px0, 5, pw, 20);
         ctx.fillStyle = c.paper;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(pillText, pCx, 16);
+        ctx.fillText(pillText, pCx, 15);
         ctx.restore();
       }
     }
 
     // =========================================================================
-    // INTEGRATED SPLIT SPREAD STORY PANEL (DYNAMIC LATEST OVERVIEW OR ACTIVE EVENT)
+    // STICKY PIXEL LAB INSPECTOR + FULLSCREEN READER
     // =========================================================================
-    function buildIdleStoryHtml() {
-      const yearSpan = MIN_YEAR === MAX_YEAR ? String(MIN_YEAR) : `${MIN_YEAR}–${MAX_YEAR}`;
-      const newest = [...db.events]
-        .sort((a, b) => b.date.localeCompare(a.date) || b.significance - a.significance)
-        .slice(0, 4);
-
-      return `
-        <div class="story-inner">
-          <div class="story-meta">
-            <span>${yearSpan} · ${db.events.length} VERIFIED MILESTONES · UPDATED ${db.updated_at}</span>
-          </div>
-          <h2 class="story-title">Formal proofs, global models, and security on one timeline</h2>
-          <p class="story-summary">
-            Hover any marker below to preview here, or click to lock its causal circuit. Models show country flags; emerald dots mark the newest additions.
-          </p>
-          ${newest.length ? `
-            <div class="idle-picks">
-              <span class="new-tag">LATEST</span>
-              ${newest.map(ev => `
-                <button type="button" class="rel-chip jump-rel" data-jump-id="${ev.id}">
-                  <span class="rel-sq" style="background: ${laneCssColor(ev.category)};"></span>
-                  <span>${ev.shortTitle}</span>
-                  <span class="pick-date">${ev.date.slice(5)}</span>
-                </button>
-              `).join('')}
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }
-
-    function buildEventStoryHtml(ev, { isPreview = false } = {}) {
+    function buildChainHtml(ev, { showFull = false } = {}) {
       const accent = laneCssColor(ev.category);
       const loc = ev.country || ev.region;
       const curTs = evTs(ev);
@@ -1466,102 +1554,96 @@
       `;
 
       return `
-        <div class="story-inner">
-          <div class="story-meta">
-            <div class="row-wrap" style="gap: 7px;">
-              <span class="rel-sq" style="background:${accent};"></span>
-              ${isRecentEvent(ev) ? '<span class="new-tag">NEW</span>' : ''}
-              <span>${ev.dateLabel}</span>
-              <span>·</span>
-              <span>${ev.org}</span>
-              <span>·</span>
-              <span>${loc}</span>
-            </div>
-            <div class="row-wrap" style="gap: 4px;">
-              ${ttsButtonHtml(ev.id, 'Listen to summary')}
-              ${!isPreview ? '<button type="button" class="spot-close" data-clear-sel aria-label="Back to overview">×</button>' : ''}
-            </div>
+        <div class="row-between" style="gap: 8px;">
+          <div class="row-wrap" style="gap: 6px; font: 500 .71rem/1.2 var(--mono); color: var(--muted);">
+            <span class="rel-sq" style="background:${accent};"></span>
+            ${isRecentEvent(ev) ? '<span class="new-tag">NEW</span>' : ''}
+            <span>${ev.dateLabel} · ${loc}</span>
           </div>
-
-          <h2 class="story-title">${ev.title}</h2>
-          <p class="story-summary">${ev.tldr}</p>
-
-          ${linked.length ? `
-            <div class="rel-rows">
-              ${upstream.length ? `
-                <div class="rel-row">
-                  <span class="rel-dir">← Before</span>
-                  ${upstream.map(chipHtml).join('')}
-                </div>
-              ` : ''}
-              ${downstream.length ? `
-                <div class="rel-row">
-                  <span class="rel-dir">After →</span>
-                  ${downstream.map(chipHtml).join('')}
-                </div>
-              ` : ''}
-            </div>
-          ` : ''}
-
-          <div class="story-foot">
-            ${ev.sources.map(s => `<a class="text-link" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label} ↗</a>`).join('')}
-            ${ev.internalLink ? `<a class="text-link" href="${ev.internalLink}">Open lab →</a>` : ''}
+          <div class="row-wrap" style="gap: 4px;">
+            ${ttsButtonHtml(ev.id, 'Listen to summary')}
+            <button type="button" class="spot-close" data-clear-sel aria-label="Clear selection">×</button>
           </div>
+        </div>
 
-          ${ev.details?.length && !isPreview ? `
-            <details class="story-notes">
-              <summary>+ More notes (${ev.details.length})</summary>
-              <div class="speakable">
-                <ul class="story-notes-list">
-                  ${ev.details.map(d => `<li>${d}</li>`).join('')}
-                </ul>
-                ${ttsButtonHtml(ev.id + '-details', 'Listen to notes')}
+        <h3 class="insp-title">${ev.title}</h3>
+        ${showFull ? `<p class="insp-note">${ev.tldr}</p>` : ''}
+        ${showFull && ev.details?.length ? `
+          <ul class="entry-details">
+            ${ev.details.map(d => `<li>${d}</li>`).join('')}
+          </ul>
+        ` : ''}
+
+        ${linked.length ? `
+          <div class="rel-rows">
+            ${upstream.length ? `
+              <div class="rel-row">
+                <span class="rel-dir">← Led here</span>
+                ${upstream.map(chipHtml).join('')}
               </div>
-            </details>
-          ` : ''}
+            ` : ''}
+            ${downstream.length ? `
+              <div class="rel-row">
+                <span class="rel-dir">Followed →</span>
+                ${downstream.map(chipHtml).join('')}
+              </div>
+            ` : ''}
+          </div>
+        ` : `<p class="insp-note" style="font-size:.78rem;">No linked events yet — click any story on the right or marker above to explore.</p>`}
+
+        <div class="entry-foot" style="padding-top: 6px; border-top: 1px solid var(--tl-line);">
+          ${ev.sources.map(s => `<a class="text-link" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label} ↗</a>`).join('')}
+          ${ev.internalLink ? `<a class="text-link" href="${ev.internalLink}">Open lab →</a>` : ''}
         </div>
       `;
     }
 
-    function wireStory(container) {
+    function wireJumpLinks(container) {
       for (const btn of container.querySelectorAll('.jump-rel')) {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
           const targetId = btn.dataset.jumpId;
           if (db.events.some(x => x.id === targetId)) {
-            selectEvent(targetId, { ensureVisible: true });
+            selectEvent(targetId, { ensureVisible: true, scrollFeed: true });
           }
         });
       }
       const closeBtn = container.querySelector('[data-clear-sel]');
       if (closeBtn) {
-        closeBtn.addEventListener('click', () => {
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
           if (playheadOn) togglePlayhead(false);
           else clearSelection();
         });
       }
     }
 
-    function renderSpread(ev, { isPreview = false } = {}) {
-      const spreadStory = document.getElementById('spread-story');
+    function renderSidebarAndFs(ev) {
+      const insp = document.getElementById('lab-inspector');
       const fsReader = document.getElementById('fs-reader');
       const stageBody = document.getElementById('stage-body');
 
       if (!ev) {
-        spreadStory.innerHTML = buildIdleStoryHtml();
-        wireStory(spreadStory);
+        const yearSpan = MIN_YEAR === MAX_YEAR ? String(MIN_YEAR) : `${MIN_YEAR}–${MAX_YEAR}`;
+        insp.innerHTML = `
+          <span class="insp-kicker">${yearSpan} · ${db.events.length} MILESTONES</span>
+          <h3 class="insp-title">Click any marker or story</h3>
+          <p class="insp-note">
+            The pixel lab reacts to whatever event you select—showing Lean 4 proof boards, country flags on GPU racks, or security radar alerts alongside its causal chain.
+          </p>
+        `;
         if (fsReader) fsReader.innerHTML = '';
         if (stageBody) stageBody.classList.remove('has-reader');
         if (isFullscreen) { drawMap(); requestAnimationFrame(() => drawMap()); }
         return;
       }
 
-      const html = buildEventStoryHtml(ev, { isPreview });
-      spreadStory.innerHTML = html;
-      wireStory(spreadStory);
+      insp.innerHTML = buildChainHtml(ev, { showFull: false });
+      wireJumpLinks(insp);
 
-      if (!isPreview && fsReader) {
-        fsReader.innerHTML = html;
-        wireStory(fsReader);
+      if (fsReader) {
+        fsReader.innerHTML = `<div style="display:grid;gap:10px;">${buildChainHtml(ev, { showFull: true })}</div>`;
+        wireJumpLinks(fsReader);
         const hadReader = stageBody?.classList.contains('has-reader');
         if (stageBody) stageBody.classList.add('has-reader');
         if (isFullscreen && !hadReader) { drawMap(); requestAnimationFrame(() => drawMap()); }
@@ -1569,7 +1651,118 @@
     }
 
     // =========================================================================
-    // HOVER BAR & CANVAS INTERACTIONS
+    // FULL READABLE CHRONICLE FEED (REVERSE CHRONOLOGICAL · SYNCED TO TIMELINE)
+    // =========================================================================
+    function getChronicleItems() {
+      const isZoomed = (viewStart - MIN_TS) > DAY_MS * 5 || (MAX_TS - viewEnd) > DAY_MS * 5;
+      let list = db.events.filter(ev => {
+        if (feedLane !== 'all' && ev.category !== feedLane) return false;
+        if (isZoomed) {
+          const ts = evTs(ev);
+          if (ts < viewStart || ts > viewEnd) return false;
+        }
+        return true;
+      });
+      list = [...list].sort((a, b) => b.date.localeCompare(a.date) || b.significance - a.significance);
+      return { list, isZoomed };
+    }
+
+    function renderChronicle() {
+      const feed = document.getElementById('chronicle-feed');
+      const countEl = document.getElementById('chronicle-count');
+      if (!feed) return;
+
+      const { list, isZoomed } = getChronicleItems();
+      const shown = isZoomed ? list : list.slice(0, feedLimit);
+
+      if (countEl) {
+        const scope = isZoomed ? `${formatMonthYear(viewStart)} – ${formatMonthYear(viewEnd)}` : 'Newest first';
+        countEl.textContent = `${shown.length} of ${list.length} milestones · ${scope}`;
+      }
+
+      if (!shown.length) {
+        feed.innerHTML = `<p class="muted-text" style="padding:18px 0;">No milestones in this view. Click <strong>All</strong> above to show the full archive.</p>`;
+        return;
+      }
+
+      // Group cleanly by Month + Year
+      const groups = new Map();
+      for (const ev of shown) {
+        const dt = new Date(ev.date + 'T12:00:00Z');
+        const key = dt.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(ev);
+      }
+
+      let html = '';
+      for (const [monthLabel, items] of groups.entries()) {
+        html += `<section class="month-group"><h2 class="month-heading">${monthLabel}</h2>`;
+        for (const ev of items) {
+          const accent = laneCssColor(ev.category);
+          const loc = ev.country || ev.region;
+          const catShort = ev.category === 'math-rsi' ? 'Math' : (ev.category === 'models' ? 'Models' : 'Security');
+          const connCount = getConnectedSet(ev.id).size;
+          const active = ev.id === selectedId;
+          html += `
+            <article id="entry-${ev.id}" data-entry-id="${ev.id}" class="entry-row ${active ? 'is-active' : ''}" style="--entry-accent: ${accent};">
+              <div class="entry-meta">
+                <div class="row-wrap" style="gap: 7px;">
+                  <span class="rel-sq" style="background: ${accent};"></span>
+                  ${isRecentEvent(ev) ? '<span class="new-tag">NEW</span>' : ''}
+                  <span>${ev.dateLabel}</span>
+                  <span>·</span>
+                  <span style="color: var(--ink);">${catShort}</span>
+                  <span>·</span>
+                  <span>${ev.org}</span>
+                  <span>·</span>
+                  <span>${loc}</span>
+                </div>
+                <div class="row-wrap" style="gap: 4px;">
+                  ${ttsButtonHtml(ev.id, 'Listen to summary')}
+                </div>
+              </div>
+              <h3 class="entry-title">${ev.title}</h3>
+              <p class="entry-tldr">${ev.tldr}</p>
+              ${ev.details?.length ? `
+                <ul class="entry-details">
+                  ${ev.details.map(d => `<li>${d}</li>`).join('')}
+                </ul>
+              ` : ''}
+              <div class="entry-foot">
+                ${ev.sources.map(s => `<a class="text-link" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label} ↗</a>`).join('')}
+                ${ev.internalLink ? `<a class="text-link" href="${ev.internalLink}">Open lab →</a>` : ''}
+                ${connCount ? `<span>· ${connCount} linked on chart</span>` : ''}
+              </div>
+            </article>
+          `;
+        }
+        html += `</section>`;
+      }
+
+      if (!isZoomed && list.length > shown.length) {
+        html += `<button type="button" id="show-more-entries" class="show-more-btn">Show more (${list.length - shown.length} earlier)</button>`;
+      }
+
+      feed.innerHTML = html;
+
+      for (const row of feed.querySelectorAll('.entry-row')) {
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('a, .tts-btn, button')) return;
+          selectEvent(row.dataset.entryId, { ensureVisible: true, scrollFeed: false });
+        });
+      }
+
+      const moreBtn = document.getElementById('show-more-entries');
+      if (moreBtn) {
+        moreBtn.addEventListener('click', () => {
+          feedLimit += 24;
+          renderChronicle();
+        });
+      }
+    }
+
+    // =========================================================================
+    // DOCKED 1-LINE HOVER BAR & ZERO-SHIFT CANVAS INTERACTIONS
     // =========================================================================
     const mapCanvas = document.getElementById('timeline-canvas');
     const hoverBar = document.getElementById('hover-bar');
@@ -1588,7 +1781,7 @@
             <span class="hover-bar-date">${ev.dateLabel} · ${loc}</span>
             <span class="hover-bar-title">${ev.title}</span>
           </div>
-          <span class="hover-bar-hint">${conn ? `${conn} linked` : ev.org}</span>
+          <span class="hover-bar-hint">${conn ? `${conn} linked · Click to read` : 'Click to read'}</span>
         `;
       } else if (hoveredCluster) {
         const cl = hoveredCluster;
@@ -1613,7 +1806,7 @@
               <span class="hover-bar-date">${sel.dateLabel} · ${loc}</span>
               <span class="hover-bar-title">${sel.title}</span>
             </div>
-            <span class="hover-bar-hint">${conn ? `${conn} linked · Click empty space to unlock` : 'Click empty space to unlock'}</span>
+            <span class="hover-bar-hint">${conn ? `${conn} linked · Click empty space to reset` : 'Click empty space to reset'}</span>
           `;
         } else {
           hoverBar.style.setProperty('--hb-c', 'var(--muted)');
@@ -1623,17 +1816,18 @@
               <span class="hover-bar-date">${formatMonthYear(viewStart)} – ${formatMonthYear(viewEnd)}</span>
               <span class="hover-bar-title">${db.events.length} events</span>
             </div>
-            <span class="hover-bar-hint">Hover to preview · Click to lock · Scroll to zoom</span>
+            <span class="hover-bar-hint">Click any marker to focus · Scroll to zoom</span>
           `;
         }
       }
     }
 
     function hitTest(mx, my, rectW) {
+      const { leftPad, topPad } = getMapGeometry(rectW || mapCanvas.clientWidth || 800);
+      if (mx < leftPad - 2) return null; // never hit inside left lane label column!
       if (playheadOn) {
-        const { leftPad, topPad } = getMapGeometry(rectW || mapCanvas.clientWidth || 800);
         if (playheadScreenX !== null && Math.abs(mx - playheadScreenX) <= 18) return { type: 'playhead' };
-        if (my <= topPad + 6 && mx >= leftPad) return { type: 'ruler' };
+        if (my <= topPad + 6) return { type: 'ruler' };
       }
       for (const cl of screenClusters) {
         if (Math.abs(mx - cl.x) <= 16 && Math.abs(my - cl.y) <= 12) return { type: 'cluster', item: cl };
@@ -1666,12 +1860,37 @@
       if (reached && reached.id !== selectedId) {
         selectedId = reached.id;
         labStage.setEvent(reached, { pulse: true });
-        renderSpread(reached, { isPreview: false });
+        renderSidebarAndFs(reached);
+        highlightChronicleRow(reached.id, false);
         try { window.history.replaceState(null, '', `#${reached.id}`); } catch {}
       }
     }
 
-    function selectEvent(id, { ensureVisible = false } = {}) {
+    function highlightChronicleRow(id, scrollIntoView = false) {
+      let targetEl = id ? document.getElementById(`entry-${id}`) : null;
+      if (id && !targetEl) {
+        // Ensure event is visible in chronicle if it was beyond feedLimit or filtered out by lane
+        const ev = db.events.find(x => x.id === id);
+        if (ev) {
+          if (feedLane !== 'all' && feedLane !== ev.category) {
+            feedLane = 'all';
+            for (const b of document.querySelectorAll('.lf-btn')) b.classList.toggle('is-active', b.dataset.lane === 'all');
+          }
+          feedLimit = Math.max(feedLimit, db.events.length);
+          renderChronicle();
+          targetEl = document.getElementById(`entry-${id}`);
+        }
+      }
+      for (const row of document.querySelectorAll('.entry-row.is-active')) row.classList.remove('is-active');
+      if (targetEl) {
+        targetEl.classList.add('is-active');
+        if (scrollIntoView && !isFullscreen) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    function selectEvent(id, { ensureVisible = false, scrollFeed = true } = {}) {
       const ev = db.events.find(e => e.id === id);
       if (!ev) return;
       selectedId = id;
@@ -1681,12 +1900,13 @@
         const ts = evTs(ev);
         if (ts < viewStart || ts > viewEnd) {
           const half = (viewEnd - viewStart) / 2;
-          animateWindowTo(ts - half, ts + half);
+          animateWindowTo(ts - half, ts + half, { syncFeed: false });
         }
       }
 
       labStage.setEvent(ev, { pulse: true });
-      renderSpread(ev, { isPreview: false });
+      renderSidebarAndFs(ev);
+      highlightChronicleRow(id, scrollFeed);
       renderHoverBar();
       drawMap();
       try { window.history.replaceState(null, '', `#${id}`); } catch {}
@@ -1696,7 +1916,8 @@
       if (!selectedId) return;
       selectedId = null;
       labStage.setEvent(null);
-      renderSpread(null);
+      renderSidebarAndFs(null);
+      highlightChronicleRow(null, false);
       renderHoverBar();
       drawMap();
       try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
@@ -1756,16 +1977,13 @@
       const hit = hitTest(mx, my, rect.width);
       mapCanvas.classList.toggle('is-scrubbing', hit?.type === 'playhead' || hit?.type === 'ruler');
       mapCanvas.classList.toggle('is-hovering', Boolean(hit && hit.type !== 'playhead' && hit.type !== 'ruler'));
+      // Hover NEVER mutates layout height — only updates canvas + fixed 1-line hover bar!
       if (hit?.type === 'node') {
         const changed = hoveredNode?.ev?.id !== hit.item.ev.id;
         hoveredNode = hit.item;
         hoveredCluster = null;
         if (changed) {
-          // If no event is locked, hover directly previews in the Split Spread above!
-          if (!selectedId) {
-            labStage.setEvent(hit.item.ev, { pulse: false });
-            renderSpread(hit.item.ev, { isPreview: true });
-          }
+          if (!selectedId) labStage.setEvent(hit.item.ev, { pulse: false });
           renderHoverBar();
           drawMap();
         }
@@ -1777,10 +1995,7 @@
       } else if (hoveredNode || hoveredCluster) {
         hoveredNode = null;
         hoveredCluster = null;
-        if (!selectedId) {
-          labStage.setEvent(null);
-          renderSpread(null);
-        }
+        if (!selectedId) labStage.setEvent(null);
         renderHoverBar();
         drawMap();
       }
@@ -1789,12 +2004,14 @@
     mapCanvas.addEventListener('pointerup', () => {
       if (!dragState) return;
       mapCanvas.classList.remove('is-dragging', 'is-scrubbing');
-      if (!dragState.moved) {
+      if (dragState.moved && dragState.mode === 'pan') {
+        renderChronicle();
+      } else if (!dragState.moved) {
         if (dragState.hit?.type === 'node') {
-          selectEvent(dragState.hit.item.ev.id);
+          selectEvent(dragState.hit.item.ev.id, { scrollFeed: true });
         } else if (dragState.hit?.type === 'cluster') {
           const cl = dragState.hit.item;
-          const pad = 86400000 * 32;
+          const pad = DAY_MS * 28;
           animateWindowTo(cl.minD - pad, cl.maxD + pad);
         } else if (!dragState.hit) {
           if (playheadOn) scrubPlayheadToX(dragState.startMx, dragState.rectW);
@@ -1808,15 +2025,13 @@
       if (hoveredNode || hoveredCluster) {
         hoveredNode = null;
         hoveredCluster = null;
-        if (!selectedId) {
-          labStage.setEvent(null);
-          renderSpread(null);
-        }
+        if (!selectedId) labStage.setEvent(null);
         renderHoverBar();
         drawMap();
       }
     });
 
+    let wheelFeedTimer = null;
     mapCanvas.addEventListener('wheel', (e) => {
       e.preventDefault();
       const rect = mapCanvas.getBoundingClientRect();
@@ -1824,7 +2039,7 @@
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left - leftPad) / plotW));
       const factor = e.deltaY > 0 ? 1.25 : 0.78;
       const span = viewEnd - viewStart;
-      const newSpan = Math.max(86400000 * 24, Math.min(MAX_TS - MIN_TS, span * factor));
+      const newSpan = Math.max(DAY_MS * 18, Math.min(MAX_TS - MIN_TS, span * factor));
       const pivot = viewStart + span * ratio;
       let ns = pivot - newSpan * ratio;
       let ne = ns + newSpan;
@@ -1835,6 +2050,8 @@
       syncResetButton();
       renderHoverBar();
       drawMap();
+      clearTimeout(wheelFeedTimer);
+      wheelFeedTimer = setTimeout(() => renderChronicle(), 160);
     }, { passive: false });
 
     // =========================================================================
@@ -1853,7 +2070,8 @@
       } else {
         selectedId = null;
         labStage.setEvent(null);
-        renderSpread(null);
+        renderSidebarAndFs(null);
+        highlightChronicleRow(null, false);
       }
       renderHoverBar();
       drawMap();
@@ -1870,6 +2088,14 @@
         animateWindowTo(start, end);
       }
     });
+
+    for (const btn of document.querySelectorAll('.lf-btn')) {
+      btn.addEventListener('click', () => {
+        feedLane = btn.dataset.lane;
+        for (const b of document.querySelectorAll('.lf-btn')) b.classList.toggle('is-active', b.dataset.lane === feedLane);
+        renderChronicle();
+      });
+    }
 
     function setFullscreen(next) {
       isFullscreen = next;
@@ -1892,8 +2118,8 @@
     function stepSelected(delta) {
       if (!db.events.length) return;
       const curIdx = db.events.findIndex(e => e.id === selectedId);
-      const nextIdx = curIdx === -1 ? (delta > 0 ? 0 : db.events.length - 1) : (curIdx + delta + db.events.length) % db.events.length;
-      selectEvent(db.events[nextIdx].id, { ensureVisible: true });
+      const nextIdx = curIdx === -1 ? (delta > 0 ? db.events.length - 1 : 0) : (curIdx + delta + db.events.length) % db.events.length;
+      selectEvent(db.events[nextIdx].id, { ensureVisible: true, scrollFeed: false });
     }
     document.getElementById('ev-prev').addEventListener('click', () => stepSelected(-1));
     document.getElementById('ev-next').addEventListener('click', () => stepSelected(1));
@@ -1917,7 +2143,6 @@
       const evRes = await fetch('./data/events.json', { cache: 'no-cache' });
       db = await evRes.json();
 
-      // Dynamically derive multi-year timeline span (auto-extends to 2027, 2028+ as events arrive!)
       if (db.events.length) {
         const tsList = db.events.map(evTs).filter(Number.isFinite);
         DATA_MIN_TS = Math.min(...tsList);
@@ -1957,7 +2182,9 @@
       playheadTs = Math.round((MIN_TS + MAX_TS) / 2);
 
       labStage.setEvent(hashEv || null, { pulse: false });
-      renderSpread(hashEv || null, { isPreview: false });
+      renderSidebarAndFs(hashEv || null);
+      renderChronicle();
+      if (hashEv) highlightChronicleRow(hashEv.id, false);
       renderHoverBar();
       syncResetButton();
       drawMap();
@@ -1987,7 +2214,7 @@
     }
 
     boot().catch(err => {
-      document.getElementById('spread-story').innerHTML = `<p class="muted-text">Could not load timeline database: ${String(err)}</p>`;
+      document.getElementById('chronicle-feed').innerHTML = `<p class="muted-text">Could not load timeline database: ${String(err)}</p>`;
     });
   </script>
 </body>
