@@ -2226,7 +2226,62 @@
       `;
     }
 
-    function buildWindowSnapshotHtml() {
+    function buildCompactLineageSidebarHtml(ev) {
+      const meta = LANE_META[ev.category];
+      const curTs = evTs(ev);
+      const linked = [...getConnectedSet(ev.id)]
+        .map(rid => db.events.find(x => x.id === rid))
+        .filter(Boolean)
+        .sort((a, b) => a.date.localeCompare(b.date));
+      const upstream = linked.filter(r => evTs(r) < curTs);
+      const downstream = linked.filter(r => evTs(r) >= curTs);
+
+      const chipHtml = (r) => {
+        const rm = LANE_META[r.category];
+        const yr = r.date.slice(0, 4);
+        const mon = new Date(r.date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+        return `
+          <button type="button" class="rel-chip jump-rel" data-jump-id="${r.id}">
+            <span class="mk ${rm.mk}" style="--chip-c:${rm.css};"></span>
+            <span>${esc(cleanChipLabel(r))}</span>
+            <span style="font:400 .66rem/1 var(--mono); color:var(--rpt-muted);">${mon} ${yr}</span>
+          </button>
+        `;
+      };
+
+      return `
+        <div class="row-between" style="gap:8px;">
+          <div class="row-wrap" style="gap:7px; min-width:0;">
+            <span class="mk ${meta.mk}" style="--chip-c:${meta.css};"></span>
+            <span class="dossier-eyebrow">CAUSAL LINEAGE · ${esc(cleanChipLabel(ev))}</span>
+          </div>
+          <button type="button" class="spot-close" data-clear-sel aria-label="Clear selection">×</button>
+        </div>
+
+        ${linked.length ? `
+          <div class="rel-rows" style="padding-top:0; border-top:0;">
+            ${upstream.length ? `
+              <div class="rel-row">
+                <span class="rel-dir">← Preceded by (${upstream.length})</span>
+                ${upstream.map(chipHtml).join('')}
+              </div>
+            ` : ''}
+            ${downstream.length ? `
+              <div class="rel-row">
+                <span class="rel-dir">Led to → (${downstream.length})</span>
+                ${downstream.map(chipHtml).join('')}
+              </div>
+            ` : ''}
+          </div>
+        ` : `<p class="dossier-body" style="font-size:.82rem;">No linked events recorded for this milestone.</p>`}
+
+        <div style="padding-top:12px; border-top:1px solid var(--rpt-rule); display:grid; gap:12px;">
+          ${buildWindowSnapshotHtml({ includeThreads: false })}
+        </div>
+      `;
+    }
+
+    function buildWindowSnapshotHtml({ includeThreads = true } = {}) {
       const vis = getVisibleEvents();
       const total = Math.max(1, vis.length);
       const mathN = vis.filter(e => e.category === 'math-rsi').length;
@@ -2290,7 +2345,7 @@
           </div>
         ` : ''}
 
-        ${hubs.length ? `
+        ${includeThreads && hubs.length ? `
           <div class="thread-list">
             <span class="dossier-eyebrow">KEY CAUSAL THREADS</span>
             ${hubs.map(({ ev, deg }) => `
@@ -2331,7 +2386,8 @@
       const ev = selectedId ? db.events.find(e => e.id === selectedId) : null;
 
       if (card) {
-        card.innerHTML = ev ? buildEventDossierHtml(ev, { showDetails: false }) : buildWindowSnapshotHtml();
+        // Never duplicate the full story text in both columns — sidebar shows compact Lineage + Window context!
+        card.innerHTML = ev ? buildCompactLineageSidebarHtml(ev) : buildWindowSnapshotHtml();
         wireDossierActions(card);
       }
 
