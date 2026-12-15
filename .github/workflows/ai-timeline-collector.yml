@@ -48,14 +48,15 @@ jobs:
             git add -- blog/ai-timeline/data/events.json
             git commit -m "Update AI timeline from daily feeds"
             git push origin HEAD:master
+            # Give Pages time to register a build for this commit.
+            sleep 10
           else
             echo "No new or corrected reports."
           fi
 
-          # GITHUB_TOKEN pushes do not trigger branch-based Pages builds.
-          # Also recover if a previous push succeeded but its build failed.
+          # Request a build only if Pages missed the push or a build failed.
           pages="repos/$GITHUB_REPOSITORY/pages/builds"
-          deployed=$(gh api "$pages/latest" --jq 'select(.status == "built") | .commit')
-          if [ "$deployed" != "$(git rev-parse HEAD)" ]; then
+          latest=$(gh api "$pages/latest" --jq 'select(.status == "built" or .status == "building" or .status == "queued") | .commit')
+          if [ "$latest" != "$(git rev-parse HEAD)" ]; then
             gh api --method POST "$pages"
           fi
