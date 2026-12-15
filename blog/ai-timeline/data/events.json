@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "updated_at": "2026-12-13",
+  "updated_at": "2026-12-15",
   "categories": {
     "math-rsi": {
       "label": "Math, Science & RSI",
@@ -3811,6 +3811,74 @@
         }
       ],
       "verified": true
+    },
+    {
+      "id": "feed-ff4daafcc383bc0f",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Latest open artifacts (#26): New DeepSeek Today!, Thinking Machines on top, and finally getting Qwen 4 amid open-models’ regulatory…",
+      "shortTitle": "DeepSeek Today",
+      "category": "models",
+      "region": "China",
+      "org": "Interconnects (Nathan Lambert)",
+      "significance": 4,
+      "tldr": "The (American) frontier also moves with the release of Kimi K3.1 Pro, Inkling-Small and Amazon Ergo",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Interconnects (Nathan Lambert)",
+          "url": "https://www.interconnects.ai/p/latest-open-artifacts-26-new-deepseek"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-5d8acf40224b396f",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "How Much Can You Trust a Lean 4 Hardware Proof? Trust Boundaries, Ecosystem Audit, and Certificate-Checking Costs",
+      "shortTitle": "Lean 4 Hardware Proof",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.LO (Logic / Lean 4)",
+      "significance": 3,
+      "tldr": "Lean 4 is increasingly used to verify hardware, and a successful build is often taken as evidence that a design is correct.",
+      "details": [
+        "However, the Lean kernel guarantees only that each proof establishes its stated theorem."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.LO (Logic / Lean 4)",
+          "url": "https://arxiv.org/abs/2612.19369"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-c21cd2555f3203e0",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Barnes & Noble discloses data breach exposing customer info",
+      "shortTitle": "Barnes & Noble discloses…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 3,
+      "tldr": "US retail bookstore chain giant Barnes & Noble has warned customers that their data was exposed after hackers breached one of its service providers.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/barnes-and-noble-discloses-data-breach-exposing-customer-info/"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
