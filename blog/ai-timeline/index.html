@@ -1186,7 +1186,7 @@
         </div>
         <div class="lane-filter" role="group" aria-label="Filter briefing by track">
           <button type="button" class="lf-btn is-active" data-lane="all">All</button>
-          <button type="button" class="lf-btn" data-lane="math-rsi"><span class="mk mk-math" style="--chip-c: var(--rpt-math);"></span>Math</button>
+          <button type="button" class="lf-btn" data-lane="math-rsi"><span class="mk mk-math" style="--chip-c: var(--rpt-math);"></span>Research</button>
           <button type="button" class="lf-btn" data-lane="models"><span class="mk mk-models" style="--chip-c: var(--rpt-models);"></span>Models</button>
           <button type="button" class="lf-btn" data-lane="security"><span class="mk mk-sec" style="--chip-c: var(--rpt-sec);"></span>Security</button>
         </div>
@@ -1198,7 +1198,7 @@
     </section>
 
     <div class="data-foot">
-      <span>Feeds are checked every six hours. “From feed” entries use the publisher’s date in UTC.</span>
+      <span>Feed checks are scheduled every 12 hours. “From feed” entries use the publisher’s date in UTC.</span>
       <div class="row-wrap" style="gap: 12px;">
         <a href="./data/events.json" target="_blank" rel="noopener noreferrer">events.json</a>
         <a href="https://github.com/MAFiA303/MAFiA303.github.io/tree/master/scripts/ai-timeline" target="_blank" rel="noopener noreferrer">collector</a>
@@ -1231,8 +1231,8 @@
     // =========================================================================
     const LANE_ORDER = ['math-rsi', 'models', 'security'];
     const LANE_META = {
-      'math-rsi': { name: 'Math & Proofs', short: 'Math', css: 'var(--rpt-math)', mk: 'mk-math' },
-      models: { name: 'Frontier Models', short: 'Models', css: 'var(--rpt-models)', mk: 'mk-models' },
+      'math-rsi': { name: 'Math & Research', short: 'Research', css: 'var(--rpt-math)', mk: 'mk-math' },
+      models: { name: 'AI Models & Tools', short: 'Models', css: 'var(--rpt-models)', mk: 'mk-models' },
       security: { name: 'Security & Cyber', short: 'Security', css: 'var(--rpt-sec)', mk: 'mk-sec' },
     };
     const ISO_CODE = {
@@ -2199,7 +2199,7 @@
           <div class="hover-bar-main">
             <span class="mk mk-models" style="--chip-c: var(--rpt-ink);"></span>
             <span class="hover-bar-date">${esc(b.label)} ${b.y}</span>
-            <span class="hover-bar-title">${b.total} ${b.total === 1 ? 'milestone' : 'milestones'} · ${b.math} Math · ${b.models} Models · ${b.security} Security</span>
+            <span class="hover-bar-title">${b.total} ${b.total === 1 ? 'milestone' : 'milestones'} · ${b.math} Research · ${b.models} Models · ${b.security} Security</span>
           </div>
           <span class="hover-bar-hint">Click bar to zoom into ${esc(b.label)} ${b.y}</span>
         `;
@@ -2653,21 +2653,50 @@
       });
     }
 
+    const REFRESH_MS = 12 * 60 * 60 * 1000;
     let refreshId = 0;
-    document.getElementById('mode-latest')?.addEventListener('click', async () => {
-      setViewMode('latest');
-      // A tab can stay open across multiple feed updates on the same day.
+    let refreshDue = Infinity;
+    let refreshTimer;
+
+    function scheduleRefresh(delay = REFRESH_MS) {
+      clearTimeout(refreshTimer);
+      refreshDue = Date.now() + delay;
+      refreshTimer = setTimeout(refreshIfDue, delay);
+    }
+
+    function refreshIfDue() {
+      if (!document.hidden && Date.now() >= refreshDue) refreshTimeline();
+    }
+
+    async function refreshTimeline(manual = false) {
       const request = ++refreshId;
+      refreshDue = Infinity;
       try {
         const fresh = await fetchTimeline();
-        if (request !== refreshId || viewMode !== 'latest' || selectedId || selectedDay || playheadOn) return;
-        if (JSON.stringify(fresh.events) !== JSON.stringify(db.events)) {
-          useTimeline(fresh);
-          setViewMode('latest');
+        if (request !== refreshId) return;
+        scheduleRefresh();
+        const changed = JSON.stringify(fresh.events) !== JSON.stringify(db.events);
+        if (changed) useTimeline(fresh);
+        const bounds = getLatestBounds();
+        const advance = viewMode === 'latest' && bounds.end !== viewEnd &&
+          !selectedDay && !selectedId && !playheadOn;
+        if (advance) {
+          viewStart = bounds.start;
+          viewEnd = bounds.end;
         }
+        if (changed || advance) renderReport();
       } catch {
-        document.getElementById('hover-bar').textContent = 'Could not refresh. Showing the last loaded timeline.';
+        if (request !== refreshId) return;
+        scheduleRefresh(15 * 60 * 1000);
+        if (manual && !selectedDay && !selectedId) {
+          document.getElementById('hover-bar').textContent = 'Could not refresh. Showing the last loaded timeline.';
+        }
       }
+    }
+
+    document.getElementById('mode-latest')?.addEventListener('click', () => {
+      setViewMode('latest');
+      refreshTimeline(true);
     });
     document.getElementById('mode-all')?.addEventListener('click', () => setViewMode('all'));
     document.getElementById('toggle-playhead')?.addEventListener('click', () => togglePlayhead());
@@ -2737,7 +2766,7 @@
       if (deckEl) {
         const startMon = new Date(DATA_MIN_TS).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
         const endMon = new Date(DATA_MAX_TS).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-        deckEl.textContent = `Formal mathematical proofs, frontier model releases and cybersecurity incidents from ${startMon} to ${endMon}.`;
+        deckEl.textContent = `Math and AI research, model and tool releases, and cybersecurity incidents from ${startMon} to ${endMon}.`;
       }
 
       const badge = document.getElementById('db-updated-badge');
@@ -2756,6 +2785,15 @@
       }
 
       buildMonthlyBuckets();
+    }
+
+    function renderReport() {
+      syncHeaderControls();
+      renderVelocityChart();
+      renderTimeline();
+      renderDossier();
+      renderChronicle();
+      renderHoverBar();
     }
 
     async function init() {
@@ -2778,16 +2816,10 @@
         chronicleFocus = true;
       }
 
-      const rerender = () => {
-        syncHeaderControls();
-        renderVelocityChart();
-        renderTimeline();
-        renderDossier();
-        renderChronicle();
-        renderHoverBar();
-      };
-
-      rerender();
+      renderReport();
+      scheduleRefresh();
+      document.addEventListener('visibilitychange', refreshIfDue);
+      window.addEventListener('pageshow', refreshIfDue);
       if (document.fonts?.ready) {
         document.fonts.ready.then(() => {
           renderVelocityChart();

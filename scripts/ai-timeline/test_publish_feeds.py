@@ -31,6 +31,7 @@ class DailyPublisherTests(unittest.TestCase):
     def test_scheduled_job_publishes_live_file_without_review(self):
         workflow = (collect_feeds.ROOT / ".github/workflows/ai-timeline-collector.yml").read_text()
         self.assertIn("publish_feeds.py", workflow)
+        self.assertIn("cron: '17 6,18 * * *'", workflow)
         self.assertNotIn("gh pr", workflow)
         self.assertNotIn("pull-requests: write", workflow)
         self.assertNotIn("push -f", workflow)
@@ -182,6 +183,21 @@ class DailyPublisherTests(unittest.TestCase):
         item = entry(summary="The lab released its benchmark today. The post Model news appeared first on AI News.")
         self.assertEqual(apply(self.doc, item), 1)
         self.assertEqual(self.doc["events"][0]["details"], [])
+
+    def test_security_region_does_not_come_from_the_reported_actor(self):
+        for title, region in [("US Government servers hit by ransomware", "US"),
+                              ("Data breach at an online retailer", "Global")]:
+            row = entry(title=title, summary="A Chinese-speaking group reportedly claimed responsibility.",
+                        url="https://www.securityweek.com/story/")
+            event = publish_feeds.make_event("SecurityWeek", "security", "Global", row, TODAY)
+            self.assertEqual(event["region"], region)
+
+    def test_software_release_is_distinct_from_agent_research(self):
+        row = entry(title="New coding tool for evolving agents",
+                    summary="We introduce a new open-source coding agent for developers.",
+                    url="https://sakana.ai/launch/")
+        event = publish_feeds.make_event("Sakana AI", "math-rsi", "Asia", row, TODAY)
+        self.assertEqual(event["category"], "models")
 
     def test_clipped_and_structured_abstracts_have_readable_excerpts(self):
         row = entry(summary="Background and Objectives. We evaluated new systems for writing proofs.")

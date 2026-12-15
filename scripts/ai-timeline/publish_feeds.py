@@ -98,6 +98,9 @@ def short_title(title, lane):
 
 def additional_topic(feed, category, title, summary):
     """Require a relevant headline, with extra context from a lab's own announcement."""
+    if (feed in LAB_FEEDS and re.search(r"\b(?:introduc(?:e|es|ing)|release[sd]?|launch(?:ed|es)?)\b", summary, re.I)
+            and re.search(r"\b(?:coding agent|research assistant|developer tool)\b", summary, re.I)):
+        return "models"
     if feed in LAB_FEEDS and re.search(
             r"\b(superintelligence|recursive self[- ]improvement|evolving agents|AI safety|AI refusal|"
             r"formal proofs?|theorem proving|mathematical reasoning|AI research)\b", title, re.I):
@@ -158,6 +161,11 @@ def make_event(feed, category, region, item, today):
         if not lane:
             return None
         score = max(3, score)
+
+    if lane == "security":
+        # The actor and publisher can be in different places from the affected systems.
+        location = "US" if re.search(r"\bU\.?S\.? (?:government|federal|state)\b", title, re.I) else "Global"
+        region = "Global"
 
     title = textwrap.shorten(title, width=140, placeholder="…")
     short = short_title(title, lane)
@@ -239,7 +247,7 @@ def update_events(doc, results, today):
             if (not old.get("automated") or old.get("verified") or old["org"] != ev["org"]
                     or old["date"] != ev["date"] or titles.get(title, old) is not old):
                 continue
-            updates = {field: ev[field] for field in ("title", "shortTitle", "tldr", "details")}
+            updates = {field: ev[field] for field in ("title", "shortTitle", "tldr", "details", "category", "region")}
             if all(old[k] == value for k, value in updates.items()):
                 continue
             titles.pop(norm_title(old["title"]), None)
