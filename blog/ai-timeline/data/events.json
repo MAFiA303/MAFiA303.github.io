@@ -3366,6 +3366,28 @@
       "verified": true
     },
     {
+      "id": "feed-ace6b6732f4a34e3",
+      "date": "2026-12-02",
+      "dateLabel": "Dec 2, 2026",
+      "title": "Google reveals Gemini 4 Live and Gemini 4 Live Translate with a major speed boost",
+      "shortTitle": "Google reveals Gemini 4…",
+      "category": "models",
+      "region": "US",
+      "org": "Ars Technica AI",
+      "significance": 3,
+      "tldr": "Google's voice models are finally getting the Gemini 4 treatment.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Ars Technica AI",
+          "url": "https://arstechnica.com/ai/2026/12/google-reveals-gemini-4-live-and-gemini-4-live-translate-with-a-major-speed-boost/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
       "id": "minimax-m4",
       "date": "2026-12-03",
       "dateLabel": "Dec 3, 2026",
@@ -3399,6 +3421,28 @@
         }
       ],
       "verified": true
+    },
+    {
+      "id": "feed-75e5dd0c4a7c72c1",
+      "date": "2026-12-03",
+      "dateLabel": "Dec 3, 2026",
+      "title": "Introducing mid-conversation instructions in the Gemini API",
+      "shortTitle": "Introducing mid-…",
+      "category": "models",
+      "region": "US",
+      "org": "Google AI",
+      "significance": 3,
+      "tldr": "Update system instructions and tools mid-conversation while preserving your prompt cache.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Google AI",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/"
+        }
+      ],
+      "automated": true,
+      "verified": false
     },
     {
       "id": "deepmind-formal-papers",
@@ -3500,6 +3544,28 @@
         }
       ],
       "verified": true
+    },
+    {
+      "id": "feed-a61f8e5fa796a4f8",
+      "date": "2026-12-07",
+      "dateLabel": "Dec 7, 2026",
+      "title": "AI Research Into Cryptography Is Paused",
+      "shortTitle": "AI Research Into…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "Zvi Mowshowitz",
+      "significance": 3,
+      "tldr": "We have decided to pause AI research, but only into cryptography.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Zvi Mowshowitz",
+          "url": "https://thezvi.substack.com/p/ai-research-into-cryptography-is"
+        }
+      ],
+      "automated": true,
+      "verified": false
     },
     {
       "id": "glm-5-3-flash-cyber",
@@ -3636,6 +3702,120 @@
       "verified": true
     },
     {
+      "id": "feed-68198ff7b36f8691",
+      "date": "2026-12-09",
+      "dateLabel": "Dec 9, 2026",
+      "title": "We’re co-designing an AI research assistant for policymakers.",
+      "shortTitle": "We’re co-designing an AI…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Google AI",
+      "significance": 3,
+      "tldr": "Google is co-designing Policy Compass, an AI assistant to help policymakers test draft policies in South Africa.",
+      "details": [
+        "Get the details."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Google AI",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/google-research/policy-compass-south-africa-ai-research/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-3386231e0cdb8fd0",
+      "date": "2026-12-09",
+      "dateLabel": "Dec 9, 2026",
+      "title": "AI Comes for Quantum Field Theory, Partially Solving Yang-Mills Millennium Problem",
+      "shortTitle": "Yang-Mills Millennium…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "Quanta Magazine",
+      "significance": 3,
+      "tldr": "A pair of dramatic breakthroughs have revived a dormant area of mathematical physics.",
+      "details": [
+        "Now the researchers scrambling to keep up are reinventing the way they work as they go."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Quanta Magazine",
+          "url": "https://www.quantamagazine.org/ai-comes-for-quantum-field-theory-partially-solving-yang-mills-millennium-problem-20261209/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-33f6785d4735a95c",
+      "date": "2026-12-09",
+      "dateLabel": "Dec 9, 2026",
+      "title": "Microsoft Patches 1,300+ Flaws, Warns of Exchange Zero-Day",
+      "shortTitle": "Microsoft Patches 1,300+…",
+      "category": "security",
+      "region": "Global",
+      "org": "Krebs on Security",
+      "significance": 3,
+      "tldr": "Microsoft today released updates to plug more than 1,300 security holes in Windows and related software, the second-largest Patch Tuesday ever for Redmond.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Krebs on Security",
+          "url": "https://krebsonsecurity.com/2026/12/microsoft-patches-1300-flaws-warns-of-exchange-zero-day/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-3afb3ea310795702",
+      "date": "2026-12-09",
+      "dateLabel": "Dec 9, 2026",
+      "title": "IIS2Bleed: Researchers Turn 7.5-Rated Windows Flaw Into Unauthenticated RCE on IIS Servers",
+      "shortTitle": "IIS2Bleed: Researchers Turn…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "A flaw in HTTP.sys, the Windows driver that answers web requests for IIS, can leak a server's memory to anyone who can reach it over the network.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/iis2bleed-researchers-turn-75-rated.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-26a85b116311b546",
+      "date": "2026-12-09",
+      "dateLabel": "Dec 9, 2026",
+      "title": "Microsoft Patches Critical ASP.NET Flaw (9.8) Enabling Unauthenticated RCE via One HTTP Request",
+      "shortTitle": "Microsoft Patches Critical…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "A critical vulnerability in classic ASP.NET, the web framework that runs on the.NET Framework, allows attackers to run code without logging in on unpatched Internet Information Services (IIS) servers that have ASP.NET enabled.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/critical-microsoft-aspnet-flaw-enables.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
       "id": "github-4300-repos-breach",
       "date": "2026-12-10",
       "dateLabel": "Dec 10, 2026",
@@ -3701,6 +3881,124 @@
         }
       ],
       "verified": true
+    },
+    {
+      "id": "feed-4009cd96dd729370",
+      "date": "2026-12-10",
+      "dateLabel": "Dec 10, 2026",
+      "title": "Reconstructing molecular structures with AI",
+      "shortTitle": "Reconstructing molecular…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "OpenAI News",
+      "significance": 3,
+      "tldr": "OpenAI and Ligo Biosciences built CryoAnalysisBench to test AI on 100 cryo-EM tasks.",
+      "details": [
+        "GPT-6.2 Astra matched expert results on some simpler molecular structures."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "OpenAI News",
+          "url": "https://openai.com/index/reconstructing-molecular-structures-with-ai"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-9c4e2559dc9615d9",
+      "date": "2026-12-10",
+      "dateLabel": "Dec 10, 2026",
+      "title": "Critical Fortinet Flaw Allowing Unauthenticated Code Execution Under Active Exploitation",
+      "shortTitle": "Critical Fortinet Flaw…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "A critical vulnerability impacting Fortinet FortiManager and FortiAnalyzer has come under active exploitation in the wild, the company has disclosed.",
+      "details": [
+        "Tracked as CVE-2026-147577 (CVSS score: 9.6), the flaw refers to a case of authentication bypass in the administrative interface."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/critical-fortinet-flaw-allowing.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-162952dfcef95f7a",
+      "date": "2026-12-10",
+      "dateLabel": "Dec 10, 2026",
+      "title": "Apache Patches Critical HTTP/2 Flaw That Could Allow RCE on Servers Using Reverse DNS Lookups",
+      "shortTitle": "Apache Patches Critical…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "A critical flaw in Apache HTTP Server's HTTP/2 module allows a remote attacker to corrupt the server's memory, crash one of its child processes, and potentially lead to remote code execution.",
+      "details": [
+        "Only servers that have HTTP/2 turned on and that perform reverse DNS lookups of a client's address are affected."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/apache-patches-critical-http2-flaw-that.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-37d2927d0d823757",
+      "date": "2026-12-10",
+      "dateLabel": "Dec 10, 2026",
+      "title": "Attackers Target Ivanti ITSM Just One Day After Patch Released for CVSS 10.0 RCE Flaw",
+      "shortTitle": "Attackers Target Ivanti…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "Threat actors have been observed attempting to break into Ivanti IT Service Management (ITSM) and execute arbitrary code, according to telemetry data from Previdian.",
+      "details": [
+        "The threat intelligence firm said it observed an exploitation attempt targeting Ivanti ITSM through its global honeypot network."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/attackers-target-ivanti-itsm-just-one.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-dfc768aefd1c4745",
+      "date": "2026-12-10",
+      "dateLabel": "Dec 10, 2026",
+      "title": "F5 Warns of Two Actively Exploited Flaws, Including Critical BIG-IP RCE Vulnerability",
+      "shortTitle": "F5 Warns of Two Actively…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "Two security vulnerabilities impacting F5 BIG-IP Access Policy Manager (APM), AI Guardrails, and AI Red Team have come under active exploitation, F5 said Wednesday.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/f5-warns-of-two-actively-exploited.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
     },
     {
       "id": "gpt6-cyber-firefox",
@@ -3772,6 +4070,140 @@
       "verified": true
     },
     {
+      "id": "feed-614cdcfa2c6d4773",
+      "date": "2026-12-11",
+      "dateLabel": "Dec 11, 2026",
+      "title": "AI agent Instinct rolls out its own app ahead of WhatsApp removal",
+      "shortTitle": "AI agent Instinct rolls out…",
+      "category": "models",
+      "region": "Global",
+      "org": "TechCrunch AI",
+      "significance": 3,
+      "tldr": "Instinct isn't the only AI agent being pushed off WhatsApp; startups such as Twin are, too.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "TechCrunch AI",
+          "url": "https://techcrunch.com/2026/12/10/ai-agent-instinct-rolls-out-its-own-app-ahead-of-whatsapp-removal/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-05135b739b79bc5b",
+      "date": "2026-12-11",
+      "dateLabel": "Dec 11, 2026",
+      "title": "Hackers Exploit Critical Vite Flaw to Deploy Havoc via Shellcode Hidden in Battery Chemistry Data",
+      "shortTitle": "Hackers Exploit Critical…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "Threat actors have been observed exploiting a critical security flaw in Vite, a frontend build tool and development server, to deliver a Rust-based shellcode loader designed to deploy the Havoc command-and-control (C2) framework on compromised hosts.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-78a5104c9a35517d",
+      "date": "2026-12-11",
+      "dateLabel": "Dec 11, 2026",
+      "title": "SharePoint 0-Day Exploited 2 Months Pre-Patch, NetScaler Hit With Firmware-Resistant Bootkit",
+      "shortTitle": "SharePoint 0-Day Exploited…",
+      "category": "security",
+      "region": "China",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "A security flaw impacting Microsoft SharePoint Server was exploited as a zero-day by a suspected China-nexus cyber espionage cluster dubbed Plume Castle (formerly UNC6851) two months before it was patched by Microsoft.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/sharepoint-0-day-exploited-2-months-pre.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-92816ec7acd8d848",
+      "date": "2026-12-11",
+      "dateLabel": "Dec 11, 2026",
+      "title": "Citrix Patches Six Critical NetScaler Flaws That Could Allow RCE and Authentication Bypass",
+      "shortTitle": "Citrix Patches Six Critical…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "Citrix has published security updates to address multiple security flaws in customer-managed NetScaler ADC, NetScaler Gateway, and NetScaler Console products.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/citrix-patches-six-critical-netscaler.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-51e0cf36d7ce30fc",
+      "date": "2026-12-11",
+      "dateLabel": "Dec 11, 2026",
+      "title": "Hackers Use Malicious Chrome Extension to Hijack Bank Transfers and Hide Payment Fraud",
+      "shortTitle": "Hackers Use Malicious…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "Attackers are using a malicious Chrome extension to take over online banking sessions and quietly reroute victims' money, the Milan-based fraud-prevention company Cleafy said this week.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hackers-use-malicious-chrome-extension.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-95ba4e296d001275",
+      "date": "2026-12-11",
+      "dateLabel": "Dec 11, 2026",
+      "title": "Microsoft Issues Emergency Patch for Another Actively Exploited IIS RCE Vulnerability",
+      "shortTitle": "Microsoft Issues Emergency…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "Microsoft has released an out-of-band security update for a critical vulnerability affecting Internet Information Services (IIS) that has been exploited in the wild.",
+      "details": [
+        "The vulnerability, CVE-2026-105519 (CVSS score: 8.1), is a case of remote code execution arising from improper resolution of path equivalence."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/microsoft-releases-emergency-patch-for.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
       "id": "openai-erh-abc-12-proofs",
       "date": "2026-12-12",
       "dateLabel": "Dec 12, 2026",
@@ -3813,6 +4245,140 @@
       "verified": true
     },
     {
+      "id": "feed-4e897eff3b0ce097",
+      "date": "2026-12-12",
+      "dateLabel": "Dec 12, 2026",
+      "title": "HashiCorp Confirms HCP Terraform Breach Impacted Customers as Service Remains Offline",
+      "shortTitle": "HashiCorp Confirms HCP…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "A breach of HashiCorp's HCP Terraform service affected some customers, the IBM-owned company said yesterday.",
+      "details": [
+        "It called them a \"small subset\" and said it has told them directly."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hashicorp-confirms-hcp-terraform-breach.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-483f937385b5f7fd",
+      "date": "2026-12-12",
+      "dateLabel": "Dec 12, 2026",
+      "title": "NemesIIS Hackers Use ARTEX AI to Hunt for ASP.NET Keys That Could Preserve Post-Patch Access",
+      "shortTitle": "NemesIIS Hackers Use ARTEX…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "Attackers using the ARTEX AI framework searched for machine keys, database credentials, and other secrets on servers they had broken into via the NemesIIS flaw in classic ASP.NET, Microsoft said on Friday.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/nemesiis-hackers-use-artex-ai-to-hunt.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-e778e8e8502a35e8",
+      "date": "2026-12-13",
+      "dateLabel": "Dec 13, 2026",
+      "title": "GPT-6.3 Astra is a beast at video creation and 3D modeling",
+      "shortTitle": "GPT-6.3 Astra is a beast at…",
+      "category": "models",
+      "region": "US",
+      "org": "Simon Willison",
+      "significance": 3,
+      "tldr": "It's only been generally available for about 48 hours, but it's quickly becoming apparent that one of the most impressive capabilities of OpenAI's new GPT-6.3 Astra is its talent for 2D and 3D animation and modeling.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Simon Willison",
+          "url": "https://simonwillison.net/2026/Dec/13/astra-is-a-beast/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-14356c57ab78b557",
+      "date": "2026-12-13",
+      "dateLabel": "Dec 13, 2026",
+      "title": "Risk Rises For Anthropic’s Model 7",
+      "shortTitle": "Risk Rises For Anthropic’s…",
+      "category": "models",
+      "region": "US",
+      "org": "Zvi Mowshowitz",
+      "significance": 3,
+      "tldr": "Anthropic recently trained an internal model, known as Model 7, that could pose a new level of risk related to high-stakes misalignment or automated AI R&D.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Zvi Mowshowitz",
+          "url": "https://thezvi.substack.com/p/risk-rises-for-anthropics-model-7"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-147ee710fd9342b7",
+      "date": "2026-12-13",
+      "dateLabel": "Dec 13, 2026",
+      "title": "Claude users’ biggest request is AI safety",
+      "shortTitle": "Claude users’ biggest…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "TechCrunch AI",
+      "significance": 3,
+      "tldr": "Anthropic asked 490,074 Claude and Claude Code users about how AI has affected their lives and what they want from the company.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "TechCrunch AI",
+          "url": "https://techcrunch.com/2026/12/13/claude-users-biggest-request-is-ai-safety/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-2cc31cfc78850576",
+      "date": "2026-12-13",
+      "dateLabel": "Dec 13, 2026",
+      "title": "Researchers found that video games like Tetris can hinder AI cyberattacks",
+      "shortTitle": "Researchers found that…",
+      "category": "security",
+      "region": "Global",
+      "org": "TechCrunch AI",
+      "significance": 3,
+      "tldr": "Researchers identified an unusual tool that could help combat the growing threat of AI-powered cyberattacks.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "TechCrunch AI",
+          "url": "https://techcrunch.com/2026/12/13/researchers-found-that-video-games-like-tetris-can-hinder-ai-cyberattacks/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
       "id": "feed-ff4daafcc383bc0f",
       "date": "2026-12-14",
       "dateLabel": "Dec 14, 2026",
@@ -3829,6 +4395,628 @@
         {
           "label": "Interconnects (Nathan Lambert)",
           "url": "https://www.interconnects.ai/p/latest-open-artifacts-26-new-deepseek"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-1c675b23fd6db7a7",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Deloitte discloses data breach affecting employee payroll info",
+      "shortTitle": "Deloitte discloses data…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 4,
+      "tldr": "Accounting and consulting giant Deloitte is notifying employees that attackers accessed their payroll records and personal information in September.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/deloitte-discloses-data-breach-affecting-employee-payroll-info/"
+        },
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/deloitte-notifies-us-employees-of-payroll-data-breach/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-3b7276eb5c37f1a6",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Re-checking the Lean Formalization of the Riemann Hypothesis - QED_LEAF: a Release Gate for Lean 4 with a Proved Decision Policy",
+      "shortTitle": "Riemann Hypothesis -…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.LO (Logic / Lean 4)",
+      "significance": 4,
+      "tldr": "The Lean 4 kernel checks the proof of a theorem, given definitions and axioms.",
+      "details": [
+        "It does not ensure that the theorem states what was originally intended, nor does it check further verification requirements."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.LO (Logic / Lean 4)",
+          "url": "https://arxiv.org/abs/2612.17783"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-db0dc8bb8f489155",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Meet Skydive",
+      "shortTitle": "Meet Skydive",
+      "category": "models",
+      "region": "US",
+      "org": "OpenAI News",
+      "significance": 3,
+      "tldr": "Skydive lets ChatGPT see and operate your Mac in real time.",
+      "details": [
+        "Give it typed or voice instructions and guide it while it works."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "OpenAI News",
+          "url": "https://openai.com/index/meet-skydive"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-062ab09e0119b326",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Preserving human understanding in the age of superintelligence",
+      "shortTitle": "Preserving human…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "OpenAI News",
+      "significance": 3,
+      "tldr": "OpenAI outlines how it plans to keep AI research under human direction and why it will not pursue full recursive self-improvement.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "OpenAI News",
+          "url": "https://openai.com/index/preserving-human-understanding"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-c814485db0743dcd",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+      "shortTitle": "Sakana Code and Fugu Max…",
+      "category": "math-rsi",
+      "region": "Asia",
+      "org": "Sakana AI",
+      "significance": 3,
+      "tldr": "Today, Sakana AI is excited to introduce Sakana Code, a high-performance, extensible open-source coding agent, alongside Fugu Max v2, our next-generation orchestration model.",
+      "details": [
+        "Together, they push the Pareto frontier for cost-efficiency and agentic performance."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Sakana AI",
+          "url": "https://sakana.ai/sakana-code-release/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-487551aa4ad16d3a",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Large AI data centers reach 100 MW in a median of 2.5 years, but timelines vary widely",
+      "shortTitle": "Large AI data centers reach…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "Epoch AI",
+      "significance": 3,
+      "tldr": "AI data centers take a median of 31 months to reach 100 MW of IT power, but our data spreads from 4 months of construction to nearly five years.",
+      "details": [
+        "Our breakdown of the build time of 65 sites."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Epoch AI",
+          "url": "https://epoch.ai/data-insights/ai-data-center-build-times"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-eacc37a5ae3097bc",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Chips smuggled to China are a shrinking share of global compute after peaking in early 2025",
+      "shortTitle": "Chips smuggled to China are…",
+      "category": "math-rsi",
+      "region": "China",
+      "org": "Epoch AI",
+      "significance": 3,
+      "tldr": "An analysis of customs records shows that smuggled AI chip imports into China fell from 9% of world compute supply in early 2025 to below 2% in 2026.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Epoch AI",
+          "url": "https://epoch.ai/data-insights/china-chip-smuggling-shrinking-share"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-4eab8cff768dc897",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Faulty benchmarking could understate frontier AI progress",
+      "shortTitle": "Faulty benchmarking could…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "Epoch AI",
+      "significance": 3,
+      "tldr": "An AI capability index built on lower-quality benchmark data scores today's best model at 168 instead of 172, a gap of about three months of frontier progress.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Epoch AI",
+          "url": "https://epoch.ai/data-insights/naive-eci-frontier"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-a70ebebad4f48ceb",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Small model edits can remove AI refusal behavior, but a training-based defense persists",
+      "shortTitle": "Small model edits can…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Microsoft Research",
+      "significance": 3,
+      "tldr": "The ability to avoid giving actionable answers to harmful requests is important for AI safety.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Microsoft Research",
+          "url": "https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-589777e34a7d2225",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Astra 6.3: The System Card",
+      "shortTitle": "Astra 6.3: The System Card",
+      "category": "models",
+      "region": "US",
+      "org": "Zvi Mowshowitz",
+      "significance": 3,
+      "tldr": "OpenAI has dropped yet another upgrade, so it’s time to read another system card.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Zvi Mowshowitz",
+          "url": "https://thezvi.substack.com/p/astra-63-the-system-card"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-b51abb30b89b27d7",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Apple’s iOS 27.3 update expands Siri AI",
+      "shortTitle": "Apple’s iOS 27.3 update…",
+      "category": "models",
+      "region": "Global",
+      "org": "The Verge AI",
+      "significance": 3,
+      "tldr": "Apple has just released iOS 27.3, introducing expanded capabilities for Siri AI alongside additional updates to the Safari, Health, and Apple TV apps on iPhones.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Verge AI",
+          "url": "https://www.theverge.com/tech/1055610/apple-ios-27-3-update-availability"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-34e3f7bbc21577ad",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Publishers say Meta planned book-scanning operation to train AI on millions of titles",
+      "shortTitle": "Publishers say Meta planned…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "The Verge AI",
+      "significance": 3,
+      "tldr": "Meta aimed to avoid book piracy concerns when training its AI models by purchasing millions of physical copies and running them through industrial scanners - potentially destroying them in the process, according to a report from Politico.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Verge AI",
+          "url": "https://www.theverge.com/tech/1055677/meta-project-vellum-book-scanning"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-89c2f170fe24c70c",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "The free Gemini Agent begins rolling out in Gemini app today",
+      "shortTitle": "The free Gemini Agent…",
+      "category": "models",
+      "region": "Global",
+      "org": "Ars Technica AI",
+      "significance": 3,
+      "tldr": "The Gemini Agent lives in a single continuous chat across mobile, web, macOS, and Windows.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Ars Technica AI",
+          "url": "https://arstechnica.com/ai/2026/12/the-free-gemini-agent-begins-rolling-out-in-gemini-app-today/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-898c6464c1b008c7",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Official Windows Mailbird installer compromised to push malware",
+      "shortTitle": "Official Windows Mailbird…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 3,
+      "tldr": "An official installer and update packages for the Mailbird email client were modified in a supply-chain attack to deliver malware that provided attackers with access to Windows systems.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/official-windows-mailbird-installer-compromised-to-push-malware/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-bf850b9468922aab",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Critical Python fastcore flaw unpatched 5 months after disclosure",
+      "shortTitle": "Critical Python fastcore…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 3,
+      "tldr": "A critical vulnerability in the widely used Python library fastcore remains unpatched months after it was responsibly disclosed to the maintainer and proof-of-concept exploit code became available.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/critical-python-fastcore-flaw-unpatched-5-months-after-disclosure/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-f78f25fc8e8c0eb5",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Akira ransomware disrupted in global takedown of 300 servers, domains",
+      "shortTitle": "Akira ransomware disrupted…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 3,
+      "tldr": "An international law enforcement operation targeting the Akira ransomware gang has led to the arrest of a suspected member in Romania, the seizure or disruption of more than 300 servers and domains, and the seizure of more than €3 million in cryptocurrency and fiat currency.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/akira-ransomware-disrupted-in-global-takedown-of-300-servers-domains/"
+        },
+        {
+          "label": "The Record (Recorded Future)",
+          "url": "https://therecord.media/akira-ransomware-takedown"
+        },
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/police-seize-over-300-servers-and.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-7fc521142999e141",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Kazu ransomware suspect arrested in Morocco after US, New Zealand take down infrastructure",
+      "shortTitle": "Kazu ransomware suspect…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Record (Recorded Future)",
+      "significance": 3,
+      "tldr": "An alleged key operator behind the Kazu ransomware gang was arrested in Morocco after several law enforcement agencies partnered to dismantle the group’s operation this weekend.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Record (Recorded Future)",
+          "url": "https://therecord.media/ransomware-kazu-morocco-arrest"
+        },
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/suspected-kazu-ransomware-operator-arrested-in-morocco/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-dfe1632f6631d0b2",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Researchers Identify Kryptos Logic as Supplier of Zero-Days Used in Predator Spyware Attacks",
+      "shortTitle": "Researchers Identify…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "Kryptos Logic, a U.S. security company, supplied the zero-day exploits that Intellexa's Predator spyware used to break into phones from at least 2021 to 2024, Amnesty International's Security Lab and the investigative newsroom Lighthouse Reports reported today.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/researchers-identify-kryptos-logic-as.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-03ade0e1c4da372e",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS",
+      "shortTitle": "Official Zotero MCP Server…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "Threat actors compromised \"zotero-mcp-server,\" a Python package used for connecting artificial intelligence (AI) assistants to Zotero, to deliver a malware loader targeting Windows and macOS systems.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-891a414a100159e5",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Etherscan Says Attackers Exploited ASP.NET and IIS Flaws to Breach Some Servers",
+      "shortTitle": "Etherscan Says Attackers…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "Ethereum blockchain explorer and search engine Etherscan disclosed on Monday that some of its servers were compromised by exploiting two recently disclosed security flaws in Microsoft ASP.NET and Internet Information Services (IIS), known as NemesIIS and IIS2Bleed, respectively.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/etherscan-says-attackers-exploited.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-61c2d53483995818",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Mitel Issues Revised MiCollab Hardening Script for Actively Exploited Flaws Ahead of Patches",
+      "shortTitle": "Mitel Issues Revised…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "Mitel has released an updated version of a hardening script to assist customers with reducing their exposure following the disclosure of security flaws in MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI) that it said are being actively exploited.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/mitel-issues-revised-micollab-hardening.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-bd7345e82419f1f8",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "AI Solves J.O. Mauborgone’s 1915 Cipher",
+      "shortTitle": "AI Solves J.O. Mauborgone’s…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "Schneier on Security",
+      "significance": 3,
+      "tldr": "Another historical cipher is solved using AI.",
+      "details": [
+        "The cipher: A challenge cipher of 499 letters in 100 groups, sent from Manila on 21 October 1915 by First Lieutenant J."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Schneier on Security",
+          "url": "https://www.schneier.com/blog/archives/2026/12/ai-solves-j-o-mauborgones-1915-cipher.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-dbe3e58ab6846be2",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Agentic offensive framework used in software supply chain attack affecting hundreds",
+      "shortTitle": "Agentic offensive framework…",
+      "category": "security",
+      "region": "US",
+      "org": "Microsoft Security",
+      "significance": 3,
+      "tldr": "Signs of AI-agent operation surface in Stealer, a credential stealer delivered through a trusted diagnostic software updater.",
+      "details": [
+        "Learn how agentic naming patterns appear across the attack chain and how to detect, contain, and recover with Microsoft Defender."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Microsoft Security",
+          "url": "https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-0e8d70c270bf4c25",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Critical Vite Vulnerability Exploited Before CVE Publication",
+      "shortTitle": "Critical Vite Vulnerability…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 3,
+      "tldr": "Tracked as CVE-2026-140097, the flaw allows unauthenticated attackers to achieve remote code execution.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/critical-vite-vulnerability-exploited-before-cve-publication/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-7f2163d1159fd855",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "MedCom Solutions Data Breach Affects 500,000 People",
+      "shortTitle": "MedCom Solutions Data…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 3,
+      "tldr": "Hackers stole patient information from MedCom servers hosted and managed by a third-party service provider.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/medcom-solutions-data-breach-affects-500000-people/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-d029fc5cf6d24c43",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "US Government Servers Hacked via NemesIIS Flaw in AI-Driven Attacks",
+      "shortTitle": "US Government Servers…",
+      "category": "security",
+      "region": "China",
+      "org": "SecurityWeek",
+      "significance": 3,
+      "tldr": "A Chinese-speaking actor likely leveraged Artex to plant webshells as ransomware groups started exploiting NemesIIS.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/us-government-servers-hacked-via-nemesiis-flaw-in-ai-driven-attacks/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-2a3827d165157a2f",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "Trump Orders Federal Cybersecurity Review as AI-Fueled Attacks Hit States",
+      "shortTitle": "Trump Orders Federal…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 3,
+      "tldr": "Trump’s memo directs his administration to use advanced AI tools to shore up their own cybersecurity.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/trump-orders-federal-cybersecurity-review-as-ai-fueled-attacks-hit-states/"
         }
       ],
       "automated": true,
@@ -3875,6 +5063,282 @@
         {
           "label": "BleepingComputer",
           "url": "https://www.bleepingcomputer.com/news/security/barnes-and-noble-discloses-data-breach-exposing-customer-info/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-3a3f2e2deb8b05dd",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Pruned or Rewritten? Tracing Declarations Across Three Versions of a 17-Million-Line Lean Proof of the Riemann Hypothesis, Based on…",
+      "shortTitle": "Riemann Hypothesis",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.LO (Logic / Lean 4)",
+      "significance": 4,
+      "tldr": "A Lean 4 proof of the Riemann Hypothesis was released on 20 November 2026 with 175,187 files and 17.4 million lines.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.LO (Logic / Lean 4)",
+          "url": "https://arxiv.org/abs/2611.38669"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-a258b63caa3db40a",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "RSI-Audit: Measuring Frontier Agents on Auditing RL Environments for Recursive Self-Improvement",
+      "shortTitle": "Recursive Self-Improvement",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 4,
+      "tldr": "Automated evaluation and reinforcement learning (RL) rewards are a primary driving force of recursive self-improvement (RSI), yet as large language models (LLMs) generate benchmarks and RL environments faster than humans can validate them, ensuring their correctness has…",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.22670"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-995022558debdc47",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "QiMeng-TheoremV: Agentic Theorem Proving with Speculated IRs for Large-Scale RTL Formal Verification",
+      "shortTitle": "Theorem Proving with…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.LO (Logic / Lean 4)",
+      "significance": 3,
+      "tldr": "As LLMs speed up automated Register-Transfer Level (RTL) code generation, verifying that generated designs meet their specifications has become a key bottleneck.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.LO (Logic / Lean 4)",
+          "url": "https://arxiv.org/abs/2611.36857"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-97604711e9c8c476",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Is It Culture or Numbers? Disentangling Cultural Bias from Numerical Fragility in LLM Mathematical Reasoning",
+      "shortTitle": "Is It Culture or Numbers?…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 3,
+      "tldr": "Large language models (LLMs) are increasingly evaluated not only for their mathematical reasoning ability but also for whether this ability generalizes equitably across cultural contexts.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.19048"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-f207636e011048d5",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "The Last Mile of Model Safety: Targeted Model Repair",
+      "shortTitle": "The Last Mile of Model…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 3,
+      "tldr": "An organization may depend on a foundation model that meets its requirements for capability, latency, infrastructure, and workflow integration, yet fails one bounded behavioral requirement.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.19057"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-b4d71946848415aa",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Aspirational Safety: Appraising OpenAI's Safety Case for Frontier AI Training",
+      "shortTitle": "Aspirational Safety:…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "arXiv cs.AI",
+      "significance": 3,
+      "tldr": "Frontier AI safety cases are moving from sketches to practice.",
+      "details": [
+        "A safety case is a structured, evidence-based argument that a system is acceptably safe for a defined application and environment."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.20208"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-89da5375ac9d64b6",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Evaluation Framework of Mathematical Reasoning in Vision and Language Models",
+      "shortTitle": "Evaluation Framework…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 3,
+      "tldr": "Mathematical reasoning has multiple dimensions that cover the spectrum of the subject itself, including canonically arriving at the correct final answer.",
+      "details": [
+        "This work advocates for a multi-task evaluation framework that assesses mathematical reasoning beyond answer accuracy."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.20818"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-c3706e843fa0e7ff",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "RSI-ICD: Recursive Self-Improvement of Multi-Agent Workflows for Clinical Coding",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 3,
+      "tldr": "Clinical coding workflows can repeatedly omit procedures or lose diagnostic evidence.",
+      "details": [
+        "RSI-ICD traces these errors and automatically revises the multi-agent program that assigns International Classification of Diseases (ICD) codes."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.21618"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-ee4ec94861bdc5b2",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Evaluating Recursive Self-Improvement for Agent Token Efficiency",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 3,
+      "tldr": "Improving agent token efficiency requires more than shortening responses, as total cost depends on how the agent executes its workflow.",
+      "details": [
+        "Can recursive self-improvement (RSI) reduce this whole-task cost while keeping quality close to baseline?"
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.22689"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-4f9397b8a30b738b",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Mitigating Overfitting in Recursive Self-Improvement via Information-Theoretic and Calibrated Semantic Verification",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 3,
+      "tldr": "Deploying LLM agents in evolving workflows relies on recursive self-improvement (RSI) of the agent harness---iteratively revising skill files (SKILL.md) and Python wrappers against a small operational suite ($D_{\\mathrm{ev}}$) around frozen weights.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.19209"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-3373443c4fa2640a",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "CLOVER: Verifying Recursive Self-Improvement in Open-Ended Question Answering",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 3,
+      "tldr": "Recursive self-improvement (RSI) has advanced most rapidly in settings where answers are automatically verifiable.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.21750"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-83d46b96bd270957",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Hackers automate NemesIIS exploitation with self-spreading malware",
+      "shortTitle": "Hackers automate NemesIIS…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 3,
+      "tldr": "New attacks are using self-spreading malware to scan for and exploit Microsoft IIS and ASP.NET systems vulnerable to the critical NemesIIS vulnerability tracked as CVE-2026-142748.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/hackers-automate-nemesiis-exploitation-with-self-spreading-malware/"
+        },
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/self-spreading-worm-exploits-critical.html"
         }
       ],
       "automated": true,
