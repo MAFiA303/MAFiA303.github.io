@@ -2,11 +2,8 @@
 """
 Zero-cost primary-source AI, Formal Math & Security daily feed collector for mafium.com AI Timeline.
 
-Polls 28 verified tier-1 RSS/Atom feeds concurrently (frontier labs, forecasting evals like Epoch AI
-& METR, formal math / Lean 4 / arXiv, top AI analysts, Day-0 global open-weight model releases,
-and tier-1 cybersecurity threat intel), scores significance to prevent clutter, deduplicates
-against events.json + candidates.json, and writes ONLY high-signal candidates (score >= 3) to
-blog/ai-timeline/data/candidates.json for daily review.
+Shared feed parsing and scoring for publish_feeds.py. Running this file directly
+still creates an optional local candidate list for manual curation.
 """
 import argparse
 import concurrent.futures
@@ -134,10 +131,11 @@ def parse_feed(xml_bytes: bytes) -> list[dict]:
     ns = {"a": "http://www.w3.org/2005/Atom"}
     for entry in root.findall(".//a:entry", ns):
         title = strip_html(entry.findtext("a:title", default="", namespaces=ns))
-        link_el = entry.find("a:link", ns)
+        link_el = next((link for link in entry.findall("a:link", ns)
+                        if link.get("rel", "alternate") == "alternate"), None)
         link = (link_el.attrib.get("href", "") if link_el is not None else "").strip()
         desc = strip_html(entry.findtext("a:summary", default="", namespaces=ns) or entry.findtext("a:content", default="", namespaces=ns))
-        pub = (entry.findtext("a:updated", default="", namespaces=ns) or entry.findtext("a:published", default="", namespaces=ns)).strip()
+        pub = (entry.findtext("a:published", default="", namespaces=ns) or entry.findtext("a:updated", default="", namespaces=ns)).strip()
         if title and link:
             items.append({"title": title, "url": link, "summary": desc[:320], "published": pub})
     return items
@@ -148,7 +146,10 @@ def fetch_feed(feed_tuple):
     req = urllib.request.Request(feed_url, headers={"User-Agent": "mafium-ai-timeline-collector/2.0 (+https://mafium.com/blog/ai-timeline/)"})
     try:
         with urllib.request.urlopen(req, timeout=14) as resp:
-            raw = resp.read()
+            limit = 16 * 1024 * 1024
+            raw = resp.read(limit + 1)
+            if len(raw) > limit:
+                raise ValueError("feed exceeds 16 MiB")
         entries = parse_feed(raw)
         return (feed_name, default_cat, default_reg, entries, None)
     except Exception as exc:

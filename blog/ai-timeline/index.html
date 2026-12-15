@@ -12,14 +12,14 @@
       }
     } catch {}
   </script>
-  <meta name="description" content="Interactive intelligence report tracking verified formal math proofs, frontier AI model releases across 11 countries, and autonomous cybersecurity incidents.">
+  <meta name="description" content="An interactive timeline of formal math proofs, frontier AI model releases and cybersecurity incidents.">
   <meta name="theme-color" content="#0d0e11" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f8f7f4" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="https://mafium.com/blog/ai-timeline/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="mafium">
-  <meta property="og:title" content="AI Timeline (2025–2026) — mafium">
-  <meta property="og:description" content="Interactive intelligence report tracking verified formal math proofs, frontier AI models by country, and major cybersecurity incidents.">
+  <meta property="og:title" content="AI Timeline — mafium">
+  <meta property="og:description" content="An interactive timeline of formal math proofs, frontier AI model releases and cybersecurity incidents.">
   <meta property="og:url" content="https://mafium.com/blog/ai-timeline/">
   <meta property="og:image" content="https://mafium.com/images/brand/og-image.png?v=8">
   <meta property="og:image:type" content="image/png">
@@ -27,7 +27,7 @@
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-13">
   <meta name="twitter:card" content="summary_large_image">
-  <title>AI Timeline (2025–2026) — mafium</title>
+  <title>AI Timeline — mafium</title>
   <link rel="icon" href="../../images/brand/favicon-32.png?v=8" type="image/png" sizes="32x32">
   <link rel="icon" href="../../favicon.ico?v=8" sizes="48x48">
   <link rel="apple-touch-icon" href="../../images/brand/apple-touch-icon.png?v=8" sizes="180x180">
@@ -1068,7 +1068,7 @@
         <div class="report-kicker-left">
           <a class="article-back" href="../">← Blog</a>
           <span aria-hidden="true">·</span>
-          <span id="db-updated-badge">DATA BRIEF · UPDATED 2026-12-13 · 112 VERIFIED MILESTONES</span>
+          <span id="db-updated-badge">Data brief</span>
         </div>
         <div class="row-wrap" style="gap: 6px;">
           <button type="button" class="tts-btn" data-tts-id="intro" aria-label="Listen to overview" title="Listen"></button>
@@ -1077,9 +1077,9 @@
           </button>
         </div>
       </div>
-      <h1 id="page-title" class="report-title">AI Timeline (2025–2026)</h1>
+      <h1 id="page-title" class="report-title">AI Timeline</h1>
       <p id="report-deck" class="report-deck">
-        Formal mathematical proofs, frontier model releases across global regions, and autonomous cybersecurity incidents tracked from January 2025 to December 2026.
+        Formal mathematical proofs, frontier model releases and cybersecurity incidents.
       </p>
     </header>
 
@@ -1087,14 +1087,14 @@
     <section id="map-stage" class="exhibit-card" aria-label="Exhibit 1: Interactive AI Timeline">
       <div class="exhibit-head">
         <div class="exhibit-titles">
-          <span id="exhibit-eyebrow" class="exhibit-eyebrow">EXHIBIT 1 · NOV 4 – DEC 12, 2026</span>
-          <h2 id="exhibit-heading" class="exhibit-heading">Latest milestones — 27 events labeled</h2>
+          <span id="exhibit-eyebrow" class="exhibit-eyebrow">EXHIBIT 1</span>
+          <h2 id="exhibit-heading" class="exhibit-heading">Latest milestones</h2>
         </div>
 
         <div class="exhibit-controls">
           <div class="rpt-seg" role="group" aria-label="Timeline scope">
             <button type="button" id="mode-latest" class="rpt-seg-btn is-active" aria-pressed="true">Latest</button>
-            <button type="button" id="mode-all" class="rpt-seg-btn" aria-pressed="false">2025–2026</button>
+            <button type="button" id="mode-all" class="rpt-seg-btn" aria-pressed="false">All years</button>
           </div>
           <button type="button" id="toggle-playhead" class="rpt-btn" aria-pressed="false" title="Slide a date marker to inspect events chronologically">Time Line</button>
           <button type="button" id="ev-prev" class="rpt-btn is-icon" aria-label="Previous event" title="Previous event (←)">←</button>
@@ -1128,8 +1128,7 @@
       <div id="hover-bar" class="hover-bar" aria-live="polite">
         <div class="hover-bar-main">
           <span class="mk mk-models" style="--chip-c: var(--rpt-muted);"></span>
-          <span class="hover-bar-date">Nov 2 – Dec 12, 2026</span>
-          <span class="hover-bar-title">27 milestones labeled · Hover or click any event to trace its lineage</span>
+          <span class="hover-bar-title">Hover or click any event to trace its lineage</span>
         </div>
         <span class="hover-bar-hint">Click any month bar above to inspect another window</span>
       </div>
@@ -1156,7 +1155,7 @@
     </section>
 
     <div class="data-foot">
-      <span id="data-foot-meta">Updated 2026-12-13 · Verified primary sources & 30 monitored feeds</span>
+      <span>Feeds are checked daily. Entries marked “From feed” are added automatically.</span>
       <div class="row-wrap" style="gap: 12px;">
         <a href="./data/events.json" target="_blank" rel="noopener noreferrer">events.json</a>
         <a href="https://github.com/MAFiA303/MAFiA303.github.io/tree/master/scripts/ai-timeline" target="_blank" rel="noopener noreferrer">collector</a>
@@ -1180,7 +1179,7 @@
   </footer>
 
   <script type="module">
-    import { initParagraphTTS, ttsButtonHtml } from '../theme.js?v=6';
+    import { initParagraphTTS, SPEAKER_SVG, ttsButtonHtml } from '../theme.js?v=6';
 
     initParagraphTTS({ audioBase: './audio', voiceLabel: 'Ava Neural' });
 
@@ -1480,11 +1479,9 @@
         eyebrow.textContent = `EXHIBIT 1 · ${formatRange(viewStart, viewEnd).toUpperCase()}`;
       }
       if (heading) {
-        if (annotated) {
-          heading.textContent = `Latest window — all ${vis.length} milestones labeled`;
-        } else {
-          heading.textContent = `Full ${MIN_YEAR}–${MAX_YEAR} arc — ${vis.length} milestones`;
-        }
+        const scope = viewMode === 'all' ? `Full ${MIN_YEAR}–${MAX_YEAR} arc`
+          : viewMode === 'latest' ? 'Latest window' : 'Selected window';
+        heading.textContent = `${scope} — ${vis.length} milestones${annotated ? ' labeled' : ''}`;
       }
     }
 
@@ -2107,6 +2104,17 @@
     // =========================================================================
     // EXHIBIT 2A: STICKY EXECUTIVE DOSSIER (ACTIVE EVENT OR REAL-DATA SNAPSHOT)
     // =========================================================================
+    function summaryButtonHtml(ev) {
+      if (!ev.automated) return ttsButtonHtml(ev.id, 'Listen to summary');
+      if (!('speechSynthesis' in window)) return '';
+      return `<button type="button" class="tts-btn" data-tts-text="${esc(ev.tldr)}" aria-label="Listen to summary" title="Listen with browser voice">${SPEAKER_SVG}</button>`;
+    }
+
+    function sourceLinksHtml(ev) {
+      return ev.sources.filter(s => /^https?:\/\//i.test(s.url))
+        .map(s => `<a class="text-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join('');
+    }
+
     function buildEventDossierHtml(ev, { showDetails = false } = {}) {
       const meta = LANE_META[ev.category];
       const loc = ev.country || ev.region;
@@ -2133,10 +2141,10 @@
           <div class="row-wrap" style="gap:7px;">
             <span class="mk ${meta.mk}" style="--chip-c:${meta.css};"></span>
             ${isRecentEvent(ev) ? '<span class="new-tag">NEW</span>' : ''}
-            <span class="dossier-eyebrow">${esc(meta.short)} · ${esc(ev.dateLabel)} · ${esc(loc)}</span>
+            <span class="dossier-eyebrow">${esc(meta.short)} · ${esc(ev.dateLabel)} · ${esc(loc)}${ev.automated ? ` · From feed · ${esc(ev.org)}` : ''}</span>
           </div>
           <div class="row-wrap" style="gap:4px;">
-            ${ttsButtonHtml(ev.id, 'Listen to summary')}
+            ${summaryButtonHtml(ev)}
             <button type="button" class="spot-close" data-clear-sel aria-label="Clear selection">×</button>
           </div>
         </div>
@@ -2168,7 +2176,7 @@
         ` : ''}
 
         <div class="entry-foot" style="padding-top:10px; border-top:1px solid var(--rpt-rule);">
-          ${ev.sources.map(s => `<a class="text-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join('')}
+          ${sourceLinksHtml(ev)}
           ${ev.internalLink ? `<a class="text-link" href="${esc(ev.internalLink)}">Open lab →</a>` : ''}
         </div>
       `;
@@ -2257,12 +2265,12 @@
               ${isRecentEvent(ev) ? '<span class="new-tag">NEW</span>' : ''}
             </div>
             <div>${esc(ev.dateLabel)}</div>
-            <div class="entry-rail-org">${esc(ev.org)} · ${esc(loc)}</div>
+            <div class="entry-rail-org">${ev.automated ? 'From feed · ' : ''}${esc(ev.org)} · ${esc(loc)}</div>
           </div>
           <div class="entry-content">
             <div class="entry-head-row">
               <h4 class="entry-title">${esc(ev.title)}</h4>
-              ${ttsButtonHtml(ev.id, 'Listen to summary')}
+              ${summaryButtonHtml(ev)}
             </div>
             <p class="entry-tldr">${esc(ev.tldr)}</p>
             ${ev.details?.length ? `
@@ -2271,7 +2279,7 @@
               </ul>
             ` : ''}
             <div class="entry-foot">
-              ${ev.sources.map(s => `<a class="text-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join('')}
+              ${sourceLinksHtml(ev)}
               ${ev.internalLink ? `<a class="text-link" href="${esc(ev.internalLink)}">Open lab →</a>` : ''}
               ${connCount ? `<span>· ${connCount} linked on exhibit</span>` : ''}
             </div>
@@ -2542,20 +2550,19 @@
       const yearSpan = MIN_YEAR === MAX_YEAR ? String(MIN_YEAR) : `${MIN_YEAR}–${MAX_YEAR}`;
       const pageTitle = document.getElementById('page-title');
       if (pageTitle) pageTitle.textContent = `AI Timeline (${yearSpan})`;
+      document.getElementById('mode-all').textContent = yearSpan;
       document.title = `AI Timeline (${yearSpan}) — mafium`;
 
-      const countries = new Set(db.events.filter(e => e.category === 'models').map(e => e.country || e.region).filter(Boolean));
       const deckEl = document.getElementById('report-deck');
       if (deckEl) {
         const startMon = new Date(DATA_MIN_TS).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
         const endMon = new Date(DATA_MAX_TS).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-        deckEl.textContent = `Formal mathematical proofs, frontier model releases across ${countries.size} nations, and autonomous cybersecurity incidents tracked from ${startMon} to ${endMon}.`;
+        deckEl.textContent = `Formal mathematical proofs, frontier model releases and cybersecurity incidents from ${startMon} to ${endMon}.`;
       }
 
       const badge = document.getElementById('db-updated-badge');
-      if (badge) badge.textContent = `DATA BRIEF · UPDATED ${db.updated_at} · ${db.events.length} VERIFIED MILESTONES`;
-      const footMeta = document.getElementById('data-foot-meta');
-      if (footMeta) footMeta.textContent = `Updated ${db.updated_at} · Verified primary sources & 30 monitored feeds`;
+      const fromFeeds = db.events.filter(ev => ev.automated).length;
+      if (badge) badge.textContent = `Updated ${db.updated_at} · ${db.events.length - fromFeeds} curated · ${fromFeeds} from feeds`;
 
       connectedMap.clear();
       for (const ev of db.events) connectedMap.set(ev.id, new Set());

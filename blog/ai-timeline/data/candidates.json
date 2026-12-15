@@ -1,6 +1,6 @@
 {
   "updated_at": "2026-12-07",
-  "note": "Staging inbox populated automatically by scripts/ai-timeline/collect_feeds.py (weekly GitHub Actions). Review & promote high-signal verified events into events.json so the timeline plot never gets cluttered.",
+  "note": "Optional local curation list. The daily workflow publishes directly to events.json using scripts/ai-timeline/publish_feeds.py.",
   "candidates": [
     {
       "id": "cand-8aca65860e",

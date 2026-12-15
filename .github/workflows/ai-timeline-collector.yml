@@ -2,51 +2,60 @@ name: AI Timeline Daily Collector
 
 on:
   schedule:
-    # Runs every day at 06:00 UTC (09:00 UTC+3) to poll 30 primary AI, math & security feeds
-    - cron: '0 6 * * *'
+    # 09:17 in Amman. Avoid the top-of-hour scheduling rush.
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
-  pull-requests: write
+  pages: write
+
+concurrency:
+  group: ai-timeline-publish
+  cancel-in-progress: false
 
 jobs:
-  collect-and-validate:
+  publish:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          ref: master
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
-      - name: Validate live timeline database
-        run: python scripts/ai-timeline/validate_db.py
-
-      - name: Poll 30 primary AI, formal math & security feeds into staging inbox
-        run: python scripts/ai-timeline/collect_feeds.py
-
-      - name: Open or update daily review PR if new candidates were found
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Test publisher and validate current timeline
         run: |
-          if git diff --quiet blog/ai-timeline/data/candidates.json; then
-            echo "No new high-signal candidates today."
-            exit 0
+          python -m unittest discover -s scripts/ai-timeline
+          python scripts/ai-timeline/validate_db.py
+
+      - name: Collect and validate new reports
+        run: |
+          python scripts/ai-timeline/publish_feeds.py
+          python scripts/ai-timeline/validate_db.py
+
+      - name: Publish only the validated timeline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git diff --quiet -- blog/ai-timeline/data/events.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- blog/ai-timeline/data/events.json
+            git commit -m "Update AI timeline from daily feeds"
+            git push origin HEAD:master
+          else
+            echo "No new or corrected reports."
           fi
-          BRANCH="ai-timeline/daily-candidates"
-          git config user.name "mafium-bot"
-          git config user.email "bot@mafium.com"
-          git checkout -B "$BRANCH"
-          git add blog/ai-timeline/data/candidates.json
-          git commit -m "AI Timeline: stage daily candidate events for review"
-          git push -f origin "$BRANCH"
-          if ! gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' | grep -q '[0-9]'; then
-            gh pr create \
-              --base master \
-              --head "$BRANCH" \
-              --title "AI Timeline: Daily Candidate Events for Review" \
-              --body "Automated daily collector (30 primary feeds: labs, Epoch AI, METR, Terence Tao, arXiv, Project Zero, Mandiant, Krebs, vLLM & analysts) staged new high-signal candidates into \`blog/ai-timeline/data/candidates.json\`. Review and promote vetted milestones with \`scripts/ai-timeline/promote_candidate.py\` so the live map stays clean and verified."
+
+          # GITHUB_TOKEN pushes do not trigger branch-based Pages builds.
+          # Also recover if a previous push succeeded but its build failed.
+          pages="repos/$GITHUB_REPOSITORY/pages/builds"
+          deployed=$(gh api "$pages/latest" --jq 'select(.status == "built") | .commit')
+          if [ "$deployed" != "$(git rev-parse HEAD)" ]; then
+            gh api --method POST "$pages"
           fi
