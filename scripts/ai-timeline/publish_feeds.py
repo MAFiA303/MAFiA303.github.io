@@ -14,6 +14,24 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit
 from collect_feeds import EVENTS_PATH, FEEDS, HIGH_SIGNAL_PATTERNS, fetch_feed, norm_title, score_item, strip_html
 
 FEED_URLS = {name: url for name, url, _, _ in FEEDS}
+LAB_FEEDS = {
+    "OpenAI News", "Google DeepMind Blog", "Anthropic News", "Sakana AI",
+    "Google AI", "NVIDIA AI", "Microsoft Research", "MIT News AI", "MIT News Mathematics",
+}
+AI_NEWS_FEEDS = {
+    "TechCrunch AI", "The Verge AI", "Ars Technica AI",
+    "Hugging Face Blog", "Simon Willison", "Import AI (Jack Clark)",
+    "Interconnects (Nathan Lambert)", "Ahead of AI (Sebastian Raschka)", "Zvi Mowshowitz",
+}
+RESEARCH_TOPICS = re.compile(
+    r"\b(lean\s*4|theorem prov(?:ers?|ing)|formal proofs?|mathematical reasoning|frontiermath|"
+    r"recursive self[- ]improvement|alphaevolve|alphaproof|riemann hypothesis|millennium prize|"
+    r"model safety|frontier (?:models?|AI)|post[- ]quantum cryptography)\b", re.I)
+PRODUCT = re.compile(
+    r"\b(ChatGPT|Codex|Claude|Gemini|Siri AI|AI (?:models?|agents?)|language models?|open[- ]weights?|LLMs?)\b", re.I)
+ANNOUNCEMENT = re.compile(
+    r"\b(meet|introduc(?:es|ing)|announc(?:es|ing)|launch(?:es|ing)?|releas(?:es?|ing)|unveils?|"
+    r"roll(?:s|ing)? out|now available|expands|adds support)\b", re.I)
 # Some syndication endpoints use a different host from their articles.
 ARTICLE_HOSTS = {
     "raw.githubusercontent.com": "www.anthropic.com",
@@ -78,20 +96,68 @@ def short_title(title, lane):
     return re.sub(r"\s+(?:and|a|the|of|for|in|to)…$", "…", label, flags=re.I)
 
 
+def additional_topic(feed, category, title, summary):
+    """Require a relevant headline, with extra context from a lab's own announcement."""
+    if feed in LAB_FEEDS and re.search(
+            r"\b(superintelligence|recursive self[- ]improvement|evolving agents|AI safety|AI refusal|"
+            r"formal proofs?|theorem proving|mathematical reasoning|AI research)\b", title, re.I):
+        return "math-rsi"
+    if feed in {"Epoch AI", "METR (Time Horizons)"} and re.search(
+            r"\b(benchmark\w*|evaluat\w*|frontier AI|capabilities|global compute|AI (?:chips|data centers))\b", title, re.I):
+        return "math-rsi"
+    if (re.search(r"\b(AI|machine learning|neural networks?)\b", title, re.I)
+            and re.search(r"\b(proteins?|materials|molecular|molecules?|fusion|proofs?|theorems?|physics|cipher)\b", title, re.I)):
+        return "math-rsi"
+    if category == "security" and not feed.startswith("arXiv"):
+        if re.search(r"\b(ransomware|self[- ]spreading|actively exploited|critical (?:\w+ ){0,2}(?:flaw|vulnerability)|"
+                     r"hijacked|compromised|supply[- ]chain|AI[- ](?:driven|fueled) attacks?)\b", title, re.I):
+            return "security"
+    if feed in LAB_FEEDS and ANNOUNCEMENT.search(title) and PRODUCT.search(f"{title} {summary}"):
+        return "models"
+    if feed in AI_NEWS_FEEDS:
+        if re.search(r"\bAI(?:[- ]powered)? cyberattacks?\b", title, re.I):
+            return "security"
+        if re.search(r"\b(AI safety|AI research|AI training data|train AI|model evaluation)\b", title, re.I):
+            return "math-rsi"
+        if re.search(r"\b(system cards?|(?:OpenAI|Anthropic|Google|DeepSeek)[’'s ]+Model \d+)\b", title, re.I):
+            return "models"
+        if ANNOUNCEMENT.search(title) and PRODUCT.search(title):
+            return "models"
+    return None
+
+
 def make_event(feed, category, region, item, today):
     day = publication_day(item["published"])
+    if not day or not today - timedelta(days=2) <= day <= today:
+        return None
     url = article_url(feed, item["url"])
-    if not url or not day or not today - timedelta(days=2) <= day <= today:
+    if not url:
         return None
     title = clean(item["title"])
     summary = re.sub(r"^arXiv:\S+ Announce Type: .*? Abstract: ", "", clean(item["summary"]))
+    summary = re.sub(r"^(?:Background and Objectives[.:]|[（(]＊?日本語は英文の後に[）)])\s*", "", summary)
+    summary = re.sub(r" +([,.;:!?])", r"\1", summary)
+    summary = re.sub(r"\s+The post\s+.*$", "", summary)
     summary = re.sub(r"\s*\[(?:\.\.\.|…)\]$", "", summary)
-    # A passing mention in the body of an unrelated article isn't a milestone.
+    if "/customer-stories/" in urlsplit(url).path or not norm_title(title) or len(title) < 4 or len(summary) < 20:
+        return None
+    if re.match(r"^\W*recap:", title, re.I) or re.match(r"^[.#][\w-]+\s*\{", summary):
+        return None
+    # arXiv can carry hundreds of papers per day. Model mentions alone are insufficient.
+    paper = feed.startswith("arXiv")
+    if paper and not RESEARCH_TOPICS.search(title):
+        return None
     score, lane, location = score_item(title, summary, category)
-    if score < 3 or score_item(title, "", category)[0] < 3:
+    if score == 0:
         return None
-    if not norm_title(title) or len(title) < 4 or len(summary) < 20:
-        return None
+    if paper:
+        lane = category
+        score = max(3, score)
+    elif score < 3 or score_item(title, "", category)[0] < 3:
+        lane = additional_topic(feed, category, title, summary)
+        if not lane:
+            return None
+        score = max(3, score)
 
     title = textwrap.shorten(title, width=140, placeholder="…")
     short = short_title(title, lane)
@@ -99,11 +165,12 @@ def make_event(feed, category, region, item, today):
         return None
     # Prefer complete sentences in the excerpt, including when the feed was clipped.
     sentences = re.split(r'(?<=[.!?])\s+(?=[A-Z"])', summary)
-    if 20 <= len(sentences[0]) <= 290:
+    if 20 <= len(sentences[0]) <= 290 and (len(item["summary"]) < 320 or sentences[0].endswith((".", "!", "?"))):
         tldr = sentences[0]
         details = sentences[1:2] if len(sentences) > 1 and sentences[1].endswith((".", "!", "?")) else []
     else:
-        tldr = textwrap.shorten(summary, width=280, placeholder="…")
+        excerpt = summary.rsplit(" ", 1)[0] + "…" if len(item["summary"]) == 320 else summary
+        tldr = textwrap.shorten(excerpt, width=280, placeholder="…")
         details = []
     if len(tldr) < 20:
         return None
@@ -120,28 +187,44 @@ def make_event(feed, category, region, item, today):
     }
 
 
+def incident_key(event):
+    """Combine same-day coverage only when a security incident has a clear identifier."""
+    if event["category"] != "security":
+        return None
+    title = event["title"]
+    day = event["date"]
+    name = re.search(r"\b([A-Z][\w-]+) (?i:ransomware)\b", title)
+    if name and re.search(r"\b(arrest\w*|disrupt\w*|take(?:s )?down|take down|dismantl\w*|seiz\w*)\b", title, re.I):
+        return day, "ransomware operation", name[1].lower()
+    company = re.match(r"([A-Z][\w.-]+) (?i:discloses|reports|notifies|confirms|warns)\b", title)
+    if company and "data breach" in title.lower():
+        return day, "breach", company[1].lower()
+    if re.search(r"\bself-spreading\b", title, re.I):
+        cve = re.search(r"\bCVE-\d{4}-\d+\b", " ".join([title, event["tldr"], *event["details"]]))
+        if cve:
+            return day, "self-spreading", cve[0]
+    return None
+
+
 def update_events(doc, results, today):
-    """Keep one new report per topic per run. Never replace curated milestones."""
+    """Accept distinct recent reports, including late arrivals. Never replace curated milestones."""
     events = doc["events"]
     by_url = {url_key(s["url"]): ev for ev in events for s in ev["sources"]}
     titles = {norm_title(ev["title"]): ev for ev in events}
-    latest = {}
-    for ev in events:
-        latest[ev["category"]] = max(latest.get(ev["category"], ""), ev["date"])
+    incidents = {key: ev for ev in events if (key := incident_key(ev))}
 
     candidates = []
     for feed, category, region, items, error in results:
         if error:
             continue
-        for item in items[:15]:
+        for item in items:
             ev = make_event(feed, category, region, item, today)
             if ev:
                 candidates.append(ev)
 
-    changed = 0
+    changed = set()
     # Consider newest first, breaking ties by relevance then configured feed order.
     candidates.sort(key=lambda e: (e["date"], e["significance"]), reverse=True)
-    added_lanes = set()
     seen_urls = set()
     for ev in candidates:
         source = ev["sources"][0]
@@ -162,19 +245,28 @@ def update_events(doc, results, today):
             titles.pop(norm_title(old["title"]), None)
             old.update(updates)
             titles[title] = old
+            changed.add(old["id"])
         else:
-            lane = ev["category"]
-            if title in titles or lane in added_lanes or ev["date"] <= latest.get(lane, ""):
+            if title in titles:
+                continue
+            incident = incident_key(ev)
+            if incident in incidents:
+                existing = incidents[incident]
+                if existing.get("automated") and not existing.get("verified") and existing["org"] != ev["org"]:
+                    existing["sources"].append(source)
+                    by_url[key] = existing
+                    changed.add(existing["id"])
                 continue
             events.append(ev)
             by_url[key] = titles[title] = ev
-            added_lanes.add(lane)
-        changed += 1
+            if incident:
+                incidents[incident] = ev
+            changed.add(ev["id"])
 
     if changed:
         events.sort(key=lambda ev: ev["date"])
         doc["updated_at"] = today.isoformat()
-    return changed
+    return len(changed)
 
 
 def main():

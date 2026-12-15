@@ -29,9 +29,15 @@ FEEDS = [
     ("Sakana AI", "https://sakana.ai/feed.xml", "math-rsi", "Asia"),
     ("Epoch AI", "https://epoch.ai/atom.xml", "math-rsi", "Global"),
     ("METR (Time Horizons)", "https://metr.org/blog/rss.xml", "math-rsi", "Global"),
+    ("Google AI", "https://blog.google/technology/ai/rss/", "models", "US"),
+    ("NVIDIA AI", "https://blogs.nvidia.com/blog/category/generative-ai/feed/", "models", "US"),
+    ("Microsoft Research", "https://www.microsoft.com/en-us/research/feed/", "math-rsi", "US"),
+    ("MIT News AI", "https://news.mit.edu/rss/topic/artificial-intelligence2", "math-rsi", "US"),
+    ("MIT News Mathematics", "https://news.mit.edu/rss/topic/mathematics", "math-rsi", "US"),
     # 2. Formal Math, Proof Assistants & Hard Science
     ("Terence Tao Blog", "https://terrytao.wordpress.com/feed/", "math-rsi", "Global"),
     ("arXiv cs.LO (Logic / Lean 4)", "https://rss.arxiv.org/rss/cs.LO", "math-rsi", "Global"),
+    ("arXiv math.LO", "https://rss.arxiv.org/rss/math.LO", "math-rsi", "Global"),
     ("arXiv cs.AI", "https://rss.arxiv.org/rss/cs.AI", "math-rsi", "Global"),
     ("arXiv cs.CR (Crypto/Security)", "https://rss.arxiv.org/rss/cs.CR", "security", "Global"),
     ("Quanta Magazine", "https://www.quantamagazine.org/feed/", "math-rsi", "Global"),
@@ -42,6 +48,9 @@ FEEDS = [
     ("Interconnects (Nathan Lambert)", "https://www.interconnects.ai/feed", "models", "Global"),
     ("Ahead of AI (Sebastian Raschka)", "https://magazine.sebastianraschka.com/feed", "models", "Global"),
     ("Zvi Mowshowitz", "https://thezvi.substack.com/feed", "models", "Global"),
+    ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/", "models", "Global"),
+    ("The Verge AI", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "models", "Global"),
+    ("Ars Technica AI", "https://arstechnica.com/ai/feed/", "models", "Global"),
     # 4. Global & Sovereign Model Day-0 Releases (GitHub Atom)
     ("vLLM Releases (Day-0 Global Models)", "https://github.com/vllm-project/vllm/releases.atom", "models", "Global"),
     ("DeepSeek Releases", "https://github.com/deepseek-ai/DeepSeek-V3/releases.atom", "models", "China"),
@@ -56,23 +65,34 @@ FEEDS = [
     ("The Hacker News", "https://feeds.feedburner.com/TheHackersNews", "security", "Global"),
     ("Schneier on Security", "https://www.schneier.com/feed/atom/", "security", "Global"),
     ("Trail of Bits", "https://blog.trailofbits.com/index.xml", "security", "Global"),
+    ("Microsoft Security", "https://www.microsoft.com/en-us/security/blog/feed/", "security", "US"),
+    ("SecurityWeek", "https://www.securityweek.com/feed/", "security", "Global"),
 ]
 
 HIGH_SIGNAL_PATTERNS = [
-    (r"\b(gpt-[567]|claude\s*[456]|gemini\s*[345]|grok\s*[45]|llama\s*[45]|deepseek|qwen\s*[345]|kimi\s*k[234]|glm-[456]|minimax\s*m[1-5]|seed\s*[123]|mimo-v[23]|mistral\s*large|apertus|falcon[- ]?h?1?|jais\s*[23]|k2[- ]think|fanar|allam|humain|sarvam|bharatgen|gigachat|yandexgpt|exaone|command\s*a)\b", 2),
-    (r"\b(lean\s*4|formal\s*proof|theorem\s*prov|recursive\s*self[- ]improv|alphaevolve|alphaproof|riemann|navier[- ]stokes|yang[- ]mills|erdos|erdős|ramsey|prime\s*number\s*theorem|vp\s*vs\s*vnp|millennium\s*prize|imo\s*202[567]|putnam|frontiermath|time\s*horizon|metr|lattice|post[- ]quantum|ml-kem|cnsa)\b", 2),
-    (r"\b(sandbox\s*escape|autonomous\s*(hack|cyber|attack)|zero[- ]day|supply[- ]chain|npm\s*worm|shai-hulud|react2shell|heist|nsa\s*advisory|fincen|bank|payment|breach|openclaw|litellm|artex|cvss\s*10|rce)\b", 2),
-    (r"\b(release|unveil|launch|disclos|advisory|breakthrough|open[- ]weight|benchmark|huawei\s*ascend|sovereign\s*ai)\b", 1),
+    (r"\b(gpt[- ]?\d+|claude(?:\s+(?:opus|sonnet|haiku|mythos))?\s*\d+|"
+     r"(?:gemini|grok|llama|qwen|jais)[- ]?\d+|deepseek|kimi\s*k\d+|glm-\d+|minimax\s*m\d+|"
+     r"seed\s*[123]|mimo-v\d+|mistral\s*large|apertus|falcon[- ]?h?1?|k2[- ]think|fanar|allam|"
+     r"humain|sarvam|bharatgen|gigachat|yandexgpt|exaone|command\s*a)\b", 2),
+    (r"\b(lean\s*4|formal\s*proofs?|theorem\s*prov(?:er|ers|ing)|recursive\s*self[- ]improvement|"
+     r"alphaevolve|alphaproof|riemann|navier[- ]stokes|yang[- ]mills|erdos|erdős|ramsey|"
+     r"prime\s*number\s*theorem|vp\s*vs\s*vnp|millennium\s*prize|imo\s*20\d\d|putnam|"
+     r"frontiermath|time\s*horizon|metr|lattice|post[- ]quantum|ml-kem|cnsa)\b", 2),
+    (r"\b(sandbox\s*escape|autonomous\s*(hack|cyber|attack)|(?:zero|0)[- ]days?|supply[- ]chain|"
+     r"npm\s*worm|shai-hulud|react2shell|heist|nsa\s*advisory|fincen|bank|payment|breach(?:es)?|"
+     r"openclaw|litellm|artex|cvss\s*10|rce)\b", 2),
+    (r"\b(releases?|unveils?|launch(?:es)?|discloses?|advisory|breakthrough|open[- ]weights?|benchmarks?|huawei\s*ascend|sovereign\s*ai)\b", 1),
 ]
 
 NOISE_PATTERNS = re.compile(
-    r"\b(webinar|podcast|hiring|careers|partnership\s+with\s+retail|coupon|deal\s+alert|sponsor|merch|office\s+hours)\b",
+    r"\b(webinars?|podcasts?|hiring|careers|partnership\s+with\s+retail|coupon|deal\s+alert|sponsored|sponsor|merch|office\s+hours|weekly recap)\b",
     re.IGNORECASE,
 )
 
 
 def strip_html(text: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text or "")).strip()
+    text = re.sub(r"<(style|script)\b[^>]*>.*?</\1\s*>", " ", text or "", flags=re.I | re.S)
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text)).strip()
 
 
 def norm_title(title: str) -> str:
@@ -90,7 +110,7 @@ def score_item(title: str, summary: str, default_cat: str) -> tuple[int, str, st
             score += weight
 
     cat = default_cat
-    if re.search(r"\b(breach|hack|exploit|sandbox\s*escape|nsa|cisa|advisory|post[- ]quantum|ransomware|zero[- ]day|worm|rce|heist|cve-202[567])\b", blob, re.IGNORECASE):
+    if re.search(r"\b(breach(?:es)?|hack|exploit|sandbox\s*escape|nsa|cisa|advisory|post[- ]quantum|ransomware|(?:zero|0)[- ]days?|worm|rce|heist|cve-20\d\d)\b", blob, re.IGNORECASE):
         cat = "security"
     elif re.search(r"\b(lean\s*4|theorem|self[- ]improv|rsi|alphaevolve|alphaproof|formal\s*proof|riemann|ramsey|erdos|erdős|imo\s*202|putnam|metr|time\s*horizon|fusion|protein|materials)\b", blob, re.IGNORECASE):
         cat = "math-rsi"
@@ -124,8 +144,8 @@ def parse_feed(xml_bytes: bytes) -> list[dict]:
     for item in root.findall(".//item"):
         title = strip_html(item.findtext("title") or "")
         link = (item.findtext("link") or "").strip()
-        desc = strip_html(item.findtext("description") or "")
-        pub = (item.findtext("pubDate") or "").strip()
+        desc = strip_html(item.findtext("description") or item.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or "")
+        pub = (item.findtext("pubDate") or item.findtext("{http://purl.org/dc/elements/1.1/}date") or "").strip()
         if title and link:
             items.append({"title": title, "url": link, "summary": desc[:320], "published": pub})
     ns = {"a": "http://www.w3.org/2005/Atom"}

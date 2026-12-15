@@ -2,8 +2,8 @@ name: AI Timeline Daily Collector
 
 on:
   schedule:
-    # 09:17 in Amman. Avoid the top-of-hour scheduling rush.
-    - cron: '17 6 * * *'
+    # Check throughout the day before short feeds rotate their headlines.
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:

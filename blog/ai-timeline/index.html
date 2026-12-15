@@ -410,6 +410,49 @@
       background: var(--rpt-rule-strong);
     }
 
+    .daily-grid .rail-corner {
+      justify-content: space-between;
+      padding: 8px 9px;
+      letter-spacing: 0;
+    }
+    .daily-grid .rail-corner button:disabled { opacity: .3; cursor: default; }
+    .daily-grid .ruler-track { display: flex; height: 54px; }
+    .daily-grid .plot-overlay, .daily-grid .scrubber-veil { top: 54px; }
+    .day-tick {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      border-right: 1px solid var(--rpt-rule);
+      background: transparent;
+      display: grid;
+      place-content: center;
+      gap: 5px;
+      color: var(--rpt-ink);
+      font: 600 .74rem/1.1 var(--mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .day-tick:last-child { border-right: 0; }
+    .day-tick small { font: 400 .64rem/1.1 var(--sans); color: var(--rpt-muted); }
+    .day-tick.is-empty { color: var(--rpt-muted); }
+    .day-tick[aria-current="date"] { box-shadow: inset 0 3px var(--rpt-new); }
+    .day-tick:hover { background: var(--rpt-surface-hi); }
+    .day-tick:focus-visible { outline: 2px solid var(--rpt-math); outline-offset: -3px; }
+    .day-tick[aria-pressed="true"] { background: var(--rpt-ink); color: var(--rpt-sheet); }
+    .day-tick[aria-pressed="true"] small { color: inherit; }
+    .daily-grid .ev-chip.is-left { transform: translateX(-100%); }
+    .daily-grid .ev-chip.outside-day { opacity: .25; }
+    .daily-grid .ev-chip[data-more] {
+      background: var(--rpt-surface);
+      border-color: var(--rpt-rule);
+      font: 500 11px/1 var(--mono);
+    }
+    .daily-grid .ev-chip[data-more]:is(:hover, [aria-pressed=true]) {
+      border-color: var(--chip-c);
+    }
+
     /* Left Rail Lane Header — PHYSICALLY SEPARATE COLUMN (0% OVERLAP GUARANTEED!) */
     .lane-rail {
       position: relative;
@@ -1155,7 +1198,7 @@
     </section>
 
     <div class="data-foot">
-      <span>Feeds are checked daily. Entries marked “From feed” are added automatically.</span>
+      <span>Feeds are checked every six hours. “From feed” entries use the publisher’s date in UTC.</span>
       <div class="row-wrap" style="gap: 12px;">
         <a href="./data/events.json" target="_blank" rel="noopener noreferrer">events.json</a>
         <a href="https://github.com/MAFiA303/MAFiA303.github.io/tree/master/scripts/ai-timeline" target="_blank" rel="noopener noreferrer">collector</a>
@@ -1200,7 +1243,8 @@
     const DAY_MS = 86400000;
     const ANNOTATED_THRESHOLD = 36;
     const RAIL_W = 146;
-    const RULER_H = 34;
+    const DAILY_DAYS = 14;
+    const DAY_WIDTH = 64;
 
     let DATA_MIN_TS = Date.parse('2025-01-01T00:00:00Z');
     let DATA_MAX_TS = Date.parse('2026-12-13T12:00:00Z');
@@ -1214,8 +1258,9 @@
     const connectedMap = new Map();
     let monthlyBuckets = [];
 
-    // Default to Latest (All Labeled) so every recent event is immediately readable!
-    let viewMode = 'latest'; // 'latest' | 'all' | 'custom'
+    // Latest covers the current fortnight. Earlier pages keep the same daily scale.
+    let viewMode = 'latest'; // 'latest' | 'daily' | 'all' | 'custom'
+    let selectedDay = null;
     let viewStart = Date.parse('2026-11-01T00:00:00Z');
     let viewEnd = Date.parse('2026-12-14T00:00:00Z');
     let selectedId = null;
@@ -1267,8 +1312,8 @@
     }
 
     function formatRange(tsA, tsB) {
-      const a = new Date(Math.max(DATA_MIN_TS, tsA));
-      const b = new Date(Math.min(DATA_MAX_TS, tsB));
+      const a = new Date(isDaily() ? tsA : Math.max(DATA_MIN_TS, tsA));
+      const b = new Date(isDaily() ? tsB : Math.min(DATA_MAX_TS, tsB));
       const spanDays = (tsB - tsA) / DAY_MS;
       if (spanDays <= 95) {
         const optA = { month: 'short', day: 'numeric', timeZone: 'UTC' };
@@ -1283,11 +1328,17 @@
       return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
     }
 
+    function isDaily() { return viewMode === 'latest' || viewMode === 'daily'; }
+
+    function todayStart() {
+      const now = new Date();
+      return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
     function getLatestBounds() {
-      return {
-        start: Math.max(MIN_TS, DATA_MAX_TS - DAY_MS * 38.5),
-        end: DATA_MAX_TS + DAY_MS * 1.8,
-      };
+      // Include quiet days through today. Feed dates are stored as UTC calendar dates.
+      const last = Math.max(todayStart(), Math.floor(DATA_MAX_TS / DAY_MS) * DAY_MS);
+      return { start: last - (DAILY_DAYS - 1) * DAY_MS, end: last + DAY_MS - 1 };
     }
 
     function getVisibleEvents() {
@@ -1298,7 +1349,7 @@
     }
 
     function isAnnotatedMode(visEvents) {
-      return viewMode !== 'all' && visEvents.length <= ANNOTATED_THRESHOLD;
+      return isDaily() || (viewMode !== 'all' && visEvents.length <= ANNOTATED_THRESHOLD);
     }
 
     // =========================================================================
@@ -1436,22 +1487,7 @@
         col.addEventListener('click', () => {
           if (idx === -1 || !bucket) return;
           hoveredMonth = null;
-          // Focus a comfortable ~42-day annotated window centered on the clicked month (or Latest if last month)
-          if (idx === monthlyBuckets.length - 1) {
-            setViewMode('latest');
-            return;
-          }
-          viewMode = 'custom';
-          const padLeft = DAY_MS * 6;
-          const padRight = DAY_MS * 8;
-          viewStart = Math.max(MIN_TS, bucket.startTs - padLeft);
-          viewEnd = Math.min(MAX_TS, bucket.endTs + padRight);
-          syncHeaderControls();
-          renderTimeline();
-          renderVelocityChart();
-          renderDossier();
-          renderChronicle();
-          renderHoverBar();
+          setViewMode('custom', bucket);
         });
       }
     }
@@ -1465,8 +1501,6 @@
       const eyebrow = document.getElementById('exhibit-eyebrow');
       const heading = document.getElementById('exhibit-heading');
       const vis = getVisibleEvents();
-      const annotated = isAnnotatedMode(vis);
-
       if (btnLatest) {
         btnLatest.classList.toggle('is-active', viewMode === 'latest');
         btnLatest.setAttribute('aria-pressed', String(viewMode === 'latest'));
@@ -1480,17 +1514,25 @@
       }
       if (heading) {
         const scope = viewMode === 'all' ? `Full ${MIN_YEAR}–${MAX_YEAR} arc`
-          : viewMode === 'latest' ? 'Latest window' : 'Selected window';
-        heading.textContent = `${scope} — ${vis.length} milestones${annotated ? ' labeled' : ''}`;
+          : isDaily() ? 'Day by day' : 'Selected month';
+        heading.textContent = `${scope} · ${vis.length} ${vis.length === 1 ? 'event' : 'events'}`;
       }
     }
 
-    function setViewMode(mode) {
+    function setViewMode(mode, bounds) {
+      if (playheadOn) togglePlayhead(false);
+      selectedId = hoveredId = selectedDay = null;
+      chronicleFocus = false;
+      setLaneFilter('all');
+      history.replaceState(null, '', location.pathname + location.search);
       viewMode = mode;
-      if (mode === 'latest') {
-        const b = getLatestBounds();
+      if (isDaily()) {
+        const b = bounds || getLatestBounds();
         viewStart = b.start;
         viewEnd = b.end;
+      } else if (mode === 'custom') {
+        viewStart = bounds.startTs;
+        viewEnd = bounds.endTs;
       } else if (mode === 'all') {
         viewStart = MIN_TS;
         viewEnd = MAX_TS;
@@ -1498,6 +1540,34 @@
       syncHeaderControls();
       renderVelocityChart();
       renderTimeline();
+      renderDossier();
+      renderChronicle();
+      renderHoverBar();
+      const scroll = document.getElementById('timeline-scroll');
+      scroll.scrollLeft = mode === 'latest' ? scroll.scrollWidth : 0;
+    }
+
+    function shiftDays(direction) {
+      const end = viewEnd + direction * DAILY_DAYS * DAY_MS;
+      if (end >= getLatestBounds().end) return setViewMode('latest');
+      setViewMode('daily', { start: end + 1 - DAILY_DAYS * DAY_MS, end });
+    }
+
+    function setLaneFilter(lane) {
+      feedLane = lane;
+      for (const button of document.querySelectorAll('.lf-btn')) {
+        button.classList.toggle('is-active', button.dataset.lane === lane);
+      }
+    }
+
+    function focusDay(day, lane = 'all') {
+      if (playheadOn) togglePlayhead(false);
+      selectedDay = selectedDay === day && feedLane === lane ? null : day;
+      selectedId = hoveredId = null;
+      chronicleFocus = false;
+      setLaneFilter(selectedDay ? lane : 'all');
+      history.replaceState(null, '', location.pathname + location.search);
+      applyFocusStates();
       renderDossier();
       renderChronicle();
       renderHoverBar();
@@ -1511,7 +1581,19 @@
       const toX = (ts) => ((ts - viewStart) / (viewEnd - viewStart)) * plotW;
       const ticks = [];
 
-      if (spanDays <= 85) {
+      if (isDaily()) {
+        const counts = new Map();
+        for (const ev of getVisibleEvents()) counts.set(ev.date, (counts.get(ev.date) || 0) + 1);
+        for (let ts = viewStart; ts < viewEnd; ts += DAY_MS) {
+          const d = new Date(ts);
+          const day = d.toISOString().slice(0, 10);
+          ticks.push({
+            x: toX(ts + DAY_MS / 2), day, count: counts.get(day) || 0,
+            today: ts === todayStart(), full: formatShortDate(ts),
+            label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
+          });
+        }
+      } else if (spanDays <= 85) {
         // Weekly Monday-aligned or 7-day crisp ticks
         const startDay = Math.ceil(viewStart / DAY_MS) * DAY_MS;
         let lastX = -999;
@@ -1559,7 +1641,10 @@
       const annotated = isAnnotatedMode(vis);
 
       const containerW = scroller.clientWidth || 1000;
-      const effectiveGridW = Math.max(containerW, window.innerWidth <= 760 ? 760 : containerW);
+      const minWidth = isDaily() ? RAIL_W + DAILY_DAYS * DAY_WIDTH : 760;
+      grid.classList.toggle('daily-grid', isDaily());
+      grid.style.minWidth = minWidth + 'px';
+      const effectiveGridW = Math.max(containerW, minWidth);
       const plotW = Math.max(320, effectiveGridW - RAIL_W);
       currentPlotW = plotW;
 
@@ -1567,7 +1652,21 @@
       const ticks = buildRulerTicks(plotW);
 
       nodeCoords = new Map();
-      const rulerHtml = `
+      const rulerHtml = isDaily() ? `
+        <div class="rail-corner">
+          <button type="button" id="days-prev" class="rpt-btn is-icon" aria-label="Previous 14 days" title="Previous 14 days" ${viewStart <= DATA_MIN_TS ? 'disabled' : ''}>‹</button>
+          <span>14 days</span>
+          <button type="button" id="days-next" class="rpt-btn is-icon" aria-label="Next 14 days" title="Next 14 days" ${viewMode === 'latest' ? 'disabled' : ''}>›</button>
+        </div>
+        <div class="ruler-track" id="ruler-track">
+          ${ticks.map(t => `
+            <button type="button" class="day-tick ${t.count ? '' : 'is-empty'}" data-day="${t.day}"
+              ${t.today ? 'aria-current="date"' : ''} aria-pressed="${selectedDay === t.day}"
+              aria-label="${t.full}, ${t.count} ${t.count === 1 ? 'event' : 'events'}" aria-controls="chronicle-feed">
+              <time datetime="${t.day}">${t.label}</time><small>${t.count} ${t.count === 1 ? 'event' : 'events'}</small>
+            </button>`).join('')}
+        </div>
+      ` : `
         <div class="rail-corner">${annotated ? 'ALL LABELED' : 'MACRO ARC'}</div>
         <div class="ruler-track" id="ruler-track">
           ${ticks.map(t => `<div class="ruler-tick ${t.isYear ? 'is-year' : ''}" style="left:${t.x.toFixed(1)}px;"><span>${t.label}</span></div>`).join('')}
@@ -1598,12 +1697,23 @@
           const rows = []; // each row is array of { x1, x2 }
           const placed = [];
 
+          // Keep a headline visible on busy dates. The second chip opens every
+          // report for that date and lane instead of stacking coincident dots.
+          const dates = new Map();
           for (const ev of laneEvs) {
+            if (!dates.has(ev.date)) dates.set(ev.date, []);
+            dates.get(ev.date).push(ev);
+          }
+          const markers = [...dates.values()].flatMap(events =>
+            isDaily() && events.length > 2
+              ? [{ ev: events[0] }, { ev: events[1], more: events.slice(1) }]
+              : events.map(ev => ({ ev })));
+          for (const { ev, more } of markers) {
             const x = Math.max(14, Math.min(plotW - 14, toX(evTs(ev))));
-            const lbl = cleanChipLabel(ev);
-            const isMajor = ev.significance >= 5;
-            const iso = ev.category === 'models' ? isoFor(ev) : '';
-            const chipW = measureTextPx(lbl, isMajor) + 26 + (iso ? 28 : 0);
+            const lbl = more ? `+${more.length} more` : cleanChipLabel(ev);
+            const isMajor = !more && ev.significance >= 5;
+            const iso = !more && ev.category === 'models' ? isoFor(ev) : '';
+            const chipW = measureTextPx(lbl, isMajor) + 32 + (iso ? 32 : 0);
 
             const canRight = x - 10 >= LEFT_MARGIN && x - 10 + chipW <= plotW - RIGHT_MARGIN;
             const canLeft = x + 10 - chipW >= LEFT_MARGIN && x + 10 <= plotW - RIGHT_MARGIN;
@@ -1635,7 +1745,7 @@
 
             if (!rows[best.r]) rows[best.r] = [];
             rows[best.r].push({ x1: best.x1, x2: best.x2 });
-            placed.push({ ev, x, lbl, isMajor, iso, chipW, ...best });
+            placed.push({ ev, more, x, lbl, isMajor, iso, chipW, ...best });
           }
 
           const rowCount = Math.max(2, rows.length);
@@ -1646,15 +1756,20 @@
             const top = PAD_TOP + p.r * ROW_H + 1;
             const dotCenterX = p.side === 'right' ? (p.x1 + 10) : (p.x2 - 10);
             const dotCenterY = totalPlotH + top + 11.5;
-            nodeCoords.set(p.ev.id, { x: dotCenterX, y: dotCenterY, cat });
+            for (const ev of p.more || [p.ev]) {
+              nodeCoords.set(ev.id, { x: dotCenterX, y: dotCenterY, cat });
+            }
+            const description = p.more
+              ? `Show all ${p.more.length + 1} ${meta.name} entries for ${p.ev.dateLabel}`
+              : `${p.ev.dateLabel} · ${p.ev.title}`;
 
             return `
               <button
                 type="button"
                 class="ev-chip ${p.side === 'left' ? 'is-left' : ''} ${p.isMajor ? 'is-major' : ''} ${laneIdx % 2 === 1 ? 'is-alt-lane' : ''}"
-                data-ev-id="${p.ev.id}"
-                style="left:${p.x1.toFixed(1)}px; top:${top.toFixed(1)}px; --chip-c:${meta.css};"
-                title="${esc(p.ev.dateLabel)} · ${esc(p.ev.title)}"
+                ${p.more ? `data-more="${p.ev.date}" data-topic="${cat}" aria-controls="chronicle-feed"` : `data-ev-id="${p.ev.id}"`}
+                style="left:${(isDaily() && p.side === 'left' ? p.x2 : p.x1).toFixed(1)}px; top:${top.toFixed(1)}px; --chip-c:${meta.css};"
+                title="${esc(description)}" aria-label="${esc(description)}"
               >
                 <span class="mk ${meta.mk}" aria-hidden="true"></span>
                 ${p.iso ? `<span class="ev-iso">${p.iso}</span>` : ''}
@@ -1790,7 +1905,9 @@
       // Subtle FT/McKinsey shaded "Recent 7 days" band when visible in annotated view
       let recentBandSvg = '';
       const recentStart = DATA_MAX_TS - DAY_MS * 6.5;
-      if (annotated && recentStart >= viewStart && recentStart < viewEnd) {
+      if (isDaily()) {
+        recentBandSvg = `<rect id="day-band" width="${plotW / DAILY_DAYS}" height="${totalPlotH}" fill="var(--rpt-band)"/>`;
+      } else if (annotated && recentStart >= viewStart && recentStart < viewEnd) {
         const rx = Math.max(0, toX(recentStart));
         const rw = Math.max(0, plotW - rx);
         recentBandSvg = `
@@ -1815,6 +1932,14 @@
       `;
 
       grid.innerHTML = rulerHtml + lanesHtml + overlayHtml;
+      document.getElementById('days-prev')?.addEventListener('click', () => shiftDays(-1));
+      document.getElementById('days-next')?.addEventListener('click', () => shiftDays(1));
+      for (const button of grid.querySelectorAll('[data-day]')) {
+        button.addEventListener('click', () => focusDay(button.dataset.day));
+      }
+      for (const button of grid.querySelectorAll('[data-more]')) {
+        button.addEventListener('click', () => focusDay(button.dataset.more, button.dataset.topic));
+      }
 
       // Wire interactive events on chips / macro dots
       for (const el of grid.querySelectorAll('[data-ev-id]')) {
@@ -1840,7 +1965,7 @@
       // Clicking empty lane plot space clears selection cleanly
       for (const plot of grid.querySelectorAll('.lane-plot')) {
         plot.addEventListener('click', (e) => {
-          if (e.target.closest('[data-ev-id]')) return;
+          if (e.target.closest('[data-ev-id], [data-more]')) return;
           if (playheadOn) togglePlayhead(false);
           else clearSelection();
         });
@@ -1852,7 +1977,7 @@
       updateScrubberPosition();
 
       // On narrow mobile, scroll the annotated view cleanly to the right (newest events) on initial render
-      if (window.innerWidth <= 760 && viewMode === 'latest' && !scroller.dataset.scrolledOnce) {
+      if (viewMode === 'latest' && !scroller.dataset.scrolledOnce) {
         scroller.scrollLeft = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
         scroller.dataset.scrolledOnce = '1';
       }
@@ -1869,6 +1994,19 @@
       const focusId = hoveredId || selectedId;
       const related = getConnectedSet(focusId);
       const chainActive = !playheadOn && Boolean(focusId) && related.size > 0;
+      const activeDay = db.events.find(ev => ev.id === focusId)?.date || selectedDay;
+      const band = document.getElementById('day-band');
+      if (band) {
+        const dayTs = activeDay ? Date.parse(activeDay) : todayStart();
+        band.setAttribute('x', ((dayTs - viewStart) / DAY_MS) * currentPlotW / DAILY_DAYS);
+        for (const btn of grid.querySelectorAll('[data-day]')) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.day === selectedDay));
+        }
+        for (const btn of grid.querySelectorAll('[data-more]')) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.more === selectedDay && btn.dataset.topic === feedLane));
+          btn.classList.toggle('outside-day', Boolean(selectedDay && btn.dataset.more !== selectedDay));
+        }
+      }
 
       for (const el of grid.querySelectorAll('[data-ev-id]')) {
         const id = el.dataset.evId;
@@ -1882,10 +2020,11 @@
         el.classList.toggle('is-related', isRel && !isAct);
         el.classList.toggle('is-dimmed', isDim);
         el.classList.toggle('is-future', Boolean(isFuture));
+        el.classList.toggle('outside-day', Boolean(selectedDay && ev?.date !== selectedDay && !isAct));
 
         // For SVG macro dots (no class styling on opacity needed, set directly)
         if (el.classList.contains('macro-dot')) {
-          el.style.opacity = isAct ? '1' : isRel ? '0.96' : (isFuture || isDim ? '0.22' : '0.92');
+          el.style.opacity = isAct ? '1' : isRel ? '0.96' : (isFuture || isDim || el.classList.contains('outside-day') ? '0.22' : '0.92');
         }
       }
 
@@ -2071,7 +2210,15 @@
         ? db.events.find(e => e.id === hoveredId)
         : (selectedId ? db.events.find(e => e.id === selectedId) : null);
 
-      if (activeEv) {
+      if (!activeEv && selectedDay) {
+        const count = getVisibleEvents().filter(e => e.date === selectedDay && (feedLane === 'all' || feedLane === e.category)).length;
+        bar.innerHTML = `<div class="hover-bar-main">
+            <span class="hover-bar-date">${formatShortDate(Date.parse(selectedDay))}</span>
+            <span class="hover-bar-title">${count ? count + (count === 1 ? ' entry' : ' entries') + ' in the Chronicle' : 'No entries on this date'}</span>
+          </div>
+          <button type="button" class="rpt-btn" id="clear-day-btn">All days ×</button>`;
+        document.getElementById('clear-day-btn').addEventListener('click', () => focusDay(null));
+      } else if (activeEv) {
         const meta = LANE_META[activeEv.category];
         const loc = activeEv.country || activeEv.region;
         const relSet = getConnectedSet(activeEv.id);
@@ -2094,7 +2241,7 @@
           <div class="hover-bar-main">
             <span class="mk mk-models" style="--chip-c: var(--rpt-muted);"></span>
             <span class="hover-bar-date">${esc(formatRange(viewStart, viewEnd))}</span>
-            <span class="hover-bar-title">${vis.length} milestones in view · Hover or click any label to inspect causal lineage</span>
+            <span class="hover-bar-title">${isDaily() ? 'Select a date to see its stories below' : 'Select an event to see its connections'}</span>
           </div>
           <span class="hover-bar-hint">Click any month bar above to jump</span>
         `;
@@ -2333,25 +2480,30 @@
         }
       }
 
-      renderCountryStrip(vis, false);
-
-      let list = vis.filter(ev => feedLane === 'all' || ev.category === feedLane);
+      const dayEvents = selectedDay ? vis.filter(ev => ev.date === selectedDay) : vis;
+      renderCountryStrip(dayEvents, Boolean(selectedDay));
+      let list = dayEvents.filter(ev => feedLane === 'all' || ev.category === feedLane);
       list = [...list].sort((a, b) => b.date.localeCompare(a.date) || b.significance - a.significance);
 
       const shown = viewMode === 'all' ? list.slice(0, feedLimit) : list;
       if (countEl) {
-        countEl.textContent = `${shown.length} of ${list.length} milestones · ${formatRange(viewStart, viewEnd)}`;
+        const range = selectedDay ? formatShortDate(Date.parse(selectedDay)) : formatRange(viewStart, viewEnd);
+        countEl.textContent = `${shown.length < list.length ? shown.length + ' of ' : ''}${list.length} ${list.length === 1 ? 'event' : 'events'} · ${range}`;
       }
 
       if (!shown.length) {
-        feed.innerHTML = `<p class="dossier-body" style="padding:18px 0;">No milestones in this filter. Switch to <strong>All</strong> above.</p>`;
+        const message = selectedDay && !dayEvents.length
+          ? `No entries for ${formatShortDate(Date.parse(selectedDay))}. Choose another date or select All days.`
+          : 'No entries in this filter. Switch to All above.';
+        feed.innerHTML = `<p class="dossier-body" style="padding:18px 0;">${message}</p>`;
         return;
       }
 
       const groups = new Map();
       for (const ev of shown) {
         const dt = new Date(ev.date + 'T12:00:00Z');
-        const key = dt.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        const key = dt.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC',
+          ...(isDaily() ? { weekday: 'long', day: 'numeric' } : {}) });
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(ev);
       }
@@ -2397,6 +2549,9 @@
     function selectEvent(id, { ensureVisible = false, focusChronicle = true } = {}) {
       const ev = db.events.find(e => e.id === id);
       if (!ev) return;
+      const wasDay = selectedDay !== null;
+      selectedDay = null;
+      if (wasDay && focusChronicle) setLaneFilter('all');
 
       let windowChanged = false;
       if (ensureVisible) {
@@ -2423,13 +2578,14 @@
       }
 
       renderDossier();
-      if (chronicleFocus || windowChanged) renderChronicle();
+      if (chronicleFocus || windowChanged || wasDay) renderChronicle();
       else highlightChronicleRow(id);
       renderHoverBar();
       try { window.history.replaceState(null, '', `#${id}`); } catch {}
     }
 
     function clearSelection() {
+      if (selectedDay) return focusDay(null);
       if (!selectedId && !chronicleFocus) return;
       selectedId = null;
       chronicleFocus = false;
@@ -2452,6 +2608,7 @@
 
     function togglePlayhead(force) {
       const next = typeof force === 'boolean' ? force : !playheadOn;
+      if (next && selectedDay) focusDay(null);
       playheadOn = next;
       const btn = document.getElementById('toggle-playhead');
       if (btn) {
@@ -2496,7 +2653,22 @@
       });
     }
 
-    document.getElementById('mode-latest')?.addEventListener('click', () => setViewMode('latest'));
+    let refreshId = 0;
+    document.getElementById('mode-latest')?.addEventListener('click', async () => {
+      setViewMode('latest');
+      // A tab can stay open across multiple feed updates on the same day.
+      const request = ++refreshId;
+      try {
+        const fresh = await fetchTimeline();
+        if (request !== refreshId || viewMode !== 'latest' || selectedId || selectedDay || playheadOn) return;
+        if (JSON.stringify(fresh.events) !== JSON.stringify(db.events)) {
+          useTimeline(fresh);
+          setViewMode('latest');
+        }
+      } catch {
+        document.getElementById('hover-bar').textContent = 'Could not refresh. Showing the last loaded timeline.';
+      }
+    });
     document.getElementById('mode-all')?.addEventListener('click', () => setViewMode('all'));
     document.getElementById('toggle-playhead')?.addEventListener('click', () => togglePlayhead());
     document.getElementById('ev-prev')?.addEventListener('click', () => stepEvent(-1));
@@ -2505,9 +2677,10 @@
 
     for (const btn of document.querySelectorAll('.lf-btn')) {
       btn.addEventListener('click', () => {
-        feedLane = btn.dataset.lane || 'all';
+        setLaneFilter(btn.dataset.lane || 'all');
         chronicleFocus = false;
-        for (const b of document.querySelectorAll('.lf-btn')) b.classList.toggle('is-active', b === btn);
+        applyFocusStates();
+        renderHoverBar();
         renderChronicle();
       });
     }
@@ -2533,9 +2706,16 @@
     // =========================================================================
     // BOOTSTRAP: DYNAMIC MULTI-YEAR BOUNDS & RESPONSIVE REDRAW
     // =========================================================================
-    async function init() {
+    async function fetchTimeline() {
       const res = await fetch('./data/events.json', { cache: 'no-cache' });
-      db = await res.json();
+      if (!res.ok) throw new Error('Timeline request failed');
+      const data = await res.json();
+      if (!Array.isArray(data.events) || !data.events.length) throw new Error('No timeline entries');
+      return data;
+    }
+
+    function useTimeline(data) {
+      db = data;
       db.events.sort((a, b) => a.date.localeCompare(b.date));
 
       const allTs = db.events.map(evTs);
@@ -2576,8 +2756,10 @@
       }
 
       buildMonthlyBuckets();
+    }
 
-      // Default to Latest (All Labeled) unless hash targets an older event
+    async function init() {
+      useTimeline(await fetchTimeline());
       const b = getLatestBounds();
       viewStart = b.start;
       viewEnd = b.end;
