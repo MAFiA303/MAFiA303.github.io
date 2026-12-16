@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-16",
   "categories": {
     "math-rsi": {
       "label": "Math, Science & RSI",
@@ -4824,8 +4824,8 @@
       "id": "feed-03ade0e1c4da372e",
       "date": "2026-12-14",
       "dateLabel": "Dec 14, 2026",
-      "title": "Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS",
-      "shortTitle": "Official Zotero MCP Server…",
+      "title": "Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS",
+      "shortTitle": "Zotero MCP Server Release…",
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
@@ -5339,6 +5339,384 @@
         {
           "label": "The Hacker News",
           "url": "https://thehackernews.com/2026/12/self-spreading-worm-exploits-critical.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-14a6436aaf2efbe5",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Trend Micro discloses data breach after NemesIIS attacks",
+      "shortTitle": "Trend Micro discloses data…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 4,
+      "tldr": "Cybersecurity company Trend Micro warns it suffered a data breach after threat actors exploited the widely targeted Microsoft IIS NemesIIS vulnerability to steal customer information, including partner portal credentials.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/trend-micro-discloses-data-breach-after-nemesiis-attacks/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-d479c9a88cf52121",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "How Gemini 4 is helping scientists accelerate their research",
+      "shortTitle": "How Gemini 4 is helping…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Google DeepMind Blog",
+      "significance": 3,
+      "tldr": "See how Gemini 4 and Google Antigravity are accelerating discovery across quantum physics, protein biology, and scientific simulation.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Google DeepMind Blog",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-4-accelerating-science/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-1eb1a0c9f2bbd2e9",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Hackers breach Redsys payment gateway, 500,000 credit cards exposed",
+      "shortTitle": "Hackers breach Redsys…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 3,
+      "tldr": "Spanish payment processor Redsys disclosed that attackers breached part of its e-commerce payment gateway, reportedly exposing data for 500,000 payment cards.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/hackers-breach-redsys-payment-gateway-500-000-credit-cards-exposed/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-d7f0924d219c0d15",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "AI-powered attack hijacked DEUTZ SerDia updates to push infostealer",
+      "shortTitle": "AI-powered attack hijacked…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 3,
+      "tldr": "Hundreds of organizations have been affected by a supply-chain attack that compromised the update infrastructure for SerDia, software used to diagnose DEUTZ engines, and delivered information-stealing malware.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/ai-powered-attack-hijacked-deutz-serdia-updates-to-push-infostealer/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-4697d64897f313be",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Bex Supply Chain Attack Dumps Production Secrets Into Public GitHub Actions Logs",
+      "shortTitle": "Bex Supply Chain Attack…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "Cybersecurity researchers have identified a software supply chain attack targeting the \"bex-co/bex\" repository to exfiltrate secrets through GitHub Actions build logs.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/bex-supply-chain-attack-dumps.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-0523098e828357b0",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Suspected AI Agent Exploits Critical Citrix NetScaler Flaw, Steals Configs in Six-Hour Attack",
+      "shortTitle": "Suspected AI Agent Exploits…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 3,
+      "tldr": "An agentic threat actor is exploiting a newly patched critical security flaw impacting Citrix NetScaler Service Virtual Machine (SVM), according to Defused Cyber.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/suspected-ai-agent-exploits-critical.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-8fd83b28fae8a90d",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Supply Chain Attack on Engine Manufacturer Impacts Hundreds of Organizations",
+      "shortTitle": "Supply Chain Attack on…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 3,
+      "tldr": "Using an agentic offensive framework, a threat actor hacked the hosting service the company uses for SerDia updates.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/supply-chain-attack-on-engine-manufacturer-impacts-hundreds-of-organizations/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-319125f509a70d60",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "US Security Firm Accused of Arming Predator Spyware Maker With Zero-Days",
+      "shortTitle": "US Security Firm Accused…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 3,
+      "tldr": "Kryptos Logic allegedly continued supplying exploits to Intellexa even after the spyware maker was blacklisted by the US government.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/us-security-firm-accused-of-arming-predator-spyware-maker-with-zero-days/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-be71752111ac6ca7",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Akira Ransomware Disrupted, Bulletproof Hosting Provider Arrested",
+      "shortTitle": "Akira Ransomware Disrupted,…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 3,
+      "tldr": "Investigators arrested a suspect in Romania, seized or disrupted over 300 servers and domains, and seized over $3.2 million.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/akira-ransomware-disrupted-bulletproof-hosting-provider-arrested/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-fdd82a386fc80cc6",
+      "date": "2026-12-16",
+      "dateLabel": "Dec 16, 2026",
+      "title": "RSI-Index: Large-Scale Evaluation Infrastructure for Recursive Self-Improvement",
+      "shortTitle": "Recursive Self-Improvement",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 4,
+      "tldr": "Foundation-model agents are increasingly evaluated on long-horizon research and engineering tasks in which they must build, measure, and revise candidate solutions over hours of execution, a core ingredient of recursive self-improvement (RSI).",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.23623"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-ee2bde3baf2cc315",
+      "date": "2026-12-16",
+      "dateLabel": "Dec 16, 2026",
+      "title": "Automated Auditing: Expanding Independent Oversight of Frontier AI Companies",
+      "shortTitle": "Automated Auditing:…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 3,
+      "tldr": "Frontier AI companies are increasingly using AI agents to conduct research, run experiments, and train new models.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.23541"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-a614aaa18d2a9d16",
+      "date": "2026-12-16",
+      "dateLabel": "Dec 16, 2026",
+      "title": "BoRSI: Brain-Oriented Recursive Self-Improvement for Agents",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 3,
+      "tldr": "Self-improvement enables general-purpose agents to accumulate capabilities and adapt to new tasks.",
+      "details": [
+        "Yet task-specific learning can overfit feedback and interfere with prior knowledge, limiting memory generalization."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.24958"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-d47c114c95bb0ff6",
+      "date": "2026-12-16",
+      "dateLabel": "Dec 16, 2026",
+      "title": "Efficiency or Collapse? Reward Shaping for Token-Efficient Mathematical Reasoning in GRPO Under Sparse Verifiable Rewards",
+      "shortTitle": "Efficiency or Collapse?…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 3,
+      "tldr": "Reinforcement learning with verifiable rewards improves the mathematical reasoning of language models, but a reward that only checks whether the final answer is correct gives the model no reason to keep its reasoning short, even though longer reasoning costs more to…",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.23441"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-e06e83f5ee3ef657",
+      "date": "2026-12-16",
+      "dateLabel": "Dec 16, 2026",
+      "title": "ChemLean: Machine-Checked Formalisation and Relation Analysis of Chemical Theories in Lean 4",
+      "shortTitle": "Lean 4",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 3,
+      "tldr": "Chemical theories are often stated with implicit premises and relations.",
+      "details": [
+        "We present ChemLean, a distributed platform in which human-directed AI agents formalise chemical theories in Lean 4 and construct machine-checked relations between accepted formalisations."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.24774"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-59d35714f15572bf",
+      "date": "2026-12-16",
+      "dateLabel": "Dec 16, 2026",
+      "title": "RoboRSIBench: Benchmarking Recursive Self-Improvement in Embodied Agents",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 3,
+      "tldr": "Foundation models enable embodied agents to improve through physical interaction by iteratively refining their own code, skills, or memory -- a capability known as recursive self-improvement (RSI).",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.25122"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-7306e1ad7ddef66c",
+      "date": "2026-12-16",
+      "dateLabel": "Dec 16, 2026",
+      "title": "Marketing-Bench: Evaluating Frontier Models and Agents on Real-World Marketing Capabilities",
+      "shortTitle": "Marketing-Bench: Evaluating…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 3,
+      "tldr": "As frontier AI models and agents are deployed more broadly in the real world, marketing is emerging as one of their largest applications.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2611.32012"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-23a3e8e1464bdb4a",
+      "date": "2026-12-16",
+      "dateLabel": "Dec 16, 2026",
+      "title": "Can Coding Agents Migrate to Post-Quantum Cryptography?",
+      "shortTitle": "Can Coding Agents Migrate…",
+      "category": "security",
+      "region": "Global",
+      "org": "arXiv cs.CR (Crypto/Security)",
+      "significance": 3,
+      "tldr": "A program migrated to post-quantum cryptography can verify its own signatures while producing keys or signatures that another implementation rejects.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.CR (Crypto/Security)",
+          "url": "https://arxiv.org/abs/2512.12989"
         }
       ],
       "automated": true,
