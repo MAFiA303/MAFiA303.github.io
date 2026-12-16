@@ -65,6 +65,8 @@
             }
           },
           "verified": { "type": "boolean" },
+          "highlight": { "type": "boolean" },
+          "edited": { "type": "boolean" },
           "automated": { "type": "boolean" }
         }
       }

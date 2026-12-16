@@ -123,6 +123,10 @@ def main() -> int:
         elif not automated and not verified:
             warnings.append(f"{prefix}: verified=false")
 
+        for flag in ("highlight", "edited"):
+            if flag in ev and not isinstance(ev[flag], bool):
+                errors.append(f"{prefix}: {flag} must be a boolean")
+
         for key, low, high in (("title", 4, 140), ("shortTitle", 2, 28), ("tldr", 20, 290)):
             text = ev.get(key)
             if not nonblank(text) or not (low <= len(text.strip()) and len(text) <= high):

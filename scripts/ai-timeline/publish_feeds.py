@@ -12,12 +12,9 @@ import textwrap
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit
 
 from collect_feeds import EVENTS_PATH, FEEDS, HIGH_SIGNAL_PATTERNS, fetch_feed, norm_title, score_item, strip_html
+from highlights import LAB_FEEDS, LAUNCH, PRODUCT, VERSION, highlight_lane, release_key
 
 FEED_URLS = {name: url for name, url, _, _ in FEEDS}
-LAB_FEEDS = {
-    "OpenAI News", "Google DeepMind Blog", "Anthropic News", "Sakana AI",
-    "Google AI", "NVIDIA AI", "Microsoft Research", "MIT News AI", "MIT News Mathematics",
-}
 AI_NEWS_FEEDS = {
     "TechCrunch AI", "The Verge AI", "Ars Technica AI",
     "Hugging Face Blog", "Simon Willison", "Import AI (Jack Clark)",
@@ -27,11 +24,6 @@ RESEARCH_TOPICS = re.compile(
     r"\b(lean\s*4|theorem prov(?:ers?|ing)|formal proofs?|mathematical reasoning|frontiermath|"
     r"recursive self[- ]improvement|alphaevolve|alphaproof|riemann hypothesis|millennium prize|"
     r"model safety|frontier (?:models?|AI)|post[- ]quantum cryptography)\b", re.I)
-PRODUCT = re.compile(
-    r"\b(ChatGPT|Codex|Claude|Gemini|Siri AI|AI (?:models?|agents?)|language models?|open[- ]weights?|LLMs?)\b", re.I)
-ANNOUNCEMENT = re.compile(
-    r"\b(meet|introduc(?:es|ing)|announc(?:es|ing)|launch(?:es|ing)?|releas(?:es?|ing)|unveils?|"
-    r"roll(?:s|ing)? out|now available|expands|adds support)\b", re.I)
 # Some syndication endpoints use a different host from their articles.
 ARTICLE_HOSTS = {
     "raw.githubusercontent.com": "www.anthropic.com",
@@ -51,7 +43,7 @@ def article_url(feed, raw):
         url = urlsplit(urljoin(base.geturl(), raw) if raw.startswith("/") else raw)
     except ValueError:
         return None
-    host = ARTICLE_HOSTS.get(base.hostname, base.hostname)
+    host = "mistral.ai" if feed == "Mistral Releases" else ARTICLE_HOSTS.get(base.hostname, base.hostname)
     if url.scheme != "https" or url.netloc.lower() != host or not url.path.strip("/"):
         return None
     if host == "github.com" and not url.path.startswith(base.path.removesuffix(".atom") + "/"):
@@ -63,6 +55,9 @@ def url_key(url):
     parts = urlsplit(url)
     params = [(k, v) for k, v in parse_qsl(parts.query)
               if not k.lower().startswith("utm_") and k not in {"fbclid", "gclid"}]
+    # Each changelog entry has its own permalink on the same page.
+    if parts.hostname == "api-docs.deepseek.com":
+        return (parts.hostname, parts.path, parts.fragment)
     return (parts.netloc.lower().removeprefix("www."), parts.path.rstrip("/"), urlencode(sorted(params)))
 
 
@@ -80,12 +75,15 @@ def publication_day(raw):
 
 
 def clean(text):
-    return strip_html(unescape(text)).strip()
+    return re.sub(r"[‐‑]", "-", strip_html(unescape(text)).strip())
 
 
 def short_title(title, lane):
     # Keep the topic visible on the chart even after a long newsletter prefix.
-    topic = title
+    version = VERSION.search(title)
+    if lane == "models" and version and len(title) > 28 and len(version[0]) <= 28:
+        return version[0]
+    topic = re.sub(r"^(?:Introducing|Meet the new|New updates to) ", "", title, flags=re.I)
     if lane != "security" and len(title) > 28:
         for pattern, weight in HIGH_SIGNAL_PATTERNS:
             match = re.search(pattern, title, re.I)
@@ -98,11 +96,17 @@ def short_title(title, lane):
 
 def additional_topic(feed, category, title, summary):
     """Require a relevant headline, with extra context from a lab's own announcement."""
+    if feed in {"Anthropic Research", "METR (Time Horizons)"} and re.search(
+            r"\b(agents?|capabilities|AI|economic index)\b", title, re.I):
+        return "math-rsi"
+    if feed == "Hugging Face Blog" and re.search(
+            r"\b(LLMs?|models?|generat\w+|inference|speech recognition)\b", title, re.I):
+        return "models"
     if (feed in LAB_FEEDS and re.search(r"\b(?:introduc(?:e|es|ing)|release[sd]?|launch(?:ed|es)?)\b", summary, re.I)
             and re.search(r"\b(?:coding agent|research assistant|developer tool)\b", summary, re.I)):
         return "models"
     if feed in LAB_FEEDS and re.search(
-            r"\b(superintelligence|recursive self[- ]improvement|evolving agents|AI safety|AI refusal|"
+            r"\b(superintelligence|recursive self[- ]improvement|evolving agents|AI safety|AI refusal|frontier AI|"
             r"formal proofs?|theorem proving|mathematical reasoning|AI research)\b", title, re.I):
         return "math-rsi"
     if feed in {"Epoch AI", "METR (Time Horizons)"} and re.search(
@@ -115,16 +119,18 @@ def additional_topic(feed, category, title, summary):
         if re.search(r"\b(ransomware|self[- ]spreading|actively exploited|critical (?:\w+ ){0,2}(?:flaw|vulnerability)|"
                      r"hijacked|compromised|supply[- ]chain|AI[- ](?:driven|fueled) attacks?)\b", title, re.I):
             return "security"
-    if feed in LAB_FEEDS and ANNOUNCEMENT.search(title) and PRODUCT.search(f"{title} {summary}"):
+    if feed in LAB_FEEDS and LAUNCH.search(title) and PRODUCT.search(f"{title} {summary}"):
         return "models"
     if feed in AI_NEWS_FEEDS:
+        if PRODUCT.search(title) and re.search(r"\b(now lets|now has|expands|upgrade)\b", title, re.I):
+            return "models"
         if re.search(r"\bAI(?:[- ]powered)? cyberattacks?\b", title, re.I):
             return "security"
         if re.search(r"\b(AI safety|AI research|AI training data|train AI|model evaluation)\b", title, re.I):
             return "math-rsi"
         if re.search(r"\b(system cards?|(?:OpenAI|Anthropic|Google|DeepSeek)[’'s ]+Model \d+)\b", title, re.I):
             return "models"
-        if ANNOUNCEMENT.search(title) and PRODUCT.search(title):
+        if LAUNCH.search(title) and PRODUCT.search(title):
             return "models"
     return None
 
@@ -138,7 +144,7 @@ def make_event(feed, category, region, item, today):
         return None
     title = clean(item["title"])
     summary = re.sub(r"^arXiv:\S+ Announce Type: .*? Abstract: ", "", clean(item["summary"]))
-    summary = re.sub(r"^(?:Background and Objectives[.:]|[（(]＊?日本語は英文の後に[）)])\s*", "", summary)
+    summary = re.sub(r"^(?:Summary |Introduction |Background and Objectives[.:]|[（(]＊?日本語は英文の後に[）)])\s*", "", summary)
     summary = re.sub(r" +([,.;:!?])", r"\1", summary)
     summary = re.sub(r"\s+The post\s+.*$", "", summary)
     summary = re.sub(r"\s*\[(?:\.\.\.|…)\]$", "", summary)
@@ -153,15 +159,22 @@ def make_event(feed, category, region, item, today):
     score, lane, location = score_item(title, summary, category)
     if score == 0:
         return None
-    if paper:
+    lead = highlight_lane(feed, category, title, summary)
+    if lead:
+        lane = lead
+    elif paper:
         lane = category
-        score = max(3, score)
     elif score < 3 or score_item(title, "", category)[0] < 3:
         lane = additional_topic(feed, category, title, summary)
         if not lane:
             return None
-        score = max(3, score)
 
+    # Keyword density is useful for discovery, but does not measure importance.
+    priority = 4 if lead == "models" and feed in LAB_FEEDS else 3
+    if lead == "models" and feed in LAB_FEEDS:
+        # Prefer the lab's region unless the headline specifies a launch market.
+        market = re.search(r"\b(?:now available|launches|rolls out) in (India|China|Europe|Canada|Russia)\b", title, re.I)
+        location = market[1].title() if market else region
     if lane == "security":
         # The actor and publisher can be in different places from the affected systems.
         location = "US" if re.search(r"\bU\.?S\.? (?:government|federal|state)\b", title, re.I) else "Global"
@@ -180,6 +193,8 @@ def make_event(feed, category, region, item, today):
         excerpt = summary.rsplit(" ", 1)[0] + "…" if len(item["summary"]) == 320 else summary
         tldr = textwrap.shorten(excerpt, width=280, placeholder="…")
         details = []
+    if (lead and len(tldr) < 90 and details and len(tldr) + len(details[0]) < 290):
+        tldr += " " + details.pop(0)
     if len(tldr) < 20:
         return None
     return {
@@ -188,7 +203,7 @@ def make_event(feed, category, region, item, today):
         "dateLabel": day.strftime("%b %d, %Y").replace(" 0", " "),
         "title": title, "shortTitle": short,
         "category": lane, "region": region if location == "Global" else location,
-        "org": feed, "significance": score,
+        "org": feed, "significance": priority if lead else 2, "highlight": bool(lead),
         "tldr": tldr, "details": details, "related": [],
         "sources": [{"label": feed, "url": url}],
         "automated": True, "verified": False,
@@ -221,6 +236,7 @@ def update_events(doc, results, today):
     titles = {norm_title(ev["title"]): ev for ev in events}
     incidents = {key: ev for ev in events if (key := incident_key(ev))}
 
+    releases = {key: ev for ev in events if (key := release_key(ev))}
     candidates = []
     for feed, category, region, items, error in results:
         if error:
@@ -244,24 +260,37 @@ def update_events(doc, results, today):
         old = by_url.get(key)
         if old:
             # Accept corrections only for our own uncurated copy of the same article.
-            if (not old.get("automated") or old.get("verified") or old["org"] != ev["org"]
+            if (not old.get("automated") or old.get("verified") or old.get("edited") or old["org"] != ev["org"]
                     or old["date"] != ev["date"] or titles.get(title, old) is not old):
                 continue
-            updates = {field: ev[field] for field in ("title", "shortTitle", "tldr", "details", "category", "region")}
-            if all(old[k] == value for k, value in updates.items()):
+            fields = ("title", "shortTitle", "tldr", "details", "category", "region", "highlight", "significance")
+            updates = {field: ev[field] for field in fields}
+            if all(old.get(k) == value for k, value in updates.items()):
                 continue
             titles.pop(norm_title(old["title"]), None)
+            releases.pop(release_key(old), None)
             old.update(updates)
+            if release_key(old):
+                releases[release_key(old)] = old
             titles[title] = old
             changed.add(old["id"])
         else:
             if title in titles:
                 continue
+            release = release_key(ev)
             incident = incident_key(ev)
-            if incident in incidents:
-                existing = incidents[incident]
+            existing = releases.get(release) or incidents.get(incident)
+            if existing:
                 if existing.get("automated") and not existing.get("verified") and existing["org"] != ev["org"]:
-                    existing["sources"].append(source)
+                    if release and not existing.get("edited") and ev["significance"] > existing["significance"]:
+                        # The lab may publish after a news outlet. Keep the original permalink.
+                        former_sources = existing["sources"]
+                        titles.pop(norm_title(existing["title"]), None)
+                        existing.update(ev, id=existing["id"])
+                        existing["sources"].extend(former_sources)
+                        titles[title] = existing
+                    else:
+                        existing["sources"].append(source)
                     by_url[key] = existing
                     changed.add(existing["id"])
                 continue
@@ -269,6 +298,8 @@ def update_events(doc, results, today):
             by_url[key] = titles[title] = ev
             if incident:
                 incidents[incident] = ev
+            if release:
+                releases[release] = ev
             changed.add(ev["id"])
 
     if changed:

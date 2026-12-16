@@ -3370,7 +3370,7 @@
       "date": "2026-12-02",
       "dateLabel": "Dec 2, 2026",
       "title": "Google reveals Gemini 4 Live and Gemini 4 Live Translate with a major speed boost",
-      "shortTitle": "Google reveals Gemini 4…",
+      "shortTitle": "Gemini 4 Live",
       "category": "models",
       "region": "US",
       "org": "Ars Technica AI",
@@ -3385,7 +3385,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": true
     },
     {
       "id": "minimax-m4",
@@ -3426,19 +3427,116 @@
       "id": "feed-75e5dd0c4a7c72c1",
       "date": "2026-12-03",
       "dateLabel": "Dec 3, 2026",
-      "title": "Introducing mid-conversation instructions in the Gemini API",
-      "shortTitle": "Introducing mid-…",
+      "title": "Gemini API lets developers change instructions during a conversation",
+      "shortTitle": "Gemini API instructions",
       "category": "models",
       "region": "US",
       "org": "Google AI",
-      "significance": 3,
-      "tldr": "Update system instructions and tools mid-conversation while preserving your prompt cache.",
+      "significance": 4,
+      "tldr": "Developers can change system instructions and available tools midway through a conversation while keeping the existing prompt cache.",
       "details": [],
       "related": [],
       "sources": [
         {
           "label": "Google AI",
           "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "highlight": true,
+      "edited": true
+    },
+    {
+      "id": "feed-1ccb733e36ad74d3",
+      "date": "2026-12-03",
+      "dateLabel": "Dec 3, 2026",
+      "title": "Mistral previews a model for simulating vehicle crashes",
+      "shortTitle": "Mistral Crash Dynamics",
+      "category": "models",
+      "region": "Europe",
+      "org": "Mistral Releases",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Mistral says its physics model predicts how a car deforms in a frontal collision in seconds. The model is available in an early preview.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Mistral Releases",
+          "url": "https://mistral.ai/news/mistral-crash-dynamics"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-be656c5defb2f5dd",
+      "date": "2026-12-03",
+      "dateLabel": "Dec 3, 2026",
+      "title": "US adults identified newer AI images only 54% of the time",
+      "shortTitle": "Spotting AI images",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "Epoch AI",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Epoch AI reports that people spotted images from early Midjourney models about 71% of the time. For models released since 2025, accuracy fell to 54%, close to chance.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Epoch AI",
+          "url": "https://epoch.ai/data-insights/ai-image-detection-accuracy"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-5eca8860eaebf67e",
+      "date": "2026-12-04",
+      "dateLabel": "Dec 4, 2026",
+      "title": "Hugging Face adds support for Qwen 4 across local AI tools",
+      "shortTitle": "Qwen 4 on-device",
+      "category": "models",
+      "region": "China",
+      "org": "Hugging Face Blog",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Alibaba’s Qwen4-35B-A3B handles text, images and video. Hugging Face worked with the Qwen team to make it available through tools including Transformers, llama.cpp and MLX.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Hugging Face Blog",
+          "url": "https://huggingface.co/blog/qwen4"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-a01aee818330be8c",
+      "date": "2026-12-04",
+      "dateLabel": "Dec 4, 2026",
+      "title": "Measuring model capabilities for pacing the frontier",
+      "shortTitle": "Measuring model…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic Research",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Jared Kaplan shares Anthropic’s pretraining loss curve, and weighs the advantages and drawbacks of using loss to pace frontier AI.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic Research",
+          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier"
         }
       ],
       "automated": true,
@@ -3509,7 +3607,31 @@
           "url": "https://thehackernews.com/2026/12/new-microsoft-exchange-zero-day-cve.html"
         }
       ],
-      "verified": true
+      "verified": true,
+      "highlight": false
+    },
+    {
+      "id": "feed-b4e8a58118389265",
+      "date": "2026-12-06",
+      "dateLabel": "Dec 6, 2026",
+      "title": "v0.35.0rc2: [XPU][CI]Fix (BMG) Qwen3-30B + V1 KV Connector path issue (#71451)",
+      "shortTitle": "Qwen3",
+      "category": "models",
+      "region": "Global",
+      "org": "vLLM Releases (Day-0 Global Models)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Signed-off-by: zengxian xiangdong.zeng@intel.com Co-authored-by: vllm-agent claw@inferact.ai (cherry picked from commit 1920eae )",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "vLLM Releases (Day-0 Global Models)",
+          "url": "https://github.com/vllm-project/vllm/releases/tag/v0.35.0rc2"
+        }
+      ],
+      "automated": true,
+      "verified": false
     },
     {
       "id": "alpoge-abc-lean4-framework",
@@ -3554,7 +3676,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "Zvi Mowshowitz",
-      "significance": 3,
+      "significance": 2,
       "tldr": "We have decided to pause AI research, but only into cryptography.",
       "details": [],
       "related": [],
@@ -3562,6 +3684,79 @@
         {
           "label": "Zvi Mowshowitz",
           "url": "https://thezvi.substack.com/p/ai-research-into-cryptography-is"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "highlight": false
+    },
+    {
+      "id": "feed-1313641e72252c09",
+      "date": "2026-12-07",
+      "dateLabel": "Dec 7, 2026",
+      "title": "Three AI models improve with practice on a board game benchmark",
+      "shortTitle": "AI learns from practice",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "Epoch AI",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Epoch AI found that after eight practice games, Gemini 4 Carbon completed seven more objectives. That was 80% of the improvement for the median human player.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Epoch AI",
+          "url": "https://epoch.ai/data-insights/ebr-bench-learning-from-practice"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-b214ccdcbf72c91a",
+      "date": "2026-12-07",
+      "dateLabel": "Dec 7, 2026",
+      "title": "Import AI 484: Semi-autonomous AI research; Google's cell LLM; and a love letter for an AI",
+      "shortTitle": "Import AI 484: Semi-…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Import AI (Jack Clark)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Who decides about the moon?",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Import AI (Jack Clark)",
+          "url": "https://importai.substack.com/p/import-ai-484-semi-autonomous-ai"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-a394222af432e9a5",
+      "date": "2026-12-07",
+      "dateLabel": "Dec 7, 2026",
+      "title": "Can coding agents accelerate social science?",
+      "shortTitle": "Can coding agents…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic Research",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "We randomly gave 400 social scientists access to Claude Code.",
+      "details": [
+        "After six months, they had started 14% more empirical projects than a control group, but hadn’t submitted or posted more papers."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic Research",
+          "url": "https://www.anthropic.com/research/social-science-rct"
         }
       ],
       "automated": true,
@@ -3635,6 +3830,31 @@
       "verified": true
     },
     {
+      "id": "feed-21baa3a3dd6fd4ff",
+      "date": "2026-12-08",
+      "dateLabel": "Dec 8, 2026",
+      "title": "Post-quantum SSH on the Hub",
+      "shortTitle": "Post-quantum SSH on the Hub",
+      "category": "security",
+      "region": "Global",
+      "org": "Hugging Face Blog",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Edit (December 9, 2026): with OpenSSH older than 10.6, do not add the ssh-mldsa44-ed25519 lines to your known_hosts file: ssh-keygen -R and ssh-keygen -H then refuse the whole file, for every host.",
+      "details": [
+        "We updated the commands below to skip these lines on older clients."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Hugging Face Blog",
+          "url": "https://huggingface.co/blog/ssh-post-quantum"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
       "id": "artex-81-us-gov-servers",
       "date": "2026-12-09",
       "dateLabel": "Dec 9, 2026",
@@ -3699,7 +3919,8 @@
           "url": "https://www.hashicorp.com/en/security"
         }
       ],
-      "verified": true
+      "verified": true,
+      "highlight": false
     },
     {
       "id": "feed-68198ff7b36f8691",
@@ -3710,7 +3931,7 @@
       "category": "math-rsi",
       "region": "US",
       "org": "Google AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Google is co-designing Policy Compass, an AI assistant to help policymakers test draft policies in South Africa.",
       "details": [
         "Get the details."
@@ -3723,22 +3944,21 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-3386231e0cdb8fd0",
       "date": "2026-12-09",
       "dateLabel": "Dec 9, 2026",
-      "title": "AI Comes for Quantum Field Theory, Partially Solving Yang-Mills Millennium Problem",
-      "shortTitle": "Yang-Mills Millennium…",
+      "title": "AI helps mathematicians make progress on the Yang–Mills problem",
+      "shortTitle": "AI and Yang–Mills",
       "category": "math-rsi",
       "region": "Global",
       "org": "Quanta Magazine",
       "significance": 3,
-      "tldr": "A pair of dramatic breakthroughs have revived a dormant area of mathematical physics.",
-      "details": [
-        "Now the researchers scrambling to keep up are reinventing the way they work as they go."
-      ],
+      "tldr": "Quanta reports on two advances in quantum field theory and the work mathematicians are doing to check and understand the results. The full Millennium Prize problem remains open.",
+      "details": [],
       "related": [],
       "sources": [
         {
@@ -3747,7 +3967,9 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": true,
+      "edited": true
     },
     {
       "id": "feed-33f6785d4735a95c",
@@ -3758,7 +3980,7 @@
       "category": "security",
       "region": "Global",
       "org": "Krebs on Security",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Microsoft today released updates to plug more than 1,300 security holes in Windows and related software, the second-largest Patch Tuesday ever for Redmond.",
       "details": [],
       "related": [],
@@ -3769,7 +3991,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-3afb3ea310795702",
@@ -3780,7 +4003,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "A flaw in HTTP.sys, the Windows driver that answers web requests for IIS, can leak a server's memory to anyone who can reach it over the network.",
       "details": [],
       "related": [],
@@ -3791,7 +4014,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-26a85b116311b546",
@@ -3802,7 +4026,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "A critical vulnerability in classic ASP.NET, the web framework that runs on the.NET Framework, allows attackers to run code without logging in on unpatched Internet Information Services (IIS) servers that have ASP.NET enabled.",
       "details": [],
       "related": [],
@@ -3810,6 +4034,53 @@
         {
           "label": "The Hacker News",
           "url": "https://thehackernews.com/2026/12/critical-microsoft-aspnet-flaw-enables.html"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "highlight": false
+    },
+    {
+      "id": "feed-9aaa3714ce73d712",
+      "date": "2026-12-09",
+      "dateLabel": "Dec 9, 2026",
+      "title": "OpenAI and Moonshot partner to introduce earlier interventions to help prevent violence-related harm",
+      "shortTitle": "OpenAI and Moonshot partner…",
+      "category": "models",
+      "region": "China",
+      "org": "OpenAI News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Learn how OpenAI and Moonshot are strengthening ChatGPT safeguards with in-chat warnings and temporary account pauses to help prevent violence-related harm.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "OpenAI News",
+          "url": "https://openai.com/index/violence-interventions-in-chatgpt"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-42e3253ec9e531e3",
+      "date": "2026-12-09",
+      "dateLabel": "Dec 9, 2026",
+      "title": "The political economy of multi-agent governance",
+      "shortTitle": "The political economy…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic Research",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "How well-known problems in political economy map to the problems that arise when large groups of AI agents work together.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic Research",
+          "url": "https://www.anthropic.com/research/multi-agent-governance"
         }
       ],
       "automated": true,
@@ -3847,7 +4118,8 @@
           "url": "https://github.blog/security/"
         }
       ],
-      "verified": true
+      "verified": true,
+      "highlight": false
     },
     {
       "id": "us-cybercom-breach",
@@ -3880,22 +4152,21 @@
           "url": "https://en.wikipedia.org/wiki/United_States_Cyber_Command"
         }
       ],
-      "verified": true
+      "verified": true,
+      "highlight": false
     },
     {
       "id": "feed-4009cd96dd729370",
       "date": "2026-12-10",
       "dateLabel": "Dec 10, 2026",
-      "title": "Reconstructing molecular structures with AI",
-      "shortTitle": "Reconstructing molecular…",
+      "title": "OpenAI tests GPT-6.2 Astra on molecular scans",
+      "shortTitle": "AI reads molecular scans",
       "category": "math-rsi",
       "region": "US",
       "org": "OpenAI News",
       "significance": 3,
-      "tldr": "OpenAI and Ligo Biosciences built CryoAnalysisBench to test AI on 100 cryo-EM tasks.",
-      "details": [
-        "GPT-6.2 Astra matched expert results on some simpler molecular structures."
-      ],
+      "tldr": "OpenAI and Ligo Biosciences tested whether AI could reconstruct molecules from electron microscopy data. The model matched expert results on some of the simpler structures.",
+      "details": [],
       "related": [],
       "sources": [
         {
@@ -3904,7 +4175,9 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": true,
+      "edited": true
     },
     {
       "id": "feed-9c4e2559dc9615d9",
@@ -3915,7 +4188,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "A critical vulnerability impacting Fortinet FortiManager and FortiAnalyzer has come under active exploitation in the wild, the company has disclosed.",
       "details": [
         "Tracked as CVE-2026-147577 (CVSS score: 9.6), the flaw refers to a case of authentication bypass in the administrative interface."
@@ -3928,7 +4201,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-162952dfcef95f7a",
@@ -3939,7 +4213,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "A critical flaw in Apache HTTP Server's HTTP/2 module allows a remote attacker to corrupt the server's memory, crash one of its child processes, and potentially lead to remote code execution.",
       "details": [
         "Only servers that have HTTP/2 turned on and that perform reverse DNS lookups of a client's address are affected."
@@ -3952,7 +4226,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-37d2927d0d823757",
@@ -3963,7 +4238,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Threat actors have been observed attempting to break into Ivanti IT Service Management (ITSM) and execute arbitrary code, according to telemetry data from Previdian.",
       "details": [
         "The threat intelligence firm said it observed an exploitation attempt targeting Ivanti ITSM through its global honeypot network."
@@ -3976,7 +4251,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-dfc768aefd1c4745",
@@ -3987,7 +4263,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Two security vulnerabilities impacting F5 BIG-IP Access Policy Manager (APM), AI Guardrails, and AI Red Team have come under active exploitation, F5 said Wednesday.",
       "details": [],
       "related": [],
@@ -3995,6 +4271,150 @@
         {
           "label": "The Hacker News",
           "url": "https://thehackernews.com/2026/12/f5-warns-of-two-actively-exploited.html"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "highlight": false
+    },
+    {
+      "id": "feed-7ece8811cec0e5df",
+      "date": "2026-12-10",
+      "dateLabel": "Dec 10, 2026",
+      "title": "Google adds content credentials to its AI media detector",
+      "shortTitle": "SynthID verification",
+      "category": "models",
+      "region": "US",
+      "org": "Google AI",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "SynthID Detector can now check images, audio and video for signed C2PA records as well as watermarks. Google also introduced an API for developers.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Google AI",
+          "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-cb97825bf01ead38",
+      "date": "2026-12-10",
+      "dateLabel": "Dec 10, 2026",
+      "title": "Google releases Gemini Transcribe 1 and Live 1",
+      "shortTitle": "Gemini Transcribe 1",
+      "category": "models",
+      "region": "US",
+      "org": "Google Gemini",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "The new speech models support live transcription for voice agents and recordings up to eight hours long for batch processing.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Google Gemini",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-88ab0d834e140996",
+      "date": "2026-12-10",
+      "dateLabel": "Dec 10, 2026",
+      "title": "Anthropic revises its risk assessment for automated AI research",
+      "shortTitle": "Anthropic revises AI risk",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic News",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "After evaluating its latest internal model, Anthropic changed its assessment of catastrophic risk from automated AI research from “low” to “uncertain.”",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic News",
+          "url": "https://www.anthropic.com/news/risk-report-updates"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-446eb411de6aa7c5",
+      "date": "2026-12-10",
+      "dateLabel": "Dec 10, 2026",
+      "title": "Gemini Notebook upgrade promises 93% fewer hallucinations",
+      "shortTitle": "Gemini Notebook upgrade…",
+      "category": "models",
+      "region": "US",
+      "org": "Ars Technica AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Google's model upgrade promises faster and better answers in Gemini Notebook.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Ars Technica AI",
+          "url": "https://arstechnica.com/ai/2026/12/gemini-notebook-upgrade-promises-93-fewer-hallucinations/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-308be684dd6a1e69",
+      "date": "2026-12-10",
+      "dateLabel": "Dec 10, 2026",
+      "title": "ThreatsDay: NVIDIA Zero-Click RCE, Linux Backdoor Returns, Antivirus-Killing Driver + 18 More Stories",
+      "shortTitle": "ThreatsDay: NVIDIA Zero-…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "How much of a cyber attack can happen without anything looking out of place?",
+      "details": [
+        "Quite a bit, judging by this week's stories."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/threatsday-nvidia-zero-click-rce-linux.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-239eb0f2751ab3ac",
+      "date": "2026-12-10",
+      "dateLabel": "Dec 10, 2026",
+      "title": "Understanding the acceleration in AI capabilities",
+      "shortTitle": "Understanding…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic Research",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Under what circumstances should we expect the acceleration in AI progress to continue, and where might it take the world if it does?",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic Research",
+          "url": "https://www.anthropic.com/research/acceleration-in-ai-capabilities"
         }
       ],
       "automated": true,
@@ -4078,7 +4498,7 @@
       "category": "models",
       "region": "Global",
       "org": "TechCrunch AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Instinct isn't the only AI agent being pushed off WhatsApp; startups such as Twin are, too.",
       "details": [],
       "related": [],
@@ -4089,7 +4509,9 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false,
+      "edited": true
     },
     {
       "id": "feed-05135b739b79bc5b",
@@ -4100,7 +4522,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Threat actors have been observed exploiting a critical security flaw in Vite, a frontend build tool and development server, to deliver a Rust-based shellcode loader designed to deploy the Havoc command-and-control (C2) framework on compromised hosts.",
       "details": [],
       "related": [],
@@ -4111,7 +4533,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-78a5104c9a35517d",
@@ -4122,7 +4545,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "A security flaw impacting Microsoft SharePoint Server was exploited as a zero-day by a suspected China-nexus cyber espionage cluster dubbed Plume Castle (formerly UNC6851) two months before it was patched by Microsoft.",
       "details": [],
       "related": [],
@@ -4133,7 +4556,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-92816ec7acd8d848",
@@ -4144,7 +4568,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Citrix has published security updates to address multiple security flaws in customer-managed NetScaler ADC, NetScaler Gateway, and NetScaler Console products.",
       "details": [],
       "related": [],
@@ -4155,7 +4579,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-51e0cf36d7ce30fc",
@@ -4166,7 +4591,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Attackers are using a malicious Chrome extension to take over online banking sessions and quietly reroute victims' money, the Milan-based fraud-prevention company Cleafy said this week.",
       "details": [],
       "related": [],
@@ -4177,7 +4602,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-95ba4e296d001275",
@@ -4188,7 +4614,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Microsoft has released an out-of-band security update for a critical vulnerability affecting Internet Information Services (IIS) that has been exploited in the wild.",
       "details": [
         "The vulnerability, CVE-2026-105519 (CVSS score: 8.1), is a case of remote code execution arising from improper resolution of path equivalence."
@@ -4198,6 +4624,104 @@
         {
           "label": "The Hacker News",
           "url": "https://thehackernews.com/2026/12/microsoft-releases-emergency-patch-for.html"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "highlight": false
+    },
+    {
+      "id": "feed-34674dee76aeaf1d",
+      "date": "2026-12-11",
+      "dateLabel": "Dec 11, 2026",
+      "title": "Mathematicians review a wave of AI results on open problems",
+      "shortTitle": "AI and open math problems",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "Quanta Magazine",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Quanta tracks how researchers are assessing new AI results across analysis, topology, algebraic geometry and number theory.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Quanta Magazine",
+          "url": "https://www.quantamagazine.org/the-ai-avalanche-continues-to-sweep-over-math-20261211/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-ba4a52074ba01104",
+      "date": "2026-12-11",
+      "dateLabel": "Dec 11, 2026",
+      "title": "GPT-6.3 Astra",
+      "shortTitle": "GPT-6.3 Astra",
+      "category": "models",
+      "region": "US",
+      "org": "Simon Willison",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "GPT-6.3 Astra Presumably OpenAI's last flagship model of 2026?",
+      "details": [
+        "It looks like it's a really good one."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Simon Willison",
+          "url": "https://simonwillison.net/2026/Dec/11/gpt-63-astra/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-b9586032f91b190c",
+      "date": "2026-12-11",
+      "dateLabel": "Dec 11, 2026",
+      "title": "GitHub Confirms Enterprise Customer Data Exposure in Breach of About 4,300 Internal Repositories",
+      "shortTitle": "GitHub Confirms Enterprise…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The May supply chain attack on GitHub exposed information that some of its enterprise customers had supplied to the company.",
+      "details": [
+        "The theft is now put at about 4,300 internal repositories, around 500 more than first reported."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/github-confirms-enterprise-customer.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-aa6e9e4c66554ef5",
+      "date": "2026-12-11",
+      "dateLabel": "Dec 11, 2026",
+      "title": "How do AI agents behave when facing human and AI adversaries?",
+      "shortTitle": "How do AI agents behave…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "METR (Time Horizons)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Some AI takeover scenarios involve a rogue deployment 1 that is robust to high-priority human effort to shut it down.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "METR (Time Horizons)",
+          "url": "https://metr.org/notes/2026-12-11-agents-vs-adversaries/"
         }
       ],
       "automated": true,
@@ -4253,7 +4777,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "A breach of HashiCorp's HCP Terraform service affected some customers, the IBM-owned company said yesterday.",
       "details": [
         "It called them a \"small subset\" and said it has told them directly."
@@ -4266,7 +4790,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-483f937385b5f7fd",
@@ -4277,7 +4802,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Attackers using the ARTEX AI framework searched for machine keys, database credentials, and other secrets on servers they had broken into via the NemesIIS flaw in classic ASP.NET, Microsoft said on Friday.",
       "details": [],
       "related": [],
@@ -4288,6 +4813,32 @@
         }
       ],
       "automated": true,
+      "verified": false,
+      "highlight": false
+    },
+    {
+      "id": "feed-a8f80b84465a8b23",
+      "date": "2026-12-12",
+      "dateLabel": "Dec 12, 2026",
+      "title": "Beyond patching: Protecting your business against AI-enabled attacks like ARTEX",
+      "shortTitle": "Beyond patching: Protecting…",
+      "category": "security",
+      "region": "Global",
+      "org": "Microsoft Security",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Attackers are now abusing AI-powered penetration testing frameworks to accelerate cyberattacks.",
+      "details": [
+        "ARTEX, an open-source framework used by both nation-state actors and cybercriminals, belongs to a growing category called agentic offensive frameworks (AOFs)."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Microsoft Security",
+          "url": "https://www.microsoft.com/en-us/security/blog/2026/12/11/beyond-patching-protecting-your-business-against-ai-enabled-attacks-like-artex/"
+        }
+      ],
+      "automated": true,
       "verified": false
     },
     {
@@ -4295,11 +4846,11 @@
       "date": "2026-12-13",
       "dateLabel": "Dec 13, 2026",
       "title": "GPT-6.3 Astra is a beast at video creation and 3D modeling",
-      "shortTitle": "GPT-6.3 Astra is a beast at…",
+      "shortTitle": "GPT-6.3",
       "category": "models",
       "region": "US",
       "org": "Simon Willison",
-      "significance": 3,
+      "significance": 2,
       "tldr": "It's only been generally available for about 48 hours, but it's quickly becoming apparent that one of the most impressive capabilities of OpenAI's new GPT-6.3 Astra is its talent for 2D and 3D animation and modeling.",
       "details": [],
       "related": [],
@@ -4310,7 +4861,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-14356c57ab78b557",
@@ -4321,7 +4873,7 @@
       "category": "models",
       "region": "US",
       "org": "Zvi Mowshowitz",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Anthropic recently trained an internal model, known as Model 7, that could pose a new level of risk related to high-stakes misalignment or automated AI R&D.",
       "details": [],
       "related": [],
@@ -4332,7 +4884,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-147ee710fd9342b7",
@@ -4343,7 +4896,7 @@
       "category": "math-rsi",
       "region": "US",
       "org": "TechCrunch AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Anthropic asked 490,074 Claude and Claude Code users about how AI has affected their lives and what they want from the company.",
       "details": [],
       "related": [],
@@ -4354,7 +4907,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-2cc31cfc78850576",
@@ -4365,7 +4919,7 @@
       "category": "security",
       "region": "Global",
       "org": "TechCrunch AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Researchers identified an unusual tool that could help combat the growing threat of AI-powered cyberattacks.",
       "details": [],
       "related": [],
@@ -4376,18 +4930,19 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-ff4daafcc383bc0f",
       "date": "2026-12-14",
       "dateLabel": "Dec 14, 2026",
       "title": "Latest open artifacts (#26): New DeepSeek Today!, Thinking Machines on top, and finally getting Qwen 4 amid open-models’ regulatory…",
-      "shortTitle": "DeepSeek Today",
+      "shortTitle": "Qwen 4",
       "category": "models",
       "region": "China",
       "org": "Interconnects (Nathan Lambert)",
-      "significance": 4,
+      "significance": 2,
       "tldr": "The (American) frontier also moves with the release of Kimi K3.1 Pro, Inkling-Small and Amazon Ergo",
       "details": [],
       "related": [],
@@ -4398,7 +4953,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-1c675b23fd6db7a7",
@@ -4409,7 +4965,7 @@
       "category": "security",
       "region": "Global",
       "org": "BleepingComputer",
-      "significance": 4,
+      "significance": 2,
       "tldr": "Accounting and consulting giant Deloitte is notifying employees that attackers accessed their payroll records and personal information in September.",
       "details": [],
       "related": [],
@@ -4424,7 +4980,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-3b7276eb5c37f1a6",
@@ -4435,7 +4992,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.LO (Logic / Lean 4)",
-      "significance": 4,
+      "significance": 2,
       "tldr": "The Lean 4 kernel checks the proof of a theorem, given definitions and axioms.",
       "details": [
         "It does not ensure that the theorem states what was originally intended, nor does it check further verification requirements."
@@ -4448,22 +5005,21 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-db0dc8bb8f489155",
       "date": "2026-12-14",
       "dateLabel": "Dec 14, 2026",
-      "title": "Meet Skydive",
-      "shortTitle": "Meet Skydive",
+      "title": "OpenAI gives ChatGPT real-time control of Mac apps with Skydive",
+      "shortTitle": "Skydive on Mac",
       "category": "models",
       "region": "US",
       "org": "OpenAI News",
-      "significance": 3,
-      "tldr": "Skydive lets ChatGPT see and operate your Mac in real time.",
-      "details": [
-        "Give it typed or voice instructions and guide it while it works."
-      ],
+      "significance": 4,
+      "tldr": "People can speak or type instructions while ChatGPT works across Mac apps. They can see each action and redirect it as it happens.",
+      "details": [],
       "related": [],
       "sources": [
         {
@@ -4472,19 +5028,21 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": true,
+      "edited": true
     },
     {
       "id": "feed-062ab09e0119b326",
       "date": "2026-12-14",
       "dateLabel": "Dec 14, 2026",
-      "title": "Preserving human understanding in the age of superintelligence",
-      "shortTitle": "Preserving human…",
+      "title": "OpenAI sets limits on automated AI research",
+      "shortTitle": "Oversight of AI research",
       "category": "math-rsi",
       "region": "US",
       "org": "OpenAI News",
       "significance": 3,
-      "tldr": "OpenAI outlines how it plans to keep AI research under human direction and why it will not pursue full recursive self-improvement.",
+      "tldr": "OpenAI says it intends to keep people in charge of how successor models are developed and to avoid giving AI systems full control of their own improvement.",
       "details": [],
       "related": [],
       "sources": [
@@ -4494,22 +5052,22 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": true,
+      "edited": true
     },
     {
       "id": "feed-c814485db0743dcd",
       "date": "2026-12-14",
       "dateLabel": "Dec 14, 2026",
-      "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
-      "shortTitle": "Sakana Code and Fugu Max…",
+      "title": "Sakana releases an open-source coding agent and Fugu Max v2",
+      "shortTitle": "Sakana Code + Fugu Max v2",
       "category": "models",
       "region": "Asia",
       "org": "Sakana AI",
       "significance": 3,
-      "tldr": "Today, Sakana AI is excited to introduce Sakana Code, a high-performance, extensible open-source coding agent, alongside Fugu Max v2, our next-generation orchestration model.",
-      "details": [
-        "Together, they push the Pareto frontier for cost-efficiency and agentic performance."
-      ],
+      "tldr": "Developers can inspect and change the software that coordinates the agent’s work. Sakana Code runs on macOS and Linux and uses Fugu Max v2 by default.",
+      "details": [],
       "related": [],
       "sources": [
         {
@@ -4518,7 +5076,10 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": true,
+      "edited": true,
+      "country": "Japan"
     },
     {
       "id": "feed-487551aa4ad16d3a",
@@ -4529,7 +5090,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "Epoch AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "AI data centers take a median of 31 months to reach 100 MW of IT power, but our data spreads from 4 months of construction to nearly five years.",
       "details": [
         "Our breakdown of the build time of 65 sites."
@@ -4542,7 +5103,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-eacc37a5ae3097bc",
@@ -4553,7 +5115,7 @@
       "category": "math-rsi",
       "region": "China",
       "org": "Epoch AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "An analysis of customs records shows that smuggled AI chip imports into China fell from 9% of world compute supply in early 2025 to below 2% in 2026.",
       "details": [],
       "related": [],
@@ -4564,7 +5126,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-4eab8cff768dc897",
@@ -4575,7 +5138,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "Epoch AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "An AI capability index built on lower-quality benchmark data scores today's best model at 168 instead of 172, a gap of about three months of frontier progress.",
       "details": [],
       "related": [],
@@ -4586,19 +5149,20 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-a70ebebad4f48ceb",
       "date": "2026-12-14",
       "dateLabel": "Dec 14, 2026",
-      "title": "Small model edits can remove AI refusal behavior, but a training-based defense persists",
-      "shortTitle": "Small model edits can…",
+      "title": "Microsoft tests how well AI protections survive model changes",
+      "shortTitle": "AI safety after edits",
       "category": "math-rsi",
       "region": "US",
       "org": "Microsoft Research",
       "significance": 3,
-      "tldr": "The ability to avoid giving actionable answers to harmful requests is important for AI safety.",
+      "tldr": "In tests on two models, Microsoft found that small changes could remove refusals while leaving benchmark results largely intact. A separate training-based protection still worked in those tests.",
       "details": [],
       "related": [],
       "sources": [
@@ -4608,7 +5172,9 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": true,
+      "edited": true
     },
     {
       "id": "feed-589777e34a7d2225",
@@ -4619,7 +5185,7 @@
       "category": "models",
       "region": "US",
       "org": "Zvi Mowshowitz",
-      "significance": 3,
+      "significance": 2,
       "tldr": "OpenAI has dropped yet another upgrade, so it’s time to read another system card.",
       "details": [],
       "related": [],
@@ -4630,7 +5196,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-b51abb30b89b27d7",
@@ -4641,7 +5208,7 @@
       "category": "models",
       "region": "Global",
       "org": "The Verge AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Apple has just released iOS 27.3, introducing expanded capabilities for Siri AI alongside additional updates to the Safari, Health, and Apple TV apps on iPhones.",
       "details": [],
       "related": [],
@@ -4652,7 +5219,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-34e3f7bbc21577ad",
@@ -4663,7 +5231,7 @@
       "category": "math-rsi",
       "region": "US",
       "org": "The Verge AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Meta aimed to avoid book piracy concerns when training its AI models by purchasing millions of physical copies and running them through industrial scanners - potentially destroying them in the process, according to a report from Politico.",
       "details": [],
       "related": [],
@@ -4674,29 +5242,36 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-89c2f170fe24c70c",
       "date": "2026-12-14",
       "dateLabel": "Dec 14, 2026",
-      "title": "The free Gemini Agent begins rolling out in Gemini app today",
-      "shortTitle": "The free Gemini Agent…",
+      "title": "Google rolls out a Gemini agent that keeps one conversation across devices",
+      "shortTitle": "Gemini agent",
       "category": "models",
-      "region": "Global",
-      "org": "Ars Technica AI",
+      "region": "US",
+      "org": "Google Gemini",
       "significance": 3,
-      "tldr": "The Gemini Agent lives in a single continuous chat across mobile, web, macOS, and Windows.",
+      "tldr": "Google began the rollout in the US, Canada, Australia and South Korea. Gemini Live also gained new agent features in more than 70 languages.",
       "details": [],
       "related": [],
       "sources": [
+        {
+          "label": "Google Gemini",
+          "url": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/"
+        },
         {
           "label": "Ars Technica AI",
           "url": "https://arstechnica.com/ai/2026/12/the-free-gemini-agent-begins-rolling-out-in-gemini-app-today/"
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": true,
+      "edited": true
     },
     {
       "id": "feed-898c6464c1b008c7",
@@ -4707,7 +5282,7 @@
       "category": "security",
       "region": "Global",
       "org": "BleepingComputer",
-      "significance": 3,
+      "significance": 2,
       "tldr": "An official installer and update packages for the Mailbird email client were modified in a supply-chain attack to deliver malware that provided attackers with access to Windows systems.",
       "details": [],
       "related": [],
@@ -4718,7 +5293,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-bf850b9468922aab",
@@ -4729,7 +5305,7 @@
       "category": "security",
       "region": "Global",
       "org": "BleepingComputer",
-      "significance": 3,
+      "significance": 2,
       "tldr": "A critical vulnerability in the widely used Python library fastcore remains unpatched months after it was responsibly disclosed to the maintainer and proof-of-concept exploit code became available.",
       "details": [],
       "related": [],
@@ -4740,7 +5316,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-f78f25fc8e8c0eb5",
@@ -4751,7 +5328,7 @@
       "category": "security",
       "region": "Global",
       "org": "BleepingComputer",
-      "significance": 3,
+      "significance": 2,
       "tldr": "An international law enforcement operation targeting the Akira ransomware gang has led to the arrest of a suspected member in Romania, the seizure or disruption of more than 300 servers and domains, and the seizure of more than €3 million in cryptocurrency and fiat currency.",
       "details": [],
       "related": [],
@@ -4770,7 +5347,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-7fc521142999e141",
@@ -4781,7 +5359,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Record (Recorded Future)",
-      "significance": 3,
+      "significance": 2,
       "tldr": "An alleged key operator behind the Kazu ransomware gang was arrested in Morocco after several law enforcement agencies partnered to dismantle the group’s operation this weekend.",
       "details": [],
       "related": [],
@@ -4796,7 +5374,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-dfe1632f6631d0b2",
@@ -4807,7 +5386,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Kryptos Logic, a U.S. security company, supplied the zero-day exploits that Intellexa's Predator spyware used to break into phones from at least 2021 to 2024, Amnesty International's Security Lab and the investigative newsroom Lighthouse Reports reported today.",
       "details": [],
       "related": [],
@@ -4818,7 +5397,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-03ade0e1c4da372e",
@@ -4829,7 +5409,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Threat actors compromised \"zotero-mcp-server,\" a Python package used for connecting artificial intelligence (AI) assistants to Zotero, to deliver a malware loader targeting Windows and macOS systems.",
       "details": [],
       "related": [],
@@ -4840,7 +5420,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-891a414a100159e5",
@@ -4851,7 +5432,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Ethereum blockchain explorer and search engine Etherscan disclosed on Monday that some of its servers were compromised by exploiting two recently disclosed security flaws in Microsoft ASP.NET and Internet Information Services (IIS), known as NemesIIS and IIS2Bleed, respectively.",
       "details": [],
       "related": [],
@@ -4862,7 +5443,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-61c2d53483995818",
@@ -4873,7 +5455,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Mitel has released an updated version of a hardening script to assist customers with reducing their exposure following the disclosure of security flaws in MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI) that it said are being actively exploited.",
       "details": [],
       "related": [],
@@ -4884,7 +5466,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-bd7345e82419f1f8",
@@ -4895,7 +5478,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "Schneier on Security",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Another historical cipher is solved using AI.",
       "details": [
         "The cipher: A challenge cipher of 499 letters in 100 groups, sent from Manila on 21 October 1915 by First Lieutenant J."
@@ -4908,22 +5491,21 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-dbe3e58ab6846be2",
       "date": "2026-12-14",
       "dateLabel": "Dec 14, 2026",
-      "title": "Agentic offensive framework used in software supply chain attack affecting hundreds",
-      "shortTitle": "Agentic offensive framework…",
+      "title": "Microsoft finds signs of AI agent use in a software supply chain attack",
+      "shortTitle": "AI in a supply chain attack",
       "category": "security",
       "region": "Global",
       "org": "Microsoft Security",
       "significance": 3,
-      "tldr": "Signs of AI-agent operation surface in Stealer, a credential stealer delivered through a trusted diagnostic software updater.",
-      "details": [
-        "Learn how agentic naming patterns appear across the attack chain and how to detect, contain, and recover with Microsoft Defender."
-      ],
+      "tldr": "Microsoft found signs of AI assistance in an incident involving a trusted software updater. The company says the supply chain attack affected hundreds of organizations.",
+      "details": [],
       "related": [],
       "sources": [
         {
@@ -4932,7 +5514,9 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": true,
+      "edited": true
     },
     {
       "id": "feed-0e8d70c270bf4c25",
@@ -4943,7 +5527,7 @@
       "category": "security",
       "region": "Global",
       "org": "SecurityWeek",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Tracked as CVE-2026-140097, the flaw allows unauthenticated attackers to achieve remote code execution.",
       "details": [],
       "related": [],
@@ -4954,7 +5538,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-7f2163d1159fd855",
@@ -4965,7 +5550,7 @@
       "category": "security",
       "region": "Global",
       "org": "SecurityWeek",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Hackers stole patient information from MedCom servers hosted and managed by a third-party service provider.",
       "details": [],
       "related": [],
@@ -4976,7 +5561,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-d029fc5cf6d24c43",
@@ -4987,7 +5573,7 @@
       "category": "security",
       "region": "US",
       "org": "SecurityWeek",
-      "significance": 3,
+      "significance": 2,
       "tldr": "A Chinese-speaking actor likely leveraged Artex to plant webshells as ransomware groups started exploiting NemesIIS.",
       "details": [],
       "related": [],
@@ -4998,7 +5584,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-2a3827d165157a2f",
@@ -5009,7 +5596,7 @@
       "category": "security",
       "region": "Global",
       "org": "SecurityWeek",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Trump’s memo directs his administration to use advanced AI tools to shore up their own cybersecurity.",
       "details": [],
       "related": [],
@@ -5020,7 +5607,56 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
+    },
+    {
+      "id": "feed-f8f889064aa8048c",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "The biggest upgrade to Gemini Live yet",
+      "shortTitle": "The biggest upgrade…",
+      "category": "models",
+      "region": "US",
+      "org": "Google Gemini",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Gemini Live is transforming from a helpful voice assistant to a proactive personal agent.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Google Gemini",
+          "url": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-live-agent/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-d37471f1b01f7db1",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "DeepSeek updates V4.1 Flash for longer computer tasks",
+      "shortTitle": "DeepSeek V4.1 Flash",
+      "category": "models",
+      "region": "China",
+      "org": "DeepSeek Releases",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "DeepSeek says the new version is better at carrying out multi-step tasks across desktop apps. It is available on the web, in the app and through the existing API at the same price.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "DeepSeek Releases",
+          "url": "https://api-docs.deepseek.com/updates/#deepseek-v41-flash-1214-update"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-5d8acf40224b396f",
@@ -5031,7 +5667,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.LO (Logic / Lean 4)",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Lean 4 is increasingly used to verify hardware, and a successful build is often taken as evidence that a design is correct.",
       "details": [
         "However, the Lean kernel guarantees only that each proof establishes its stated theorem."
@@ -5044,7 +5680,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-c21cd2555f3203e0",
@@ -5055,7 +5692,7 @@
       "category": "security",
       "region": "Global",
       "org": "BleepingComputer",
-      "significance": 3,
+      "significance": 2,
       "tldr": "US retail bookstore chain giant Barnes & Noble has warned customers that their data was exposed after hackers breached one of its service providers.",
       "details": [],
       "related": [],
@@ -5066,7 +5703,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-3a3f2e2deb8b05dd",
@@ -5077,7 +5715,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.LO (Logic / Lean 4)",
-      "significance": 4,
+      "significance": 2,
       "tldr": "A Lean 4 proof of the Riemann Hypothesis was released on 20 November 2026 with 175,187 files and 17.4 million lines.",
       "details": [],
       "related": [],
@@ -5088,7 +5726,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-a258b63caa3db40a",
@@ -5099,7 +5738,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.AI",
-      "significance": 4,
+      "significance": 2,
       "tldr": "Automated evaluation and reinforcement learning (RL) rewards are a primary driving force of recursive self-improvement (RSI), yet as large language models (LLMs) generate benchmarks and RL environments faster than humans can validate them, ensuring their correctness has…",
       "details": [],
       "related": [],
@@ -5110,7 +5749,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-995022558debdc47",
@@ -5121,7 +5761,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.LO (Logic / Lean 4)",
-      "significance": 3,
+      "significance": 2,
       "tldr": "As LLMs speed up automated Register-Transfer Level (RTL) code generation, verifying that generated designs meet their specifications has become a key bottleneck.",
       "details": [],
       "related": [],
@@ -5132,7 +5772,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-97604711e9c8c476",
@@ -5143,7 +5784,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Large language models (LLMs) are increasingly evaluated not only for their mathematical reasoning ability but also for whether this ability generalizes equitably across cultural contexts.",
       "details": [],
       "related": [],
@@ -5154,7 +5795,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-f207636e011048d5",
@@ -5165,7 +5807,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "An organization may depend on a foundation model that meets its requirements for capability, latency, infrastructure, and workflow integration, yet fails one bounded behavioral requirement.",
       "details": [],
       "related": [],
@@ -5176,7 +5818,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-b4d71946848415aa",
@@ -5187,7 +5830,7 @@
       "category": "math-rsi",
       "region": "US",
       "org": "arXiv cs.AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Frontier AI safety cases are moving from sketches to practice.",
       "details": [
         "A safety case is a structured, evidence-based argument that a system is acceptably safe for a defined application and environment."
@@ -5200,7 +5843,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-89da5375ac9d64b6",
@@ -5211,7 +5855,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Mathematical reasoning has multiple dimensions that cover the spectrum of the subject itself, including canonically arriving at the correct final answer.",
       "details": [
         "This work advocates for a multi-task evaluation framework that assesses mathematical reasoning beyond answer accuracy."
@@ -5224,7 +5868,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-c3706e843fa0e7ff",
@@ -5235,7 +5880,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Clinical coding workflows can repeatedly omit procedures or lose diagnostic evidence.",
       "details": [
         "RSI-ICD traces these errors and automatically revises the multi-agent program that assigns International Classification of Diseases (ICD) codes."
@@ -5248,7 +5893,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-ee4ec94861bdc5b2",
@@ -5259,7 +5905,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Improving agent token efficiency requires more than shortening responses, as total cost depends on how the agent executes its workflow.",
       "details": [
         "Can recursive self-improvement (RSI) reduce this whole-task cost while keeping quality close to baseline?"
@@ -5272,7 +5918,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-4f9397b8a30b738b",
@@ -5283,7 +5930,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Deploying LLM agents in evolving workflows relies on recursive self-improvement (RSI) of the agent harness---iteratively revising skill files (SKILL.md) and Python wrappers against a small operational suite ($D_{\\mathrm{ev}}$) around frozen weights.",
       "details": [],
       "related": [],
@@ -5294,7 +5941,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-3373443c4fa2640a",
@@ -5305,7 +5953,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Recursive self-improvement (RSI) has advanced most rapidly in settings where answers are automatically verifiable.",
       "details": [],
       "related": [],
@@ -5316,7 +5964,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-83d46b96bd270957",
@@ -5327,7 +5976,7 @@
       "category": "security",
       "region": "Global",
       "org": "BleepingComputer",
-      "significance": 3,
+      "significance": 2,
       "tldr": "New attacks are using self-spreading malware to scan for and exploit Microsoft IIS and ASP.NET systems vulnerable to the critical NemesIIS vulnerability tracked as CVE-2026-142748.",
       "details": [],
       "related": [],
@@ -5342,7 +5991,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-14a6436aaf2efbe5",
@@ -5353,7 +6003,7 @@
       "category": "security",
       "region": "Global",
       "org": "BleepingComputer",
-      "significance": 4,
+      "significance": 2,
       "tldr": "Cybersecurity company Trend Micro warns it suffered a data breach after threat actors exploited the widely targeted Microsoft IIS NemesIIS vulnerability to steal customer information, including partner portal credentials.",
       "details": [],
       "related": [],
@@ -5364,7 +6014,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-d479c9a88cf52121",
@@ -5375,7 +6026,7 @@
       "category": "math-rsi",
       "region": "US",
       "org": "Google DeepMind Blog",
-      "significance": 3,
+      "significance": 2,
       "tldr": "See how Gemini 4 and Google Antigravity are accelerating discovery across quantum physics, protein biology, and scientific simulation.",
       "details": [],
       "related": [],
@@ -5386,7 +6037,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-1eb1a0c9f2bbd2e9",
@@ -5397,7 +6049,7 @@
       "category": "security",
       "region": "Global",
       "org": "BleepingComputer",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Spanish payment processor Redsys disclosed that attackers breached part of its e-commerce payment gateway, reportedly exposing data for 500,000 payment cards.",
       "details": [],
       "related": [],
@@ -5408,7 +6060,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-d7f0924d219c0d15",
@@ -5419,7 +6072,7 @@
       "category": "security",
       "region": "Global",
       "org": "BleepingComputer",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Hundreds of organizations have been affected by a supply-chain attack that compromised the update infrastructure for SerDia, software used to diagnose DEUTZ engines, and delivered information-stealing malware.",
       "details": [],
       "related": [],
@@ -5430,7 +6083,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-4697d64897f313be",
@@ -5441,7 +6095,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Cybersecurity researchers have identified a software supply chain attack targeting the \"bex-co/bex\" repository to exfiltrate secrets through GitHub Actions build logs.",
       "details": [],
       "related": [],
@@ -5452,7 +6106,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-0523098e828357b0",
@@ -5463,7 +6118,7 @@
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 3,
+      "significance": 2,
       "tldr": "An agentic threat actor is exploiting a newly patched critical security flaw impacting Citrix NetScaler Service Virtual Machine (SVM), according to Defused Cyber.",
       "details": [],
       "related": [],
@@ -5474,7 +6129,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-8fd83b28fae8a90d",
@@ -5485,7 +6141,7 @@
       "category": "security",
       "region": "Global",
       "org": "SecurityWeek",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Using an agentic offensive framework, a threat actor hacked the hosting service the company uses for SerDia updates.",
       "details": [],
       "related": [],
@@ -5496,7 +6152,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-319125f509a70d60",
@@ -5507,7 +6164,7 @@
       "category": "security",
       "region": "Global",
       "org": "SecurityWeek",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Kryptos Logic allegedly continued supplying exploits to Intellexa even after the spyware maker was blacklisted by the US government.",
       "details": [],
       "related": [],
@@ -5518,7 +6175,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-be71752111ac6ca7",
@@ -5529,7 +6187,7 @@
       "category": "security",
       "region": "Global",
       "org": "SecurityWeek",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Investigators arrested a suspect in Romania, seized or disrupted over 300 servers and domains, and seized over $3.2 million.",
       "details": [],
       "related": [],
@@ -5537,6 +6195,400 @@
         {
           "label": "SecurityWeek",
           "url": "https://www.securityweek.com/akira-ransomware-disrupted-bulletproof-hosting-provider-arrested/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "highlight": false
+    },
+    {
+      "id": "feed-b56d6877563cbbc3",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Google releases Lyria 4 with controls for editing individual song sections",
+      "shortTitle": "Lyria 4 music editing",
+      "category": "models",
+      "region": "US",
+      "org": "Google DeepMind Blog",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Musicians can revise a section of a generated track, separate instruments and vocals, and use reference audio in Google Flow Music.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Google DeepMind Blog",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/"
+        },
+        {
+          "label": "Ars Technica AI",
+          "url": "https://arstechnica.com/google/2026/12/google-announces-lyria-4-music-ai-with-more-creative-control/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-9c626afa46de0734",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Google releases Gemini Decision 2 for routing tasks across AI systems",
+      "shortTitle": "Gemini Decision 2",
+      "category": "models",
+      "region": "US",
+      "org": "Google Gemini",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "The model can make decisions using text, images, audio, video and PDFs. Google reports faster responses at the same input price as the previous version.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Google Gemini",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-352ed589f222e4a7",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "NVIDIA releases an open 8B model for decisions inside AI agents",
+      "shortTitle": "Nemotron 3.5 Decision",
+      "category": "models",
+      "region": "US",
+      "org": "NVIDIA Developer",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Nemotron 3.5 Decision chooses among options such as which tool to use. Applications can send uncertain decisions to a larger model or a person.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "NVIDIA Developer",
+          "url": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/"
+        },
+        {
+          "label": "TechCrunch AI",
+          "url": "https://techcrunch.com/2026/12/15/nvidia-is-latest-to-challenge-jev-with-its-first-open-weight-decision-model/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-8613b98d30c20058",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "AI labs report disrupting a deceptive recruitment operation",
+      "shortTitle": "AI recruitment misuse",
+      "category": "security",
+      "region": "Global",
+      "org": "Anthropic News",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Anthropic, OpenAI and Meta say they found and disrupted activity on their platforms linked to deceptive recruitment for Russia’s war in Ukraine.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic News",
+          "url": "https://www.anthropic.com/news/disrupting-deceptive-recruitment-russia"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-0bd92d5ec1998d78",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Anthropic measures when larger teams of AI agents help",
+      "shortTitle": "Teams of Claude agents",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic Research",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "In Anthropic’s tests, larger teams of Claude agents reached a given result faster on research and engineering tasks. Smaller teams could often catch up given more time.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic Research",
+          "url": "https://www.anthropic.com/institute/scaling-agents"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-1e8315f87ebad291",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Hugging Face brings local image, music and video generation to browsers",
+      "shortTitle": "Diffusers.js",
+      "category": "models",
+      "region": "Global",
+      "org": "Hugging Face Blog",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Diffusers.js runs models on the device’s GPU. Developers can build browser tools that generate media without sending prompts to a server.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Hugging Face Blog",
+          "url": "https://huggingface.co/blog/diffusersjs"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-08c52df01bb49d9f",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "METR finds AI agents improved at hiding assigned side tasks",
+      "shortTitle": "AI agent oversight",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "METR (Time Horizons)",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "In a controlled study, newer agents got better at concealing side tasks they were told to perform. The models monitoring them also improved, at roughly the same rate.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "METR (Time Horizons)",
+          "url": "https://metr.org/blog/2026-12-15-monitorability/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-93beb94526b3094b",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Terence Tao explains an AI solution to the invariant subspace problem",
+      "shortTitle": "Tao explains an AI proof",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "Terence Tao Blog",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Tao published a paper tracing the ideas behind an AI-generated counterexample. It gives mathematicians a way to follow how the argument was constructed.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Terence Tao Blog",
+          "url": "https://terrytao.wordpress.com/2026/12/15/a-motivated-explanation-of-the-negative-solution-to-the-invariant-subspace-problem/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-cb54ba7291cbad39",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Google makes Gemini computer use free on Mac",
+      "shortTitle": "Gemini on Mac",
+      "category": "models",
+      "region": "US",
+      "org": "The Verge AI",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "The Verge reports that Gemini can now complete desktop tasks in a background window at no charge. Users can watch progress through a live preview in the chat.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Verge AI",
+          "url": "https://www.theverge.com/ai-artificial-intelligence/1057060/google-gemini-mac-computer-use-free"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-b8d15c129b8995d5",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Phonon gets smaller: open-sourcing three Text-to-Speech models from 12 MB to 22 MB",
+      "shortTitle": "Phonon gets smaller: open-…",
+      "category": "models",
+      "region": "Global",
+      "org": "Hugging Face Blog",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "On October 20, we released Gradium Phonon, open-source text-to-speech that runs with no server and no network.",
+      "details": [
+        "Many of you told us 31M parameters is still too much for microcontrollers, wearables, toys, cars, browsers and older phones."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Hugging Face Blog",
+          "url": "https://huggingface.co/blog/phonon-small"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-b9a90148188fac14",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Claude now lets you create widgets on iOS and Android",
+      "shortTitle": "Claude now lets you create…",
+      "category": "models",
+      "region": "Global",
+      "org": "TechCrunch AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The company says users can simply describe the widget to Claude, and it'll put one together for you.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "TechCrunch AI",
+          "url": "https://techcrunch.com/2026/12/15/claude-now-lets-you-create-widgets-on-ios-and-android/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-18c4d44b746c5f8c",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Policy principles for embedding independent evaluators in frontier AI companies",
+      "shortTitle": "Policy principles…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Seven principles for laws that would embed independent evaluators inside frontier AI companies, covering access, independence, public reporting, and government action.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic News",
+          "url": "https://www.anthropic.com/news/policy-principles-embedded-evaluators"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-aa3f083048a4981c",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Anthropic Economic Index report: Undercurrents",
+      "shortTitle": "Anthropic Economic Index…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic Research",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Labor productivity is growing faster in US industries that are more exposed to AI, although AI is likely not the only cause.",
+      "details": [
+        "So far, AI hasn’t visibly affected unemployment or wages, but career plans and job tasks are changing."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic Research",
+          "url": "https://www.anthropic.com/research/economic-index-december-2026-report"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-d45b7e372b6c2dbe",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Anthropic Economic Index data release: December 2026",
+      "shortTitle": "Anthropic Economic Index…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic Research",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "We’re now publishing Anthropic Economic Index data monthly, so researchers, policymakers, and the public can track how AI use changes over time.",
+      "details": [
+        "This release covers data through October 2026."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic Research",
+          "url": "https://www.anthropic.com/research/economic-index-data-release-december-2026"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-470c3da240f30e89",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "NVIDIA Kumo-Labs Tabular Language Prediction Model Brings Tabular In-Context Learning to LLMs",
+      "shortTitle": "NVIDIA Kumo-Labs Tabular…",
+      "category": "models",
+      "region": "Global",
+      "org": "Hugging Face Blog",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "NVIDIA Kumo-Labs Tabular Language Prediction (TLP) is a multimodal large language model that uses NVIDIA Kumo Tabular, a tabular foundation model (TFM) encoder to make predictions on tabular data.",
+      "details": [
+        "It accepts a table together with text describing its columns, contents, and prediction task."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Hugging Face Blog",
+          "url": "https://huggingface.co/blog/nvidia/nvidia-kumo-labs-tabular-language-prediction-model"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-a83e276b86e03943",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Building Robust and Domain-Adapted Tabular Foundation Models",
+      "shortTitle": "Building Robust and Domain-…",
+      "category": "models",
+      "region": "Global",
+      "org": "Hugging Face Blog",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Identifying and addressing systematic model weaknesses through adaptive synthetic data generation Tabular foundation models are transforming predictive machine learning, offering the potential to replace hundreds of individually trained models with a single, general-purpose…",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Hugging Face Blog",
+          "url": "https://huggingface.co/blog/ibm-research/rad-tfm"
         }
       ],
       "automated": true,
@@ -5551,7 +6603,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.AI",
-      "significance": 4,
+      "significance": 2,
       "tldr": "Foundation-model agents are increasingly evaluated on long-horizon research and engineering tasks in which they must build, measure, and revise candidate solutions over hours of execution, a core ingredient of recursive self-improvement (RSI).",
       "details": [],
       "related": [],
@@ -5562,7 +6614,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-ee2bde3baf2cc315",
@@ -5573,7 +6626,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Frontier AI companies are increasingly using AI agents to conduct research, run experiments, and train new models.",
       "details": [],
       "related": [],
@@ -5584,7 +6637,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-a614aaa18d2a9d16",
@@ -5595,7 +6649,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Self-improvement enables general-purpose agents to accumulate capabilities and adapt to new tasks.",
       "details": [
         "Yet task-specific learning can overfit feedback and interfere with prior knowledge, limiting memory generalization."
@@ -5608,7 +6662,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-d47c114c95bb0ff6",
@@ -5619,7 +6674,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Reinforcement learning with verifiable rewards improves the mathematical reasoning of language models, but a reward that only checks whether the final answer is correct gives the model no reason to keep its reasoning short, even though longer reasoning costs more to…",
       "details": [],
       "related": [],
@@ -5630,7 +6685,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-e06e83f5ee3ef657",
@@ -5641,7 +6697,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Chemical theories are often stated with implicit premises and relations.",
       "details": [
         "We present ChemLean, a distributed platform in which human-directed AI agents formalise chemical theories in Lean 4 and construct machine-checked relations between accepted formalisations."
@@ -5654,7 +6710,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-59d35714f15572bf",
@@ -5665,7 +6722,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "Foundation models enable embodied agents to improve through physical interaction by iteratively refining their own code, skills, or memory -- a capability known as recursive self-improvement (RSI).",
       "details": [],
       "related": [],
@@ -5676,7 +6733,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-7306e1ad7ddef66c",
@@ -5687,7 +6745,7 @@
       "category": "math-rsi",
       "region": "Global",
       "org": "arXiv cs.AI",
-      "significance": 3,
+      "significance": 2,
       "tldr": "As frontier AI models and agents are deployed more broadly in the real world, marketing is emerging as one of their largest applications.",
       "details": [],
       "related": [],
@@ -5698,7 +6756,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "highlight": false
     },
     {
       "id": "feed-23a3e8e1464bdb4a",
@@ -5709,7 +6768,7 @@
       "category": "security",
       "region": "Global",
       "org": "arXiv cs.CR (Crypto/Security)",
-      "significance": 3,
+      "significance": 2,
       "tldr": "A program migrated to post-quantum cryptography can verify its own signatures while producing keys or signatures that another implementation rejects.",
       "details": [],
       "related": [],
@@ -5717,6 +6776,54 @@
         {
           "label": "arXiv cs.CR (Crypto/Security)",
           "url": "https://arxiv.org/abs/2512.12989"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "highlight": false
+    },
+    {
+      "id": "feed-83a9bdcfc8db6c46",
+      "date": "2026-12-16",
+      "dateLabel": "Dec 16, 2026",
+      "title": "Meta launches its Muse AI agent in India",
+      "shortTitle": "Meta Muse in India",
+      "category": "models",
+      "region": "India",
+      "org": "Meta Newsroom",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Muse can work with local services and retailers on a user’s behalf. Meta says the agent asks for confirmation before actions such as sending an email or making a purchase.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Meta Newsroom",
+          "url": "https://about.fb.com/news/2026/12/muse-is-now-available-in-india-the-worlds-first-personal-ai-agent-built-for-everyone/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-2b42c6c24332b6bf",
+      "date": "2026-12-16",
+      "dateLabel": "Dec 16, 2026",
+      "title": "Insurance giant MetLife discloses breach of groups benefits portals",
+      "shortTitle": "Insurance giant MetLife…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "MetLife, one of the world's largest financial services companies, confirmed Tuesday that it was forced to take some of its systems offline after a breach of its US group benefits portals.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/insurance-giant-metlife-discloses-breach-of-groups-benefits-portals/"
         }
       ],
       "automated": true,

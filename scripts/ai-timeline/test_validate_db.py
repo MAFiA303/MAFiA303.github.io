@@ -37,7 +37,7 @@ class ValidatorTests(unittest.TestCase):
         for changes in (
             {"date": "2026-02-29"}, {"title": "x" * 141}, {"shortTitle": "x"},
             {"org": "  "}, {"significance": True}, {"tldr": None},
-            {"verified": True}, {"verified": 0}, {"automated": "true"},
+            {"verified": True}, {"verified": 0}, {"automated": "true"}, {"highlight": 1}, {"edited": "yes"},
             {"details": [" "]}, {"details": "text"}, {"tags": [None]},
             {"sources": [{"url": "https://example.org"}]},
             {"sources": [{"label": "Feed", "url": "http://example.org"}]},

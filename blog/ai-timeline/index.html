@@ -1057,6 +1057,9 @@
       .velocity-chart-wrap { height: 64px; padding: 6px 10px 4px; }
       .timeline-grid { min-width: 760px; }
       .exhibit-head { padding: 10px 12px; }
+      .exhibit-controls { gap: 6px; }
+      .exhibit-controls .rpt-seg { flex-grow: 1; }
+      .exhibit-controls .rpt-seg-btn { flex-grow: 1; padding-inline: 5px; }
       .hover-bar { padding: 0 12px; }
       .hover-bar-hint { display: none; }
       .entry-row {
@@ -1138,6 +1141,10 @@
           <div class="rpt-seg" role="group" aria-label="Timeline scope">
             <button type="button" id="mode-latest" class="rpt-seg-btn is-active" aria-pressed="true">Latest</button>
             <button type="button" id="mode-all" class="rpt-seg-btn" aria-pressed="false">All years</button>
+          </div>
+          <div class="rpt-seg" role="group" aria-label="Story selection">
+            <button type="button" id="coverage-highlights" class="rpt-seg-btn" aria-pressed="true">Highlights</button>
+            <button type="button" id="coverage-all" class="rpt-seg-btn" aria-pressed="false">All reports</button>
           </div>
           <button type="button" id="toggle-playhead" class="rpt-btn" aria-pressed="false" title="Slide a date marker to inspect events chronologically">Time Line</button>
           <button type="button" id="ev-prev" class="rpt-btn is-icon" aria-label="Previous event" title="Previous event (←)">←</button>
@@ -1238,7 +1245,7 @@
     const ISO_CODE = {
       US: 'US', China: 'CN', France: 'FR', Europe: 'EU', UAE: 'AE',
       Qatar: 'QA', 'Saudi Arabia': 'SA', Russia: 'RU', India: 'IN',
-      'South Korea': 'KR', Switzerland: 'CH', Canada: 'CA', Global: 'INTL',
+      'South Korea': 'KR', Switzerland: 'CH', Canada: 'CA', Japan: 'JP', Global: 'INTL',
     };
     const DAY_MS = 86400000;
     const ANNOTATED_THRESHOLD = 36;
@@ -1255,6 +1262,9 @@
     let RECENT_CUTOFF_TS = DATA_MAX_TS - DAY_MS * 10;
 
     let db = { categories: {}, events: [] };
+    let activeEvents = [];
+    let eventsById = new Map();
+    let allReports = false;
     const connectedMap = new Map();
     let monthlyBuckets = [];
 
@@ -1341,11 +1351,15 @@
       return { start: last - (DAILY_DAYS - 1) * DAY_MS, end: last + DAY_MS - 1 };
     }
 
-    function getVisibleEvents() {
-      return db.events.filter(ev => {
+    function getVisibleEvents(events = activeEvents) {
+      return events.filter(ev => {
         const ts = evTs(ev);
         return ts >= viewStart && ts <= viewEnd;
       });
+    }
+
+    function coverageCount(n) {
+      return `${n} ${allReports ? 'report' : 'highlight'}${n === 1 ? '' : 's'}`;
     }
 
     function isAnnotatedMode(visEvents) {
@@ -1376,7 +1390,7 @@
       }
 
       const byYm = new Map(buckets.map(b => [b.ym, b]));
-      for (const ev of db.events) {
+      for (const ev of activeEvents) {
         const b = byYm.get(ev.date.slice(0, 7));
         if (!b) continue;
         if (ev.category === 'math-rsi') b.math++;
@@ -1459,7 +1473,7 @@
           : '';
 
         out += `
-          <g class="vel-col ${inWin ? 'is-in-window' : ''}" data-ym="${b.ym}" role="button" aria-label="${b.label} ${b.y}: ${b.total} milestones">
+          <g class="vel-col ${inWin ? 'is-in-window' : ''}" data-ym="${b.ym}" role="button" aria-label="${b.label} ${b.y}, ${coverageCount(b.total)}">
             <rect class="vel-hit" x="${(i * colW).toFixed(1)}" y="0" width="${colW.toFixed(1)}" height="${h}"/>
             ${bars}
             ${valText}
@@ -1501,6 +1515,8 @@
       const eyebrow = document.getElementById('exhibit-eyebrow');
       const heading = document.getElementById('exhibit-heading');
       const vis = getVisibleEvents();
+      document.getElementById('coverage-highlights').setAttribute('aria-pressed', String(!allReports));
+      document.getElementById('coverage-all').setAttribute('aria-pressed', String(allReports));
       if (btnLatest) {
         btnLatest.classList.toggle('is-active', viewMode === 'latest');
         btnLatest.setAttribute('aria-pressed', String(viewMode === 'latest'));
@@ -1515,7 +1531,7 @@
       if (heading) {
         const scope = viewMode === 'all' ? `Full ${MIN_YEAR}–${MAX_YEAR} arc`
           : isDaily() ? 'Day by day' : 'Selected month';
-        heading.textContent = `${scope} · ${vis.length} ${vis.length === 1 ? 'event' : 'events'}`;
+        heading.textContent = `${scope} · ${coverageCount(vis.length)}`;
       }
     }
 
@@ -1583,13 +1599,21 @@
 
       if (isDaily()) {
         const counts = new Map();
-        for (const ev of getVisibleEvents()) counts.set(ev.date, (counts.get(ev.date) || 0) + 1);
+        for (const ev of getVisibleEvents(db.events)) {
+          if (!counts.has(ev.date)) counts.set(ev.date, { count: 0, total: 0 });
+          const day = counts.get(ev.date);
+          if (eventsById.has(ev.id)) day.count++;
+          day.total++;
+        }
         for (let ts = viewStart; ts < viewEnd; ts += DAY_MS) {
           const d = new Date(ts);
           const day = d.toISOString().slice(0, 10);
+          const { count, total } = counts.get(day) || { count: 0, total: 0 };
+          const compare = !allReports && total > 0;
           ticks.push({
-            x: toX(ts + DAY_MS / 2), day, count: counts.get(day) || 0,
-            today: ts === todayStart(), full: formatShortDate(ts),
+            x: toX(ts + DAY_MS / 2), day, count, today: ts === todayStart(),
+            summary: compare ? `${count} of ${total}` : `${count} ${count === 1 ? 'event' : 'events'}`,
+            full: `${formatShortDate(ts)}, ${coverageCount(count)}${compare ? ' from ' + total + (total === 1 ? ' report' : ' reports') : ''}`,
             label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
           });
         }
@@ -1662,8 +1686,8 @@
           ${ticks.map(t => `
             <button type="button" class="day-tick ${t.count ? '' : 'is-empty'}" data-day="${t.day}"
               ${t.today ? 'aria-current="date"' : ''} aria-pressed="${selectedDay === t.day}"
-              aria-label="${t.full}, ${t.count} ${t.count === 1 ? 'event' : 'events'}" aria-controls="chronicle-feed">
-              <time datetime="${t.day}">${t.label}</time><small>${t.count} ${t.count === 1 ? 'event' : 'events'}</small>
+              aria-label="${t.full}" title="${t.full}" aria-controls="chronicle-feed">
+              <time datetime="${t.day}">${t.label}</time><small>${t.summary}</small>
             </button>`).join('')}
         </div>
       ` : `
@@ -1697,17 +1721,18 @@
           const rows = []; // each row is array of { x1, x2 }
           const placed = [];
 
-          // Keep a headline visible on busy dates. The second chip opens every
-          // report for that date and lane instead of stacking coincident dots.
+          // Keep the leading stories visible. The final chip opens that day and topic.
           const dates = new Map();
           for (const ev of laneEvs) {
             if (!dates.has(ev.date)) dates.set(ev.date, []);
             dates.get(ev.date).push(ev);
           }
-          const markers = [...dates.values()].flatMap(events =>
-            isDaily() && events.length > 2
-              ? [{ ev: events[0] }, { ev: events[1], more: events.slice(1) }]
-              : events.map(ev => ({ ev })));
+          const markers = [...dates.values()].flatMap(events => {
+            const shown = allReports ? 1 : 2;
+            if (!isDaily() || events.length <= shown + 1) return events.map(ev => ({ ev }));
+            return [...events.slice(0, shown).map(ev => ({ ev })),
+              { ev: events[shown], more: events.slice(shown) }];
+          });
           for (const { ev, more } of markers) {
             const x = Math.max(14, Math.min(plotW - 14, toX(evTs(ev))));
             const lbl = more ? `+${more.length} more` : cleanChipLabel(ev);
@@ -1994,7 +2019,7 @@
       const focusId = hoveredId || selectedId;
       const related = getConnectedSet(focusId);
       const chainActive = !playheadOn && Boolean(focusId) && related.size > 0;
-      const activeDay = db.events.find(ev => ev.id === focusId)?.date || selectedDay;
+      const activeDay = eventsById.get(focusId)?.date || selectedDay;
       const band = document.getElementById('day-band');
       if (band) {
         const dayTs = activeDay ? Date.parse(activeDay) : todayStart();
@@ -2010,7 +2035,7 @@
 
       for (const el of grid.querySelectorAll('[data-ev-id]')) {
         const id = el.dataset.evId;
-        const ev = db.events.find(x => x.id === id);
+        const ev = eventsById.get(id);
         const isAct = id === selectedId || id === hoveredId;
         const isRel = related.has(id);
         const isFuture = playheadOn && ev && evTs(ev) > playheadTs + 43200000;
@@ -2042,7 +2067,7 @@
       }
 
       const pFocus = nodeCoords.get(focusId);
-      const focusEv = db.events.find(x => x.id === focusId);
+      const focusEv = eventsById.get(focusId);
       if (!pFocus || !focusEv) {
         linkLayer.innerHTML = '';
         return;
@@ -2053,7 +2078,7 @@
       let offRightCount = 0;
       for (const relId of related) {
         const pRel = nodeCoords.get(relId);
-        const other = db.events.find(x => x.id === relId);
+        const other = eventsById.get(relId);
         if (!other) continue;
         if (!pRel) {
           // Linked milestone lies outside the current zoomed date window: draw a subtle dashed off-window trace
@@ -2193,13 +2218,13 @@
       const bar = document.getElementById('hover-bar');
       if (!bar) return;
 
-      if (hoveredMonth) {
+      if (hoveredMonth && !selectedDay) {
         const b = hoveredMonth;
         bar.innerHTML = `
           <div class="hover-bar-main">
             <span class="mk mk-models" style="--chip-c: var(--rpt-ink);"></span>
             <span class="hover-bar-date">${esc(b.label)} ${b.y}</span>
-            <span class="hover-bar-title">${b.total} ${b.total === 1 ? 'milestone' : 'milestones'} · ${b.math} Research · ${b.models} Models · ${b.security} Security</span>
+            <span class="hover-bar-title">${coverageCount(b.total)} · ${b.math} Research · ${b.models} Models · ${b.security} Security</span>
           </div>
           <span class="hover-bar-hint">Click bar to zoom into ${esc(b.label)} ${b.y}</span>
         `;
@@ -2207,17 +2232,22 @@
       }
 
       const activeEv = hoveredId
-        ? db.events.find(e => e.id === hoveredId)
-        : (selectedId ? db.events.find(e => e.id === selectedId) : null);
+        ? eventsById.get(hoveredId)
+        : (selectedId ? eventsById.get(selectedId) : null);
 
-      if (!activeEv && selectedDay) {
+      if (selectedDay) {
+        // Keep the reset button in place when the pointer crosses a marker.
+        if (!bar.querySelector('#clear-day-btn')) {
+          bar.innerHTML = `<div class="hover-bar-main">
+              <span class="hover-bar-date"></span>
+              <span class="hover-bar-title"></span>
+            </div>
+            <button type="button" class="rpt-btn" id="clear-day-btn">All days ×</button>`;
+          bar.querySelector('#clear-day-btn').addEventListener('click', () => focusDay(null));
+        }
         const count = getVisibleEvents().filter(e => e.date === selectedDay && (feedLane === 'all' || feedLane === e.category)).length;
-        bar.innerHTML = `<div class="hover-bar-main">
-            <span class="hover-bar-date">${formatShortDate(Date.parse(selectedDay))}</span>
-            <span class="hover-bar-title">${count ? count + (count === 1 ? ' entry' : ' entries') + ' in the Chronicle' : 'No entries on this date'}</span>
-          </div>
-          <button type="button" class="rpt-btn" id="clear-day-btn">All days ×</button>`;
-        document.getElementById('clear-day-btn').addEventListener('click', () => focusDay(null));
+        bar.querySelector('.hover-bar-date').textContent = formatShortDate(Date.parse(selectedDay));
+        bar.querySelector('.hover-bar-title').textContent = count ? coverageCount(count) : allReports ? 'No reports' : 'No highlights';
       } else if (activeEv) {
         const meta = LANE_META[activeEv.category];
         const loc = activeEv.country || activeEv.region;
@@ -2267,7 +2297,7 @@
       const loc = ev.country || ev.region;
       const curTs = evTs(ev);
       const linked = [...getConnectedSet(ev.id)]
-        .map(rid => db.events.find(x => x.id === rid))
+        .map(rid => eventsById.get(rid))
         .filter(Boolean)
         .sort((a, b) => a.date.localeCompare(b.date));
       const upstream = linked.filter(r => evTs(r) < curTs);
@@ -2334,7 +2364,7 @@
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           const targetId = btn.dataset.jumpId;
-          if (db.events.some(x => x.id === targetId)) {
+          if (eventsById.has(targetId)) {
             selectEvent(targetId, { ensureVisible: true, focusChronicle: true });
           }
         });
@@ -2352,7 +2382,7 @@
     function renderDossier() {
       const fsReader = document.getElementById('fs-reader');
       const stageBody = document.getElementById('stage-body');
-      const ev = selectedId ? db.events.find(e => e.id === selectedId) : null;
+      const ev = selectedId ? eventsById.get(selectedId) : null;
 
       if (fsReader && stageBody) {
         if (ev) {
@@ -2444,12 +2474,12 @@
 
       // FOCUS MODE: when an event is clicked on the timeline, filter Chronicle to Selected + Connected Chain!
       if (chronicleFocus && selectedId) {
-        const selEv = db.events.find(e => e.id === selectedId);
+        const selEv = eventsById.get(selectedId);
         if (selEv) {
           renderCountryStrip(vis, true);
           const selTs = evTs(selEv);
           const linked = [...getConnectedSet(selEv.id)]
-            .map(rid => db.events.find(x => x.id === rid))
+            .map(rid => eventsById.get(rid))
             .filter(Boolean)
             .sort((a, b) => b.date.localeCompare(a.date));
 
@@ -2488,10 +2518,22 @@
       const shown = viewMode === 'all' ? list.slice(0, feedLimit) : list;
       if (countEl) {
         const range = selectedDay ? formatShortDate(Date.parse(selectedDay)) : formatRange(viewStart, viewEnd);
-        countEl.textContent = `${shown.length < list.length ? shown.length + ' of ' : ''}${list.length} ${list.length === 1 ? 'event' : 'events'} · ${range}`;
+        countEl.textContent = `${shown.length < list.length ? shown.length + ' of ' : ''}${coverageCount(list.length)} · ${range}`;
       }
 
       if (!shown.length) {
+        if (!allReports) {
+          const total = getVisibleEvents(db.events).filter(ev =>
+            (!selectedDay || ev.date === selectedDay) && (feedLane === 'all' || ev.category === feedLane)).length;
+          if (total) {
+            feed.innerHTML = `<div class="focus-banner">
+              <span>No highlights ${selectedDay ? 'for ' + formatShortDate(Date.parse(selectedDay)) : 'in this view'}.</span>
+              <button type="button" id="show-day-reports" class="rpt-btn">${total === 1 ? 'Show 1 report' : 'Show all ' + total + ' reports'}</button>
+            </div>`;
+            document.getElementById('show-day-reports').addEventListener('click', () => setCoverage(true));
+            return;
+          }
+        }
         const message = selectedDay && !dayEvents.length
           ? `No entries for ${formatShortDate(Date.parse(selectedDay))}. Choose another date or select All days.`
           : 'No entries in this filter. Switch to All above.';
@@ -2547,7 +2589,7 @@
     // SELECTION, STEPPING, PLAYHEAD & FULLSCREEN CONTROLS (ZERO SCROLL JUMP!)
     // =========================================================================
     function selectEvent(id, { ensureVisible = false, focusChronicle = true } = {}) {
-      const ev = db.events.find(e => e.id === id);
+      const ev = eventsById.get(id);
       if (!ev) return;
       const wasDay = selectedDay !== null;
       selectedDay = null;
@@ -2616,7 +2658,7 @@
         btn.classList.toggle('is-active', playheadOn);
       }
       if (playheadOn) {
-        const sel = selectedId ? db.events.find(e => e.id === selectedId) : null;
+        const sel = selectedId ? eventsById.get(selectedId) : null;
         if (sel && evTs(sel) >= viewStart && evTs(sel) <= viewEnd) {
           playheadTs = evTs(sel);
         } else {
@@ -2699,6 +2741,8 @@
       refreshTimeline(true);
     });
     document.getElementById('mode-all')?.addEventListener('click', () => setViewMode('all'));
+    document.getElementById('coverage-highlights').addEventListener('click', () => setCoverage(false));
+    document.getElementById('coverage-all').addEventListener('click', () => setCoverage(true));
     document.getElementById('toggle-playhead')?.addEventListener('click', () => togglePlayhead());
     document.getElementById('ev-prev')?.addEventListener('click', () => stepEvent(-1));
     document.getElementById('ev-next')?.addEventListener('click', () => stepEvent(1));
@@ -2766,16 +2810,36 @@
       if (deckEl) {
         const startMon = new Date(DATA_MIN_TS).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
         const endMon = new Date(DATA_MAX_TS).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-        deckEl.textContent = `Math and AI research, model and tool releases, and cybersecurity incidents from ${startMon} to ${endMon}.`;
+        deckEl.textContent = `AI model releases, new tools, research and security milestones from ${startMon} to ${endMon}. Choose All reports for broader coverage.`;
       }
 
       const badge = document.getElementById('db-updated-badge');
       const fromFeeds = db.events.filter(ev => ev.automated).length;
       if (badge) badge.textContent = `Updated ${db.updated_at} · ${db.events.length - fromFeeds} curated · ${fromFeeds} from feeds`;
+      applyCoverage();
+    }
+
+    function setCoverage(showAll) {
+      if (showAll === allReports) return;
+      allReports = showAll;
+      applyCoverage();
+      renderReport();
+    }
+
+    // Keep the full dataset for refresh comparisons, date bounds and shared links.
+    function applyCoverage() {
+      activeEvents = allReports ? db.events : db.events.filter(ev => ev.highlight !== false);
+      eventsById = new Map(activeEvents.map(ev => [ev.id, ev]));
+      hoveredId = hoveredMonth = null;
+      if (selectedId && !eventsById.has(selectedId)) {
+        selectedId = null;
+        chronicleFocus = false;
+        history.replaceState(null, '', location.pathname + location.search);
+      }
 
       connectedMap.clear();
-      for (const ev of db.events) connectedMap.set(ev.id, new Set());
-      for (const ev of db.events) {
+      for (const ev of activeEvents) connectedMap.set(ev.id, new Set());
+      for (const ev of activeEvents) {
         for (const r of (ev.related || [])) {
           if (connectedMap.has(r)) {
             connectedMap.get(ev.id).add(r);
@@ -2796,15 +2860,21 @@
       renderHoverBar();
     }
 
+    function linkedEvent(events) {
+      const id = window.location.hash.slice(1);
+      return id && events.find(ev => ev.id === id);
+    }
+
     async function init() {
-      useTimeline(await fetchTimeline());
+      const data = await fetchTimeline();
+      const hashEv = linkedEvent(data.events);
+      if (hashEv?.highlight === false) allReports = true;
+      useTimeline(data);
       const b = getLatestBounds();
       viewStart = b.start;
       viewEnd = b.end;
       viewMode = 'latest';
 
-      const hashId = decodeURIComponent(window.location.hash.replace(/^#/, ''));
-      const hashEv = hashId ? db.events.find(e => e.id === hashId) : null;
       if (hashEv) {
         const ts = evTs(hashEv);
         if (ts < viewStart || ts > viewEnd) {
@@ -2818,6 +2888,12 @@
 
       renderReport();
       scheduleRefresh();
+      window.addEventListener('hashchange', () => {
+        const ev = linkedEvent(db.events);
+        if (!ev) return clearSelection();
+        if (ev.highlight === false) setCoverage(true);
+        selectEvent(ev.id, { ensureVisible: true });
+      });
       document.addEventListener('visibilitychange', refreshIfDue);
       window.addEventListener('pageshow', refreshIfDue);
       if (document.fonts?.ready) {

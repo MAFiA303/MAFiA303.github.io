@@ -7,8 +7,11 @@ still creates an optional local candidate list for manual curation.
 """
 import argparse
 import concurrent.futures
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 import hashlib
+from html import unescape
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
@@ -25,11 +28,16 @@ FEEDS = [
     ("OpenAI News", "https://openai.com/news/rss.xml", "models", "US"),
     ("Google DeepMind Blog", "https://blog.google/technology/google-deepmind/rss/", "models", "US"),
     ("Anthropic News", "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml", "models", "US"),
+    ("Anthropic Research", "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_research.xml", "math-rsi", "US"),
     ("Hugging Face Blog", "https://huggingface.co/blog/feed.xml", "models", "Global"),
     ("Sakana AI", "https://sakana.ai/feed.xml", "math-rsi", "Asia"),
     ("Epoch AI", "https://epoch.ai/atom.xml", "math-rsi", "Global"),
     ("METR (Time Horizons)", "https://metr.org/blog/rss.xml", "math-rsi", "Global"),
     ("Google AI", "https://blog.google/technology/ai/rss/", "models", "US"),
+    ("Google Gemini", "https://blog.google/products-and-platforms/products/gemini/rss/", "models", "US"),
+    ("Gemini Models", "https://blog.google/innovation-and-ai/models-and-research/gemini-models/rss/", "models", "US"),
+    ("Meta Newsroom", "https://about.fb.com/feed/", "models", "US"),
+    ("NVIDIA Developer", "https://developer.nvidia.com/blog/feed/", "models", "US"),
     ("NVIDIA AI", "https://blogs.nvidia.com/blog/category/generative-ai/feed/", "models", "US"),
     ("Microsoft Research", "https://www.microsoft.com/en-us/research/feed/", "math-rsi", "US"),
     ("MIT News AI", "https://news.mit.edu/rss/topic/artificial-intelligence2", "math-rsi", "US"),
@@ -51,10 +59,10 @@ FEEDS = [
     ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/", "models", "Global"),
     ("The Verge AI", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "models", "Global"),
     ("Ars Technica AI", "https://arstechnica.com/ai/feed/", "models", "Global"),
-    # 4. Global & Sovereign Model Day-0 Releases (GitHub Atom)
+    # 4. Model release notes and official announcements
     ("vLLM Releases (Day-0 Global Models)", "https://github.com/vllm-project/vllm/releases.atom", "models", "Global"),
-    ("DeepSeek Releases", "https://github.com/deepseek-ai/DeepSeek-V3/releases.atom", "models", "China"),
-    ("Mistral Releases", "https://github.com/mistralai/mistral-inference/releases.atom", "models", "Europe"),
+    ("DeepSeek Releases", "https://api-docs.deepseek.com/updates/", "models", "China"),
+    ("Mistral Releases", "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_mistral.xml", "models", "Europe"),
     # 5. Tier-1 Cybersecurity, Zero-Days & Threat Intelligence
     ("CISA Advisories", "https://www.cisa.gov/cybersecurity-advisories/all.xml", "security", "US"),
     ("Google Project Zero", "https://googleprojectzero.blogspot.com/feeds/posts/default", "security", "Global"),
@@ -161,16 +169,97 @@ def parse_feed(xml_bytes: bytes) -> list[dict]:
     return items
 
 
+def parse_deepseek_updates(raw):
+    """The lab publishes releases as dated sections of one changelog."""
+    rows = []
+    date = None
+    for part in re.split(r'(?=<h[23]\b)', raw.decode("utf-8")):
+        if part.startswith("<h2"):
+            stamp = re.search(r'Date:\s*(\d{4}-\d{2}-\d{2})', part.split("</h2>", 1)[0])
+            date = stamp[1] if stamp else None
+            continue
+        heading = re.match(r'<h3\b[^>]*\bid="([a-z0-9-]+)"[^>]*>(.*?)</h3>', part, re.S)
+        paragraph = re.search(r'<p\b[^>]*>(.*?)</p>', part, re.S)
+        if date and heading and paragraph:
+            rows.append({"published": date,
+                         "url": "https://api-docs.deepseek.com/updates/#" + heading[1],
+                         "title": unescape(strip_html(heading[2])).strip("\u200b "),
+                         "summary": unescape(strip_html(paragraph[1]))[:320]})
+    return rows
+
+
+class BlogText(HTMLParser):
+    """Read opening paragraphs only inside a blog post, excluding navigation and comments."""
+    def __init__(self):
+        super().__init__()
+        self.root = None
+        self.depth = 0
+        self.paragraph = None
+        self.paragraphs = []
+
+    def handle_starttag(self, tag, attrs):
+        if self.root is None and "blog-content" in dict(attrs).get("class", "").split():
+            self.root = tag
+        if tag == self.root:
+            self.depth += 1
+        if self.depth and tag == "p":
+            self.paragraph = []
+
+    def handle_data(self, text):
+        if self.paragraph is not None:
+            self.paragraph.append(text)
+
+    def handle_endtag(self, tag):
+        if tag == self.root:
+            self.depth -= 1
+            if not self.depth:
+                self.root = ""
+        if tag == "p" and self.paragraph is not None:
+            text = " ".join("".join(self.paragraph).split())
+            if len(text) >= 20:
+                self.paragraphs.append(text)
+            self.paragraph = None
+
+
+def article_excerpt(raw):
+    parser = BlogText()
+    parser.feed(raw.decode("utf-8"))
+    return " ".join(parser.paragraphs[:2])[:320]
+
+
+def read_source(url, limit=16 * 1024 * 1024):
+    req = urllib.request.Request(url, headers={"User-Agent": "mafium-ai-timeline-collector/2.0 (+https://mafium.com/blog/ai-timeline/)"})
+    with urllib.request.urlopen(req, timeout=14) as resp:
+        raw = resp.read(limit + 1)
+        if len(raw) > limit:
+            raise ValueError("response exceeds size limit")
+        return raw
+
+
+def add_blog_excerpts(entries, today):
+    # Hugging Face's RSS carries titles and dates only. Never follow arbitrary article URLs.
+    remaining = 12
+    for item in entries:
+        if not remaining:
+            break
+        if item["summary"] or not re.fullmatch(r"https://huggingface\.co/blog/[A-Za-z0-9_/-]+", item["url"]):
+            continue
+        try:
+            day = parsedate_to_datetime(item["published"]).astimezone(timezone.utc).date()
+            if today - timedelta(days=2) <= day <= today:
+                remaining -= 1
+                item["summary"] = article_excerpt(read_source(item["url"], 2 * 1024 * 1024))
+        except (OSError, ValueError, TypeError, OverflowError):
+            continue
+
+
 def fetch_feed(feed_tuple):
     feed_name, feed_url, default_cat, default_reg = feed_tuple
-    req = urllib.request.Request(feed_url, headers={"User-Agent": "mafium-ai-timeline-collector/2.0 (+https://mafium.com/blog/ai-timeline/)"})
     try:
-        with urllib.request.urlopen(req, timeout=14) as resp:
-            limit = 16 * 1024 * 1024
-            raw = resp.read(limit + 1)
-            if len(raw) > limit:
-                raise ValueError("feed exceeds 16 MiB")
-        entries = parse_feed(raw)
+        raw = read_source(feed_url)
+        entries = parse_deepseek_updates(raw) if feed_name == "DeepSeek Releases" else parse_feed(raw)
+        if feed_name == "Hugging Face Blog":
+            add_blog_excerpts(entries, datetime.now(timezone.utc).date())
         return (feed_name, default_cat, default_reg, entries, None)
     except Exception as exc:
         return (feed_name, default_cat, default_reg, [], str(exc))
