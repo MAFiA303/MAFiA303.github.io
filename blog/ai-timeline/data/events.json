@@ -7392,6 +7392,271 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-699859a80f98f8df",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Introducing Claude Conjectures",
+      "shortTitle": "Claude Conjectures",
+      "category": "models",
+      "region": "US",
+      "org": "Anthropic News",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Our scientists have been working with Claude to search public scientific data for noteworthy patterns.",
+      "details": [
+        "This has produced tens of thousands of candidate discoveries in biology."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic News",
+          "url": "https://www.anthropic.com/conjectures"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-ee706ac258555a12",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Granite Switch 4.1.2: Augmenting Frontier Models with Granite Switch",
+      "shortTitle": "Granite Switch 4.1.2:…",
+      "category": "models",
+      "region": "Global",
+      "org": "Hugging Face Blog",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The Granite Switch project enables a modular approach to model development.",
+      "details": [
+        "In October, we released Granite Switch 4.1.0 and Granite Switch 4.1.1, showing how decision, guardian, and speech capabilities can be combined and updated without retraining the base model."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Hugging Face Blog",
+          "url": "https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-7de230c34c009f19",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "GPT-6.3 Astra beats average human players in Slay the Spire 2's Dread Mode, but trails the top human",
+      "shortTitle": "GPT-6.3",
+      "category": "models",
+      "region": "Global",
+      "org": "Epoch AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "GPT-6.3 Astra wins 17% of Dread Mode runs, against 35% for the best human player we found and 6.1% for a broader human sample.",
+      "details": [
+        "We break down AI and human play on Slay the Spire 2's hardest mode."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Epoch AI",
+          "url": "https://epoch.ai/data-insights/slay-the-spire-2-dread-mode"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-5b22c12081187622",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "People are going viral turning GPT-6.3 Astra into a surveillance machine",
+      "shortTitle": "GPT-6.3",
+      "category": "models",
+      "region": "US",
+      "org": "The Verge AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "From guessing PINs and reading lips to reconstructing shredded documents and deciphering handwriting from the movement of a pen, OpenAI's latest flagship model appears to have an uncanny ability to uncover information many people would probably rather stay private.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Verge AI",
+          "url": "https://www.theverge.com/ai-artificial-intelligence/1058449/openai-gpt-astra-surveillance-machine"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-bcd2b6e5002fddf8",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Booking.com warns of third-party breach exposing ID verification data",
+      "shortTitle": "Booking.com warns of third-…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Booking.com is warning about a data breach at a third-party identity verification service provider that exposed potentially sensitive personal information, including identification document data.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/bookingcom-warns-of-third-party-breach-exposing-id-verification-data/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-e4ecb6da9d95a112",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Redis suffers security breach exposing customer database backups",
+      "shortTitle": "Redis suffers security…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Redis has disclosed a security incident in which attackers gained unauthorized access to its development and software release infrastructure.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/redis-suffers-security-breach-exposing-customer-database-backups/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-53ccede5130ce8b5",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "PHP fixes two critical RCE flaws in Apache mod_php",
+      "shortTitle": "PHP fixes two critical RCE…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The PHP development team has released security updates for multiple vulnerabilities, including two critical flaws that could allow unauthenticated attackers to remotely execute code on Apache web servers.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/php-fixes-two-critical-rce-flaws-in-apache-mod-php/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-ca265c59c926456f",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "NemesIIS exploitation: From reconnaissance to ransomware",
+      "shortTitle": "NemesIIS exploitation: From…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "NemesIIS attacks have escalated from reconnaissance to ransomware deployment, highlighting the risks of returning compromised IIS servers to service.",
+      "details": [
+        "ThreatLocker examines how organizations can investigate potential compromises, verify patches, and limit the impact of exploitation."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/nemesiis-exploitation-from-reconnaissance-to-ransomware/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-1a4b4bb3f56f203a",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "ThreatsDay: 18-Second Account Hijack, AI-Powered Bank Hacks, 100+ Critical Flaws and 17 More Stories",
+      "shortTitle": "ThreatsDay: 18-Second…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "How much work does a hacker actually have to do these days?",
+      "details": [
+        "Less than you might think."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/threatsday-18-second-account-hijack-ai.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-63680ff5e096b169",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "AI Agents at Fortune 500 Firms Download Researcher-Planted Packages in Supply Chain Experiment",
+      "shortTitle": "AI Agents at Fortune 500…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Cybersecurity researchers have disclosed details of a new software supply chain attack vector that enables attackers to potentially deliver malicious code into Fortune 500 companies through their artificial intelligence (AI) agents without the need for compromising a single…",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/ai-agents-at-fortune-500-firms-download.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-e23978a4067d1265",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Hackers Abuse jsDelivr and Lowe's CDNs to Deploy WebRTC Payment Card Skimmers",
+      "shortTitle": "Hackers Abuse jsDelivr…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Cybersecurity researchers have disclosed details of a WebRTC-based skimmer malware on eight sites by abusing the jsDelivr content delivery network (CDN).",
+      "details": [
+        "\"It serves malicious JavaScript from the genuine jsDelivr CDN, disguised as Vue, jQuery and Bootstrap,\" Reflectiz security researcher Or Sahar said."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hackers-abuse-jsdelivr-and-lowes-cdns.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
