@@ -7133,6 +7133,265 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-da217fb3a3a2025e",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Studying Mathematical Reasoning through the Gadget Game",
+      "shortTitle": "Studying Mathematical…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.LO (Logic / Lean 4)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Mathematicians regularly come up with multi-step solutions to difficult problems, formulating intermediate statements, deciding which ones to attempt to prove, and judging when to start, stop, or come back to a question.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.LO (Logic / Lean 4)",
+          "url": "https://arxiv.org/abs/2612.26859"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-131518bea8fe3daf",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "RoVeRSI: Rolling-Verified Recursive Self-Improvement from Noisy Feedback in Batched Data Streams",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Recursive self-improvement (RSI) enables AI agents to revise their own configurations using feedback on their behavior, offering a path to automated improvement with less manual engineering.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.25282"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-247e7d2b3f47be07",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "NavRSI: Navigating Multi-Objective Recursive Self-Improvement of Agent Harnesses",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Automated harness optimization is a central research direction in the recursive self-improvement (RSI) of large language model (LLM) agents, aiming to improve agent capabilities through iterative harness modifications without updating model weights.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.25663"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-7bbbfa3b17ac5fa4",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Artificial Intelligence for Mathematical Reasoning: An Integrated Survey of Language Models, Neuro-symbolic Systems, and Verified Discovery",
+      "shortTitle": "Artificial Intelligence…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Mathematical reasoning has become a central frontier of artificial intelligence (AI), yet a correct answer is weak evidence that a problem was understood: a word-problem solver can reach the right number through the wrong equation, and a proof assistant can certify…",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2606.08728"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-fd206d0c43cdb020",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "RSI4S-Bench: Benchmarking Recursive Self-Improvement for Science",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Long-horizon scientific research requires AI agents that collect data, run experiments, and refine their methods.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.10785"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-b25acff5a3837548",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Preserving Human Understanding by Compressing for the Reader: A Case Study on the Lean Proof of the Riemann Hypothesis",
+      "shortTitle": "Riemann Hypothesis",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Levent Alpoge's Lean proof of the Riemann Hypothesis, written with Claude, has been checked by a computer, yet no person can read it: about 71k lines of code and 30k declarations.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.13303"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-ed76fc4433e88c58",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Hackers Exploit Critical Barracuda Flaw to Hijack Email Security Gateways and Erase Logs",
+      "shortTitle": "Hackers Exploit Critical…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Attackers have exploited a critical flaw in Barracuda Email Security Gateway (ESG) appliances to gain root access, install persistent malicious files, and remove log entries, Barracuda said yesterday.",
+      "details": [
+        "The appliances filter an organization's email."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-barracuda-flaw.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-02cc7869213cb1c6",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Hackers Breach U.S. Justice Department Emergency Alert System Using AI-Assisted Attack Tools",
+      "shortTitle": "Hackers Breach U.S. Justice…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Hackers broke into a U.S.",
+      "details": [
+        "Justice Department system used to send emergency alerts to federal personnel, according to security researchers and people familiar with the incident."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hackers-breach-us-justice-department.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-708f0d816b50c740",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Drupal Warns of Actively Exploited Critical JSON:API Flaw That Can Expose Restricted Data",
+      "shortTitle": "Drupal Warns of Actively…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Attackers are exploiting a critical vulnerability in Drupal's core JSON:API module that can expose restricted site data, the Drupal security team said yesterday.",
+      "details": [
+        "The module gives applications a web interface to site content, and only sites with it installed are affected."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/drupal-warns-of-actively-exploited.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-3f6148b68b3bf0a6",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Hackers Exploit Critical FortiWeb Flaw to Plant Admin Backdoors that Survive Patching",
+      "shortTitle": "Hackers Exploit Critical…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "A newly patched critical security flaw impacting Fortinet FortiWeb has come under active exploitation in the wild.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-fortiweb-flaw.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-93080d311beae16a",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Abbott Data Breach Reportedly Impacts 14.5 Million People",
+      "shortTitle": "Abbott Data Breach…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Abbott has started notifying people affected by the cyberattack on its Cancer Diagnostics business, formerly Exact Sciences.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/abbott-data-breach-reportedly-impacts-14-5-million-people/"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
