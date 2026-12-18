@@ -7659,6 +7659,29 @@
       "verified": false
     },
     {
+      "id": "feed-49224749992a6030",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Open-Source Agent Evaluation Platform",
+      "shortTitle": "Open-Source Agent…",
+      "category": "math-rsi",
+      "region": "Europe",
+      "org": "METR (Time Horizons)",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "METR maintains Hawk, an open-source AI evaluation platform: infrastructure for running large-scale and long-duration agentic evaluations, in which an AI model uses tools over many steps to complete a task.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "METR (Time Horizons)",
+          "url": "https://metr.org/blog/2026-12-17-hawk/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
       "id": "feed-7746de6878ba81a6",
       "date": "2026-12-18",
       "dateLabel": "Dec 18, 2026",
@@ -7669,7 +7692,7 @@
       "org": "TechCrunch AI",
       "significance": 3,
       "highlight": true,
-      "tldr": "After a bumpy year, Murati's Thinking Machines delivered a small but real win -- the real-time AI model it said was coming.",
+      "tldr": "After a bumpy year, Murati's Thinking Machines delivered a small but real win — the real-time AI model it said was coming.",
       "details": [],
       "related": [],
       "sources": [
@@ -7977,6 +8000,217 @@
         {
           "label": "SecurityWeek",
           "url": "https://www.securityweek.com/critical-ping-identity-vulnerability-exploited-in-attacks/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-59a3bc9939b05d6b",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Introducing GPT-Live-1.2 with full-duplex video",
+      "shortTitle": "GPT-Live-1.2 with full-…",
+      "category": "models",
+      "region": "US",
+      "org": "OpenAI News",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "GPT-Live-1.2 brings full-duplex video to ChatGPT and the OpenAI API. It can see what you share while listening and responding to you in real time.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "OpenAI News",
+          "url": "https://openai.com/index/introducing-gpt-live-1-2"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-d5f66f509930544b",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Introducing Gemini Helium",
+      "shortTitle": "Gemini Helium",
+      "category": "models",
+      "region": "US",
+      "org": "Google Gemini",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Gemini Helium brings best-in-class intelligence speed and efficiency to high-volume workloads, parallel subagents, and everyday tasks.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Google Gemini",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-9de54abae847f411",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Meta’s 2026 Highlights: Muse, AI Glasses, and Building a Positive AI Future",
+      "shortTitle": "Meta’s 2026 Highlights:…",
+      "category": "models",
+      "region": "US",
+      "org": "Meta Newsroom",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "This year, we launched Muse, the world’s first personal AI agent, introduced new AI glasses and capabilities, continued to advance our AI infrastructure, increased protections for teens, and so much more.",
+      "details": [
+        "Today, the power of personal superintelligence is available to everyone and embedded across our apps and products."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Meta Newsroom",
+          "url": "https://about.fb.com/news/2026/12/meta-2026-highlights-ai-glasses-data-centers-muse-youth-well-being/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-88f5bfc0a828ea1a",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Staying in the loop: Measuring human oversight of agent-mediated AI research",
+      "shortTitle": "Staying in the loop:…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "OpenAI News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "OpenAI measures human oversight in AI research, tracking the decisions Codex makes when designing experiments and how often researchers can identify them.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "OpenAI News",
+          "url": "https://openai.com/index/human-oversight-of-ai-research"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-69748ed582278ac1",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level",
+      "shortTitle": "Qwen4",
+      "category": "models",
+      "region": "Global",
+      "org": "Hugging Face Blog",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Think like high, spend like low.",
+      "details": [
+        "On SWE-bench Pro Hard, our Qwen4-35B-A3B harness adapter at high reasoning effort uses 21% fewer output tokens per solved attempt than the base model at low."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Hugging Face Blog",
+          "url": "https://huggingface.co/blog/qwen4-harness-adapters"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-079f19b76519cc9c",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Gemini Helium is available today, replacing the month-old Gemini 4 Hydrogen",
+      "shortTitle": "Gemini 4",
+      "category": "models",
+      "region": "Global",
+      "org": "Ars Technica AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Gemini Helium outclasses Hydrogen while using fewer tokens.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Ars Technica AI",
+          "url": "https://arstechnica.com/ai/2026/12/google-drops-ai-version-numbers-announces-gemini-helium-as-new-lightweight-option/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-6842dc17ec396b10",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Hackers Exploit Eight Mitel MiCollab and MiVoice Flaws, Including Critical RCE Bugs",
+      "shortTitle": "Hackers Exploit Eight Mitel…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Mitel on Thursday confirmed that threat actors are exploiting eight vulnerabilities in MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI), days after it released an updated hardening script to help customers mitigate their exposure.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hackers-exploit-eight-mitel-micollab.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-383953c944182bbe",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "In Other News: Deloitte Breach Affects 390k, Google’s Gemini Titanium, Record Crypto Theft",
+      "shortTitle": "In Other News: Deloitte…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Noteworthy stories that might have slipped under the radar: NemesIIS worm, Barnes & Noble cybersecurity incident, critical VMware Kubernetes flaw.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/in-other-news-deloitte-breach-affects-390k-googles-gemini-titanium-record-crypto-theft/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-b227d823a0dff426",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Fake Job Interview Led to 1Password Data Breach",
+      "shortTitle": "Fake Job Interview Led…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "A threat actor targeted a 1Password developer, stole their GitHub CLI OAuth token, and used it to download data and push malicious code.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/fake-job-interview-led-to-1password-data-breach/"
         }
       ],
       "automated": true,
