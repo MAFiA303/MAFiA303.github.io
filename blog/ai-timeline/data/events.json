@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "updated_at": "2026-12-17",
+  "updated_at": "2026-12-18",
   "categories": {
     "math-rsi": {
       "label": "Math, Science & RSI",
@@ -7653,6 +7653,330 @@
         {
           "label": "The Hacker News",
           "url": "https://thehackernews.com/2026/12/hackers-abuse-jsdelivr-and-lowes-cdns.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-7746de6878ba81a6",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Thinking Machines launches its real-time AI model in limited preview",
+      "shortTitle": "Thinking Machines launches…",
+      "category": "models",
+      "region": "Global",
+      "org": "TechCrunch AI",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "After a bumpy year, Murati's Thinking Machines delivered a small but real win -- the real-time AI model it said was coming.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "TechCrunch AI",
+          "url": "https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-473a90a622886518",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Voronin--Bagchi Universality and Proof Compression--Dependent Undecidability of the Riemann Hypothesis in ZFC and ZF",
+      "shortTitle": "Riemann Hypothesis in ZFC…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.LO (Logic / Lean 4)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "We establish a conditional undecidability result in ZFC linking the Riemann Hypothesis (RH) and uniform analytic proof compression.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.LO (Logic / Lean 4)",
+          "url": "https://arxiv.org/abs/2611.31469"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-eba0ea81b9880a02",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Machine-Checked Single-Seed Procedural XOR and Complete Two-Input Boolean Expressivity in Lean 4",
+      "shortTitle": "Lean 4",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.LO (Logic / Lean 4)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Since Minsky and Papert (1969), the exclusive-OR (XOR) parity task has stood as the canonical mathematical obstruction demonstrating that a single affine linear threshold unit achieves at most 3/4 (75%) accuracy without parameterized hidden layers.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.LO (Logic / Lean 4)",
+          "url": "https://arxiv.org/abs/2612.10752"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-bff438fb24de732e",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Patent-as-a-Service: Frontier Labs Towards the Global Economy. When Does an Intellectual-Property Line Add to Tokens? A Conditional…",
+      "shortTitle": "Patent-as-a-Service:…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Frontier AI laboratories present investors with a market of over \\$30 trillion, hold about \\$1.9 trillion of compute commitments against combined annualised revenue near \\$100 billion, and sell a token whose price at constant capability falls about tenfold per year.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.28442"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-6d7f6bdee6673f41",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "GDEPO: Correctness-Guided Policy Optimization for Formal Automated Theorem Proving",
+      "shortTitle": "Theorem Proving",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Further training of high-performing models for formal automated theorem proving (ATP) may yield diminishing returns under existing reinforcement learning (RL) mechanisms.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2601.06795"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-8eb088ec74f3ec5e",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "The Trinity: Capability-Driven Recursive Self-Improvement for Multimodal Agents",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Extending recursive self-improvement (RSI) to long-horizon multimodal agents poses two challenges.",
+      "details": [
+        "Building diverse, verifiable environments is costly, and manual Harness iteration cannot keep pace with task complexity."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2610.36077"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-f9a8b23a89fb60bd",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "New Barracuda ESG vulnerability exploited in zero-day attacks",
+      "shortTitle": "New Barracuda ESG…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Barracuda Networks has released security patches to fix an Email Security Gateway (ESG) vulnerability exploited in command injection attacks.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/barracuda-patches-security-gateway-zero-day-exploited-in-attacks/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-9081b49b64df400b",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Deloitte data breach exposed info of nearly 390,000 employees",
+      "shortTitle": "Deloitte data breach…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Deloitte, one of the world's largest accounting firms, revealed earlier this week that attackers stole the payroll data of nearly 390,000 employees in a September hack.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/deloitte-breach-exposed-payroll-data-of-nearly-390-000-employees/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-397dab330672dc33",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "SonicWall warns of critical SMA1000 flaw targeted in attacks",
+      "shortTitle": "SonicWall warns of critical…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "SonicWall warned customers that attackers are targeting a critical SMA1000 authentication bypass vulnerability patched on Thursday.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/sonicwall-warns-of-critical-sma1000-flaw-targeted-in-attacks/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-e164c92de51000c3",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "1Password links November security breach to fake job interview",
+      "shortTitle": "1Password links November…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "1Password says that attackers who stole customer data in a November breach first infected a 1Password developer's personal computer with malware in a fake job interview.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/1password-links-november-security-breach-to-fake-job-interview/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-2c99498adffc5182",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "More than 20 brands hit in 10 days as Britain’s Christmas cyber breach wave spreads",
+      "shortTitle": "More than 20 brands hit…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Record (Recorded Future)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "At least 22 brands operating in Britain have warned customers of cyber incidents in the past 10 days, with hackers potentially obtaining personal data from home addresses to medical prescriptions, often through breaches at shared technology suppliers.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Record (Recorded Future)",
+          "url": "https://therecord.media/british-brands-report-wave-of-christmas-breaches"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-cc0805a8f1cfd995",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Critical LiteLLM Proxy Flaws Enable Admin Takeover and AI Provider API Key Theft",
+      "shortTitle": "Critical LiteLLM Proxy…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Flaws in the LiteLLM proxy could let a caller with any valid key take full administrative control of the gateway and read the secrets it holds, including AI provider keys and its master key, the project's maintainers disclosed today in five security advisories.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/critical-litellm-proxy-flaws-enable.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-725df4eb37f79e50",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "SonicWall Warns of Suspected Exploitation Attempts Targeting Critical SMA 1000 Vulnerability",
+      "shortTitle": "SonicWall Warns…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "SonicWall has released security fixes to address a critical vulnerability impacting SMA 1000 Series appliances that's believed to have witnessed exploitation attempts in the wild.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/sonicwall-warns-of-suspected.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-f1a5853a4ff9e7ff",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Critical Ping Identity Vulnerability Exploited in Attacks",
+      "shortTitle": "Critical Ping Identity…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "An improper validation vulnerability in default, unhardened self-hosted PingAM installations could allow attackers to gain elevated access.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/critical-ping-identity-vulnerability-exploited-in-attacks/"
         }
       ],
       "automated": true,
