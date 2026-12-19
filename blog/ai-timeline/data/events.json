@@ -8286,6 +8286,75 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-3fbbf264c926e472",
+      "date": "2026-12-19",
+      "dateLabel": "Dec 19, 2026",
+      "title": "Looped Transformers, Qwen4 on the DGX Spark, and the Open-Weight Gap",
+      "shortTitle": "Qwen4",
+      "category": "models",
+      "region": "Global",
+      "org": "Ahead of AI (Sebastian Raschka)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "December 2026 LLM Research Roundup",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Ahead of AI (Sebastian Raschka)",
+          "url": "https://magazine.sebastianraschka.com/p/roundup-looped-transformers-qwen4"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-dee0a60b25195ed2",
+      "date": "2026-12-19",
+      "dateLabel": "Dec 19, 2026",
+      "title": "Is Anthropic restricting AI research for safety — or to ‘kneecap’ its competitors?",
+      "shortTitle": "Is Anthropic restricting AI…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "TechCrunch AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Anthropic said, \"We expect this approach to be unpopular.\"",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "TechCrunch AI",
+          "url": "https://techcrunch.com/2026/12/19/is-anthropic-restricting-ai-research-for-safety-or-to-kneecap-its-competitors/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-6ef2aa8a40362a04",
+      "date": "2026-12-19",
+      "dateLabel": "Dec 19, 2026",
+      "title": "Konami breach impacts up to 2.24 million accounts dating back to 2003",
+      "shortTitle": "Konami breach impacts up…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Japanese gaming giant Konami disclosed that hackers accessed systems storing account data dating back to 2003 on its online store, Konami Style.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/konami-breach-impacts-up-to-224-million-accounts-dating-back-to-2003/"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
