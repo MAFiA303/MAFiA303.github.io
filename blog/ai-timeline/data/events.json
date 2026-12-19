@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-19",
   "categories": {
     "math-rsi": {
       "label": "Math, Science & RSI",
@@ -8211,6 +8211,77 @@
         {
           "label": "SecurityWeek",
           "url": "https://www.securityweek.com/fake-job-interview-led-to-1password-data-breach/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-d6aa18c5f02ff355",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Expanding our safeguards on AI research",
+      "shortTitle": "Expanding our safeguards on…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Our Responsible Scaling Officer, Sam McCandlish, explains why Anthropic will block pretraining research on our next Opus model and slow how quickly Claude improves at LLM research and development.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic News",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-d457d4f47937b0f7",
+      "date": "2026-12-18",
+      "dateLabel": "Dec 18, 2026",
+      "title": "Quest Diagnostics breach exposes health data of 2.45 million patients",
+      "shortTitle": "Quest Diagnostics breach…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Clinical laboratory giant Quest Diagnostics has confirmed that a data breach disclosed in October has exposed the personal and medical information of approximately 2.45 million individuals.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/quest-diagnostics-breach-exposes-health-data-of-245-million-patients/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-237f9ceaedca1265",
+      "date": "2026-12-19",
+      "dateLabel": "Dec 19, 2026",
+      "title": "Google Finds New Way to Trigger Critical Linux Kernel Flaw Without Multipath TCP",
+      "shortTitle": "Google Finds New Way…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "A critical flaw in the Linux kernel's TCP code has been triggered over a single ordinary TCP connection, in a lab test that Google Project Zero researcher Jann Horn published yesterday.",
+      "details": [
+        "The result shows that a server is not out of the flaw's reach just because Multipath TCP is switched off."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/google-finds-new-way-to-trigger.html"
         }
       ],
       "automated": true,
