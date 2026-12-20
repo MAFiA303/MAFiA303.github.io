@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "updated_at": "2026-12-19",
+  "updated_at": "2026-12-20",
   "categories": {
     "math-rsi": {
       "label": "Math, Science & RSI",
@@ -8351,6 +8351,54 @@
         {
           "label": "BleepingComputer",
           "url": "https://www.bleepingcomputer.com/news/security/konami-breach-impacts-up-to-224-million-accounts-dating-back-to-2003/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-089a356a1bd791e0",
+      "date": "2026-12-19",
+      "dateLabel": "Dec 19, 2026",
+      "title": "Five Basic Questions About Reward Hacking on METR Tasks",
+      "shortTitle": "Five Basic Questions About…",
+      "category": "security",
+      "region": "Global",
+      "org": "METR (Time Horizons)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Executive summary LLMs sometimes reward hack: they score well on tasks by pursuing strategies that violate developers’ explicit or implicit guidelines.",
+      "details": [
+        "Examples of reward hacking include finding and using a hidden answer key, exploiting the grader’s blind spots, and tampering with the evaluation itself."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "METR (Time Horizons)",
+          "url": "https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-8eb530568dbecf8e",
+      "date": "2026-12-20",
+      "dateLabel": "Dec 20, 2026",
+      "title": "OpenAI claims to have solved another prestigious Millennium Prize problem in mathematics",
+      "shortTitle": "Millennium Prize problem…",
+      "category": "models",
+      "region": "US",
+      "org": "The Verge AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "OpenAI says it has solved one of mathematics' most fiendish open problems, overcoming a challenge that has eluded some of the world's best mathematicians for decades.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Verge AI",
+          "url": "https://www.theverge.com/ai-artificial-intelligence/1059950/openai-solves-another-millennium-prize-mathematics-problem"
         }
       ],
       "automated": true,
