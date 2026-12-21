@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-21",
   "categories": {
     "math-rsi": {
       "label": "Math, Science & RSI",
@@ -8399,6 +8399,376 @@
         {
           "label": "The Verge AI",
           "url": "https://www.theverge.com/ai-artificial-intelligence/1059950/openai-solves-another-millennium-prize-mathematics-problem"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-2bfd7dd5fe51a5b2",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "The Verified Limit Order Book: Formal Proofs, New-Zero Extraction Tax, and Asynchronous Shells for Market Simulation",
+      "shortTitle": "Formal Proofs",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.LO (Logic / Lean 4)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Errors in limit order book reconstruction, such as stale queue positions or incorrect cached volumes, can distort simulated fills.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.LO (Logic / Lean 4)",
+          "url": "https://arxiv.org/abs/2612.29770"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-174abae61d1f6608",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Harnessing Frontier Models for Closed-Loop Driving",
+      "shortTitle": "Harnessing Frontier Models…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Edge cases that induce driving policy failures in simulation can reveal what a policy needs to learn, but often do not provide the expert demonstrations needed to facilitate learning.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.30158"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-8707890498f5f5e3",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Virtual life from first principles and recursive self-improvement: eight virtual organs as case studies",
+      "shortTitle": "recursive self-improvement",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "We build eight virtual organs and tissues - cardiomyocyte, hepatocyte, tumour-immune co-culture, gut epithelium, alveolar niche, pancreatic beta-cell, oocyte spindle and neural stem cell - each from a first-principles physical law and each improved by 120 generations…",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.29735"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-4afe180a7d287228",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Off the Record: Demystifying Multimodal Side-Channel Inference by Frontier Models",
+      "shortTitle": "Off the Record:…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The emergence of real-time AI assistants such as OpenAI's Skydive has raised privacy concerns about what AI can infer from everyday audio and video.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.29847"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-2284c5388eab7a5b",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "AI agent Instinct now lets you browse Amazon, but you’ll need to use Alexa to check out",
+      "shortTitle": "AI agent Instinct now lets…",
+      "category": "models",
+      "region": "Global",
+      "org": "TechCrunch AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Amazon and Instinct teamed up on agentic commerce-- but Amazon's deal keeps Alexa in the loop.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "TechCrunch AI",
+          "url": "https://techcrunch.com/2026/12/21/ai-agent-instinct-now-lets-you-browse-amazon-but-youll-need-to-use-alexa-to-check-out/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-5a3717a4d30f89e0",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Coinbase data breach exposes customer KYC verification information",
+      "shortTitle": "Coinbase data breach…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Coinbase, one of the world's largest cryptocurrency exchanges, says that attackers who hacked identity verification service provider AU10TIX stole some of its customers' KYC (Know Your Customer) verification information.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/coinbase-data-breach-exposes-customer-kyc-verification-information/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-b2bcd6346d267735",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Nestlé data breach exposed information of 1 million accounts",
+      "shortTitle": "Nestlé data breach exposed…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Breach notification service Have I Been Pwned (HIBP) says attackers who breached the systems of Swiss food and beverage giant Nestlé stole the email addresses and other personal information of more than 1 million accounts.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/nestl-data-breach-exposed-information-of-1-million-accounts/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-bc5697cd3cf6469e",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "European railway operator Eurostar discloses data breach",
+      "shortTitle": "European railway operator…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Eurostar, the operator of the largest high-speed rail network in Western Europe, disclosed a data breach after hackers stole the information of an undisclosed number of customers.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/european-railway-operator-eurostar-discloses-data-breach/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-3caf7667a0108ef4",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Critical Keycloak flaw reportedly exploited to hijack accounts",
+      "shortTitle": "Critical Keycloak flaw…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "A critical Keycloak authentication bypass vulnerability is reportedly being exploited in attacks, allowing threat actors to take over user accounts, including administrators' accounts, without knowing their passwords or completing multi-factor authentication (MFA).",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/critical-keycloak-flaw-reportedly-exploited-to-hijack-accounts/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-dd92aac9d89f0160",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Rail operator Eurostar discloses data breach involving third-party software provider",
+      "shortTitle": "Rail operator Eurostar…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Record (Recorded Future)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "European high-speed rail operator Eurostar disclosed that some customers’ personal and travel information may have been compromised in a cybersecurity incident involving a third-party software provider.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Record (Recorded Future)",
+          "url": "https://therecord.media/eurostar-cyberattack-europe-trains"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-e8f9bf2ae1bbb7c2",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Your Post-Quantum Migration Needs Five Deadlines",
+      "shortTitle": "Your Post-Quantum Migration…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Your post-quantum deadline is not 2030.",
+      "details": [
+        "NIST says it will set an earlier date, and Chrome has already set one for March 15, 2027."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/your-post-quantum-migration-needs-five.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-7a9ba1d8f3358dff",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "FBI Exposes North Korea-Linked Fake Blockchain Firm Linked to $6.3 Billion Binance Heist",
+      "shortTitle": "FBI Exposes North Korea-…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The U.S. Federal Bureau of Investigation (FBI) is warning of a malicious social engineering campaign orchestrated by the North Korea-linked TraderTraitor (aka Jade Sleet, Slow Pisces, and UNC4899) actors targeting development operations (DevOps) employees of blockchain and…",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/fbi-exposes-north-korea-linked-fake.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-9a266eacac55e727",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Quest Diagnostics Data Breach Impacts 2.45 Million People",
+      "shortTitle": "Quest Diagnostics Data…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Hackers accessed personal information and health insurance details from the clinical laboratory’s Quanum Lab Services Manager system.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/quest-diagnostics-data-breach-impacts-2-45-million-people/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-b833a61740195b0c",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "British Tax Agency Data Breach Impacts 8.5 Million",
+      "shortTitle": "British Tax Agency Data…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "HM Revenue and Customs was hacked in 2023 via an Oracle WebLogic vulnerability it was aware of but did not patch.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/british-tax-agency-data-breach-impacts-8-5-million/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-75756043619ce2b9",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Guitar Center Data Breach Hits Nearly 4.4 Million People",
+      "shortTitle": "Guitar Center Data Breach…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Guitar Center told Oregon regulators that nearly 4.4 million people were affected by an incident that exposed payment card data.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/guitar-center-data-breach-hits-nearly-4-4-million-people/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-ded69ff1bbcb64da",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Konami Data Breach May Affect 2.2 Million Records",
+      "shortTitle": "Konami Data Breach May…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Hackers compromised the Konami Style online service and potentially leaked account data, including personal information.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/konami-data-breach-may-affect-2-2-million-records/"
         }
       ],
       "automated": true,
