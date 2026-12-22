@@ -9477,6 +9477,217 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-45cdc552181d9f31",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Frontier AI performance arrives in laptop-sized open models approximately 11 months later",
+      "shortTitle": "Frontier AI performance…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "Epoch AI",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Open-weight models under 40 billion parameters match frontier capability an average of 11.2 months later on the Epoch Capabilities Index.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Epoch AI",
+          "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-461a02f173496a88",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Independent Assessment of Anthropic’s Agent Control and Monitoring Systems",
+      "shortTitle": "Independent Assessment…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "METR (Time Horizons)",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Download PDF Primary assessment window: Mid-October – early December Scope: Anthropic agreed to a scope broader than the full scope of our monitoring and control assessment proposal; for this report, we elected to focus on four of the five questions in that scope ( details ).",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "METR (Time Horizons)",
+          "url": "https://metr.org/blog/2026-12-22-anthropic-control-assessment/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-485b3725f878d0a2",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra",
+      "shortTitle": "GPT-6.3",
+      "category": "models",
+      "region": "US",
+      "org": "OpenAI News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Explore the new ChatGPT for Financial Services with GPT-6.3 Astra: stronger financial reasoning, improved financial search, company screening tools, and expanded financial data.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "OpenAI News",
+          "url": "https://openai.com/index/chatgpt-financial-services-updates"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-460595537776b91b",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Nvidia’s AI chips are taking up a growing share of the world’s EUV chip-printing capacity",
+      "shortTitle": "Nvidia’s AI chips are…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "Epoch AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Nvidia's AI chips used an estimated 6–9% of the world's extreme ultraviolet (EUV) lithography capacity in 2026, up from about 1% in 2023.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Epoch AI",
+          "url": "https://epoch.ai/data-insights/nvidia-euv-capacity-share"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-2a519ed88fc78ce2",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Mistral Discovery: Frontier AI in the hands of scientists",
+      "shortTitle": "Mistral Discovery: Frontier…",
+      "category": "math-rsi",
+      "region": "Europe",
+      "org": "Mistral Releases",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Mistral Discovery is our new research team for science.",
+      "details": [
+        "Open models, datasets and tools built with scientists in physics, chemistry and mathematics."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Mistral Releases",
+          "url": "https://mistral.ai/news/mistral-discovery"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-f3449fcf073e300b",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Insurance giant Sompo warns of breach exposing 27.6 million records",
+      "shortTitle": "Insurance giant Sompo warns…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Sompo Japan Insurance said a cybersecurity incident disclosed earlier this month may have exposed up to 27.57 million customer data records.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/insurance-giant-sompo-warns-of-breach-exposing-276-million-records/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-f3f81b378d71d086",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Hackers breach Microsoft Cloud Partner environments at Dicker Data",
+      "shortTitle": "Hackers breach Microsoft…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Dicker Data, one of the largest technology distributors in Australia, confirmed that hackers breached its Microsoft Cloud Solution Provider (CSP) management environments and accessed several tenancies.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/hackers-breach-microsoft-cloud-partner-environments-at-dicker-data/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-b591cf176e8d1df6",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Guitar Center says 4.3 million had payment card info stolen during Black Friday breach",
+      "shortTitle": "Guitar Center says 4.3…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Record (Recorded Future)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The California-based company filed breach notifications in four states telling victims that it suffered a cyberattack on its e-commerce system on November 27.",
+      "details": [
+        "Most of the payment cards appeared to have already expired, according to notifications."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Record (Recorded Future)",
+          "url": "https://therecord.media/guitar-center-says-credit-cards-stolen-data-breach"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-103d800d193f97bd",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Hacker Breaches W3C via Critical HTML Validator Flaw, Steals Account Password Hashes",
+      "shortTitle": "Hacker Breaches W3C via…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The World Wide Web Consortium (W3C), the web standards organization, has reset every account password after an attacker broke into its network through its public HTML validator and copied its store of hashed account passwords, the organization said yesterday.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hacker-breaches-w3c-via-critical-html.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
