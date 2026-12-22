@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "updated_at": "2026-12-21",
+  "updated_at": "2026-12-22",
   "categories": {
     "math-rsi": {
       "label": "Math, Science & RSI",
@@ -8507,7 +8507,7 @@
       "org": "TechCrunch AI",
       "significance": 2,
       "highlight": false,
-      "tldr": "Amazon and Instinct teamed up on agentic commerce-- but Amazon's deal keeps Alexa in the loop.",
+      "tldr": "Amazon and Instinct teamed up on agentic commerce -- but Amazon's deal keeps Alexa in the loop.",
       "details": [],
       "related": [],
       "sources": [
@@ -8769,6 +8769,217 @@
         {
           "label": "SecurityWeek",
           "url": "https://www.securityweek.com/konami-data-breach-may-affect-2-2-million-records/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-7bcfd617ed679f32",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Introducing GPT-6.2 Cyber and cyber-critical models in Daybreak",
+      "shortTitle": "GPT-6.2",
+      "category": "models",
+      "region": "US",
+      "org": "OpenAI News",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Meet GPT-6.2 Cyber, OpenAI’s newest cybersecurity model for vulnerability research and binary reverse engineering, with early access through Daybreak Red.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "OpenAI News",
+          "url": "https://openai.com/index/introducing-gpt-6-2-cyber"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-5685e97eef09b169",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Introducing Claude Opus 5.6 and Claude Sonnet 5.6",
+      "shortTitle": "Claude Opus 5.6",
+      "category": "models",
+      "region": "US",
+      "org": "Anthropic News",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "More intelligent models for coding, analysis, and visual work. Claude Opus 5.6 brings new depth to complex coding, knowledge work, and interactive artifacts, and Claude Sonnet 5.6 delivers higher quality to everyday reports, reviews, and bug fixes.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic News",
+          "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-c4be88a329f7690a",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Claude 5.6 Sonnet and Opus, provided Anthropic will let them work for you",
+      "shortTitle": "Claude 5.6 Sonnet",
+      "category": "models",
+      "region": "US",
+      "org": "Simon Willison",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Anthropic released two new models today, presumably their last releases before Christmas.",
+      "details": [
+        "Claude Sonnet 5.6 and Claude Opus 5.6 are priced the same as their predecessors but appear to be major upgrades in terms of capabilities."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Simon Willison",
+          "url": "https://simonwillison.net/2026/Dec/21/claude-5-6/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-48563e6cfd429872",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Anthropic debuts new models with controversial restrictions on AI research",
+      "shortTitle": "Anthropic debuts new models…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "The Verge AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "On Monday, Anthropic introduced two new models - Claude Opus 5.6 and Claude Sonnet 5.6 - and described them as \"smarter models for everyday coding and professional work.\" But the biggest news about the model releases was arguably announced days before: Anthropic is blocking its…",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Verge AI",
+          "url": "https://www.theverge.com/ai-artificial-intelligence/1060317/claude-opus-sonnet-5-6-ai-restrictions"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-c5e761caf55380e2",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Yazio data breach exposes personal data of 26.5 million users",
+      "shortTitle": "Yazio data breach exposes…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Calorie-tracking app Yazio has suffered a data breach in an internal data analytics environment, exposing the personal information of more than 26 million users.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/yazio-data-breach-exposes-personal-data-of-265-million-users/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-64d0ad083c16361e",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "AI-powered ARTEX attacks target US chipmakers, federal agencies",
+      "shortTitle": "AI-powered ARTEX attacks…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "An operation believed to serve China's interests is using the ARTEX offensive framework to target U.S. semiconductor makers, federal organizations, and media entities.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/ai-powered-artex-attacks-target-us-chipmakers-federal-agencies/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-caa805b824a98fa8",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Coinbase discloses vendor data breach exposing KYC verification info",
+      "shortTitle": "Coinbase discloses vendor…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Coinbase, one of the world's largest cryptocurrency exchanges, says that attackers who hacked identity verification service provider AU10TIX stole some of its customers' KYC (Know Your Customer) verification information.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/coinbase-discloses-vendor-data-breach-exposing-kyc-verification-info/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-73d0c4448500b862",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Beyond ARTEX: What CyberStrikeAI teaches defenders about agentic offensive frameworks",
+      "shortTitle": "Beyond ARTEX: What…",
+      "category": "security",
+      "region": "Global",
+      "org": "Microsoft Security",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "CyberStrikeAI allows threat actors to execute familiar intrusion techniques with agentic speed and scale.",
+      "details": [
+        "Microsoft examines observed activity and defenses that limit exposure."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Microsoft Security",
+          "url": "https://www.microsoft.com/en-us/security/blog/2026/12/21/beyond-artex-what-cyberstrikeai-teaches-defenders-about-agentic-offensive-frameworks/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-781c7cd5bb1e7024",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "AI Pushes Meta and Microsoft to Accelerate Post-Quantum Migration",
+      "shortTitle": "AI Pushes Meta…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Meta aims to complete its planned cryptographic upgrades by the end of 2027, days after Microsoft accelerated its own migration timeline.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/ai-pushes-meta-and-microsoft-to-accelerate-post-quantum-migration/"
         }
       ],
       "automated": true,
