@@ -8984,6 +8984,499 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-2c3b122ae57e3ceb",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "How AI is changing AI research",
+      "shortTitle": "How AI is changing AI…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic Research",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "We share new data on how research work is changing at Anthropic.",
+      "details": [
+        "Humans increasingly act as managers of AI agents, and no area of our research is fully automated."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic Research",
+          "url": "https://www.anthropic.com/research/ai-changing-ai-research"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-31a8496c130de091",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Summary of METR's review of evidence regarding Amazon Ergo",
+      "shortTitle": "Summary of METR's review…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "METR (Time Horizons)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Note: Amazon reviewed this post prior to publication and provided feedback around our description of the engagement, which we incorporated.",
+      "details": [
+        "This did not involve redaction of any conclusions or key information."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "METR (Time Horizons)",
+          "url": "https://metr.org/blog/2026-12-22-amazon-ergo/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-8dfb245e0de87a99",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Compositional RTL Verification with Theorem Proving and Model Checking",
+      "shortTitle": "Theorem Proving and Model…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.LO (Logic / Lean 4)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "LLMs now write SystemVerilog Assertions (SVAs) quickly and in large numbers, which makes an old sign-off question harder: are the assertions complete?",
+      "details": [
+        "Teams answer it only indirectly, with formal coverage, mutation scores and bug hunts."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.LO (Logic / Lean 4)",
+          "url": "https://arxiv.org/abs/2612.32439"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-09f104af55973c52",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Cell-RSI: Recursive Self-Improvement Agents for Cell State Evolution in Embryo Development",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Virtual embryo modeling aims to predict how embryonic cells modulate gene expression, organize into 3D tissues, and respond to genetic perturbations.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.32220"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-3ff77a6468dd24d4",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "MUSEA: Towards Sample-Efficient Recursive Self-Improvement in Algorithm Synthesis",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "AI for AI (AI4AI) enables AI systems to participate directly in building and improving AI itself, with algorithm synthesis emerging as a prominent application where large language model (LLM) agents write, test, and iteratively evolve executable algorithms.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.32345"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-a229007855a62cda",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Surge-RSI: Benchmarking Frontier Models as Post-Training Researchers",
+      "shortTitle": "Surge-RSI: Benchmarking…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Frontier labs now report models that meet their own thresholds for AI self-improvement and for automated R&D in key domains, and post-training a model is one piece of such R&D.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.32598"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-0a4cba08b18d74f8",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Formal Theorem Proving with Lean World Models",
+      "shortTitle": "Formal Theorem Proving with…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Most recent neural provers write a whole formal proof before Lean checks it, so they run open-loop: without intermediate observations, a wrong assumption about the proof state can derail the attempt.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.34760"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-3892c2ff5b07a5a7",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Constitution-grounded RLAIF for Efficient Small-Model Safety Moderation",
+      "shortTitle": "Constitution-grounded RLAIF…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Search-query moderation requires a model to distinguish harmful requests from legitimate searches in just a few words and to defer a decision when the available context is insufficient.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.34794"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-ac87cbbd910ec40e",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "med-e1: Towards Building Action Infrastructure for Medical Agents by Recursive Self-Improvement",
+      "shortTitle": "Recursive Self-Improvement",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Tackling a clinical task often requires a medical agent to consult reference sources and to judge whether their recommendations apply to the patient at hand.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.35112"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-e50a78f70da33751",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "The Winner's Curse in Recursive Self-Improvement",
+      "shortTitle": "Recursive Self-Improvement",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Self-improving code agents choose among $K$ edits evaluated on $m$ tasks.",
+      "details": [
+        "Using the largest observed gain as evidence for an edit can overstate its value."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.35155"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-d6f6e9c83772a5ac",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Understanding the \"Recursive\" in Recursive Self-Improvement: Lessons from Automated Kernel Optimization",
+      "shortTitle": "Recursive Self-Improvement",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Coding agents plateau in local optima during kernel optimization because successive edits tune around an unchanged hardware bottleneck.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.33075"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-ce67af0d878566ae",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "DeepVisualMath: Comprehensive Evaluation of Visual Mathematical Reasoning in Large Multimodal Models",
+      "shortTitle": "DeepVisualMath:…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Visual mathematical reasoning requires integrating visual evidence with mathematical concepts, yet its evaluation in multimodal large language models (MLLMs) remains fragmented across benchmarks targeting limited domains and skills.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.33417"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-b0e862cd337d77ff",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "AutoRSI: Recursive Self-Improvement for End-to-End Autonomous Driving",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "End-to-end driving models rely heavily on large datasets but make limited use of their own planning experience.",
+      "details": [
+        "Can they continue to improve without collecting new driving data?"
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.34776"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-8ab6a3a3af4861d5",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "The Riemann Proof Atlas: organising a distributed human audit of a Lean 4 development that targets Mathlib's Riemann hypothesis",
+      "shortTitle": "The Riemann Proof Atlas:…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "In November 2026 Levent Alp\\\"oge announced a proof of the Riemann hypothesis found working with Claude, together with a Lean formalisation of about 17.4 million lines.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.08225"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-274032c4af2c78e3",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Apple patches MobileBackup zero-day flaw exploited in attacks",
+      "shortTitle": "Apple patches MobileBackup…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Apple has released security updates to fix a high-severity zero-day flaw exploited in \"extremely sophisticated\" targeted attacks against iOS devices.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/apple-patches-mobilebackup-zero-day-flaw-exploited-in-attacks/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-02c455e249e08c9a",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Tophant's MopMonk Security LLM Lifts DeepSeek Score by 58% on ExploitGym",
+      "shortTitle": "DeepSeek Score by 58% on…",
+      "category": "models",
+      "region": "China",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Shanghai-based cybersecurity and AI security firm Tophant Technology has detailed the technical architecture and dual-use safeguards behind MopMonk-DS-1.0-Preview—a domain-specific large language model developed by its MopMonk AI research unit for offensive security,…",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/tophants-mopmonk-security-llm-lifts.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-1275d9a358d9f7db",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Apple Patches iPhone Zero-Day Vulnerability Suspected of Exploitation in Targeted Attacks",
+      "shortTitle": "Apple Patches iPhone Zero-…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Apple on Monday released a new version of iOS and iPadOS to address a security flaw that it said may have been exploited in sophisticated attacks.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/apple-patches-iphone-zero-day.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-3219a00f04be9508",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Meeting the pace of AI-powered attacks: New agentic defenses against ARTEX",
+      "shortTitle": "Meeting the pace of AI-…",
+      "category": "security",
+      "region": "Global",
+      "org": "Microsoft Security",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Learn how Microsoft Perception and Defender help you counter agentic attacks like ARTEX, from web app pen testing to automated incident remediation.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Microsoft Security",
+          "url": "https://www.microsoft.com/en-us/security/blog/2026/12/21/meeting-the-pace-of-ai-powered-attacks-new-agentic-defenses-against-artex/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-cd7a04bbac9fcdb5",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "OpenAI’s New GPT-6.2 Cyber Finds and Patches Flaws Without Source Code",
+      "shortTitle": "GPT-6.2",
+      "category": "models",
+      "region": "US",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "GPT-6.2 Cyber can reverse engineer compiled software and firmware to find vulnerabilities, build exploits, and craft patches.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/openais-new-gpt-6-2-cyber-finds-and-patches-flaws-without-source-code/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-b9cc5193e3362cf9",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "1 Million Email Addresses Exposed in Nestle Data Breach",
+      "shortTitle": "1 Million Email Addresses…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "A leaked copy of Nestle’s Entra ID directory contains employee and guest information, including email addresses and names.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/1-million-email-addresses-exposed-in-nestle-data-breach/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-f1d458d322948abb",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Apple Resolves iOS Zero-Day Linked to Highly Targeted Attack",
+      "shortTitle": "Apple Resolves iOS Zero-Day…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "OpenAI’s new GPT-6.2 Cyber model assisted the investigation into CVE-2026-145459, a flaw that can lead to arbitrary code execution.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/apple-resolves-ios-zero-day-linked-to-highly-targeted-attack/"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
