@@ -9970,6 +9970,213 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-e9de73f7f78de208",
+      "date": "2026-12-23",
+      "dateLabel": "Dec 23, 2026",
+      "title": "Sam Altman proposes a new federal agency, says AI safety ‘requires the attention of the federal government’",
+      "shortTitle": "Sam Altman proposes a new…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "TechCrunch AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "\"Models are now smarter than people in some important ways,\" Altman wrote in a post on X.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "TechCrunch AI",
+          "url": "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-8d6fb431b6771e50",
+      "date": "2026-12-23",
+      "dateLabel": "Dec 23, 2026",
+      "title": "Casio says Yotpo breach exposed 1.35 million customer records",
+      "shortTitle": "Casio says Yotpo breach…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Casio confirmed that a data breach at its third-party service provider Yotpo exposed information belonging to its customers.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/casio-says-yotpo-breach-exposed-135-million-customer-records/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-fd56b5cbea44658e",
+      "date": "2026-12-23",
+      "dateLabel": "Dec 23, 2026",
+      "title": "W3C resets all account passwords after hackers breach its systems",
+      "shortTitle": "W3C resets all account…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The World Wide Web Consortium (W3C) disclosed a security breach that exposed account credentials, internal databases, emails, confidential documents, and source code.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/w3c-resets-all-account-passwords-after-hackers-breach-its-systems/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-789d5377403fddd6",
+      "date": "2026-12-23",
+      "dateLabel": "Dec 23, 2026",
+      "title": "DigiCert, Barnes & Noble sites compromised to steal credit cards",
+      "shortTitle": "DigiCert, Barnes & Noble…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Hackers compromised third-party scripts used by companies including DigiCert and Barnes & Noble, planting malicious code that stole payment card data from DigiCert's checkout page.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/digicert-barnes-and-noble-sites-compromised-to-steal-credit-cards/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-a47d002bb0a2e760",
+      "date": "2026-12-23",
+      "dateLabel": "Dec 23, 2026",
+      "title": "Game marketplace itch.io discloses data breach affecting early users",
+      "shortTitle": "Game marketplace itch.io…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Indie game marketplace itch.io disclosed a data breach after hackers stole information on accounts registered before April 2015 and website source code from an older server.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/game-marketplace-itchio-discloses-data-breach-affecting-early-users/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-2acac6b73ab1058d",
+      "date": "2026-12-23",
+      "dateLabel": "Dec 23, 2026",
+      "title": "City of Omaha confirms ransomware attack as states declare cyber emergencies",
+      "shortTitle": "City of Omaha confirms…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Record (Recorded Future)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The government of Omaha, Nebraska, confirmed it is being extorted by hackers who stole data related to the city’s nearly 500,000 residents amid a raft of incidents affecting local governments across the U.S.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Record (Recorded Future)",
+          "url": "https://therecord.media/omaha-cyberattack-ransomware-nebraska"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-48310d2a9a64b753",
+      "date": "2026-12-23",
+      "dateLabel": "Dec 23, 2026",
+      "title": "Fidelity becomes latest UK investment platform to report data breach",
+      "shortTitle": "Fidelity becomes latest UK…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Record (Recorded Future)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The British arm of Fidelity International joins Hargreaves Lansdown and AJ Bell amid an outbreak of cyber incidents against U.K. investment platforms in the run-up to Christmas.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Record (Recorded Future)",
+          "url": "https://therecord.media/fidelity-uk-investment-platform-data-breach"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-07f5519c41b49174",
+      "date": "2026-12-23",
+      "dateLabel": "Dec 23, 2026",
+      "title": "Hackers test bank accounts after cyberattack on French accounting software firm",
+      "shortTitle": "Hackers test bank accounts…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Record (Recorded Future)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Cegid, a Lyon-based maker of accounting and payroll software that says it has 750,000 customers in 130 countries, said it was “investigating a security problem\" affecting two of its services.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Record (Recorded Future)",
+          "url": "https://therecord.media/hackers-test-bank-accounts-after-cyberattack-on-french-accounting-firm"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-4664bbacdfcd35bb",
+      "date": "2026-12-23",
+      "dateLabel": "Dec 23, 2026",
+      "title": "Grafana Patches Critical SQL Expressions Flaw That Could Let Viewers Execute Arbitrary Code",
+      "shortTitle": "Grafana Patches Critical…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Grafana Labs has patched a critical vulnerability in Grafana, its monitoring and dashboard software, that could crash a server and \"could be used to execute arbitrary code as the Grafana process,\" the company said in an advisory yesterday.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/grafana-patches-critical-sql.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
