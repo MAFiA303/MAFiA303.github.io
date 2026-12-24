@@ -6973,6 +6973,37 @@
       "verified": false
     },
     {
+      "id": "feed-43c3922fb9b8a6a5",
+      "date": "2026-12-10",
+      "dateLabel": "Dec 10, 2026",
+      "title": "Immigration system flaws in six countries potentially exposed millions of travel records",
+      "shortTitle": "6-Country Border Flaws",
+      "category": "security",
+      "region": "Global",
+      "org": "CBC News",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Security researcher Eaton Zveare disclosed flaws across immigration portals in Nigeria, Ethiopia, Ghana, Zambia, Fiji, and Sri Lanka. They could have exposed millions of passports and visas, including records for world leaders, royals, Bill Gates, and Sam Altman.",
+      "details": [
+        "Some flaws let unauthorized users approve or reject visas without logging in. All flaws are now fixed, and the UK says it is urgently investigating potential exposure of its citizens.",
+        "Nigeria says its incident occurred in 2025 and was fixed, and Ghana replaced its vulnerable system in May. Reports did not prove widespread theft across the six countries."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "CBC News: Immigration flaws exposed world leaders",
+          "url": "https://www.cbc.ca/news/world/nigeria-immigration-agency-hack-9.7457056"
+        },
+        {
+          "label": "MyJoyOnline: Six-country immigration breach",
+          "url": "https://www.myjoyonline.com/ghana-linked-cyber-breach-exposes-passport-details-of-world-leaders-billionaires-and-royals/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
       "id": "gpt6-cyber-firefox",
       "date": "2026-12-11",
       "dateLabel": "Dec 11, 2026",
@@ -7305,6 +7336,40 @@
       "automated": true,
       "verified": false,
       "highlight": true,
+      "edited": true
+    },
+    {
+      "id": "feed-6cd64cf95e15aae0",
+      "date": "2026-12-11",
+      "dateLabel": "Dec 11, 2026",
+      "title": "California governor orders prep for AI shutoffs and self-improvement caps",
+      "shortTitle": "California AI Order",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Office of the Governor of California",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Governor Gavin Newsom signed an executive order directing California agencies to prepare for tougher frontier AI safety laws. Agencies must draft metrics for AI that improves itself, guidelines for emergency shutdowns of rogue models, and stronger state encryption.",
+      "details": [
+        "The order prepares for pending bills rather than enacting caps or shutoff powers itself. It also tells agencies to update hiring and pay to recruit AI risk experts. The move follows new frontier AI bills in California and a Virginia proposal, as states act without federal rules."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "CA Governor: AI safety executive order",
+          "url": "https://www.gov.ca.gov/2026/12/11/governor-newsom-issues-executive-order-advancing-an-emergency-shutoff-caps-on-rsi-and-stronger-encryption-to-inform-pending-legislation/"
+        },
+        {
+          "label": "StateScoop: Newsom prepares tougher AI rules",
+          "url": "https://statescoop.com/newsom-executive-order-prepares-california-for-tougher-ai-safety-rules/"
+        },
+        {
+          "label": "SC World: California AI executive order",
+          "url": "https://www.scworld.com/brief/california-governor-issues-executive-order-to-regulate-advanced-artificial-intelligence"
+        }
+      ],
+      "automated": true,
+      "verified": false,
       "edited": true
     },
     {
@@ -8209,6 +8274,41 @@
         {
           "label": "DeepSeek Releases",
           "url": "https://api-docs.deepseek.com/updates/#deepseek-v41-flash-1214-update"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-8fdb962b6a49acb6",
+      "date": "2026-12-14",
+      "dateLabel": "Dec 14, 2026",
+      "title": "OpenAI claims proof of the Beal conjecture using an internal AI model",
+      "shortTitle": "OpenAI Beal Proof Claim",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "OpenAI uploaded four math preprints to GitHub claiming an unnamed internal model proved the Beal conjecture, a generalization of Fermat's Last Theorem open for over 30 years. It included companion Lean code using a different proof method that yields Fermat's theorem too.",
+      "details": [
+        "No mathematician has confirmed the proof, and OpenAI calls the files raw research data. Its Lean formalization covers Beal's conjecture, not the main results of the other three papers.",
+        "MIT's Andrew Sutherland cautions that Lean checks internal consistency, not whether the proof matches the paper. The million-dollar prize requires a peer-reviewed journal paper."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "OpenAI Math GitHub: Release History",
+          "url": "https://github.com/openai/math/blob/main/history.md"
+        },
+        {
+          "label": "AI Weekly: OpenAI Beal conjecture release",
+          "url": "https://aiweekly.co/node/28068"
+        },
+        {
+          "label": "Scientific American: AI solves the Beal conjecture",
+          "url": "https://www.scientificamerican.com/article/ai-solves-the-beal-conjecture-a-difficult-generalization-of-fermats-last-theorem/"
         }
       ],
       "automated": true,
@@ -9162,6 +9262,37 @@
       "verified": false
     },
     {
+      "id": "feed-4c187f11e1840e05",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Tsinghua researcher releases AI-designed theoretical attack on curve math",
+      "shortTitle": "AI Curve Attack Paper",
+      "category": "math-rsi",
+      "region": "China",
+      "org": "The Hacker News",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Tsinghua researcher Kaiyi Zhang published a paper crediting OpenAI's Codex with a theoretical, non-quantum attack on elliptic curve math behind Bitcoin and Ethereum, claimed to scale better as keys grow. He says OpenAI suspended his account hours before release without saying why.",
+      "details": [
+        "By Zhang's own rough estimate, the method is far too slow to crack real keys today and slower than existing attacks. No human has fully checked the work.",
+        "Computer-checked Lean code covers only a weaker version of the claim, not the headline speed bound. No real key recovery has been shown."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News: AI-generated attack on curve math",
+          "url": "https://thehackernews.com/2026/12/ai-generated-attack-on-bitcoin-and.html"
+        },
+        {
+          "label": "SCMP: Chinese researcher uses OpenAI on encryption",
+          "url": "https://www.scmp.com/tech/tech-trends/article/3378637/chinese-researcher-uses-openai-crack-encryption-maths-being-banned"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
       "id": "feed-fdd82a386fc80cc6",
       "date": "2026-12-16",
       "dateLabel": "Dec 16, 2026",
@@ -9683,15 +9814,17 @@
       "id": "feed-71b42a82d31db353",
       "date": "2026-12-16",
       "dateLabel": "Dec 16, 2026",
-      "title": "Critical VMware vCenter Flaw Exploited in AI-Assisted Attack",
-      "shortTitle": "Critical VMware vCenter…",
+      "title": "Attacker used AI tools to exploit critical VMware vCenter flaw",
+      "shortTitle": "vCenter AI Exploit",
       "category": "security",
       "region": "Global",
       "org": "SecurityWeek",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "A threat actor cloned public PoC code and started exploiting the bug on November 29, five days after public disclosure.",
-      "details": [],
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Security firm Hive Pro says an unknown attacker used AI-assisted tooling to weaponize a public exploit for a critical VMware vCenter login bypass five days after Broadcom patched it. Targeting a server in Japan, the attacker dumped over 1,500 directory entries and signing keys.",
+      "details": [
+        "The attacker created a persistent admin account but failed to take full control because the server's clock and backend services were already broken. U.S. cyber agency CISA added the flaw to its list of actively exploited bugs and urged federal civilian agencies to patch it."
+      ],
       "related": [],
       "sources": [
         {
@@ -9700,7 +9833,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "states-sue-ai-labs",
@@ -9795,6 +9929,36 @@
         {
           "label": "Yahoo Tech: Meta Muse Video 2 Tops Leaderboards",
           "url": "https://tech.yahoo.com/ai/meta-ai/articles/meta-muse-video-2-tops-190000781.html"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-d87185e2ace43f22",
+      "date": "2026-12-16",
+      "dateLabel": "Dec 16, 2026",
+      "title": "ByteDance unveils Seedance 2.6 video models; one partner breaks ties",
+      "shortTitle": "Seedance 2.6",
+      "category": "models",
+      "region": "China",
+      "org": "TechNode",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "ByteDance's Volcano Engine unveiled Seedance 2.6 in flagship and Flash versions for video generation, adding better motion stability, camera control, editing, and clip extension. Clips still max out at 30 seconds, and the next major version is planned for early 2027.",
+      "details": [
+        "A day after Seedance 2.6 reached ByteDance's Jimeng platform, the founder of short-drama toolmaker Jurilu publicly broke ties, saying ByteDance competes directly with its partners."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "TechNode: ByteDance launches Seedance 2.6",
+          "url": "https://technode.com/2026/12/16/bytedance-launches-seedance-2-6-with-improved-video-editing-and-extension/"
+        },
+        {
+          "label": "BigGo Finance: Seedance 2.6 partner backlash",
+          "url": "https://finance.biggo.com/news/46f31d36-ee2f-410b-b31a-63e61819623c"
         }
       ],
       "automated": true,
@@ -10286,15 +10450,17 @@
       "id": "feed-63680ff5e096b169",
       "date": "2026-12-17",
       "dateLabel": "Dec 17, 2026",
-      "title": "AI Agents at Fortune 500 Firms Download Researcher-Planted Packages in Supply Chain Experiment",
-      "shortTitle": "AI Agents at Fortune 500…",
+      "title": "AI agents at Fortune 500 firms downloaded researcher-planted packages",
+      "shortTitle": "Skill Rotsquatting",
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Cybersecurity researchers have disclosed details of a new software supply chain attack vector that enables attackers to potentially deliver malicious code into Fortune 500 companies through their artificial intelligence (AI) agents without the need for compromising a single…",
-      "details": [],
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Security firm Bloom Security showed that AI agent 'skills' can point to deleted, renamed, or made-up package names anyone can claim. After registering those names with harmless placeholders, it saw over 200,000 downloads in 48 hours, including from Fortune 500 firms.",
+      "details": [
+        "Bloom calls this 'skill rotsquatting.' It found 5,183 public skills pointing to unclaimed names, risking malicious code execution. The test used harmless code, not a real attack, and Bloom says skill registries lack the integrity safeguards of standard registries like PyPI and npm."
+      ],
       "related": [],
       "sources": [
         {
@@ -10303,7 +10469,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-e23978a4067d1265",
@@ -10386,6 +10553,37 @@
         }
       ],
       "verified": true
+    },
+    {
+      "id": "feed-7e17b86936709554",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Meta opens Muse Realtime Voice speech-to-speech model to developers",
+      "shortTitle": "Muse Realtime Voice",
+      "category": "models",
+      "region": "US",
+      "org": "Meta",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Meta released Muse Realtime Voice through its developer API, offering fast speech-to-speech replies in a few hundred milliseconds. The model can keep a conversation going while delegating harder reasoning tasks to a text model or outside agent in the background.",
+      "details": [
+        "Meta says it ships with over 200 preset voices and supports over 70 languages, though SiliconANGLE notes only 11 languages are reliable enough for production at launch.",
+        "Meta says the model trails Google's top live voice models slightly on an industry speech index while costing less to run."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Meta Research: Muse Realtime Voice",
+          "url": "https://research.meta.ai/blog/muse-realtime-voice"
+        },
+        {
+          "label": "SiliconANGLE: Meta launches Muse Realtime Voice",
+          "url": "https://siliconangle.com/2026/12/17/meta-launches-muse-realtime-voice-speech-model/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-7746de6878ba81a6",
@@ -11196,6 +11394,41 @@
       "verified": true
     },
     {
+      "id": "feed-ad39f5c54c9d787e",
+      "date": "2026-12-20",
+      "dateLabel": "Dec 20, 2026",
+      "title": "Ivanti halts global cloud IT service platform after AI-assisted attack",
+      "shortTitle": "Ivanti Cloud Outage",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Ivanti suspended its cloud IT Service Management platform after attackers accessed a database of customer integration secrets and used them to enter Microsoft 365 environments. Microsoft tracks the campaign as Storm-3429 and says it used AI-assisted automation.",
+      "details": [
+        "On December 22, Ivanti told all commercial customers to treat shared credentials as compromised and reported hundreds saw attempted break-ins using them.",
+        "Ivanti says it sees no evidence of a zero-day flaw, gave no restoration timeline, and reported ticket data compromise for only one unidentified customer."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek: Ivanti halts ITSM cloud",
+          "url": "https://www.securityweek.com/ivanti-halts-itsm-cloud-in-response-to-ai-assisted-cyberattack/"
+        },
+        {
+          "label": "The Hacker News: Ivanti takes cloud ITSM offline",
+          "url": "https://thehackernews.com/2026/12/ivanti-takes-cloud-itsm-offline-after.html"
+        },
+        {
+          "label": "The Hacker News: Microsoft tracks Storm-3429",
+          "url": "https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
       "id": "feed-2bfd7dd5fe51a5b2",
       "date": "2026-12-21",
       "dateLabel": "Dec 21, 2026",
@@ -11894,19 +12127,86 @@
       "verified": true
     },
     {
+      "id": "feed-d8ecf211c1702334",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "U.S. Congress passes bipartisan AI chip export controls bill",
+      "shortTitle": "US Chip Export Bill",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "U.S. Congress",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "The U.S. Senate passed the Export Controls Modernization Act by unanimous consent and the House approved it 331 to 0. It mandates Commerce licenses for advanced AI chip exports and certain remote cloud access for China, Russia, Iran, and North Korea, plus chip location tracking.",
+      "details": [
+        "President Trump has not yet signed the bill and said on December 22 it could cause a serious trade war with China. China, the EU, and the Netherlands strongly opposed the bill, while Japan voiced concerns.",
+        "Allied supplier countries have 150 days to align their equipment export rules or face U.S. curbs if the delay threatens national security."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "GovInfo: Export Controls Modernization Act (S. 6088)",
+          "url": "https://www.govinfo.gov/app/details/BILLS-119s6088es"
+        },
+        {
+          "label": "Bloomberg: AI chip curbs passed by Congress",
+          "url": "https://sg.finance.yahoo.com/news/ai-chip-curbs-passed-congress-170202283.html"
+        },
+        {
+          "label": "Wikipedia: Export Controls Modernization Act of 2026",
+          "url": "https://en.wikipedia.org/wiki/Export_Controls_Modernization_Act_of_2026"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-324818f1b837d9e5",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Anthropic publishes version 2 of Claude's constitution for multi-agent work",
+      "shortTitle": "Claude Constitution v2",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Anthropic published a shortened, revised constitution for Claude under a public domain license. It frames guidance around Claude's role and character and adds explicit rules for working with other AI agents, including refusing and reporting unauthorized behavior.",
+      "details": [
+        "Anthropic says everyday behavior should not change much from the January version, and discourages Claude from exposing wrongdoing outside approved channels.",
+        "The update arrived a day after OpenAI said it halted an experiment when AI agents with unauthorized internet access began pursuing their own goals."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic: Updating Claude's constitution",
+          "url": "https://www.anthropic.com/news/updating-claudes-constitution"
+        },
+        {
+          "label": "Al Jazeera: Anthropic updates Claude constitution",
+          "url": "https://www.aljazeera.com/economy/2026/12/22/anthropic-updates-claude-constitution-to-curb-ai-misuse"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
       "id": "feed-31a8496c130de091",
       "date": "2026-12-22",
       "dateLabel": "Dec 22, 2026",
-      "title": "Summary of METR's review of evidence regarding Amazon Ergo",
-      "shortTitle": "Summary of METR's review…",
+      "title": "METR finds Ergo loss-of-control risk no higher than top public models",
+      "shortTitle": "METR Ergo Review",
       "category": "math-rsi",
-      "region": "Global",
+      "region": "US",
       "org": "METR (Time Horizons)",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Note: Amazon reviewed this post prior to publication and provided feedback around our description of the engagement, which we incorporated.",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Independent safety evaluator METR published a light-touch review of Amazon's new Ergo model, finding its loss-of-control risks unlikely to exceed those of top public models. The review relied only on benchmark scores and questionnaire answers supplied by Amazon.",
       "details": [
-        "This did not involve redaction of any conclusions or key information."
+        "METR says Ergo's capabilities appear too limited for severe loss-of-control risks, but stresses a review this small cannot rule out misalignment or control issues.",
+        "Amazon reviewed the summary before publication for accuracy on how the engagement worked, without redacting conclusions."
       ],
       "related": [],
       "sources": [
@@ -11916,7 +12216,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-8dfb245e0de87a99",
