@@ -7,6 +7,8 @@ Type=oneshot
 WorkingDirectory=%h/ai-timeline-editor/repo
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+# The server has no keyring, so use the sign-in made over SSH.
+Environment=AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1
 # This clone is only for the editor. Start clean even if the last run was cut off.
 # The network may not be ready right after a restart, so try for a few minutes.
 ExecStartPre=/bin/sh -c 'for i in 1 2 3 4 5; do git fetch -q origin master && exit 0; sleep 60; done; exit 1'
