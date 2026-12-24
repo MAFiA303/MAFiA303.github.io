@@ -13858,6 +13858,75 @@
       "automated": true,
       "verified": false,
       "edited": true
+    },
+    {
+      "id": "feed-58f4d3493225aaf3",
+      "date": "2026-12-24",
+      "dateLabel": "Dec 24, 2026",
+      "title": "Singapore healthcare data breach impacts 1.1 million people",
+      "shortTitle": "Singapore healthcare data…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Singapore's NHG Health has disclosed a data breach affecting approximately 1.1 million people, with the country's health minister indicating that threat actors may have used AI tools in the attack.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/singapore-healthcare-data-breach-impacts-11-million-people/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-a71864a518900ff6",
+      "date": "2026-12-24",
+      "dateLabel": "Dec 24, 2026",
+      "title": "KFC Japan warns of data breach affecting up to 17.45 million customers",
+      "shortTitle": "KFC Japan warns of data…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "KFC Japan disclosed that hackers breached a third-party cloud-based data analytics service used by the company, exposing personal information belonging to KFC app users.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/kfc-japan-warns-of-data-breach-affecting-up-to-1745-million-customers/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-355e25057fd518ae",
+      "date": "2026-12-24",
+      "dateLabel": "Dec 24, 2026",
+      "title": "Hackers Plant Card-Skimming Loaders on 300+ Payment Pages, Including Tax and Social Security Portals",
+      "shortTitle": "Hackers Plant Card-Skimming…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The card stealer that was discovered last month on dozens of U.S. newspaper checkout pages has been identified as a single deployment that's part of a much broader operation that spans more than 300 payment pages in eight countries.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hackers-plant-card-skimming-loaders-on.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
