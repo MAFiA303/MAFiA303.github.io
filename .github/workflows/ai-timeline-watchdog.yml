@@ -1,0 +1,31 @@
+name: AI Timeline Editor Watchdog
+
+# The AI editor runs on a home server. This fails, and GitHub sends its usual
+# failed-workflow email, when the editor has not finished a run for two days.
+on:
+  schedule:
+    - cron: '43 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+      - name: Check the last editor run
+        run: |
+          python3 - <<'PY'
+          from datetime import datetime, timezone
+          import json
+          last = json.load(open("blog/ai-timeline/data/editor-status.json"))["last_run"]
+          hours = (datetime.now(timezone.utc) - datetime.fromisoformat(last)).total_seconds() / 3600
+          print(f"Last finished run: {last} ({hours:.0f} hours ago)")
+          if hours > 50:
+              raise SystemExit("The AI timeline editor has stopped. On the server, run: journalctl --user -u ai-timeline-editor")
+          PY
