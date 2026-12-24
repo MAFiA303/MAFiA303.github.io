@@ -2282,10 +2282,9 @@
     // EXHIBIT 2A: STICKY EXECUTIVE DOSSIER (ACTIVE EVENT OR REAL-DATA SNAPSHOT)
     // =========================================================================
     function summaryButtonHtml(ev) {
-      // The text is what the browser voice reads when an entry has no recorded clip.
-      if (!ev.automated) return `<button type="button" class="tts-btn" data-tts-id="${esc(ev.id)}" data-tts-text="${esc(ev.tldr)}" aria-label="Listen to summary" title="Listen to summary">${SPEAKER_SVG}</button>`;
-      if (!('speechSynthesis' in window)) return '';
-      return `<button type="button" class="tts-btn" data-tts-text="${esc(ev.tldr)}" aria-label="Listen to summary" title="Listen with browser voice">${SPEAKER_SVG}</button>`;
+      // Only entries with a recording get a button. scripts/ai-timeline/narrate.py makes them.
+      if (!db.clips[ev.id]) return '';
+      return `<button type="button" class="tts-btn" data-tts-id="${esc(ev.id)}" aria-label="Listen to summary" title="Listen to summary">${SPEAKER_SVG}</button>`;
     }
 
     function sourceLinksHtml(ev) {
@@ -2718,7 +2717,7 @@
         const fresh = await fetchTimeline();
         if (request !== refreshId) return;
         scheduleRefresh();
-        const changed = JSON.stringify(fresh.events) !== JSON.stringify(db.events);
+        const changed = JSON.stringify([fresh.events, fresh.clips]) !== JSON.stringify([db.events, db.clips]);
         if (changed) useTimeline(fresh);
         const bounds = getLatestBounds();
         const advance = viewMode === 'latest' && bounds.end !== viewEnd &&
@@ -2781,11 +2780,14 @@
     // BOOTSTRAP: DYNAMIC MULTI-YEAR BOUNDS & RESPONSIVE REDRAW
     // =========================================================================
     async function fetchTimeline() {
-      const res = await fetch('./data/events.json', { cache: 'no-cache' });
+      const [res, clips] = await Promise.all([
+        fetch('./data/events.json', { cache: 'no-cache' }),
+        fetch('./audio/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+      ]);
       if (!res.ok) throw new Error('Timeline request failed');
       const data = await res.json();
       if (!Array.isArray(data.events) || !data.events.length) throw new Error('No timeline entries');
-      return data;
+      return { ...data, clips };
     }
 
     function useTimeline(data) {

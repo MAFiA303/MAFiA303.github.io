@@ -26,6 +26,7 @@ import time
 from urllib.parse import parse_qs, quote_plus, urlsplit
 import urllib.request
 
+import narrate
 from collect_feeds import DATA_DIR, EVENTS_PATH, ROOT, norm_title, parse_feed
 from publish_feeds import url_key
 from validate_db import VALID_CATEGORIES, VALID_REGIONS, valid_date, valid_source
@@ -567,6 +568,10 @@ def main():
         save(args.report, {"picks": picks, "written": written, "accepted": [{k: v for k, v in i.items() if k != "text"} for i in items], "skipped": notes + more})
     if args.publish:
         publish(items, today)
+        try:
+            narrate.publish()
+        except Exception as error:  # The entries are already live, and the next run records them.
+            print(f"Audio: not recorded this time ({error})")
 
 
 if __name__ == "__main__":

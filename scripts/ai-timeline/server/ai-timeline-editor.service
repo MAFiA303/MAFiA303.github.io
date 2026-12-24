@@ -5,7 +5,8 @@ After=network-online.target
 [Service]
 Type=oneshot
 WorkingDirectory=%h/ai-timeline-editor/repo
-Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# The last folder holds edge-tts, which records the audio.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin:%h/ai-timeline-editor/venv/bin
 Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 # The server has no keyring, so use the sign-in made over SSH.
 Environment=AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1

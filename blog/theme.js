@@ -196,7 +196,6 @@ export function initGlossary(dictionary) {
     trigger.classList.add('is-open');
 
     const el = ensurePopover();
-    const spokenText = (entry.summary + (entry.why ? ' ' + entry.why : '')).replace(/"/g, '&quot;');
     el.innerHTML = `
       <div class="glossary-head">
         <div>
@@ -204,7 +203,7 @@ export function initGlossary(dictionary) {
           <h4 class="glossary-title">${entry.title}</h4>
         </div>
         <div class="glossary-actions">
-          <button type="button" class="tts-btn" data-tts-id="term-${key}" data-tts-text="${spokenText}" aria-label="Listen to summary" title="Listen (Ava Neural)">${SPEAKER_SVG}</button>
+          <button type="button" class="tts-btn" data-tts-id="term-${key}" aria-label="Listen to summary" title="Listen (Ava Neural)">${SPEAKER_SVG}</button>
           <button type="button" class="glossary-close" aria-label="Close summary">✕</button>
         </div>
       </div>
@@ -301,48 +300,8 @@ export function initParagraphTTS({
   let currentAudio = null;
   let currentBtn = null;
   let currentHost = null;
-  let usingSpeech = false;
   let isPaused = false;
   let dock = null;
-
-  let cachedVoices = [];
-  function refreshVoices() {
-    if (!('speechSynthesis' in window)) return [];
-    const list = window.speechSynthesis.getVoices() || [];
-    if (list.length) cachedVoices = list;
-    return cachedVoices;
-  }
-
-  function pickNaturalFemaleVoice() {
-    const voices = refreshVoices();
-    if (!voices.length) return null;
-    const enVoices = voices.filter(v => /^en/i.test(v.lang));
-    const pool = enVoices.length ? enVoices : voices;
-    const isMale = /\b(david|mark|guy|george|daniel|james|richard|sean|ryan|christopher|andrew|brian|roger|steffan|eric|davis|tony|jason|liam|connor|william|thomas|ravi|prabhat|male)\b/i;
-    const prefs = [
-      /Ava.*Natural|AvaMultilingual/i,
-      /Emma.*Natural|Aria.*Natural|Jenny.*Natural|Sonia.*Natural/i,
-      /Microsoft (Ava|Emma|Aria|Jenny|Sonia|Libby|Natasha|Clara|Zira|Hazel|Susan|Linda)/i,
-      /Google US English/i,
-      /Google UK English Female/i,
-      /\b(Samantha|Ava|Allison|Nora|Karen|Victoria|Moira|Tessa|Zira|Fiona|Serena|Catherine|Martha)\b/i,
-      /female|woman/i,
-    ];
-    for (const rx of prefs) {
-      const match = pool.find(v => rx.test(v.name) && !isMale.test(v.name));
-      if (match) return match;
-    }
-    const nonMale = pool.find(v => /^en-US/i.test(v.lang) && !isMale.test(v.name))
-      || pool.find(v => !isMale.test(v.name));
-    return nonMale || pool[0] || null;
-  }
-
-  if ('speechSynthesis' in window) {
-    refreshVoices();
-    try {
-      window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
-    } catch {}
-  }
 
   function ensureDock() {
     if (dock) return dock;
@@ -368,15 +327,6 @@ export function initParagraphTTS({
           isPaused = true;
         }
         syncDock();
-      } else if (usingSpeech && 'speechSynthesis' in window) {
-        if (isPaused) {
-          window.speechSynthesis.resume();
-          isPaused = false;
-        } else {
-          window.speechSynthesis.pause();
-          isPaused = true;
-        }
-        syncDock();
       }
     });
 
@@ -392,9 +342,9 @@ export function initParagraphTTS({
     return dock;
   }
 
-  function syncDock(customLabel) {
+  function syncDock() {
     const el = ensureDock();
-    el.querySelector('[data-dock-voice]').textContent = customLabel || voiceLabel;
+    el.querySelector('[data-dock-voice]').textContent = voiceLabel;
     el.querySelector('[data-dock-toggle]').textContent = isPaused ? 'Play' : 'Pause';
     el.querySelector('[data-dock-rate]').textContent = `${rate}×`;
     el.classList.toggle('is-paused', isPaused);
@@ -421,50 +371,7 @@ export function initParagraphTTS({
       } catch {}
       currentAudio = null;
     }
-    if (usingSpeech && 'speechSynthesis' in window) {
-      try { window.speechSynthesis.cancel(); } catch {}
-    }
-    usingSpeech = false;
     clearActiveUi();
-  }
-
-  function extractTextForBtn(btn) {
-    if (btn.dataset.ttsText) return btn.dataset.ttsText.trim();
-    const host = btn.closest('.speakable');
-    if (host) {
-      const clone = host.cloneNode(true);
-      clone.querySelectorAll('.tts-btn').forEach(el => el.remove());
-      return (clone.textContent || '').replace(/\s+/g, ' ').trim();
-    }
-    return '';
-  }
-
-  function playWithBrowserFallback(btn, text) {
-    if (!('speechSynthesis' in window) || !text) {
-      clearActiveUi();
-      return;
-    }
-    try { window.speechSynthesis.cancel(); } catch {}
-    usingSpeech = true;
-    isPaused = false;
-    const utt = new SpeechSynthesisUtterance(text);
-    const voice = pickNaturalFemaleVoice();
-    if (voice) utt.voice = voice;
-    utt.lang = voice?.lang || 'en-US';
-    utt.rate = rate;
-    utt.onstart = () => {
-      if (currentBtn !== btn) return;
-      btn.classList.remove('is-loading');
-      btn.classList.add('is-playing');
-      btn.innerHTML = STOP_SVG;
-      btn.setAttribute('aria-pressed', 'true');
-      const el = ensureDock();
-      el.hidden = false;
-      syncDock(voice ? voice.name.split(' ').slice(0, 2).join(' ') : 'Browser Voice');
-    };
-    utt.onend = () => { if (currentBtn === btn) stopAll(); };
-    utt.onerror = () => { if (currentBtn === btn) stopAll(); };
-    window.speechSynthesis.speak(utt);
   }
 
   function playForButton(btn) {
@@ -480,7 +387,6 @@ export function initParagraphTTS({
     btn.innerHTML = LOAD_SVG;
 
     const clipId = btn.dataset.ttsId;
-    const fallbackText = extractTextForBtn(btn);
 
     if (clipId && audioBase) {
       const url = `${audioBase}/${encodeURIComponent(clipId)}.mp3`;
@@ -496,17 +402,13 @@ export function initParagraphTTS({
       }
       audio.playbackRate = rate;
 
-      let fellBack = false;
-      const triggerFallback = () => {
-        if (fellBack || currentBtn !== btn) return;
-        fellBack = true;
+      const giveUp = () => {
         audioCache.delete(url);
-        if (currentAudio === audio) currentAudio = null;
-        playWithBrowserFallback(btn, fallbackText);
+        if (currentAudio === audio) stopAll();
       };
 
       audio.onended = () => { if (currentAudio === audio) stopAll(); };
-      audio.onerror = triggerFallback;
+      audio.onerror = giveUp;
 
       const startPlay = audio.play();
       if (startPlay && typeof startPlay.then === 'function') {
@@ -519,14 +421,14 @@ export function initParagraphTTS({
           isPaused = false;
           const el = ensureDock();
           el.hidden = false;
-          syncDock(voiceLabel);
+          syncDock();
         }).catch((err) => {
           if (err && err.name === 'AbortError' && currentBtn !== btn) return;
-          triggerFallback();
+          giveUp();
         });
       }
     } else {
-      playWithBrowserFallback(btn, fallbackText);
+      stopAll();
     }
   }
 
