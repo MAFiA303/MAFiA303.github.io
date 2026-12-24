@@ -662,7 +662,7 @@
       cursor: ew-resize;
     }
 
-    /* Opened story or day. Sticks to the bottom of the screen while the timeline is in view. */
+    /* Opened story, "+N more" list or chosen date. Sticks to the bottom of the screen while the timeline is in view. */
     .story-panel {
       display: none;
       position: sticky;
@@ -676,9 +676,9 @@
       background: var(--rpt-sheet);
       box-shadow: 0 -8px 20px color-mix(in oklab, #000 16%, transparent);
     }
-    .story-panel:focus { outline: none; }
+    .story-panel:focus, #chronicle-feed:focus { outline: none; }
     body:has(.tts-dock:not([hidden])) .story-panel { padding-bottom: 64px; }
-    .stage-body.has-panel .story-panel { display: block; }
+    .stage-body:is(.has-panel, .has-bar) .story-panel { display: block; }
     .exhibit-card.is-fullscreen .story-panel {
       position: static;
       max-height: none;
@@ -687,7 +687,25 @@
       border-left: 1px solid var(--rpt-rule);
       box-shadow: none;
     }
-    /* The open panel already names the story, so the bar under it is only for screen readers. */
+    /* A chosen date gets one slim bar, so its stories stay in view. */
+    .has-bar .story-panel { padding-block: 7px; }
+    .panel-head button.text-link {
+      min-height: 26px;
+      margin-right: 8px;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: 500 var(--text-sm)/1.2 var(--sans);
+      cursor: pointer;
+    }
+    .exhibit-card.is-fullscreen .stage-body.has-bar { grid-template-rows: minmax(0, 1fr) auto; }
+    .is-fullscreen .has-bar .story-panel {
+      padding: 7px 18px;
+      border-top: 1px solid var(--rpt-rule);
+      border-left: 0;
+    }
+    /* The open panel already names the story or date, so the bar under it is only for screen readers. */
+    .stage-body.has-bar + .hover-bar,
     .exhibit-card:not(.is-fullscreen) .stage-body.has-panel + .hover-bar {
       position: absolute;
       height: 1px;
@@ -1072,7 +1090,7 @@
       .hover-bar { padding: 0 12px; }
       .story-panel { padding: 12px 12px 16px; }
       .rel-chip { min-height: 32px; }
-      .panel-head :is(.spot-close, .tts-btn, .rpt-btn) { min-width: 36px; height: 36px; }
+      .panel-head :is(.spot-close, .tts-btn, .rpt-btn, button.text-link) { min-width: 36px; height: 36px; }
       .hover-bar-hint { display: none; }
       .entry-row {
         grid-template-columns: minmax(0, 1fr);
@@ -1204,7 +1222,7 @@
         </div>
       </div>
 
-      <div id="chronicle-feed" aria-label="Stories, newest first"></div>
+      <div id="chronicle-feed" aria-label="Stories, newest first" tabindex="-1"></div>
     </section>
 
     <div class="data-foot">
@@ -2418,6 +2436,7 @@
       `;
     }
 
+    // A date highlights its stories on the timeline; "+N more" lists that day's stories on one topic.
     function dayPanelHtml() {
       const inDay = events => events
         .filter(ev => ev.date === selectedDay && (dayLane === 'all' || ev.category === dayLane))
@@ -2425,15 +2444,18 @@
       const stories = inDay(activeEvents);
       const day = formatShortDate(Date.parse(selectedDay));
       const total = inDay(db.events).length;
+      const reports = total ? `<button type="button" class="rpt-btn" data-panel-reports>${total === 1 ? 'Show 1 report' : `Show all ${total} reports`}</button>` : '';
+      if (dayLane === 'all') {
+        return panelHeadHtml(stories.length ? day : `${day} · No ${total ? 'highlights' : 'stories'}`, {
+          actions: stories.length ? `<button type="button" class="text-link" data-panel-list>Read the ${stories.length === 1 ? 'story' : 'stories'} below ↓</button>` : reports
+        });
+      }
       return `
         <div class="panel-grid">
-          ${panelHeadHtml(dayLane === 'all' ? day : `${day} · ${LANE_META[dayLane].name}`)}
+          ${panelHeadHtml(`${day} · ${LANE_META[dayLane].name}`)}
           ${stories.length
             ? `<div class="day-stories">${stories.map(ev => panelLinkHtml(ev, ev.title)).join('')}</div>`
-            : `<div class="row-wrap" style="gap:12px;">
-                <p class="dossier-body">${total ? 'No highlights on this day.' : 'No stories on this day.'}</p>
-                ${total ? `<button type="button" class="rpt-btn" data-panel-reports>${total === 1 ? 'Show 1 report' : `Show all ${total} reports`}</button>` : ''}
-              </div>`}
+            : `<div class="row-wrap" style="gap:12px;"><p class="dossier-body">No highlights on this day.</p>${reports}</div>`}
         </div>
       `;
     }
@@ -2445,7 +2467,10 @@
       panel.innerHTML = ev ? storyPanelHtml(ev) : selectedDay ? dayPanelHtml() : '';
       panel.setAttribute('aria-label', ev ? 'Selected story' : 'Selected day');
       panel.scrollTop = 0;
-      document.getElementById('stage-body').classList.toggle('has-panel', Boolean(ev || selectedDay));
+      const isBar = !ev && selectedDay && dayLane === 'all';
+      const stage = document.getElementById('stage-body');
+      stage.classList.toggle('has-bar', Boolean(isBar));
+      stage.classList.toggle('has-panel', Boolean(ev || selectedDay) && !isBar);
       if (hadFocus) panel.focus({ preventScroll: true });
       if (isFullscreen) requestAnimationFrame(() => { renderTimeline(); revealSelection(); });
     }
@@ -2466,6 +2491,17 @@
       renderReport();
       history.replaceState(null, '', selectedId ? `#${selectedId}` : location.pathname + location.search);
       revealSelection();
+    }
+
+    // From the bar for a date to that day's stories in the list under the timeline.
+    function goToList() {
+      if (isFullscreen) setFullscreen(false);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const list = document.querySelector('.chronicle-col');
+        const top = document.querySelector('.masthead').getBoundingClientRect().bottom + 12;
+        scrollBy(0, list.getBoundingClientRect().top - top);
+        document.getElementById('chronicle-feed').focus({ preventScroll: true });
+      }));
     }
 
     function closePanel() {
@@ -2830,6 +2866,7 @@
       if (link) openLinked(link.dataset.linkId);
       else if (e.target.closest('[data-panel-back]')) goBack();
       else if (e.target.closest('[data-panel-close]')) closePanel();
+      else if (e.target.closest('[data-panel-list]')) goToList();
       else if (e.target.closest('[data-panel-reports]')) setCoverage(true);
     });
 
