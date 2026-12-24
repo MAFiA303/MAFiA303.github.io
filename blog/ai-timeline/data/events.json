@@ -13646,6 +13646,29 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-af18d1c017e4f059",
+      "date": "2026-12-24",
+      "dateLabel": "Dec 24, 2026",
+      "title": "PaperCut NG, MF servers targeted in AI-assisted zero-day attacks",
+      "shortTitle": "PaperCut NG, MF servers…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Printing software company PaperCut is warning that hackers are using AI tools to exploit complex chains of vulnerabilities in internet-facing NG and MF servers.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/papercut-ng-mf-servers-targeted-in-ai-assisted-zero-day-attacks/"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
