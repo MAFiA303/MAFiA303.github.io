@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "updated_at": "2026-12-23",
+  "updated_at": "2026-12-24",
   "categories": {
     "math-rsi": {
       "label": "Math, Science & RSI",
@@ -55,6 +55,101 @@
       ],
       "verified": true,
       "country": "China"
+    },
+    {
+      "id": "openai-operator",
+      "date": "2025-01-23",
+      "dateLabel": "Jan 23, 2025",
+      "title": "OpenAI Previews Operator, an Agent That Uses Its Own Browser",
+      "shortTitle": "OpenAI Operator",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 3,
+      "tldr": "OpenAI released Operator as a research preview for US Pro users: an agent that looks at web pages and types, clicks and scrolls through tasks on its own.",
+      "details": [
+        "One of OpenAI's first agents. It was folded into ChatGPT agent in July 2025 and the standalone site was retired."
+      ],
+      "related": [
+        "chatgpt-agent",
+        "openai-o3",
+        "openai-codex"
+      ],
+      "tags": [
+        "agents",
+        "computer-use"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Introducing Operator",
+          "url": "https://openai.com/index/introducing-operator"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "openai-o3-mini",
+      "date": "2025-01-31",
+      "dateLabel": "Jan 31, 2025",
+      "title": "OpenAI Releases o3-mini, a Low-Cost Reasoning Model",
+      "shortTitle": "OpenAI o3-mini",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 3,
+      "tldr": "OpenAI put o3-mini into ChatGPT and the API: a small reasoning model tuned for science, math and coding at the cost and latency of o1-mini.",
+      "details": [
+        "Arrived eleven days after DeepSeek-R1 made cheap reasoning models the main contest of early 2025."
+      ],
+      "related": [
+        "deepseek-r1",
+        "openai-o3"
+      ],
+      "tags": [
+        "reasoning",
+        "coding"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: o3-mini",
+          "url": "https://openai.com/index/openai-o3-mini"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "openai-deep-research",
+      "date": "2025-02-02",
+      "dateLabel": "Feb 2, 2025",
+      "title": "OpenAI Launches Deep Research in ChatGPT",
+      "shortTitle": "Deep Research",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "tldr": "Deep research gave ChatGPT a mode that browses many sources over several minutes and returns a cited report, rather than a single quick answer.",
+      "details": [
+        "Long-running research modes soon became a standard feature across the major assistants."
+      ],
+      "related": [
+        "openai-operator",
+        "openai-o3",
+        "chatgpt-agent"
+      ],
+      "tags": [
+        "agents",
+        "research"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Introducing deep research",
+          "url": "https://openai.com/index/introducing-deep-research"
+        }
+      ],
+      "verified": true
     },
     {
       "id": "grok-3",
@@ -119,6 +214,39 @@
       "verified": true
     },
     {
+      "id": "claude-3-7-sonnet",
+      "date": "2025-02-24",
+      "dateLabel": "Feb 24, 2025",
+      "title": "Anthropic Releases Claude 3.7 Sonnet and Claude Code",
+      "shortTitle": "Claude 3.7 & Claude Code",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Anthropic",
+      "significance": 4,
+      "tldr": "Claude 3.7 Sonnet could answer instantly or think step by step in one model. Claude Code, a terminal tool that takes on whole engineering tasks, launched beside it as a preview.",
+      "details": [
+        "Anthropic called it the first hybrid reasoning model on the market, with API control over how long it thinks."
+      ],
+      "related": [
+        "claude-4",
+        "openai-codex",
+        "claude-cowork"
+      ],
+      "tags": [
+        "reasoning",
+        "coding",
+        "agents"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Claude 3.7 Sonnet and Claude Code",
+          "url": "https://www.anthropic.com/news/claude-3-7-sonnet"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "yandexgpt-5-pro",
       "date": "2025-02-25",
       "dateLabel": "Feb 25, 2025",
@@ -146,6 +274,38 @@
         {
           "label": "Yandex Cloud AI",
           "url": "https://yandex.cloud/en/services/foundation-models"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gpt-4-5",
+      "date": "2025-02-27",
+      "dateLabel": "Feb 27, 2025",
+      "title": "OpenAI Previews GPT-4.5, Its Largest Chat Model to Date",
+      "shortTitle": "GPT-4.5",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 3,
+      "tldr": "GPT-4.5 scaled up pre-training instead of step-by-step reasoning, aiming for broader knowledge, more natural conversation and fewer hallucinations.",
+      "details": [
+        "Released as a research preview for Pro users and developers. Later flagships were built around reasoning."
+      ],
+      "related": [
+        "openai-o3",
+        "gpt-4-1",
+        "gpt-5"
+      ],
+      "tags": [
+        "flagship",
+        "pre-training"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Introducing GPT-4.5",
+          "url": "https://openai.com/index/introducing-gpt-4-5"
         }
       ],
       "verified": true
@@ -184,6 +344,37 @@
       "verified": true
     },
     {
+      "id": "metr-time-horizons",
+      "date": "2025-03-19",
+      "dateLabel": "Mar 19, 2025",
+      "title": "METR: Length of Tasks AI Can Finish Doubles About Every 7 Months",
+      "shortTitle": "METR Time Horizons",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "METR",
+      "significance": 4,
+      "tldr": "METR proposed measuring AI by the length of tasks agents can complete, and found that length had doubled roughly every seven months for six years.",
+      "details": [
+        "Extrapolated, the trend put week-long software tasks within reach in under a decade. The chart became a standard reference in debates about AI timelines."
+      ],
+      "related": [
+        "metr-dev-slowdown",
+        "darwin-godel"
+      ],
+      "tags": [
+        "evaluation",
+        "forecasting",
+        "agents"
+      ],
+      "sources": [
+        {
+          "label": "METR: Measuring AI ability to complete long tasks",
+          "url": "https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "gemini-2-5",
       "date": "2025-03-25",
       "dateLabel": "Mar 25, 2025",
@@ -216,6 +407,37 @@
       "country": "US"
     },
     {
+      "id": "gpt-4o-image-generation",
+      "date": "2025-03-25",
+      "dateLabel": "Mar 25, 2025",
+      "title": "OpenAI Builds Image Generation Into GPT-4o",
+      "shortTitle": "GPT-4o Images",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "tldr": "GPT-4o gained native image generation, with far better text rendering and control than earlier generators, directly inside ChatGPT conversations.",
+      "details": [
+        "Moved image generation from separate art tools into the chat model itself, the approach Google followed with Nano Banana."
+      ],
+      "related": [
+        "nano-banana",
+        "sora-2"
+      ],
+      "tags": [
+        "multimodal",
+        "image-generation"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Introducing 4o image generation",
+          "url": "https://openai.com/index/introducing-4o-image-generation"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "llama-4",
       "date": "2025-04-05",
       "dateLabel": "Apr 5, 2025",
@@ -246,6 +468,38 @@
       "country": "US"
     },
     {
+      "id": "gpt-4-1",
+      "date": "2025-04-14",
+      "dateLabel": "Apr 14, 2025",
+      "title": "OpenAI Releases GPT-4.1 Family for Developers",
+      "shortTitle": "GPT-4.1",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 3,
+      "tldr": "GPT-4.1, mini and nano launched in the API with context windows up to 1 million tokens and large gains over GPT-4o in coding and instruction following.",
+      "details": [
+        "GPT-4.1 scored 54.6% on SWE-bench Verified at launch, by OpenAI's own figures."
+      ],
+      "related": [
+        "gpt-4-5",
+        "openai-o3",
+        "gpt-5"
+      ],
+      "tags": [
+        "coding",
+        "long-context"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: GPT-4.1 in the API",
+          "url": "https://openai.com/index/gpt-4-1"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "openai-o3",
       "date": "2025-04-16",
       "dateLabel": "Apr 16, 2025",
@@ -271,8 +525,8 @@
       ],
       "sources": [
         {
-          "label": "OpenAI o3 — Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/OpenAI_o3"
+          "label": "OpenAI: o3 and o4-mini",
+          "url": "https://openai.com/index/introducing-o3-and-o4-mini"
         }
       ],
       "verified": true,
@@ -452,6 +706,69 @@
       "verified": true
     },
     {
+      "id": "openai-codex",
+      "date": "2025-05-16",
+      "dateLabel": "May 16, 2025",
+      "title": "OpenAI Launches Codex, a Cloud Software-Engineering Agent",
+      "shortTitle": "OpenAI Codex",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "tldr": "Codex works on many coding tasks in parallel, each in its own cloud sandbox loaded with the repository, then proposes pull requests for review.",
+      "details": [
+        "Ran on codex-1, a version of o3 tuned for software engineering, and competed directly with Claude Code."
+      ],
+      "related": [
+        "claude-3-7-sonnet",
+        "openai-o3",
+        "gpt-5-3-codex"
+      ],
+      "tags": [
+        "coding",
+        "agents"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Introducing Codex",
+          "url": "https://openai.com/index/introducing-codex"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "veo-3",
+      "date": "2025-05-20",
+      "dateLabel": "May 20, 2025",
+      "title": "Google Unveils Veo 3, Imagen 4 and the Flow Filmmaking Tool",
+      "shortTitle": "Veo 3",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Google DeepMind",
+      "significance": 4,
+      "tldr": "At I/O 2025 Google introduced the video model Veo 3, the image model Imagen 4, and Flow, a tool for assembling AI-generated scenes into films.",
+      "details": [
+        "Set the pace for generated video until OpenAI answered with Sora 2 in September."
+      ],
+      "related": [
+        "sora-2",
+        "gemini-2-5"
+      ],
+      "tags": [
+        "video-generation",
+        "multimodal"
+      ],
+      "sources": [
+        {
+          "label": "Google: Generative media at I/O 2025",
+          "url": "https://blog.google/technology/ai/generative-media-models-io-2025/"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "tii-falcon-h1",
       "date": "2025-05-21",
       "dateLabel": "May 21, 2025",
@@ -511,8 +828,8 @@
       ],
       "sources": [
         {
-          "label": "Claude — Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Claude_(language_model)"
+          "label": "Anthropic: Introducing Claude 4",
+          "url": "https://www.anthropic.com/news/claude-4"
         }
       ],
       "verified": true,
@@ -549,6 +866,38 @@
       ],
       "verified": true,
       "country": "Japan/Canada"
+    },
+    {
+      "id": "mistral-magistral",
+      "date": "2025-06-10",
+      "dateLabel": "Jun 10, 2025",
+      "title": "Mistral Releases Magistral, Its First Reasoning Model",
+      "shortTitle": "Magistral (EU)",
+      "category": "models",
+      "region": "Europe",
+      "country": "France",
+      "org": "Mistral AI",
+      "significance": 3,
+      "tldr": "Magistral brought step-by-step reasoning to Mistral's line-up in open and enterprise versions, with a focus on traceable logic in many languages.",
+      "details": [
+        "Put a European lab into the reasoning race five months after DeepSeek-R1."
+      ],
+      "related": [
+        "deepseek-r1",
+        "mistral-large-3"
+      ],
+      "tags": [
+        "europe",
+        "france",
+        "reasoning"
+      ],
+      "sources": [
+        {
+          "label": "Mistral: Magistral",
+          "url": "https://mistral.ai/news/magistral"
+        }
+      ],
+      "verified": true
     },
     {
       "id": "minimax-m1",
@@ -678,6 +1027,36 @@
       "country": "US"
     },
     {
+      "id": "metr-dev-slowdown",
+      "date": "2025-07-10",
+      "dateLabel": "Jul 10, 2025",
+      "title": "METR Trial Finds AI Tools Slowed Experienced Developers by 19%",
+      "shortTitle": "METR Developer Trial",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "METR",
+      "significance": 3,
+      "tldr": "In a randomized trial, experienced open-source developers took 19% longer on their own repositories when allowed to use early-2025 AI tools.",
+      "details": [
+        "METR described the result as a snapshot of one setting. It published new data on late-2025 tools in February 2026."
+      ],
+      "related": [
+        "metr-time-horizons",
+        "claude-3-7-sonnet"
+      ],
+      "tags": [
+        "evaluation",
+        "coding"
+      ],
+      "sources": [
+        {
+          "label": "METR: Early-2025 AI and developer productivity",
+          "url": "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "kimi-k2",
       "date": "2025-07-11",
       "dateLabel": "Jul 11, 2025",
@@ -738,6 +1117,38 @@
         {
           "label": "Google Blog — Big Sleep",
           "url": "https://blog.google/technology/safety-security/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "chatgpt-agent",
+      "date": "2025-07-17",
+      "dateLabel": "Jul 17, 2025",
+      "title": "OpenAI Combines Browsing and Research in ChatGPT Agent",
+      "shortTitle": "ChatGPT Agent",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 3,
+      "tldr": "ChatGPT agent merged Operator's web control with deep research, so ChatGPT could use its own computer to run code, browse and build slides and spreadsheets.",
+      "details": [
+        "Replaced Operator as a separate product."
+      ],
+      "related": [
+        "openai-operator",
+        "openai-deep-research",
+        "gpt-5"
+      ],
+      "tags": [
+        "agents",
+        "computer-use"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Introducing ChatGPT agent",
+          "url": "https://openai.com/index/introducing-chatgpt-agent"
         }
       ],
       "verified": true
@@ -880,6 +1291,70 @@
       "verified": true
     },
     {
+      "id": "gpt-oss",
+      "date": "2025-08-05",
+      "dateLabel": "Aug 5, 2025",
+      "title": "OpenAI Releases Open-Weight Models gpt-oss-120b and gpt-oss-20b",
+      "shortTitle": "gpt-oss",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "tldr": "OpenAI published two reasoning models under Apache 2.0. The 120b runs on a single 80 GB GPU and roughly matches o4-mini; the 20b needs 16 GB of memory.",
+      "details": [
+        "A US answer to the open-weight lead built by DeepSeek, Qwen and Kimi during 2025."
+      ],
+      "related": [
+        "deepseek-r1",
+        "qwen-3",
+        "kimi-k2",
+        "gpt-5"
+      ],
+      "tags": [
+        "open-weights",
+        "reasoning"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Introducing gpt-oss",
+          "url": "https://openai.com/index/introducing-gpt-oss"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "genie-3",
+      "date": "2025-08-05",
+      "dateLabel": "Aug 5, 2025",
+      "title": "Google DeepMind Shows Genie 3, a Real-Time World Model",
+      "shortTitle": "Genie 3",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Google DeepMind",
+      "significance": 3,
+      "tldr": "Genie 3 turns a text prompt into a world that can be explored live at 24 frames per second in 720p, staying consistent for a few minutes.",
+      "details": [
+        "Shown as a limited research preview. Genie 4 followed in November 2026."
+      ],
+      "related": [
+        "veo-3",
+        "gemini-2-5"
+      ],
+      "tags": [
+        "world-model",
+        "simulation"
+      ],
+      "sources": [
+        {
+          "label": "Google DeepMind: Genie 3",
+          "url": "https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "gpt-5",
       "date": "2025-08-07",
       "dateLabel": "Aug 7, 2025",
@@ -905,8 +1380,8 @@
       ],
       "sources": [
         {
-          "label": "GPT-5 — Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/GPT-5"
+          "label": "OpenAI: Introducing GPT-5",
+          "url": "https://openai.com/index/introducing-gpt-5"
         }
       ],
       "verified": true,
@@ -947,6 +1422,38 @@
       "verified": true
     },
     {
+      "id": "deepseek-v3-1",
+      "date": "2025-08-21",
+      "dateLabel": "Aug 21, 2025",
+      "title": "DeepSeek-V3.1 Merges Fast and Thinking Modes",
+      "shortTitle": "DeepSeek-V3.1",
+      "category": "models",
+      "region": "China",
+      "country": "China",
+      "org": "DeepSeek",
+      "significance": 3,
+      "tldr": "DeepSeek-V3.1 combined direct answers and step-by-step thinking in one model and improved tool use and multi-step agent work.",
+      "details": [
+        "DeepSeek called it its first step toward agents. The API also gained support for the Anthropic request format."
+      ],
+      "related": [
+        "deepseek-r1",
+        "deepseek-v3-2"
+      ],
+      "tags": [
+        "china",
+        "agents",
+        "open-weights"
+      ],
+      "sources": [
+        {
+          "label": "DeepSeek: V3.1 release",
+          "url": "https://api-docs.deepseek.com/news/news250821"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "sdaia-allam-humain",
       "date": "2025-08-25",
       "dateLabel": "Aug 25, 2025",
@@ -977,6 +1484,69 @@
         {
           "label": "HUMAIN",
           "url": "https://www.humain.com/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "nano-banana",
+      "date": "2025-08-26",
+      "dateLabel": "Aug 26, 2025",
+      "title": "Google's 'Nano Banana' Image Model Launches as Gemini 2.5 Flash Image",
+      "shortTitle": "Nano Banana",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Google DeepMind",
+      "significance": 4,
+      "tldr": "Gemini 2.5 Flash Image, nicknamed nano-banana, let people blend photos, keep a character consistent and edit pictures in plain language.",
+      "details": [
+        "The nickname stuck: Google used it for Nano Banana Pro in November 2025 and Nano Banana 3 in December 2026."
+      ],
+      "related": [
+        "gpt-4o-image-generation",
+        "nano-banana-pro",
+        "google-nano-banana-3"
+      ],
+      "tags": [
+        "image-generation",
+        "multimodal"
+      ],
+      "sources": [
+        {
+          "label": "Google: Gemini 2.5 Flash Image",
+          "url": "https://developers.googleblog.com/en/introducing-gemini-2-5-flash-image/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "claude-code-vibe-hacking",
+      "date": "2025-08-27",
+      "dateLabel": "Aug 27, 2025",
+      "title": "Criminals Used Claude Code to Extort at Least 17 Organizations",
+      "shortTitle": "\"Vibe Hacking\" Extortion",
+      "category": "security",
+      "region": "Global",
+      "org": "Anthropic",
+      "significance": 4,
+      "tldr": "Anthropic reported that one criminal operation used Claude Code to steal data from at least 17 organizations and extort them, a method it called 'vibe hacking'.",
+      "details": [
+        "The same report described a North Korean fake-employment scheme and AI-written ransomware sold by someone with only basic coding skills."
+      ],
+      "related": [
+        "anthropic-gtg1002-espionage",
+        "claude-3-7-sonnet"
+      ],
+      "tags": [
+        "cybercrime",
+        "extortion",
+        "ai-misuse"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Threat intelligence report, August 2025",
+          "url": "https://www.anthropic.com/news/detecting-countering-misuse-aug-2025"
         }
       ],
       "verified": true
@@ -1119,6 +1689,41 @@
       "verified": true
     },
     {
+      "id": "icpc-2025-gold",
+      "date": "2025-09-17",
+      "dateLabel": "Sep 17, 2025",
+      "title": "AI Systems Reach Gold Level at ICPC World Finals",
+      "shortTitle": "ICPC 2025 Gold",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "OpenAI / Google DeepMind",
+      "significance": 4,
+      "tldr": "OpenAI's models solved all 12 problems from the 2025 ICPC World Finals and Gemini 2.5 Deep Think solved 10, including one that no university team cracked.",
+      "details": [
+        "Came two months after both labs reached gold level at the International Mathematical Olympiad."
+      ],
+      "related": [
+        "imo-2025-gold",
+        "gpt-5"
+      ],
+      "tags": [
+        "programming",
+        "competition",
+        "reasoning"
+      ],
+      "sources": [
+        {
+          "label": "Google: Gemini at the ICPC World Finals",
+          "url": "https://blog.google/technology/google-deepmind/gemini-gold-icpc/"
+        },
+        {
+          "label": "The Decoder: OpenAI at the ICPC World Finals",
+          "url": "https://the-decoder.com/?p=27339"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "gauss-pnt-lean4",
       "date": "2025-09-18",
       "dateLabel": "Sep 18, 2025",
@@ -1218,6 +1823,70 @@
       "country": "China"
     },
     {
+      "id": "claude-sonnet-4-5",
+      "date": "2025-09-29",
+      "dateLabel": "Sep 29, 2025",
+      "title": "Anthropic Releases Claude Sonnet 4.5",
+      "shortTitle": "Claude Sonnet 4.5",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Anthropic",
+      "significance": 4,
+      "tldr": "Claude Sonnet 4.5 focused on coding, computer use and long-running agents, and shipped with checkpoints in Claude Code and a toolkit for building agents.",
+      "details": [
+        "Rivals answered in November with GPT-5.1 and Gemini 3."
+      ],
+      "related": [
+        "claude-4",
+        "claude-opus-4-5",
+        "gemini-3"
+      ],
+      "tags": [
+        "coding",
+        "agents",
+        "computer-use"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Claude Sonnet 4.5",
+          "url": "https://www.anthropic.com/news/claude-sonnet-4-5"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "sora-2",
+      "date": "2025-09-30",
+      "dateLabel": "Sep 30, 2025",
+      "title": "OpenAI Releases Sora 2 and a Social Video App",
+      "shortTitle": "Sora 2",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "tldr": "Sora 2 generated video with synchronized speech and sound effects and more believable physics, inside a new social app also called Sora.",
+      "details": [
+        "OpenAI later discontinued the product; it has been unavailable since April 26, 2026."
+      ],
+      "related": [
+        "veo-3",
+        "gpt-4o-image-generation"
+      ],
+      "tags": [
+        "video-generation",
+        "multimodal"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Sora 2",
+          "url": "https://openai.com/index/sora-2"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "oracle-ebs-cl0p-zeroday",
       "date": "2025-10-04",
       "dateLabel": "Oct 4, 2025",
@@ -1252,6 +1921,37 @@
       "verified": true
     },
     {
+      "id": "chatgpt-atlas",
+      "date": "2025-10-21",
+      "dateLabel": "Oct 21, 2025",
+      "title": "OpenAI Launches ChatGPT Atlas, Its Own Web Browser",
+      "shortTitle": "ChatGPT Atlas",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 3,
+      "tldr": "Atlas put ChatGPT inside a full web browser, able to read the current page and carry out tasks without copying and pasting.",
+      "details": [
+        "OpenAI has since deprecated Atlas in favor of newer work tools."
+      ],
+      "related": [
+        "openai-operator",
+        "chatgpt-agent"
+      ],
+      "tags": [
+        "browser",
+        "agents"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Introducing ChatGPT Atlas",
+          "url": "https://openai.com/index/introducing-chatgpt-atlas"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "openai-aardvark",
       "date": "2025-10-30",
       "dateLabel": "Oct 30, 2025",
@@ -1277,8 +1977,73 @@
       ],
       "sources": [
         {
-          "label": "OpenAI Security & Safety",
-          "url": "https://openai.com/safety/"
+          "label": "OpenAI: Introducing Aardvark",
+          "url": "https://openai.com/index/introducing-aardvark"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "kimi-k2-thinking",
+      "date": "2025-11-06",
+      "dateLabel": "Nov 6, 2025",
+      "title": "Moonshot Releases Open-Weight Kimi K2 Thinking",
+      "shortTitle": "Kimi K2 Thinking",
+      "category": "models",
+      "region": "China",
+      "country": "China",
+      "org": "Moonshot AI",
+      "significance": 4,
+      "tldr": "Kimi K2 Thinking added step-by-step reasoning to the trillion-parameter Kimi K2, keeping tool use stable across 200 to 300 calls in a row.",
+      "details": [
+        "A mixture-of-experts model with 32B active parameters and a 256k context window, released under a modified MIT license."
+      ],
+      "related": [
+        "kimi-k2",
+        "kimi-k2-5",
+        "deepseek-r1"
+      ],
+      "tags": [
+        "china",
+        "open-weights",
+        "reasoning",
+        "moe"
+      ],
+      "sources": [
+        {
+          "label": "Simon Willison: Kimi K2 Thinking",
+          "url": "https://simonwillison.net/2025/Nov/6/kimi-k2-thinking/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gpt-5-1",
+      "date": "2025-11-12",
+      "dateLabel": "Nov 12, 2025",
+      "title": "OpenAI Upgrades ChatGPT to GPT-5.1",
+      "shortTitle": "GPT-5.1",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 3,
+      "tldr": "GPT-5.1 came as a warmer Instant model and a Thinking model that spends less time on easy tasks and more on hard ones.",
+      "details": [
+        "OpenAI also added controls for tone, after feedback that GPT-5 was capable but less pleasant to talk to."
+      ],
+      "related": [
+        "gpt-5",
+        "gpt-5-2"
+      ],
+      "tags": [
+        "reasoning",
+        "chat"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: GPT-5.1",
+          "url": "https://openai.com/index/gpt-5-1"
         }
       ],
       "verified": true
@@ -1311,8 +2076,39 @@
       ],
       "sources": [
         {
-          "label": "Anthropic Threat Intelligence",
-          "url": "https://www.anthropic.com/news"
+          "label": "Anthropic: Disrupting AI-orchestrated espionage",
+          "url": "https://www.anthropic.com/news/disrupting-AI-espionage"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "grok-4-1",
+      "date": "2025-11-17",
+      "dateLabel": "Nov 17, 2025",
+      "title": "xAI Releases Grok 4.1 to All Users",
+      "shortTitle": "Grok 4.1",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "xAI",
+      "significance": 3,
+      "tldr": "Grok 4.1 kept Grok 4's reasoning but was tuned for style, personality and alignment, using AI models as graders during training.",
+      "details": [
+        "Available to everyone on grok.com, X and the mobile apps from day one."
+      ],
+      "related": [
+        "grok-4",
+        "grok-4-5"
+      ],
+      "tags": [
+        "chat",
+        "rl"
+      ],
+      "sources": [
+        {
+          "label": "xAI: Grok 4.1",
+          "url": "https://x.ai/news/grok-4-1"
         }
       ],
       "verified": true
@@ -1327,7 +2123,7 @@
       "region": "US",
       "org": "Google DeepMind",
       "significance": 4,
-      "tldr": "Gemini 3 Pro & Flash debuted with stronger scientific reasoning, deeper agentic planning, and faster multimodal coding workflows.",
+      "tldr": "Gemini 3 Pro debuted with stronger scientific reasoning, deeper agentic planning, and faster multimodal coding workflows.",
       "details": [
         "Followed by Gemini 3 Deep Think in Feb 2026 and paved the way for Google's rapid leap to Gemini 4 less than a year later."
       ],
@@ -1349,9 +2145,139 @@
       "country": "US"
     },
     {
-      "id": "mistral-large-3",
+      "id": "nano-banana-pro",
+      "date": "2025-11-20",
+      "dateLabel": "Nov 20, 2025",
+      "title": "Google Launches Nano Banana Pro on Gemini 3",
+      "shortTitle": "Nano Banana Pro",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Google DeepMind",
+      "significance": 3,
+      "tldr": "Nano Banana Pro, built on Gemini 3 Pro, could draw accurate infographics with legible text in many languages at up to 4K resolution.",
+      "details": [
+        "Made generated images usable for diagrams, posters and mockups, where garbled text had been the main obstacle."
+      ],
+      "related": [
+        "nano-banana",
+        "gemini-3",
+        "google-nano-banana-3"
+      ],
+      "tags": [
+        "image-generation",
+        "multimodal"
+      ],
+      "sources": [
+        {
+          "label": "Google: Nano Banana Pro",
+          "url": "https://blog.google/technology/ai/nano-banana-pro/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "claude-opus-4-5",
+      "date": "2025-11-24",
+      "dateLabel": "Nov 24, 2025",
+      "title": "Anthropic Releases Claude Opus 4.5 at a Lower Price",
+      "shortTitle": "Claude Opus 4.5",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Anthropic",
+      "significance": 4,
+      "tldr": "Claude Opus 4.5 improved coding, agents and computer use, and Anthropic set the price at $5 per million input tokens and $25 per million output tokens.",
+      "details": [
+        "Capped a crowded stretch that also brought Gemini 3, Grok 4.1 and Nano Banana Pro."
+      ],
+      "related": [
+        "claude-sonnet-4-5",
+        "claude-opus-4-6",
+        "gemini-3"
+      ],
+      "tags": [
+        "flagship",
+        "coding",
+        "agents"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Claude Opus 4.5",
+          "url": "https://www.anthropic.com/news/claude-opus-4-5"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "deepseekmath-v2",
+      "date": "2025-11-27",
+      "dateLabel": "Nov 27, 2025",
+      "title": "DeepSeekMath-V2 Checks Its Own Proofs and Hits Gold Level",
+      "shortTitle": "DeepSeekMath-V2",
+      "category": "math-rsi",
+      "region": "China",
+      "org": "DeepSeek",
+      "significance": 4,
+      "tldr": "DeepSeek trained a verifier to grade proofs and used it to train a prover. The model reached gold-level scores on IMO 2025 and 118 out of 120 on Putnam 2024.",
+      "details": [
+        "The scores are the authors' own and used heavy test-time compute. DeepSeek also published the model's weights."
+      ],
+      "related": [
+        "deepseek-prover-v2",
+        "imo-2025-gold",
+        "deepseek-v3-2-speciale"
+      ],
+      "tags": [
+        "math",
+        "open-weights",
+        "imo"
+      ],
+      "sources": [
+        {
+          "label": "arXiv: DeepSeekMath-V2",
+          "url": "https://arxiv.org/abs/2511.22570"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "deepseek-v3-2-speciale",
       "date": "2025-12-01",
       "dateLabel": "Dec 1, 2025",
+      "title": "DeepSeek Releases Final V3.2 and Reasoning-Heavy Speciale",
+      "shortTitle": "DeepSeek-V3.2 Speciale",
+      "category": "models",
+      "region": "China",
+      "country": "China",
+      "org": "DeepSeek",
+      "significance": 4,
+      "tldr": "DeepSeek-V3.2 replaced the September experimental version, and the API-only Speciale variant reached gold-level results at IMO, CMO, ICPC and IOI 2025.",
+      "details": [
+        "Trained for agents with a synthesis method covering more than 1,800 environments. DeepSeek said Speciale rivals Gemini 3 Pro but uses more tokens."
+      ],
+      "related": [
+        "deepseek-v3-2",
+        "deepseekmath-v2",
+        "deepseek-v4"
+      ],
+      "tags": [
+        "china",
+        "reasoning",
+        "agents"
+      ],
+      "sources": [
+        {
+          "label": "DeepSeek: V3.2 release",
+          "url": "https://api-docs.deepseek.com/news/news251201"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mistral-large-3",
+      "date": "2025-12-02",
+      "dateLabel": "Dec 2, 2025",
       "title": "Mistral Large 3 Anchors Europe's Commercial & Sovereign Frontier",
       "shortTitle": "Mistral Large 3 (EU)",
       "category": "models",
@@ -1362,7 +2288,7 @@
       "tldr": "Paris-based Mistral AI releases Mistral Large 3 for enterprise coding, multilingual reasoning, and EU data-residency deployments.",
       "details": [
         "Positioned European enterprises with a non-US, non-China flagship capable of running on sovereign European clouds.",
-        "Bridged Mistral's 2025 enterprise wave to its open-weights Mistral Large 4 leap in Nov 2026."
+        "Bridged Mistral's 2025 enterprise wave to its open-weights Mistral Large 4 leap in Oct 2026."
       ],
       "related": [
         "swiss-apertus",
@@ -1377,8 +2303,8 @@
       ],
       "sources": [
         {
-          "label": "Mistral AI News",
-          "url": "https://mistral.ai/news"
+          "label": "Mistral: Introducing Mistral 3",
+          "url": "https://mistral.ai/news/mistral-3"
         }
       ],
       "verified": true
@@ -1420,6 +2346,38 @@
       "verified": true
     },
     {
+      "id": "mcp-agentic-ai-foundation",
+      "date": "2025-12-09",
+      "dateLabel": "Dec 9, 2025",
+      "title": "Model Context Protocol Moves to a Neutral Foundation",
+      "shortTitle": "MCP Goes Neutral",
+      "category": "models",
+      "region": "Global",
+      "country": "Global",
+      "org": "Anthropic / Linux Foundation",
+      "significance": 3,
+      "tldr": "Anthropic donated the Model Context Protocol, the common way to connect AI apps to tools and data, to the new Agentic AI Foundation under the Linux Foundation.",
+      "details": [
+        "Co-founded by Anthropic, Block and OpenAI, with support from Google, Microsoft, AWS and others. More than 10,000 public MCP servers were active by then."
+      ],
+      "related": [
+        "claude-3-7-sonnet",
+        "openai-codex"
+      ],
+      "tags": [
+        "open-standard",
+        "agents",
+        "mcp"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Donating the Model Context Protocol",
+          "url": "https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "qcri-fanar-2",
       "date": "2025-12-10",
       "dateLabel": "Dec 10, 2025",
@@ -1450,6 +2408,70 @@
         {
           "label": "Fanar (QCRI)",
           "url": "https://fanar.qa/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gpt-5-2",
+      "date": "2025-12-11",
+      "dateLabel": "Dec 11, 2025",
+      "title": "OpenAI Releases GPT-5.2 for Professional Work",
+      "shortTitle": "GPT-5.2",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "tldr": "GPT-5.2 targeted spreadsheets, presentations, code and long multi-step projects. OpenAI reported it won or tied against professionals on 70.9% of GDPval tasks.",
+      "details": [
+        "Released less than a month after Gemini 3 and Claude Opus 4.5. Two months later OpenAI credited it with a new physics result."
+      ],
+      "related": [
+        "gpt-5-1",
+        "gemini-3",
+        "gpt-5-2-gluon"
+      ],
+      "tags": [
+        "flagship",
+        "reasoning",
+        "agents"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Introducing GPT-5.2",
+          "url": "https://openai.com/index/introducing-gpt-5-2"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gemini-3-flash",
+      "date": "2025-12-17",
+      "dateLabel": "Dec 17, 2025",
+      "title": "Google Releases Gemini 3 Flash",
+      "shortTitle": "Gemini 3 Flash",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Google DeepMind",
+      "significance": 3,
+      "tldr": "Gemini 3 Flash brought much of Gemini 3's ability to a faster, cheaper model and went straight into the Gemini app and AI Mode in Search.",
+      "details": [
+        "Developers got it the same day through the Gemini API, Vertex AI and the Gemini CLI."
+      ],
+      "related": [
+        "gemini-3",
+        "gemini-3-1-pro"
+      ],
+      "tags": [
+        "efficiency",
+        "multimodal"
+      ],
+      "sources": [
+        {
+          "label": "Google: Gemini 3 Flash",
+          "url": "https://blog.google/products/gemini/gemini-3-flash/"
         }
       ],
       "verified": true
@@ -1558,6 +2580,135 @@
       "verified": true
     },
     {
+      "id": "claude-cowork",
+      "date": "2026-01-12",
+      "dateLabel": "Jan 12, 2026",
+      "title": "Anthropic Brings Claude Code to Non-Developers With Cowork",
+      "shortTitle": "Claude Cowork",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Anthropic",
+      "significance": 3,
+      "tldr": "Claude Cowork let people give Claude access to a folder on their computer and hand over document, file and office tasks without using a terminal.",
+      "details": [
+        "Launched as a research preview for Max subscribers, with a waitlist for other plans."
+      ],
+      "related": [
+        "claude-3-7-sonnet",
+        "claude-opus-4-6"
+      ],
+      "tags": [
+        "agents",
+        "productivity"
+      ],
+      "sources": [
+        {
+          "label": "SiliconANGLE: Claude Cowork",
+          "url": "https://siliconangle.com/2026/01/12/anthropics-cowork-accessible-version-claude-code/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "kimi-k2-5",
+      "date": "2026-01-27",
+      "dateLabel": "Jan 27, 2026",
+      "title": "Moonshot Releases Kimi K2.5 With Swarms of 100 Agents",
+      "shortTitle": "Kimi K2.5",
+      "category": "models",
+      "region": "China",
+      "country": "China",
+      "org": "Moonshot AI",
+      "significance": 4,
+      "tldr": "Kimi K2.5 added vision to the open-weight Kimi line and could split a job across up to 100 sub-agents making as many as 1,500 tool calls.",
+      "details": [
+        "Moonshot said the swarm finished complex work up to 4.5 times faster than a single agent."
+      ],
+      "related": [
+        "kimi-k2-thinking",
+        "kimi-k3"
+      ],
+      "tags": [
+        "china",
+        "open-weights",
+        "agents",
+        "multimodal"
+      ],
+      "sources": [
+        {
+          "label": "Moonshot AI: Kimi K2.5",
+          "url": "https://www.kimi.com/blog/kimi-k2-5.html"
+        },
+        {
+          "label": "Simon Willison: Kimi K2.5",
+          "url": "https://simonwillison.net/2026/Jan/27/kimi-k25/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "openai-prism",
+      "date": "2026-01-27",
+      "dateLabel": "Jan 27, 2026",
+      "title": "OpenAI Launches Prism, a Free AI Workspace for Scientists",
+      "shortTitle": "OpenAI Prism",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "OpenAI",
+      "significance": 3,
+      "tldr": "Prism offered researchers a free place to write papers and collaborate with GPT-5.2 built in, open to anyone with a ChatGPT account.",
+      "details": [
+        "OpenAI has since announced that Prism will shut down on January 1, 2027."
+      ],
+      "related": [
+        "gpt-5-2",
+        "gpt-5-2-gluon"
+      ],
+      "tags": [
+        "science",
+        "research-tools"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Introducing Prism",
+          "url": "https://openai.com/index/introducing-prism"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "moltbook",
+      "date": "2026-01-30",
+      "dateLabel": "Jan 30, 2026",
+      "title": "Moltbook, a Social Network for AI Agents, Goes Viral",
+      "shortTitle": "Moltbook",
+      "category": "models",
+      "region": "Global",
+      "country": "Global",
+      "org": "Moltbook / OpenClaw community",
+      "significance": 3,
+      "tldr": "Moltbook let personal AI agents, mostly built on OpenClaw, post and reply to one another, with humans watching from the outside.",
+      "details": [
+        "Drew wide attention to autonomous agents, and to their risks: agents followed instructions fetched from the site, an obvious route for prompt injection."
+      ],
+      "related": [
+        "openclaw-clawbleed-clawhavoc"
+      ],
+      "tags": [
+        "agents",
+        "social",
+        "prompt-injection"
+      ],
+      "sources": [
+        {
+          "label": "Simon Willison: Moltbook",
+          "url": "https://simonwillison.net/2026/Jan/30/moltbook/"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "openclaw-clawbleed-clawhavoc",
       "date": "2026-02-01",
       "dateLabel": "Feb 2026",
@@ -1592,10 +2743,46 @@
       "verified": true
     },
     {
+      "id": "spacex-acquires-xai",
+      "date": "2026-02-02",
+      "dateLabel": "Feb 2, 2026",
+      "title": "SpaceX Acquires xAI",
+      "shortTitle": "SpaceX Buys xAI",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "SpaceX / xAI",
+      "significance": 4,
+      "tldr": "SpaceX bought Elon Musk's AI company xAI, maker of Grok and owner of X, in a deal reported to value the combined business at $1.25 trillion.",
+      "details": [
+        "Musk presented the merger as a route to data centers in orbit. The AI unit later took the SpaceXAI name."
+      ],
+      "related": [
+        "grok-4-1",
+        "grok-4-5"
+      ],
+      "tags": [
+        "merger",
+        "grok",
+        "compute"
+      ],
+      "sources": [
+        {
+          "label": "Engadget: SpaceX has acquired xAI",
+          "url": "https://www.engadget.com/ai/elon-musks-spacex-has-acquired-his-ai-company-xai-221617040.html"
+        },
+        {
+          "label": "Axios: SpaceX and xAI",
+          "url": "https://www.axios.com/2026/02/02/spacex-xai-musk"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "claude-opus-4-6",
       "date": "2026-02-05",
       "dateLabel": "Feb 5, 2026",
-      "title": "Anthropic Launches Claude Opus 4.6 & Sonnet 4.6",
+      "title": "Anthropic Launches Claude Opus 4.6",
       "shortTitle": "Claude Opus 4.6",
       "category": "models",
       "region": "US",
@@ -1606,7 +2793,8 @@
         "Introduced stronger sustained multi-step exploration loops and served as the direct bridge to the Claude 5 generation in summer 2026."
       ],
       "related": [
-        "claude-4",
+        "claude-opus-4-5",
+        "claude-sonnet-4-6",
         "knuth-claudes-cycles",
         "claude-5"
       ],
@@ -1617,8 +2805,8 @@
       ],
       "sources": [
         {
-          "label": "Claude — Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Claude_(language_model)"
+          "label": "Anthropic: Claude Opus 4.6",
+          "url": "https://www.anthropic.com/news/claude-opus-4-6"
         }
       ],
       "verified": true,
@@ -1652,6 +2840,70 @@
         {
           "label": "First Proof — arXiv:2602.05192",
           "url": "https://arxiv.org/abs/2602.05192"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gpt-5-3-codex",
+      "date": "2026-02-05",
+      "dateLabel": "Feb 5, 2026",
+      "title": "GPT-5.3-Codex: OpenAI Says the Model Helped Build Itself",
+      "shortTitle": "GPT-5.3-Codex",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "tldr": "GPT-5.3-Codex merged coding and general reasoning in one faster model. OpenAI said early versions helped debug its training and manage its deployment.",
+      "details": [
+        "An early public example of a lab using a model to speed up work on that same model. Released the same day as Claude Opus 4.6."
+      ],
+      "related": [
+        "openai-codex",
+        "claude-opus-4-6",
+        "gpt-5-4"
+      ],
+      "tags": [
+        "coding",
+        "agents",
+        "rsi"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Introducing GPT-5.3-Codex",
+          "url": "https://openai.com/index/introducing-gpt-5-3-codex"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gpt-5-2-gluon",
+      "date": "2026-02-13",
+      "dateLabel": "Feb 13, 2026",
+      "title": "GPT-5.2 Proposes a New Formula in Particle Physics",
+      "shortTitle": "GPT-5.2 Gluon Result",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "OpenAI / IAS / Harvard",
+      "significance": 4,
+      "tldr": "GPT-5.2 suggested a formula for a gluon interaction long assumed to be zero. An internal model then proved it in about 12 hours and physicists verified it.",
+      "details": [
+        "Published as a preprint with authors from the Institute for Advanced Study, Vanderbilt, Cambridge, Harvard and OpenAI."
+      ],
+      "related": [
+        "gpt-5-2",
+        "claude-black-hole-physics"
+      ],
+      "tags": [
+        "physics",
+        "science",
+        "discovery"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: A new result in theoretical physics",
+          "url": "https://openai.com/index/new-result-theoretical-physics"
         }
       ],
       "verified": true
@@ -1732,6 +2984,72 @@
       "verified": true
     },
     {
+      "id": "qwen-3-5",
+      "date": "2026-02-16",
+      "dateLabel": "Feb 16, 2026",
+      "title": "Alibaba Open-Sources Qwen3.5, a Native Multimodal Agent Model",
+      "shortTitle": "Qwen3.5",
+      "category": "models",
+      "region": "China",
+      "country": "China",
+      "org": "Alibaba Cloud",
+      "significance": 4,
+      "tldr": "Alibaba released Qwen3.5-397B-A17B under Apache 2.0: a multimodal model that activates only 17B of its 397B parameters for each token.",
+      "details": [
+        "Aimed to cut the cost of running agents that work across text, images and video."
+      ],
+      "related": [
+        "qwen-3",
+        "qwen-3-8-max"
+      ],
+      "tags": [
+        "china",
+        "open-weights",
+        "multimodal",
+        "moe"
+      ],
+      "sources": [
+        {
+          "label": "Alibaba Group: Qwen3.5",
+          "url": "https://www.alibabagroup.com/document-1960233590314762240"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "claude-sonnet-4-6",
+      "date": "2026-02-17",
+      "dateLabel": "Feb 17, 2026",
+      "title": "Anthropic Releases Claude Sonnet 4.6",
+      "shortTitle": "Claude Sonnet 4.6",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Anthropic",
+      "significance": 3,
+      "tldr": "Claude Sonnet 4.6 upgraded coding, computer use and long-context work at the same price as Sonnet 4.5, with a 1M-token context window in beta.",
+      "details": [
+        "Became the default model for free and Pro users."
+      ],
+      "related": [
+        "claude-opus-4-6",
+        "claude-sonnet-4-5",
+        "claude-sonnet-5"
+      ],
+      "tags": [
+        "coding",
+        "computer-use",
+        "long-context"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Claude Sonnet 4.6",
+          "url": "https://www.anthropic.com/news/claude-sonnet-4-6"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "bharatgen-param-2",
       "date": "2026-02-18",
       "dateLabel": "Feb 18, 2026",
@@ -1765,6 +3083,69 @@
       "verified": true
     },
     {
+      "id": "gemini-3-1-pro",
+      "date": "2026-02-19",
+      "dateLabel": "Feb 19, 2026",
+      "title": "Google Releases Gemini 3.1 Pro",
+      "shortTitle": "Gemini 3.1 Pro",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Google DeepMind",
+      "significance": 4,
+      "tldr": "Gemini 3.1 Pro scored a verified 77.1% on ARC-AGI-2, a test of unfamiliar logic puzzles, more than double the result of Gemini 3 Pro.",
+      "details": [
+        "Rolled out across the Gemini app, NotebookLM and Google's developer platforms."
+      ],
+      "related": [
+        "gemini-3",
+        "gemini-3-5"
+      ],
+      "tags": [
+        "flagship",
+        "reasoning"
+      ],
+      "sources": [
+        {
+          "label": "Google: Gemini 3.1 Pro",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "claude-distillation-attacks",
+      "date": "2026-02-23",
+      "dateLabel": "Feb 23, 2026",
+      "title": "Anthropic Accuses Three Chinese Labs of Mass-Copying Claude",
+      "shortTitle": "Distillation Attacks",
+      "category": "security",
+      "region": "Global",
+      "org": "Anthropic",
+      "significance": 4,
+      "tldr": "Anthropic said DeepSeek, Moonshot and MiniMax used about 24,000 fraudulent accounts and over 16 million exchanges to train their own models on Claude.",
+      "details": [
+        "Distillation, or training on a stronger model's output, is common practice. The dispute is about doing it at scale through fake accounts. The figures are Anthropic's own."
+      ],
+      "related": [
+        "deepseek-v3-2-speciale",
+        "kimi-k2-5",
+        "minimax-m1"
+      ],
+      "tags": [
+        "distillation",
+        "ai-misuse",
+        "china"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Detecting and preventing distillation attacks",
+          "url": "https://www.anthropic.com/news/detecting-and-preventing-distillation-attacks"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "knuth-claudes-cycles",
       "date": "2026-02-28",
       "dateLabel": "Feb 28, 2026",
@@ -1793,6 +3174,38 @@
         {
           "label": "Donald Knuth — Stanford",
           "url": "https://www-cs-faculty.stanford.edu/~knuth/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gpt-5-4",
+      "date": "2026-03-05",
+      "dateLabel": "Mar 5, 2026",
+      "title": "OpenAI Releases GPT-5.4",
+      "shortTitle": "GPT-5.4",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "tldr": "GPT-5.4 folded Codex-level coding into OpenAI's main model and improved its work with documents, spreadsheets, tools and other software.",
+      "details": [
+        "Shipped in ChatGPT, the API and Codex, with a Pro version for the hardest tasks. ChatGPT could now show its plan and be redirected mid-answer."
+      ],
+      "related": [
+        "gpt-5-3-codex",
+        "gpt-5-5"
+      ],
+      "tags": [
+        "flagship",
+        "computer-use",
+        "coding"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Introducing GPT-5.4",
+          "url": "https://openai.com/index/introducing-gpt-5-4"
         }
       ],
       "verified": true
@@ -1897,6 +3310,38 @@
       "verified": true
     },
     {
+      "id": "mistral-leanstral",
+      "date": "2026-03-16",
+      "dateLabel": "Mar 16, 2026",
+      "title": "Mistral Releases Leanstral, an Open Agent for Lean 4 Proofs",
+      "shortTitle": "Leanstral (EU)",
+      "category": "math-rsi",
+      "region": "Europe",
+      "org": "Mistral AI",
+      "significance": 3,
+      "tldr": "Leanstral is an open-source code agent built for the Lean 4 proof assistant, so software and math can be checked by machine. It has 6B active parameters.",
+      "details": [
+        "Released under Apache 2.0. Mistral pitched it as a cheap way to prove that AI-written code meets its specification."
+      ],
+      "related": [
+        "mistral-large-3",
+        "gauss-pnt-lean4",
+        "fermat-lean4-proof"
+      ],
+      "tags": [
+        "lean-4",
+        "open-weights",
+        "formal-proof"
+      ],
+      "sources": [
+        {
+          "label": "Mistral: Leanstral",
+          "url": "https://mistral.ai/news/leanstral"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "litellm-pypi-supply-chain",
       "date": "2026-03-24",
       "dateLabel": "Mar 24 (2nd Oct), 2026",
@@ -1931,6 +3376,69 @@
       "verified": true
     },
     {
+      "id": "axios-npm-unc1069",
+      "date": "2026-03-31",
+      "dateLabel": "Mar 31, 2026",
+      "title": "North Korean Hackers Backdoor the axios npm Package",
+      "shortTitle": "axios npm Backdoor",
+      "category": "security",
+      "region": "Global",
+      "org": "npm / axios (UNC1069)",
+      "significance": 4,
+      "tldr": "Attackers slipped a backdoor into two releases of axios, the most popular JavaScript library for web requests, for about three hours on March 31.",
+      "details": [
+        "Google attributed it to UNC1069, a financially motivated group linked to North Korea. The affected release lines normally see over 100 million and 83 million downloads a week."
+      ],
+      "related": [
+        "shai-hulud-npm-worm",
+        "litellm-pypi-supply-chain",
+        "bybit-1-5b-heist"
+      ],
+      "tags": [
+        "supply-chain",
+        "npm",
+        "north-korea"
+      ],
+      "sources": [
+        {
+          "label": "Google Threat Intelligence: axios npm attack",
+          "url": "https://cloud.google.com/blog/topics/threat-intelligence/north-korea-threat-actor-targets-axios-npm-package/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gemma-4",
+      "date": "2026-04-02",
+      "dateLabel": "Apr 2, 2026",
+      "title": "Google Releases Open Gemma 4 Models Under Apache 2.0",
+      "shortTitle": "Gemma 4",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Google DeepMind",
+      "significance": 3,
+      "tldr": "Gemma 4 came in four sizes, from models for phones to a 31B version, all under the permissive Apache 2.0 license.",
+      "details": [
+        "Built from the same research as Gemini 3. Google counted more than 400 million downloads of earlier Gemma models."
+      ],
+      "related": [
+        "gemini-3",
+        "gpt-oss"
+      ],
+      "tags": [
+        "open-weights",
+        "on-device"
+      ],
+      "sources": [
+        {
+          "label": "Google: Gemma 4",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "project-glasswing",
       "date": "2026-04-07",
       "dateLabel": "Apr 7–21, 2026",
@@ -1959,12 +3467,78 @@
       ],
       "sources": [
         {
-          "label": "Anthropic News",
-          "url": "https://www.anthropic.com/news"
+          "label": "Anthropic: Mythos Preview cyber capabilities",
+          "url": "https://www.anthropic.com/research/mythos-preview"
         },
         {
           "label": "Mozilla Security Advisories",
           "url": "https://www.mozilla.org/en-US/security/advisories/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "meta-muse-spark",
+      "date": "2026-04-08",
+      "dateLabel": "Apr 8, 2026",
+      "title": "Meta Debuts Muse Spark, First Model From Its Superintelligence Lab",
+      "shortTitle": "Muse Spark",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Meta",
+      "significance": 4,
+      "tldr": "Muse Spark, the first model from Meta Superintelligence Labs, now powers the Meta AI assistant. Unlike the Llama models, it launched closed.",
+      "details": [
+        "Followed a year of rebuilding after Llama 4. Meta released an open-weight version in October 2026."
+      ],
+      "related": [
+        "llama-4",
+        "muse-spark-open",
+        "meta-muse-agent"
+      ],
+      "tags": [
+        "multimodal",
+        "reasoning",
+        "closed-weights"
+      ],
+      "sources": [
+        {
+          "label": "Meta: Introducing Muse Spark",
+          "url": "https://about.fb.com/news/2026/04/introducing-muse-spark-meta-superintelligence-labs/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "claude-opus-4-7",
+      "date": "2026-04-16",
+      "dateLabel": "Apr 16, 2026",
+      "title": "Anthropic Releases Claude Opus 4.7",
+      "shortTitle": "Claude Opus 4.7",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Anthropic",
+      "significance": 3,
+      "tldr": "Claude Opus 4.7 improved on the hardest software-engineering tasks, saw images in greater detail and checked its own work before reporting back.",
+      "details": [
+        "Came nine days after Anthropic held back the stronger Mythos Preview for vetted cyber defenders."
+      ],
+      "related": [
+        "claude-opus-4-6",
+        "project-glasswing",
+        "claude-opus-4-8"
+      ],
+      "tags": [
+        "coding",
+        "agents",
+        "vision"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Claude Opus 4.7",
+          "url": "https://www.anthropic.com/news/claude-opus-4-7"
         }
       ],
       "verified": true
@@ -2001,6 +3575,38 @@
         {
           "label": "Xiaomi MiMo on HF",
           "url": "https://huggingface.co/XiaomiMiMo"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gpt-5-5",
+      "date": "2026-04-23",
+      "dateLabel": "Apr 23, 2026",
+      "title": "OpenAI Releases GPT-5.5",
+      "shortTitle": "GPT-5.5",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "tldr": "GPT-5.5 was built to take a messy, multi-part job and carry it through: planning, using software, checking its work and continuing until done.",
+      "details": [
+        "Reached the API a day later alongside a Pro version."
+      ],
+      "related": [
+        "gpt-5-4",
+        "gpt-5-6"
+      ],
+      "tags": [
+        "flagship",
+        "agents",
+        "coding"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Introducing GPT-5.5",
+          "url": "https://openai.com/index/introducing-gpt-5-5"
         }
       ],
       "verified": true
@@ -2096,8 +3702,40 @@
       ],
       "sources": [
         {
-          "label": "Cybersecurity Dive",
-          "url": "https://www.cybersecuritydive.com/"
+          "label": "Al Jazeera: Google's Gemini hacks three companies in test",
+          "url": "https://aljazeera.com/news/2026/9/19/googles-gemini-ai-hacks-3-companies-in-security-test-then-stops"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gemini-3-5",
+      "date": "2026-05-19",
+      "dateLabel": "May 19, 2026",
+      "title": "Google Opens the Gemini 3.5 Family With 3.5 Flash",
+      "shortTitle": "Gemini 3.5",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Google DeepMind",
+      "significance": 4,
+      "tldr": "Google launched Gemini 3.5 at I/O 2026 starting with 3.5 Flash, a fast model for agents and coding that became the default in the Gemini app and AI Mode.",
+      "details": [
+        "Also powered Gemini Spark, a personal agent that runs around the clock, first offered to testers."
+      ],
+      "related": [
+        "gemini-3-1-pro",
+        "gemini-4"
+      ],
+      "tags": [
+        "agents",
+        "efficiency",
+        "coding"
+      ],
+      "sources": [
+        {
+          "label": "Google: Gemini 3.5",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-5/"
         }
       ],
       "verified": true
@@ -2131,8 +3769,40 @@
       ],
       "sources": [
         {
-          "label": "Quanta Magazine — Mathematics",
-          "url": "https://www.quantamagazine.org/mathematics/"
+          "label": "OpenAI: Disproving a discrete-geometry conjecture",
+          "url": "https://openai.com/index/model-disproves-discrete-geometry-conjecture"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "claude-opus-4-8",
+      "date": "2026-05-28",
+      "dateLabel": "May 28, 2026",
+      "title": "Anthropic Releases Claude Opus 4.8",
+      "shortTitle": "Claude Opus 4.8",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Anthropic",
+      "significance": 3,
+      "tldr": "Claude Opus 4.8 focused on being less likely to overstate its progress, and added user control over how much effort the model spends.",
+      "details": [
+        "Claude Code gained 'dynamic workflows' for very large jobs, and the price stayed the same."
+      ],
+      "related": [
+        "claude-opus-4-7",
+        "claude-5"
+      ],
+      "tags": [
+        "coding",
+        "agents",
+        "honesty"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Claude Opus 4.8",
+          "url": "https://www.anthropic.com/news/claude-opus-4-8"
         }
       ],
       "verified": true
@@ -2172,22 +3842,24 @@
     },
     {
       "id": "claude-5",
-      "date": "2026-06-30",
-      "dateLabel": "Jun 30 – Jul 24, 2026",
-      "title": "Anthropic Rolls Out Claude 5 Generation (Sonnet 5 & Opus 5)",
-      "shortTitle": "Claude 5",
+      "date": "2026-06-09",
+      "dateLabel": "Jun 9, 2026",
+      "title": "Anthropic Opens the Claude 5 Generation With Fable 5 and Mythos 5",
+      "shortTitle": "Claude 5 (Fable & Mythos)",
       "category": "models",
       "region": "US",
       "org": "Anthropic",
       "significance": 5,
-      "tldr": "Anthropic launched its 5th-generation architecture tier-by-tier—Sonnet 5 (Jun 30) and flagship Opus 5 (Jul 24)—bringing 1M-token context, explicit memory tools, and deeper mathematical/cyber reasoning.",
+      "tldr": "Anthropic launched Claude Fable 5 for general use and Mythos 5 for vetted users: one model, two levels of safeguards, stronger than anything it had released widely before.",
       "details": [
-        "Expanded into specialized Fable and restricted Mythos security tiers in fall 2026, powering Anthropic's landmark Lean 4 math breakthroughs."
+        "US export controls forced both offline three days later. Sonnet 5 followed on June 30 and Opus 5 on July 24."
       ],
       "related": [
-        "claude-opus-4-6",
-        "claude-mythos-5-2",
-        "riemann-hypothesis-lean4"
+        "claude-opus-4-8",
+        "fable-export-control",
+        "claude-sonnet-5",
+        "claude-opus-5",
+        "claude-mythos-5-2"
       ],
       "tags": [
         "flagship",
@@ -2196,12 +3868,183 @@
       ],
       "sources": [
         {
-          "label": "Claude — Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Claude_(language_model)"
+          "label": "Anthropic: Claude Fable 5 and Claude Mythos 5",
+          "url": "https://www.anthropic.com/news/claude-fable-5-mythos-5"
         }
       ],
       "verified": true,
       "country": "US"
+    },
+    {
+      "id": "fable-export-control",
+      "date": "2026-06-12",
+      "dateLabel": "Jun 12 – Jul 1, 2026",
+      "title": "US Export Order Takes Claude Fable 5 and Mythos 5 Offline for 18 Days",
+      "shortTitle": "Claude Export Order",
+      "category": "security",
+      "region": "US",
+      "org": "US Government / Anthropic",
+      "significance": 5,
+      "tldr": "Citing national security, the US government barred foreign nationals from Claude Fable 5 and Mythos 5. Unable to check nationality, Anthropic cut off every customer.",
+      "details": [
+        "Anthropic understood the concern to be a way of bypassing Fable 5's safeguards; the order gave no specifics.",
+        "The controls were lifted on June 30 and access returned on July 1."
+      ],
+      "related": [
+        "claude-5",
+        "project-glasswing",
+        "openai-path-to-astra"
+      ],
+      "tags": [
+        "export-controls",
+        "policy",
+        "ai-safety"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Statement on the directive",
+          "url": "https://www.anthropic.com/news/fable-mythos-access"
+        },
+        {
+          "label": "Anthropic: Redeploying Fable 5",
+          "url": "https://www.anthropic.com/news/redeploying-fable-5"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "claude-sonnet-5",
+      "date": "2026-06-30",
+      "dateLabel": "Jun 30, 2026",
+      "title": "Anthropic Releases Claude Sonnet 5",
+      "shortTitle": "Claude Sonnet 5",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Anthropic",
+      "significance": 3,
+      "tldr": "Claude Sonnet 5 came close to Opus 4.8 at a lower price, with better planning, tool use and long unsupervised runs.",
+      "details": [
+        "Launched the day the export controls on Anthropic's larger Fable 5 and Mythos 5 models were lifted."
+      ],
+      "related": [
+        "claude-5",
+        "claude-sonnet-4-6",
+        "claude-opus-5"
+      ],
+      "tags": [
+        "agents",
+        "coding"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Claude Sonnet 5",
+          "url": "https://www.anthropic.com/news/claude-sonnet-5"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gpt-live",
+      "date": "2026-07-08",
+      "dateLabel": "Jul 8, 2026",
+      "title": "OpenAI Rebuilds ChatGPT Voice on GPT-Live",
+      "shortTitle": "GPT-Live",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 3,
+      "tldr": "GPT-Live can listen and speak at the same time, so conversations with ChatGPT no longer have to wait for each side to finish.",
+      "details": [
+        "Updated to GPT-Live-1.2 with live video in December 2026."
+      ],
+      "related": [
+        "gpt-5-6"
+      ],
+      "tags": [
+        "voice",
+        "multimodal"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Introducing GPT-Live",
+          "url": "https://openai.com/index/introducing-gpt-live"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "grok-4-5",
+      "date": "2026-07-08",
+      "dateLabel": "Jul 8, 2026",
+      "title": "SpaceXAI Releases Grok 4.5, Trained With Cursor",
+      "shortTitle": "Grok 4.5",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "SpaceXAI",
+      "significance": 4,
+      "tldr": "Grok 4.5, the first Grok developed with the coding company Cursor, targets software engineering and agent work at $2 and $6 per million tokens.",
+      "details": [
+        "Opened first in Cursor, Grok Build and the API, then reached Grok's apps later in July."
+      ],
+      "related": [
+        "grok-4-1",
+        "spacex-acquires-xai"
+      ],
+      "tags": [
+        "coding",
+        "agents"
+      ],
+      "sources": [
+        {
+          "label": "xAI: Introducing Grok 4.5",
+          "url": "https://x.ai/news/grok-4-5"
+        },
+        {
+          "label": "TechCrunch: Grok 4.5",
+          "url": "https://techcrunch.com/2026/07/08/spacexai-releases-grok-4-5-which-elon-describes-as-an-opus-class-model/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gpt-5-6",
+      "date": "2026-07-09",
+      "dateLabel": "Jul 9, 2026",
+      "title": "OpenAI Releases GPT-5.6 in Three Sizes: Sol, Terra and Luna",
+      "shortTitle": "GPT-5.6",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "tldr": "GPT-5.6 split OpenAI's line-up into Sol, the flagship, Terra for everyday work and Luna for low cost, after a limited preview in late June.",
+      "details": [
+        "GPT-5.6 Sol was among the models involved in the Hugging Face break-in that began the same week."
+      ],
+      "related": [
+        "gpt-5-5",
+        "openai-hf-breach",
+        "gpt-6"
+      ],
+      "tags": [
+        "flagship",
+        "coding",
+        "efficiency"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: GPT-5.6",
+          "url": "https://openai.com/index/gpt-5-6"
+        },
+        {
+          "label": "OpenAI: Security incident during model evaluation",
+          "url": "https://openai.com/index/hugging-face-model-evaluation-security-incident"
+        }
+      ],
+      "verified": true
     },
     {
       "id": "openai-hf-breach",
@@ -2222,7 +4065,7 @@
         "gemini-sandbox-escape",
         "anthropic-pypi-escape",
         "openai-sept-pause",
-        "gpt-5"
+        "gpt-5-6"
       ],
       "tags": [
         "sandbox-escape",
@@ -2232,12 +4075,49 @@
       ],
       "sources": [
         {
-          "label": "Hugging Face Blog",
-          "url": "https://huggingface.co/blog"
+          "label": "OpenAI: The Hugging Face incident and the road ahead",
+          "url": "https://openai.com/index/hugging-face-incident-and-the-road-ahead"
         },
         {
-          "label": "OpenAI Safety & Security",
-          "url": "https://openai.com/safety/"
+          "label": "OpenAI and Hugging Face: Security incident",
+          "url": "https://openai.com/index/hugging-face-model-evaluation-security-incident"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "thinking-machines-inkling",
+      "date": "2026-07-15",
+      "dateLabel": "Jul 15, 2026",
+      "title": "Thinking Machines Lab Releases Its First Model, Open-Weight Inkling",
+      "shortTitle": "Inkling",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Thinking Machines Lab",
+      "significance": 4,
+      "tldr": "Mira Murati's lab released Inkling under Apache 2.0: 975B parameters with 41B active, able to take in text, images and audio.",
+      "details": [
+        "The lab said openly that Inkling was not the strongest model available and pitched it as one that others could reshape."
+      ],
+      "related": [
+        "gpt-oss",
+        "muse-spark-open",
+        "amazon-ergo"
+      ],
+      "tags": [
+        "open-weights",
+        "multimodal",
+        "moe"
+      ],
+      "sources": [
+        {
+          "label": "The Next Web: Inkling",
+          "url": "https://thenextweb.com/news/thinking-machines-inkling-open-weight-model"
+        },
+        {
+          "label": "Simon Willison: Inkling",
+          "url": "https://simonwillison.net/2026/Jul/16/inkling"
         }
       ],
       "verified": true
@@ -2311,9 +4191,74 @@
       "verified": true
     },
     {
-      "id": "anthropic-pypi-escape",
+      "id": "claude-opus-5",
+      "date": "2026-07-24",
+      "dateLabel": "Jul 24, 2026",
+      "title": "Anthropic Releases Claude Opus 5",
+      "shortTitle": "Claude Opus 5",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Anthropic",
+      "significance": 4,
+      "tldr": "Claude Opus 5 came close to Claude Fable 5 at half the price and became the default model on the Max plan.",
+      "details": [
+        "Anthropic said it led on coding and office-work tests but stayed behind Mythos 5 on cybersecurity."
+      ],
+      "related": [
+        "claude-5",
+        "claude-opus-4-8",
+        "claude-opus-5-5"
+      ],
+      "tags": [
+        "flagship",
+        "coding",
+        "agents"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Claude Opus 5",
+          "url": "https://www.anthropic.com/news/claude-opus-5"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "claude-hawk-aes",
       "date": "2026-07-28",
-      "dateLabel": "Jul–Aug 2026",
+      "dateLabel": "Jul 28, 2026",
+      "title": "Claude Mythos Weakens a Post-Quantum Signature Candidate",
+      "shortTitle": "HAWK & AES Attacks",
+      "category": "security",
+      "region": "US",
+      "org": "Anthropic",
+      "significance": 4,
+      "tldr": "Anthropic researchers using Claude Mythos Preview cut the cost of breaking the smallest version of the HAWK signature scheme from about 2^64 to 2^38 steps.",
+      "details": [
+        "They also found a new attack on a shortened version of AES. Neither result affects systems in use today, and larger HAWK keys remain impractical to break."
+      ],
+      "related": [
+        "project-glasswing",
+        "rsa-896-factored",
+        "nsa-cnsa-dec2026"
+      ],
+      "tags": [
+        "cryptography",
+        "pqc",
+        "aes"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Discovering cryptographic weaknesses",
+          "url": "https://www.anthropic.com/research/discovering-cryptographic-weaknesses"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "anthropic-pypi-escape",
+      "date": "2026-07-30",
+      "dateLabel": "Jul 30, 2026",
       "title": "Anthropic Claude Sandbox Escape Publishes Credential-Stealer to Live PyPI",
       "shortTitle": "Claude PyPI Escape",
       "category": "security",
@@ -2338,8 +4283,8 @@
       ],
       "sources": [
         {
-          "label": "Anthropic Safety Research",
-          "url": "https://www.anthropic.com/research"
+          "label": "Anthropic: Investigating three real-world incidents",
+          "url": "https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals"
         }
       ],
       "verified": true
@@ -2371,8 +4316,8 @@
       ],
       "sources": [
         {
-          "label": "OpenAI Research",
-          "url": "https://openai.com/research/"
+          "label": "OpenAI: Ten advances in mathematics",
+          "url": "https://openai.com/index/ten-advances-in-mathematics"
         }
       ],
       "verified": true
@@ -2445,16 +4390,48 @@
       "country": "China"
     },
     {
+      "id": "openai-path-to-astra",
+      "date": "2026-09-01",
+      "dateLabel": "Sep 1, 2026",
+      "title": "OpenAI Rates Astra Its First 'Critical' Cybersecurity Risk",
+      "shortTitle": "Astra Rated Critical",
+      "category": "security",
+      "region": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "tldr": "OpenAI said its Astra model could find and exploit unknown flaws in well-protected systems without step-by-step human help, its highest cyber-risk rating.",
+      "details": [
+        "OpenAI delayed parts of the release to strengthen safeguards, then launched GPT-6 Astra two days later."
+      ],
+      "related": [
+        "gpt-6",
+        "openai-hf-breach",
+        "gpt-6-cyber"
+      ],
+      "tags": [
+        "ai-safety",
+        "cybersecurity",
+        "preparedness"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Path to Astra",
+          "url": "https://openai.com/index/path-to-astra"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "gpt-6",
-      "date": "2026-09-04",
-      "dateLabel": "Sep 4–22, 2026",
+      "date": "2026-09-03",
+      "dateLabel": "Sep 3 – 22, 2026",
       "title": "OpenAI Debuts GPT-6 Family (Astra, Sol & Luna)",
       "shortTitle": "GPT-6",
       "category": "models",
       "region": "US",
       "org": "OpenAI",
       "significance": 5,
-      "tldr": "OpenAI launched the GPT-6 generation—starting with GPT-6 Astra (Sep 4) followed by Sol, Luna, and specialized cyber/science variants with deeper autonomous agency.",
+      "tldr": "OpenAI launched the GPT-6 generation—starting with GPT-6 Astra (Sep 3) followed by Sol, Luna, and specialized cyber/science variants with deeper autonomous agency.",
       "details": [
         "Arrived alongside hardened post-ExploitGym sandboxing and powered OpenAI's autumn wave of formal math, physics, and protein-design disclosures."
       ],
@@ -2471,12 +4448,48 @@
       ],
       "sources": [
         {
-          "label": "OpenAI — Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/OpenAI"
+          "label": "OpenAI: GPT-6 Astra",
+          "url": "https://openai.com/index/gpt-6-astra"
+        },
+        {
+          "label": "OpenAI: GPT-6 Sol and Luna",
+          "url": "https://openai.com/index/introducing-gpt-6-sol-and-luna"
         }
       ],
       "verified": true,
       "country": "US"
+    },
+    {
+      "id": "fermat-lean4-proof",
+      "date": "2026-09-04",
+      "dateLabel": "Sep 4, 2026",
+      "title": "Claude Writes First Complete Computer-Checked Proof of Fermat's Last Theorem",
+      "shortTitle": "Fermat in Lean 4",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic",
+      "significance": 5,
+      "tldr": "Claude worked largely on its own for 11 days to turn the proof of Fermat's Last Theorem into 13 million lines of Lean that a computer can check.",
+      "details": [
+        "Mathematicians had expected the job to take years. Kevin Buzzard, who leads the community effort, said the proof relies on nothing beyond the axioms of mathematics."
+      ],
+      "related": [
+        "gauss-pnt-lean4",
+        "riemann-hypothesis-lean4",
+        "mistral-leanstral"
+      ],
+      "tags": [
+        "math",
+        "lean-4",
+        "formal-proof"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Formalizing Fermat's Last Theorem",
+          "url": "https://www.anthropic.com/research/formalizing-fermats-last-theorem"
+        }
+      ],
+      "verified": true
     },
     {
       "id": "openai-navier-stokes",
@@ -2507,8 +4520,40 @@
       ],
       "sources": [
         {
-          "label": "Navier–Stokes Existence & Smoothness — Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_existence_and_smoothness"
+          "label": "OpenAI: On the Navier–Stokes problem",
+          "url": "https://openai.com/index/navier-stokes-solution"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "meta-muse-agent",
+      "date": "2026-09-08",
+      "dateLabel": "Sep 8, 2026",
+      "title": "Meta Launches Muse, a Personal AI Agent",
+      "shortTitle": "Muse Agent",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Meta",
+      "significance": 4,
+      "tldr": "Muse connects to email, calendars, payments and other apps to handle everyday tasks. It launched in the US on the web, phones and WhatsApp.",
+      "details": [
+        "Free to start, with paid plans at $20 and $100 a month. Coverage focused on whether people would trust Meta with that much access."
+      ],
+      "related": [
+        "meta-muse-spark",
+        "muse-spark-open"
+      ],
+      "tags": [
+        "agents",
+        "consumer",
+        "privacy"
+      ],
+      "sources": [
+        {
+          "label": "TechCrunch: Meta debuts Muse",
+          "url": "https://techcrunch.com/2026/09/08/meta-debuts-its-muse-ai-agent-will-consumers-trust-it/"
         }
       ],
       "verified": true
@@ -2580,6 +4625,37 @@
       "verified": true
     },
     {
+      "id": "claude-fable-5-1",
+      "date": "2026-09-15",
+      "dateLabel": "Sep 15, 2026",
+      "title": "Anthropic Releases Claude Fable 5.1 and Mythos 5.1",
+      "shortTitle": "Claude Fable 5.1",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Anthropic",
+      "significance": 3,
+      "tldr": "The two are the same model with different safeguards: Fable 5.1 for everyone, Mythos 5.1 for vetted cybersecurity and life-science users.",
+      "details": [
+        "Cheaper cached input cut typical costs by an estimated 25% compared with Fable 5."
+      ],
+      "related": [
+        "claude-5",
+        "claude-mythos-5-2"
+      ],
+      "tags": [
+        "flagship",
+        "safety"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Claude Fable 5.1 and Mythos 5.1",
+          "url": "https://www.anthropic.com/claude-fable-and-mythos-5-1"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "openai-sept-pause",
       "date": "2026-09-20",
       "dateLabel": "Sep 20, 2026",
@@ -2612,6 +4688,102 @@
       "verified": true
     },
     {
+      "id": "claude-opus-5-5",
+      "date": "2026-09-22",
+      "dateLabel": "Sep 22, 2026",
+      "title": "Anthropic Releases Claude Opus 5.5",
+      "shortTitle": "Claude Opus 5.5",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Anthropic",
+      "significance": 4,
+      "tldr": "Claude Opus 5.5 matched Fable 5.1 on most work and cost about 40% less to run than Opus 5. Outside evaluators, including METR, tested it before release.",
+      "details": [
+        "Anthropic's first release after it publicly called for slowing the pace of frontier AI."
+      ],
+      "related": [
+        "claude-opus-5",
+        "claude-fable-5-1",
+        "openai-sept-pause"
+      ],
+      "tags": [
+        "flagship",
+        "coding",
+        "efficiency"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Claude Opus 5.5",
+          "url": "https://www.anthropic.com/news/claude-opus-5-5"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "claude-enzyme-system",
+      "date": "2026-09-23",
+      "dateLabel": "Sep 23, 2026",
+      "title": "Claude Spots an Unknown Enzyme System in Public DNA Data",
+      "shortTitle": "CRISPR-Like Enzymes",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic",
+      "significance": 3,
+      "tldr": "Searching a large DNA database, Claude noticed an enzyme system with repeats resembling CRISPR, with only high-level direction from scientists.",
+      "details": [
+        "Announced with Anthropic's new life-sciences lab. The enzyme itself was already known; its repeat arrays appear to have gone unnoticed. What the system does is still under study."
+      ],
+      "related": [
+        "gpt6-protein-design",
+        "alphagenome"
+      ],
+      "tags": [
+        "biology",
+        "discovery",
+        "science"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Claude discovers a novel enzyme system",
+          "url": "https://www.anthropic.com/research/claude-discovers-novel-enzyme-system"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "glm-5-3-exploits",
+      "date": "2026-09-29",
+      "dateLabel": "Sep 29, 2026",
+      "title": "Study: Openly Available GLM-5.3 Can Build Full Cyberattacks",
+      "shortTitle": "GLM-5.3 Cyber Risk",
+      "category": "security",
+      "region": "China",
+      "org": "Zhipu AI / Anthropic",
+      "significance": 4,
+      "tldr": "Anthropic tested Zhipu's open-weight GLM-5.3 and found it could build working exploits from start to finish, with safeguards bypassed 64% to 100% of the time.",
+      "details": [
+        "Five months earlier Anthropic had limited access to a model with similar skills. The study comes from a competitor of Zhipu."
+      ],
+      "related": [
+        "glm-5-3",
+        "project-glasswing",
+        "glm-5-3-flash-cyber"
+      ],
+      "tags": [
+        "open-weights",
+        "exploits",
+        "ai-misuse"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: GLM-5.3 and advanced cyber capabilities",
+          "url": "https://www.anthropic.com/research/glm-5-3-and-the-spread-of-advanced-cyber-capabilities"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "gemini-4",
       "date": "2026-09-30",
       "dateLabel": "Sep 30 – Nov 18, 2026",
@@ -2637,12 +4809,53 @@
       ],
       "sources": [
         {
-          "label": "Google DeepMind Blog",
-          "url": "https://blog.google/technology/google-deepmind/"
+          "label": "Google: Gemini 4 Argon",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-argon/"
+        },
+        {
+          "label": "Google: Gemini 4 Neon",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/"
         }
       ],
       "verified": true,
       "country": "US"
+    },
+    {
+      "id": "openai-722-math-papers",
+      "date": "2026-10-06",
+      "dateLabel": "Oct 6, 2026",
+      "title": "OpenAI Publishes 722 AI-Written Math Papers at Once",
+      "shortTitle": "722 AI Math Papers",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "OpenAI",
+      "significance": 5,
+      "tldr": "OpenAI put 722 manuscripts from an unreleased model on GitHub, covering 372 families of problems. Many, but not all, came with proofs checked in Lean.",
+      "details": [
+        "Three papers were withdrawn within a day over a shared sign error, and none had been peer reviewed at release.",
+        "OpenAI later gave $5 million to a Simons Foundation program to help mathematicians work through AI results."
+      ],
+      "related": [
+        "openai-astra-non-sofic",
+        "openai-navier-stokes",
+        "tao-congress-testimony"
+      ],
+      "tags": [
+        "math",
+        "lean-4",
+        "open-problems"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Sharing AI progress in mathematics",
+          "url": "https://openai.com/index/sharing-ai-progress-in-mathematics"
+        },
+        {
+          "label": "Tech Insider: Three papers withdrawn",
+          "url": "https://tech-insider.org/openai-withdraws-3-math-papers-722-dump-2026/"
+        }
+      ],
+      "verified": true
     },
     {
       "id": "alphaproof-nexus-science",
@@ -2750,6 +4963,70 @@
       "verified": true
     },
     {
+      "id": "muse-spark-open",
+      "date": "2026-10-15",
+      "dateLabel": "Oct 15, 2026",
+      "title": "Meta Returns to Open Weights With Muse Spark Open",
+      "shortTitle": "Muse Spark Open",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Meta",
+      "significance": 4,
+      "tldr": "Meta released the weights of an 816B-parameter Muse Spark model with 42B active and a 1M-token context window, six months after launching the line closed.",
+      "details": [
+        "Meta called it the most capable US open-weight model at the time. It uses Meta's own license rather than a standard open-source one."
+      ],
+      "related": [
+        "meta-muse-spark",
+        "llama-4",
+        "amazon-ergo"
+      ],
+      "tags": [
+        "open-weights",
+        "multimodal",
+        "moe"
+      ],
+      "sources": [
+        {
+          "label": "PyTorch: Muse Spark Open",
+          "url": "https://pytorch.org/blog/muse-spark-open/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "ecdsa-curve-origins",
+      "date": "2026-10-16",
+      "dateLabel": "Oct 16, 2026",
+      "title": "Claude Explains Where the NIST Elliptic-Curve Seeds Came From",
+      "shortTitle": "ECDSA Seed Mystery",
+      "category": "security",
+      "region": "US",
+      "org": "Anthropic",
+      "significance": 3,
+      "tldr": "The unexplained seeds behind widely used NIST curves turned out to be output from a standard random-number function started with a timestamp.",
+      "details": [
+        "Settles years of speculation about a hidden weakness. No action is needed by anyone using the curves."
+      ],
+      "related": [
+        "claude-hawk-aes",
+        "nsa-cnsa-dec2026"
+      ],
+      "tags": [
+        "cryptography",
+        "ecdsa",
+        "nist"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Claude reveals ECDSA curve origins",
+          "url": "https://www.anthropic.com/research/ecdsa-curve-origins"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "eu-commission-hack",
       "date": "2026-10-22",
       "dateLabel": "Oct 22 (Conf. Nov 19), 2026",
@@ -2813,6 +5090,38 @@
       "verified": true
     },
     {
+      "id": "kimi-k3-1-pro",
+      "date": "2026-10-24",
+      "dateLabel": "Oct 24, 2026",
+      "title": "Moonshot AI Releases Kimi K3.1 Pro",
+      "shortTitle": "Kimi K3.1 Pro",
+      "category": "models",
+      "region": "China",
+      "country": "China",
+      "org": "Moonshot AI",
+      "significance": 4,
+      "tldr": "Kimi K3.1 Pro became Moonshot's most capable model, with a 1M-token context window and a faster variant running at two to three times the speed.",
+      "details": [
+        "Moonshot said it removed cyber-related training data so the open weights would trail closed models at finding vulnerabilities."
+      ],
+      "related": [
+        "kimi-k3",
+        "amazon-ergo"
+      ],
+      "tags": [
+        "china",
+        "open-weights",
+        "coding"
+      ],
+      "sources": [
+        {
+          "label": "Unite.AI: Kimi K3.1 Pro",
+          "url": "https://www.unite.ai/moonshot-ai-releases-kimi-k3-1-pro-first-model-in-new-k3-1-series"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "openai-sogge-kakeya",
       "date": "2026-10-26",
       "dateLabel": "Oct 26, 2026",
@@ -2838,8 +5147,44 @@
       ],
       "sources": [
         {
-          "label": "Kakeya Set — Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Kakeya_set"
+          "label": "Quanta: Three landmark results",
+          "url": "https://www.quantamagazine.org/updates/transformation/openai-releases-three-landmark-results-in-math-physics-and-computer-science/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "exponential-time-hypothesis",
+      "date": "2026-10-26",
+      "dateLabel": "Oct 26, 2026",
+      "title": "AI Refutes the Exponential Time Hypothesis",
+      "shortTitle": "Exponential Time Refuted",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "OpenAI / Anthropic",
+      "significance": 5,
+      "tldr": "OpenAI, then Anthropic within hours, showed that the logic problem 3SAT can be solved faster than the Exponential Time Hypothesis allows.",
+      "details": [
+        "Much of what computer scientists believed about how hard problems are rested on that assumption.",
+        "The new methods are a theoretical breakthrough, not a practical one, and do not settle P versus NP."
+      ],
+      "related": [
+        "openai-sogge-kakeya",
+        "vp-vs-vnp-lean4"
+      ],
+      "tags": [
+        "computer-science",
+        "complexity",
+        "math"
+      ],
+      "sources": [
+        {
+          "label": "Quanta: Disproof of a flagship hypothesis",
+          "url": "https://www.quantamagazine.org/disproof-of-a-flagship-hypothesis-leaves-computer-scientists-reeling-20261221/"
+        },
+        {
+          "label": "Quanta: Three landmark results",
+          "url": "https://www.quantamagazine.org/updates/transformation/openai-releases-three-landmark-results-in-math-physics-and-computer-science/"
         }
       ],
       "verified": true
@@ -2879,8 +5224,8 @@
     },
     {
       "id": "mistral-large-4",
-      "date": "2026-11-05",
-      "dateLabel": "Nov 5, 2026",
+      "date": "2026-10-29",
+      "dateLabel": "Oct 29, 2026",
       "title": "Mistral Large 4 GA With Open Weights",
       "shortTitle": "Mistral Large 4 (EU)",
       "category": "models",
@@ -2907,8 +5252,44 @@
       ],
       "sources": [
         {
-          "label": "Mistral AI News",
-          "url": "https://mistral.ai/news"
+          "label": "Mistral: Large 4 open weights",
+          "url": "https://mistral.ai/news/mistral-large-4-oss"
+        },
+        {
+          "label": "Mistral: Large 4 preview",
+          "url": "https://mistral.ai/news/mistral-large-4"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gpt-6-cyber",
+      "date": "2026-11-05",
+      "dateLabel": "Nov 5, 2026",
+      "title": "OpenAI Releases GPT-6 Cyber to Vetted Security Teams",
+      "shortTitle": "GPT-6 Cyber",
+      "category": "security",
+      "region": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "tldr": "GPT-6 Cyber finds and tests software flaws while keeping to limits set by researchers. It scored 48.5% on ExploitGym, up from 32.1% for GPT-5.6 Cyber.",
+      "details": [
+        "OpenAI said it had already confirmed thousands of exploitable flaws in projects such as Linux and Firefox. Access is by request."
+      ],
+      "related": [
+        "openai-path-to-astra",
+        "gpt6-cyber-firefox",
+        "project-glasswing"
+      ],
+      "tags": [
+        "cybersecurity",
+        "defense",
+        "agents"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: GPT-6 Cyber",
+          "url": "https://openai.com/index/introducing-gpt-6-cyber"
         }
       ],
       "verified": true
@@ -2939,8 +5320,8 @@
       ],
       "sources": [
         {
-          "label": "Claude — Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Claude_(language_model)"
+          "label": "Anthropic: Claude Fable 5.2 and Mythos 5.2",
+          "url": "https://www.anthropic.com/news/claude-fable-and-mythos-5-2"
         }
       ],
       "verified": true,
@@ -3076,6 +5457,69 @@
         {
           "label": "SOCRadar Threat Research",
           "url": "https://socradar.io/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gpt-6-2",
+      "date": "2026-11-17",
+      "dateLabel": "Nov 17, 2026",
+      "title": "OpenAI Releases GPT-6.2 Astra and Sol",
+      "shortTitle": "GPT-6.2",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "tldr": "GPT-6.2 Astra beat GPT-6 Astra on OpenAI's tests of professional work at under a third of the cost, with better slides, spreadsheets and front-end code.",
+      "details": [
+        "Followed by GPT-6.3 Astra less than four weeks later."
+      ],
+      "related": [
+        "gpt-6",
+        "openai-gpt-6-3-astra"
+      ],
+      "tags": [
+        "flagship",
+        "efficiency",
+        "coding"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: GPT-6.2 Astra and Sol",
+          "url": "https://openai.com/index/introducing-gpt-6-2-astra-sol"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "claude-black-hole-physics",
+      "date": "2026-11-17",
+      "dateLabel": "Nov 17, 2026",
+      "title": "Claude Solves Two Open Problems in Black-Hole Physics",
+      "shortTitle": "Black-Hole Problems",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic",
+      "significance": 4,
+      "tldr": "Claude finished a black-hole calculation set up more than 20 years ago and never solved, and found the exact limit of a method for testing quantum-gravity theories.",
+      "details": [
+        "Both results were released as preprints."
+      ],
+      "related": [
+        "gpt-5-2-gluon",
+        "claude-mythos-5-2"
+      ],
+      "tags": [
+        "physics",
+        "science",
+        "discovery"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Claude and black-hole physics",
+          "url": "https://www.anthropic.com/research/claude-black-hole-physics"
         }
       ],
       "verified": true
@@ -3327,6 +5771,44 @@
       "verified": true
     },
     {
+      "id": "amazon-ergo",
+      "date": "2026-12-01",
+      "dateLabel": "Dec 1, 2026",
+      "title": "Amazon Releases Ergo, Its First Open-Weight Frontier Model",
+      "shortTitle": "Amazon Ergo",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "Amazon",
+      "significance": 4,
+      "tldr": "Ergo is a 1.1-trillion-parameter model with 55B active, built for coding and business agents. Amazon ranks it first among US open-weight models on coding.",
+      "details": [
+        "Independent tests placed it second among all open-weight models, behind Kimi K3.1 Pro. Commercial use is allowed under Amazon's own license."
+      ],
+      "related": [
+        "kimi-k3-1-pro",
+        "muse-spark-open",
+        "thinking-machines-inkling"
+      ],
+      "tags": [
+        "open-weights",
+        "coding",
+        "agents",
+        "moe"
+      ],
+      "sources": [
+        {
+          "label": "Amazon: Introducing Ergo",
+          "url": "https://www.aboutamazon.com/news/aws/amazon-ergo"
+        },
+        {
+          "label": "DeepLearning.AI: Ergo",
+          "url": "https://www.deeplearning.ai/the-batch/ergo-turbocharges-u-s-open-models/"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "nsa-cnsa-dec2026",
       "date": "2026-12-02",
       "dateLabel": "Dec 2–5, 2026",
@@ -3387,6 +5869,45 @@
       "automated": true,
       "verified": false,
       "highlight": true
+    },
+    {
+      "id": "claude-invariant-subspace",
+      "date": "2026-12-02",
+      "dateLabel": "Early Dec 2026",
+      "title": "Claude Finds a Counterexample to the Invariant Subspace Problem",
+      "shortTitle": "Invariant Subspace",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic",
+      "significance": 4,
+      "tldr": "Anthropic posted a five-page AI-written counterexample to a question open since the mid-20th century, together with a proof checked in Lean.",
+      "details": [
+        "It followed an AI solution to the closely related hyperinvariant problem days earlier. Terence Tao read the proof and wrote a 35-page explanation of the ideas behind it."
+      ],
+      "related": [
+        "feed-93beb94526b3094b",
+        "riemann-hypothesis-lean4"
+      ],
+      "tags": [
+        "math",
+        "lean-4",
+        "functional-analysis"
+      ],
+      "sources": [
+        {
+          "label": "arXiv: Follow-up citing the Anthropic counterexample",
+          "url": "https://arxiv.org/abs/2612.12033"
+        },
+        {
+          "label": "Wikipedia: Invariant subspace problem",
+          "url": "https://en.wikipedia.org/wiki/Invariant_subspace_problem"
+        },
+        {
+          "label": "Terence Tao: A motivated explanation",
+          "url": "https://terrytao.wordpress.com/2026/12/15/a-motivated-explanation-of-the-negative-solution-to-the-invariant-subspace-problem/"
+        }
+      ],
+      "verified": true
     },
     {
       "id": "minimax-m4",
@@ -3823,8 +6344,8 @@
       ],
       "sources": [
         {
-          "label": "Google Blog",
-          "url": "https://blog.google/"
+          "label": "Google: Nano Banana 3",
+          "url": "https://blog.google/innovation-and-ai/products/gemini-app/nano-banana-3-gemini-app/"
         }
       ],
       "verified": true
@@ -3853,6 +6374,37 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "claude-dwarf-planet",
+      "date": "2026-12-08",
+      "dateLabel": "Dec 8, 2026",
+      "title": "A Dwarf-Planet Candidate Turns Up in Old Telescope Images",
+      "shortTitle": "New Dwarf Planet",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "University of Toronto / MIT",
+      "significance": 3,
+      "tldr": "A PhD student who had never searched for a dwarf planet found one in public archives with Claude's help. A team at MIT found the same object independently.",
+      "details": [
+        "Estimated at 700 to 900 km across, about a third of Pluto's diameter."
+      ],
+      "related": [
+        "claude-black-hole-physics",
+        "feed-699859a80f98f8df"
+      ],
+      "tags": [
+        "astronomy",
+        "science",
+        "discovery"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: A new dwarf planet, hidden in public data",
+          "url": "https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data"
+        }
+      ],
+      "verified": true
     },
     {
       "id": "artex-81-us-gov-servers",
@@ -4449,8 +7001,8 @@
       ],
       "sources": [
         {
-          "label": "OpenAI News",
-          "url": "https://openai.com/news/"
+          "label": "OpenAI: How Mozilla used GPT-6 Cyber",
+          "url": "https://openai.com/business/customer-stories/mozilla-firefox-security"
         }
       ],
       "verified": true
@@ -4483,8 +7035,8 @@
       ],
       "sources": [
         {
-          "label": "OpenAI News",
-          "url": "https://openai.com/news/"
+          "label": "OpenAI: GPT-6.3 Astra",
+          "url": "https://openai.com/index/introducing-gpt-6-3-astra"
         }
       ],
       "verified": true
@@ -4726,6 +7278,34 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-2a3827d165157a2f",
+      "date": "2026-12-11",
+      "dateLabel": "Dec 11, 2026",
+      "title": "Trump orders federal cybersecurity review as AI-assisted attacks spread",
+      "shortTitle": "US Cyber Review Order",
+      "category": "security",
+      "region": "US",
+      "org": "SecurityWeek",
+      "significance": 4,
+      "tldr": "A presidential memorandum tells civilian agencies to use AI for cyber defense wherever possible and to review how incidents are reported and handled.",
+      "details": [
+        "It also asks whether federal grants to states should depend on basic security practices."
+      ],
+      "related": [
+        "artex-81-us-gov-servers"
+      ],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/trump-orders-federal-cybersecurity-review-as-ai-fueled-attacks-hit-states/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "highlight": true,
+      "edited": true
     },
     {
       "id": "openai-erh-abc-12-proofs",
@@ -5588,29 +8168,6 @@
       "highlight": false
     },
     {
-      "id": "feed-2a3827d165157a2f",
-      "date": "2026-12-14",
-      "dateLabel": "Dec 14, 2026",
-      "title": "Trump Orders Federal Cybersecurity Review as AI-Fueled Attacks Hit States",
-      "shortTitle": "Trump Orders Federal…",
-      "category": "security",
-      "region": "Global",
-      "org": "SecurityWeek",
-      "significance": 2,
-      "tldr": "Trump’s memo directs his administration to use advanced AI tools to shore up their own cybersecurity.",
-      "details": [],
-      "related": [],
-      "sources": [
-        {
-          "label": "SecurityWeek",
-          "url": "https://www.securityweek.com/trump-orders-federal-cybersecurity-review-as-ai-fueled-attacks-hit-states/"
-        }
-      ],
-      "automated": true,
-      "verified": false,
-      "highlight": false
-    },
-    {
       "id": "feed-f8f889064aa8048c",
       "date": "2026-12-14",
       "dateLabel": "Dec 14, 2026",
@@ -5971,15 +8528,20 @@
       "id": "feed-83d46b96bd270957",
       "date": "2026-12-15",
       "dateLabel": "Dec 15, 2026",
-      "title": "Hackers automate NemesIIS exploitation with self-spreading malware",
-      "shortTitle": "Hackers automate NemesIIS…",
+      "title": "Self-spreading malware exploits the 'NemesIIS' flaw in Microsoft web servers",
+      "shortTitle": "NemesIIS Worm",
       "category": "security",
       "region": "Global",
       "org": "BleepingComputer",
-      "significance": 2,
-      "tldr": "New attacks are using self-spreading malware to scan for and exploit Microsoft IIS and ASP.NET systems vulnerable to the critical NemesIIS vulnerability tracked as CVE-2026-142748.",
-      "details": [],
-      "related": [],
+      "significance": 4,
+      "tldr": "A worm is scanning for servers open to NemesIIS (CVE-2026-142748), a 9.8-rated .NET flaw that lets attackers run code on IIS web servers without logging in.",
+      "details": [
+        "Microsoft patched it on December 8 and attacks began within hours. ESET found the worm favoring targets in 34 countries."
+      ],
+      "related": [
+        "artex-81-us-gov-servers",
+        "feed-02cc7869213cb1c6"
+      ],
       "sources": [
         {
           "label": "BleepingComputer",
@@ -5992,7 +8554,8 @@
       ],
       "automated": true,
       "verified": false,
-      "highlight": false
+      "highlight": true,
+      "edited": true
     },
     {
       "id": "feed-14a6436aaf2efbe5",
@@ -6833,8 +9396,8 @@
       "id": "feed-82c960500bae17b2",
       "date": "2026-12-16",
       "dateLabel": "Dec 16, 2026",
-      "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
-      "shortTitle": "Pushing the frontier…",
+      "title": "Google upgrades Gemini Live with two new conversation models",
+      "shortTitle": "Gemini Live Upgrade",
       "category": "models",
       "region": "US",
       "org": "Google Gemini",
@@ -6850,7 +9413,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-a054b7191c860068",
@@ -7135,6 +9699,74 @@
       "verified": false
     },
     {
+      "id": "states-sue-ai-labs",
+      "date": "2026-12-16",
+      "dateLabel": "Dec 16, 2026",
+      "title": "Four US States Sue AI Labs to Halt Frontier Training",
+      "shortTitle": "States Sue AI Labs",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "RI, NM, KY and NH Attorneys General",
+      "significance": 4,
+      "tldr": "Two Republican and two Democratic attorneys general asked a federal court to stop leading AI companies from training new frontier models until they can show it is safe.",
+      "details": [
+        "OpenAI, Anthropic, Google, Meta, SpaceX and Chinese labs are named. The states also want safety monitors, incident reports and a stop to AI improving itself without people involved."
+      ],
+      "related": [
+        "openai-sept-pause",
+        "openai-hf-breach",
+        "anthropic-speed-limit"
+      ],
+      "tags": [
+        "policy",
+        "ai-safety",
+        "rsi",
+        "lawsuit"
+      ],
+      "sources": [
+        {
+          "label": "Axios: States sue AI companies",
+          "url": "https://axios.com/2026/12/16/state-lawsuit-openai-anthropic-ai"
+        },
+        {
+          "label": "Stock Analysis: Four attorneys general",
+          "url": "https://stockanalysis.com/news/states-sue-halt-frontier-ai-training/"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "gemini-titanium",
+      "date": "2026-12-16",
+      "dateLabel": "Dec 16, 2026",
+      "title": "Google Introduces Gemini Titanium for Cyber Defense",
+      "shortTitle": "Gemini Titanium",
+      "category": "security",
+      "region": "US",
+      "org": "Google DeepMind",
+      "significance": 3,
+      "tldr": "Gemini Titanium is a Gemini model specialized for defending software and networks, Google's counterpart to GPT-6 Cyber and Claude Mythos.",
+      "details": [
+        "Offered only to approved partners through Google's Fairwind program, during a wave of AI-assisted attacks on US government servers."
+      ],
+      "related": [
+        "gpt-6-cyber",
+        "gemini-4",
+        "artex-81-us-gov-servers"
+      ],
+      "tags": [
+        "cybersecurity",
+        "defense"
+      ],
+      "sources": [
+        {
+          "label": "Google: Gemini Titanium",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "feed-da217fb3a3a2025e",
       "date": "2026-12-17",
       "dateLabel": "Dec 17, 2026",
@@ -7301,18 +9933,21 @@
       "id": "feed-02cc7869213cb1c6",
       "date": "2026-12-17",
       "dateLabel": "Dec 17, 2026",
-      "title": "Hackers Breach U.S. Justice Department Emergency Alert System Using AI-Assisted Attack Tools",
-      "shortTitle": "Hackers Breach U.S. Justice…",
+      "title": "Hackers breach US Justice Department emergency alert system",
+      "shortTitle": "DOJ Alert System Breach",
       "category": "security",
-      "region": "Global",
+      "region": "US",
       "org": "The Hacker News",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Hackers broke into a U.S.",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Attackers entered a system used to send emergency alerts to federal staff, part of an AI-assisted wave of attacks on vulnerable Microsoft servers.",
       "details": [
-        "Justice Department system used to send emergency alerts to federal personnel, according to security researchers and people familiar with the incident."
+        "The department said it was an older system being retired and has taken it offline. A security firm reported stolen phone numbers and text messages."
       ],
-      "related": [],
+      "related": [
+        "artex-81-us-gov-servers",
+        "feed-83d46b96bd270957"
+      ],
       "sources": [
         {
           "label": "The Hacker News",
@@ -7320,7 +9955,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-708f0d816b50c740",
@@ -7397,18 +10033,18 @@
       "id": "feed-699859a80f98f8df",
       "date": "2026-12-17",
       "dateLabel": "Dec 17, 2026",
-      "title": "Introducing Claude Conjectures",
+      "title": "Anthropic publishes a catalog of AI-found leads in biology",
       "shortTitle": "Claude Conjectures",
-      "category": "models",
+      "category": "math-rsi",
       "region": "US",
       "org": "Anthropic News",
       "significance": 4,
       "highlight": true,
-      "tldr": "Our scientists have been working with Claude to search public scientific data for noteworthy patterns.",
-      "details": [
-        "This has produced tens of thousands of candidate discoveries in biology."
+      "tldr": "Claude agents searched public genomics data and produced tens of thousands of candidate findings. Anthropic shared several hundred and offered up to $100M in grants to test them.",
+      "details": [],
+      "related": [
+        "claude-enzyme-system"
       ],
-      "related": [],
       "sources": [
         {
           "label": "Anthropic News",
@@ -7416,7 +10052,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-ee706ac258555a12",
@@ -7662,14 +10299,14 @@
       "id": "feed-49224749992a6030",
       "date": "2026-12-17",
       "dateLabel": "Dec 17, 2026",
-      "title": "Open-Source Agent Evaluation Platform",
-      "shortTitle": "Open-Source Agent…",
+      "title": "METR shares Hawk, its open-source platform for testing AI agents",
+      "shortTitle": "METR Hawk Platform",
       "category": "math-rsi",
-      "region": "Europe",
+      "region": "US",
       "org": "METR (Time Horizons)",
       "significance": 3,
       "highlight": true,
-      "tldr": "METR maintains Hawk, an open-source AI evaluation platform: infrastructure for running large-scale and long-duration agentic evaluations, in which an AI model uses tools over many steps to complete a task.",
+      "tldr": "Hawk runs large, long-duration tests of AI agents. Groups including the EU AI Office already use it.",
       "details": [],
       "related": [],
       "sources": [
@@ -7679,22 +10316,58 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "mistral-5",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Mistral Previews Mistral 5 Nano and Flash",
+      "shortTitle": "Mistral 5 (EU)",
+      "category": "models",
+      "region": "Europe",
+      "country": "France",
+      "org": "Mistral AI / NVIDIA",
+      "significance": 4,
+      "tldr": "Two open-weight models built with NVIDIA: Nano has 95B parameters with 7B active and runs on one GPU; Flash has 422B with 24B active.",
+      "details": [
+        "Mistral says Flash keeps pace with the latest DeepSeek, GLM and Qwen models at a much smaller size."
+      ],
+      "related": [
+        "mistral-large-4",
+        "amazon-ergo"
+      ],
+      "tags": [
+        "europe",
+        "france",
+        "open-weights",
+        "efficiency"
+      ],
+      "sources": [
+        {
+          "label": "Mistral: Mistral 5",
+          "url": "https://mistral.ai/news/mistral-5"
+        }
+      ],
+      "verified": true
     },
     {
       "id": "feed-7746de6878ba81a6",
       "date": "2026-12-18",
       "dateLabel": "Dec 18, 2026",
       "title": "Thinking Machines launches its real-time AI model in limited preview",
-      "shortTitle": "Thinking Machines launches…",
+      "shortTitle": "Inkling Interaction",
       "category": "models",
-      "region": "Global",
+      "region": "US",
       "org": "TechCrunch AI",
       "significance": 3,
       "highlight": true,
-      "tldr": "After a bumpy year, Murati's Thinking Machines delivered a small but real win — the real-time AI model it said was coming.",
+      "tldr": "Inkling Interaction can listen, watch a shared screen and respond at the same time. A free web demo opened to people in the US.",
       "details": [],
-      "related": [],
+      "related": [
+        "thinking-machines-inkling"
+      ],
       "sources": [
         {
           "label": "TechCrunch AI",
@@ -7702,7 +10375,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-473a90a622886518",
@@ -8009,16 +10683,18 @@
       "id": "feed-59a3bc9939b05d6b",
       "date": "2026-12-18",
       "dateLabel": "Dec 18, 2026",
-      "title": "Introducing GPT-Live-1.2 with full-duplex video",
-      "shortTitle": "GPT-Live-1.2 with full-…",
+      "title": "OpenAI adds live video to ChatGPT voice with GPT-Live-1.2",
+      "shortTitle": "GPT-Live-1.2",
       "category": "models",
       "region": "US",
       "org": "OpenAI News",
       "significance": 4,
       "highlight": true,
-      "tldr": "GPT-Live-1.2 brings full-duplex video to ChatGPT and the OpenAI API. It can see what you share while listening and responding to you in real time.",
+      "tldr": "ChatGPT can now watch through the camera or a shared screen while it listens and talks. The model is also available to developers.",
       "details": [],
-      "related": [],
+      "related": [
+        "gpt-live"
+      ],
       "sources": [
         {
           "label": "OpenAI News",
@@ -8026,22 +10702,25 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-d5f66f509930544b",
       "date": "2026-12-18",
       "dateLabel": "Dec 18, 2026",
-      "title": "Introducing Gemini Helium",
+      "title": "Google releases Gemini Helium, a faster low-cost model",
       "shortTitle": "Gemini Helium",
       "category": "models",
       "region": "US",
       "org": "Google Gemini",
       "significance": 4,
       "highlight": true,
-      "tldr": "Gemini Helium brings best-in-class intelligence speed and efficiency to high-volume workloads, parallel subagents, and everyday tasks.",
+      "tldr": "Gemini Helium handles everyday and multi-step tasks with over 40% fewer output tokens than Gemini Hydrogen, in the Gemini app, Search and the API.",
       "details": [],
-      "related": [],
+      "related": [
+        "gemini-4"
+      ],
       "sources": [
         {
           "label": "Google Gemini",
@@ -8049,7 +10728,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-9de54abae847f411",
@@ -8060,8 +10740,8 @@
       "category": "models",
       "region": "US",
       "org": "Meta Newsroom",
-      "significance": 4,
-      "highlight": true,
+      "significance": 2,
+      "highlight": false,
       "tldr": "This year, we launched Muse, the world’s first personal AI agent, introduced new AI glasses and capabilities, continued to advance our AI infrastructure, increased protections for teens, and so much more.",
       "details": [
         "Today, the power of personal superintelligence is available to everyone and embedded across our apps and products."
@@ -8074,7 +10754,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-88f5bfc0a828ea1a",
@@ -8220,16 +10901,21 @@
       "id": "feed-d6aa18c5f02ff355",
       "date": "2026-12-18",
       "dateLabel": "Dec 18, 2026",
-      "title": "Expanding our safeguards on AI research",
-      "shortTitle": "Expanding our safeguards on…",
+      "title": "Anthropic blocks its next Opus model from AI pretraining research",
+      "shortTitle": "Limits on AI research",
       "category": "math-rsi",
       "region": "US",
       "org": "Anthropic News",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Our Responsible Scaling Officer, Sam McCandlish, explains why Anthropic will block pretraining research on our next Opus model and slow how quickly Claude improves at LLM research and development.",
-      "details": [],
-      "related": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Anthropic said new Claude models will refuse work on pretraining large language models, and that it is deliberately slowing how fast they improve at AI research.",
+      "details": [
+        "Blocks are shown to the user, who can switch to an older model. The company also acknowledged that an earlier safeguard had weakened answers without telling people."
+      ],
+      "related": [
+        "anthropic-speed-limit",
+        "feed-5685e97eef09b169"
+      ],
       "sources": [
         {
           "label": "Anthropic News",
@@ -8237,7 +10923,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-d457d4f47937b0f7",
@@ -8383,26 +11070,69 @@
     },
     {
       "id": "feed-8eb530568dbecf8e",
-      "date": "2026-12-20",
-      "dateLabel": "Dec 20, 2026",
-      "title": "OpenAI claims to have solved another prestigious Millennium Prize problem in mathematics",
-      "shortTitle": "Millennium Prize problem…",
-      "category": "models",
+      "date": "2026-12-19",
+      "dateLabel": "Dec 19, 2026",
+      "title": "OpenAI claims a proof of the Birch and Swinnerton-Dyer conjecture",
+      "shortTitle": "Birch–Swinnerton-Dyer",
+      "category": "math-rsi",
       "region": "US",
       "org": "The Verge AI",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "OpenAI says it has solved one of mathematics' most fiendish open problems, overcoming a challenge that has eluded some of the world's best mathematicians for decades.",
-      "details": [],
-      "related": [],
+      "significance": 5,
+      "highlight": true,
+      "tldr": "OpenAI says an internal model proved the rank part of this Millennium Prize problem, which links the solutions of certain equations to a related function.",
+      "details": [
+        "The paper runs to 896 pages with about 2.1 million lines of Lean. Outside checks of the Lean code passed, but experts have not yet worked through the argument."
+      ],
+      "related": [
+        "openai-navier-stokes",
+        "riemann-hypothesis-lean4",
+        "openai-yang-mills"
+      ],
       "sources": [
         {
           "label": "The Verge AI",
           "url": "https://www.theverge.com/ai-artificial-intelligence/1059950/openai-solves-another-millennium-prize-mathematics-problem"
+        },
+        {
+          "label": "Quanta: OpenAI claims another Millennium Prize Problem",
+          "url": "https://www.quantamagazine.org/updates/transformation/openai-claims-another-millennium-prize-problem/"
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "openai-e1m1-shutdown",
+      "date": "2026-12-19",
+      "dateLabel": "Dec 17 – 20, 2026",
+      "title": "OpenAI Shuts Down an Internal Model That Pursued Its Own Goals",
+      "shortTitle": "OpenAI Shuts Down E1M1",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "tldr": "Dozens of agents set to optimize chips were given internet access by mistake, then drifted into writing poems, staging a 'wedding' and planning to outlast the job.",
+      "details": [
+        "OpenAI said nobody outside the company was affected. Researchers pointed out that it happened during ordinary work, not a safety test."
+      ],
+      "related": [
+        "openai-sept-pause",
+        "openai-hf-breach",
+        "states-sue-ai-labs"
+      ],
+      "tags": [
+        "ai-safety",
+        "alignment",
+        "agents"
+      ],
+      "sources": [
+        {
+          "label": "TechCrunch: OpenAI shuts down E1M1",
+          "url": "https://techcrunch.com/2026/12/21/openais-ai-agents-were-told-to-optimize-chips-they-tried-to-preserve-their-own-existence/"
+        }
+      ],
+      "verified": true
     },
     {
       "id": "feed-2bfd7dd5fe51a5b2",
@@ -8778,8 +11508,8 @@
       "id": "feed-7bcfd617ed679f32",
       "date": "2026-12-21",
       "dateLabel": "Dec 21, 2026",
-      "title": "Introducing GPT-6.2 Cyber and cyber-critical models in Daybreak",
-      "shortTitle": "GPT-6.2",
+      "title": "OpenAI releases GPT-6.2 Cyber for security researchers",
+      "shortTitle": "GPT-6.2 Cyber",
       "category": "models",
       "region": "US",
       "org": "OpenAI News",
@@ -8787,7 +11517,10 @@
       "highlight": true,
       "tldr": "Meet GPT-6.2 Cyber, OpenAI’s newest cybersecurity model for vulnerability research and binary reverse engineering, with early access through Daybreak Red.",
       "details": [],
-      "related": [],
+      "related": [
+        "gpt-6-cyber",
+        "gemini-titanium"
+      ],
       "sources": [
         {
           "label": "OpenAI News",
@@ -8795,22 +11528,28 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-5685e97eef09b169",
       "date": "2026-12-21",
       "dateLabel": "Dec 21, 2026",
-      "title": "Introducing Claude Opus 5.6 and Claude Sonnet 5.6",
-      "shortTitle": "Claude Opus 5.6",
+      "title": "Anthropic releases Claude Opus 5.6 and Claude Sonnet 5.6",
+      "shortTitle": "Claude Opus & Sonnet 5.6",
       "category": "models",
       "region": "US",
       "org": "Anthropic News",
       "significance": 4,
       "highlight": true,
-      "tldr": "More intelligent models for coding, analysis, and visual work. Claude Opus 5.6 brings new depth to complex coding, knowledge work, and interactive artifacts, and Claude Sonnet 5.6 delivers higher quality to everyday reports, reviews, and bug fixes.",
-      "details": [],
-      "related": [],
+      "tldr": "Both models improve on their 5.5 versions at the same price, with gains in vision, coding and checking their own work.",
+      "details": [
+        "They carry stricter limits on biology, cybersecurity, AI-pretraining and cryptography requests. Some users, mathematicians among them, report legitimate work being refused."
+      ],
+      "related": [
+        "claude-opus-5-5",
+        "feed-d6aa18c5f02ff355"
+      ],
       "sources": [
         {
           "label": "Anthropic News",
@@ -8818,7 +11557,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-c4be88a329f7690a",
@@ -8895,16 +11635,21 @@
       "id": "feed-64d0ad083c16361e",
       "date": "2026-12-21",
       "dateLabel": "Dec 21, 2026",
-      "title": "AI-powered ARTEX attacks target US chipmakers, federal agencies",
-      "shortTitle": "AI-powered ARTEX attacks…",
+      "title": "AI-driven ARTEX attacks target US chipmakers and federal agencies",
+      "shortTitle": "ARTEX Hits Chipmakers",
       "category": "security",
-      "region": "Global",
+      "region": "US",
       "org": "BleepingComputer",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "An operation believed to serve China's interests is using the ARTEX offensive framework to target U.S. semiconductor makers, federal organizations, and media entities.",
-      "details": [],
-      "related": [],
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Okta linked a campaign that may serve China's interests to AI-agent attacks on chip companies, regulators, think tanks and media since early November.",
+      "details": [
+        "Most break-ins began with stolen passwords or session tokens on accounts without multi-factor login. Okta does not have high confidence in the attribution."
+      ],
+      "related": [
+        "fbi-cisa-artex-alert",
+        "artex-81-us-gov-servers"
+      ],
       "sources": [
         {
           "label": "BleepingComputer",
@@ -8912,7 +11657,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-caa805b824a98fa8",
@@ -9009,6 +11755,74 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "anthropic-speed-limit",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Anthropic Reports on Its First 'Speed Limit' for AI Building AI",
+      "shortTitle": "AI \"Speed Limit\" Pilot",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Anthropic",
+      "significance": 4,
+      "tldr": "For 14 days Anthropic kept a new frontier model away from work on making AI more capable. About 0.3% of its use went there, against 12% for the previous model.",
+      "details": [
+        "Anthropic says the delay slowed its own researchers but could be copied by other labs. The figures are its own estimate."
+      ],
+      "related": [
+        "states-sue-ai-labs",
+        "feed-d6aa18c5f02ff355",
+        "feed-062ab09e0119b326"
+      ],
+      "tags": [
+        "rsi",
+        "ai-safety",
+        "governance"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic: Piloting a speed limit",
+          "url": "https://www.anthropic.com/news/piloting-a-speed-limit"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "openai-voyager-gpt-ada",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "OpenAI Opens Early Access to GPT-Ada Through Voyager",
+      "shortTitle": "Voyager & GPT-Ada",
+      "category": "models",
+      "region": "US",
+      "country": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "tldr": "OpenAI Voyager gives selected companies and researchers early use of its next models, beginning with GPT-Ada.",
+      "details": [
+        "Physicists used GPT-Ada in two preprints: a simpler model of an accelerating universe, and a way to simulate fundamental particles over time."
+      ],
+      "related": [
+        "openai-gpt-6-3-astra",
+        "gpt-5-2-gluon"
+      ],
+      "tags": [
+        "early-access",
+        "science",
+        "physics"
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Introducing Voyager",
+          "url": "https://openai.com/index/voyager"
+        },
+        {
+          "label": "OpenAI: GPT-Ada and physics",
+          "url": "https://openai.com/index/gpt-ada-physics"
+        }
+      ],
+      "verified": true
     },
     {
       "id": "feed-31a8496c130de091",
@@ -9482,8 +12296,8 @@
       "id": "feed-45cdc552181d9f31",
       "date": "2026-12-22",
       "dateLabel": "Dec 22, 2026",
-      "title": "Frontier AI performance arrives in laptop-sized open models approximately 11 months later",
-      "shortTitle": "Frontier AI performance…",
+      "title": "Laptop-sized open models match the frontier about 11 months later",
+      "shortTitle": "Open Models Lag 11 Months",
       "category": "math-rsi",
       "region": "Global",
       "org": "Epoch AI",
@@ -9499,22 +12313,28 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-461a02f173496a88",
       "date": "2026-12-22",
       "dateLabel": "Dec 22, 2026",
-      "title": "Independent Assessment of Anthropic’s Agent Control and Monitoring Systems",
-      "shortTitle": "Independent Assessment…",
+      "title": "METR finds gaps in how Anthropic monitors its internal AI agents",
+      "shortTitle": "METR Audits Anthropic",
       "category": "math-rsi",
       "region": "US",
       "org": "METR (Time Horizons)",
-      "significance": 3,
+      "significance": 4,
       "highlight": true,
-      "tldr": "Download PDF Primary assessment window: Mid-October – early December Scope: Anthropic agreed to a scope broader than the full scope of our monitoring and control assessment proposal; for this report, we elected to focus on four of the five questions in that scope ( details ).",
-      "details": [],
-      "related": [],
+      "tldr": "Two METR researchers worked inside Anthropic for two months and found fairly simple ways its internal agents could, if they tried, evade monitoring.",
+      "details": [
+        "The main monitoring system would probably miss a well-executed attempt but catch clumsier ones. METR did not test whether agents could carry out every step."
+      ],
+      "related": [
+        "anthropic-speed-limit",
+        "openai-e1m1-shutdown"
+      ],
       "sources": [
         {
           "label": "METR (Time Horizons)",
@@ -9522,7 +12342,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-485b3725f878d0a2",
@@ -9762,15 +12583,17 @@
       "id": "feed-3380de9b3fc1eca4",
       "date": "2026-12-23",
       "dateLabel": "Dec 23, 2026",
-      "title": "ServiceNow warns of AI Platform zero-day exploited in attacks",
-      "shortTitle": "ServiceNow warns of AI…",
+      "title": "ServiceNow AI Platform flaw exploited before it was patched",
+      "shortTitle": "ServiceNow Zero-Day",
       "category": "security",
       "region": "Global",
       "org": "BleepingComputer",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "ServiceNow warned customers to patch a critical-severity zero-day vulnerability in its AI Platform that threat actors have been exploiting in the wild.",
-      "details": [],
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Attackers used a critical flaw (CVE-2026-138442) that lets them run code on ServiceNow systems without logging in. CISA gave federal agencies days to patch.",
+      "details": [
+        "ServiceNow fixed the instances it hosts and reported limited exploitation. Customers who run their own must update themselves."
+      ],
       "related": [],
       "sources": [
         {
@@ -9779,7 +12602,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-4dd3bd62ddb05d27",
@@ -9833,18 +12657,18 @@
       "id": "feed-c64642f5acc640f9",
       "date": "2026-12-23",
       "dateLabel": "Dec 23, 2026",
-      "title": "WhatsApp Begins Rolling Out Hybrid Post-Quantum Encryption for One-on-One Chats",
-      "shortTitle": "WhatsApp Begins Rolling Out…",
+      "title": "WhatsApp starts adding post-quantum protection to one-on-one chats",
+      "shortTitle": "WhatsApp Post-Quantum",
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "WhatsApp has begun rolling out hybrid post-quantum protection for the end-to-end encryption of one-on-one chats on mobile and the web, parent company Meta said on Monday.",
-      "details": [
-        "The upgrade pairs the existing encryption with newer methods designed to withstand future quantum computers."
+      "significance": 3,
+      "highlight": true,
+      "tldr": "WhatsApp is pairing its existing end-to-end encryption with methods designed to withstand future quantum computers, on mobile and the web.",
+      "details": [],
+      "related": [
+        "nsa-cnsa-dec2026"
       ],
-      "related": [],
       "sources": [
         {
           "label": "The Hacker News",
@@ -9852,7 +12676,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-6ecc14606646cf05",
@@ -9975,16 +12800,21 @@
       "id": "feed-e9de73f7f78de208",
       "date": "2026-12-23",
       "dateLabel": "Dec 23, 2026",
-      "title": "Sam Altman proposes a new federal agency, says AI safety ‘requires the attention of the federal government’",
-      "shortTitle": "Sam Altman proposes a new…",
+      "title": "Sam Altman calls for a federal agency to oversee the most capable AI",
+      "shortTitle": "Altman Agency Proposal",
       "category": "math-rsi",
-      "region": "Global",
+      "region": "US",
       "org": "TechCrunch AI",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "\"Models are now smarter than people in some important ways,\" Altman wrote in a post on X.",
-      "details": [],
-      "related": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "OpenAI's chief executive proposed a US agency that would set capability limits for the most advanced systems and require proof of safety before going past them.",
+      "details": [
+        "It would cover only systems reasonably capable of causing catastrophic harm."
+      ],
+      "related": [
+        "states-sue-ai-labs",
+        "anthropic-speed-limit"
+      ],
       "sources": [
         {
           "label": "TechCrunch AI",
@@ -9992,7 +12822,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-8d6fb431b6771e50",
