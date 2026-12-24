@@ -36,7 +36,7 @@ STATUS_PATH = DATA_DIR / "editor-status.json"
 MODELS = os.environ.get("TIMELINE_MODELS", "gemini-helium-high,claude-sonnet-5-5-low").split(",")
 RESERVE = 0.10  # Leave this share of each allowance for other work.
 SHORT_WINDOW, LONG_WINDOW, MAX_WINDOW = 5, 14, 21  # Days of news to consider.
-MAX_ADD = 6
+MAX_ADD = 6  # Per run. Longer windows get twice as much, so a backlog clears at once.
 MAX_CHANGE = 6
 MAX_LANDMARKS = 8  # Significance 5 entries per month, as in validate_db.py.
 PAGE_CHARS = 6000  # Text per page shown to the writer and the reviewer.
@@ -51,6 +51,7 @@ NEWS_QUERIES = [
     "AI mathematics proof OR conjecture", "AI scientific discovery physics OR biology OR chemistry",
     "AI cryptography OR encryption", "AI cyberattack OR AI-discovered vulnerability",
     "AI safety evaluation OR rogue AI model", "frontier AI lawsuit OR executive order OR regulation",
+    "AI chip export controls law", "AI voice OR video OR image model launch",
     "major cyberattack OR data breach government",
 ]
 
@@ -210,6 +211,11 @@ def window_days(status, today):
 
 # --- Asking the AI --------------------------------------------------------------------
 
+def limits(days):
+    scale = 2 if days > SHORT_WINDOW else 1
+    return MAX_ADD * scale, MAX_CHANGE * scale
+
+
 def remaining():
     """Share of the tightest limit left for each allowance, or nothing if agy cannot say."""
     try:
@@ -267,13 +273,14 @@ def is_open(event):
     return bool(event and event.get("automated") and not event.get("verified") and not event.get("edited"))
 
 
-def write_entries(doc, picks, today, read=read_page, find=find_articles):
+def write_entries(doc, picks, today, days=LONG_WINDOW, read=read_page, find=find_articles):
     """Fetch the pages behind the chosen stories, then have the entries written from that text."""
     by_id = {e["id"]: e for e in doc["events"]}
-    new = picks["add"][:MAX_ADD + 4]
+    max_add, max_change = limits(days)
+    new = picks["add"][:max_add + 4]
     with ThreadPoolExecutor(max_workers=2) as pool:
         stories = [("add", p, "", [*p["urls"][:3], *more]) for p, more in zip(new, pool.map(lambda p: find(p, today), new))]
-    for pick in picks["promote"][:MAX_CHANGE]:
+    for pick in picks["promote"][:max_change]:
         if is_open(old := by_id.get(pick["id"])):
             feed_text = " ".join([old["title"], old["tldr"], *old["details"]])
             stories.append(("promote", pick, feed_text, [old["sources"][0]["url"], *pick["urls"][:2]]))
@@ -338,9 +345,16 @@ def unsupported_numbers(item, text):
     return [n for n in numbers if n not in known and not (n.isdigit() and (int(n) <= 31 or 2020 <= int(n) <= 2035))]
 
 
+def wording_problem(item, text):
+    """A fault the reviewer can correct, so that one bad figure does not cost the whole story."""
+    missing = unsupported_numbers(item, text)
+    return text_problem(item) or (f"figures not found in its sources ({', '.join(missing[:4])})" if missing else "")
+
+
 def check_proposals(doc, answer, today, pages, days=LONG_WINDOW):
     """Return (accepted items with their source text, notes on what was turned down)."""
     since = today - timedelta(days=days)
+    max_add, max_change = limits(days)
     by_id = {e["id"]: e for e in doc["events"]}
     urls = {url_key(s["url"]) for e in doc["events"] for s in e["sources"]}
     titles = {norm_title(e["title"]) for e in doc["events"]}
@@ -351,7 +365,7 @@ def check_proposals(doc, answer, today, pages, days=LONG_WINDOW):
         old = by_id.get(item.get("id"))
         return old if is_open(old) and old["date"] >= since.isoformat() else None
 
-    for kind, limit in (("add", MAX_ADD), ("promote", MAX_CHANGE)):
+    for kind, limit in (("add", max_add), ("promote", max_change)):
         for item in (answer.get(kind) or [])[:limit]:
             if not isinstance(item, dict):
                 continue
@@ -384,14 +398,10 @@ def check_proposals(doc, answer, today, pages, days=LONG_WINDOW):
             if kind == "add" and not sources:
                 notes.append(f"{name}: its sources are already on the timeline")
                 continue
-            missing = unsupported_numbers(item, text)
-            if missing:
-                notes.append(f"{name}: figures not found in its sources ({', '.join(missing[:4])})")
-                continue
             accepted.append({**item, "kind": kind, "sources": sources, "text": text})
             titles.add(norm_title(item["title"]))
             urls.update(url_key(s["url"]) for s in sources)
-    for item in (answer.get("hide") or [])[:MAX_CHANGE]:
+    for item in (answer.get("hide") or [])[:max_change]:
         if isinstance(item, dict) and (old := open_target(item)) and old.get("highlight") is not False:
             accepted.append({"kind": "hide", "id": old["id"], "title": old["title"]})
     return accepted, notes
@@ -399,25 +409,35 @@ def check_proposals(doc, answer, today, pages, days=LONG_WINDOW):
 
 def review(doc, items, today, days=LONG_WINDOW):
     """A second, offline pass compares each entry with the text of its sources."""
-    written = [i for i in items if i["kind"] != "hide"]
-    if not written:
-        return items, []
+    keep, notes = [i for i in items if i["kind"] == "hide"], []
+    pending = [i for i in items if i["kind"] != "hide"]
+    for _ in range(2):  # The second round is only for entries that still break a rule.
+        if pending:
+            approved, pending, turned_down = review_round(doc, pending, today, days)
+            keep += approved
+            notes += turned_down
+    return keep, notes + [f"{i['title'][:90]}: {wording_problem(i, i['text'])}" for i in pending]
+
+
+def review_round(doc, written, today, days):
+    """Return (approved, still breaking a rule, notes on what was turned down)."""
     blocks = [f"### Item {n}\nKind: {'rewrite of existing entry ' + i['id'] if i['kind'] == 'promote' else 'new entry'}\n"
               f"Date: {i.get('date', 'unchanged')}\nTitle: {i['title']}\nSummary: {i['tldr']}\n"
+              f"Must be corrected: {wording_problem(i, i['text']) or 'nothing found'}\n"
               f"Details: {' '.join(i['details'])}\nSource links: {', '.join(s['url'] for s in i['sources'])}\n"
               f"Source text:\n{i['text']}" for n, i in enumerate(written)]
     prompt = Template((HERE / "review_prompt.md").read_text(encoding="utf-8")).substitute(
         today=today, items="\n\n".join(blocks), timeline=timeline_lines(doc, today - timedelta(days=days + 3)))
     verdicts = {r["item"]: r for r in ask(prompt, REVIEW_SCHEMA, 15)["reviews"]}
-    keep, notes = [i for i in items if i["kind"] == "hide"], []
+    approved, again, notes = [], [], []
     for n, item in enumerate(written):
         verdict = verdicts.get(n, {"publish": False, "reason": "not reviewed"})
         fixed = {**item, **{key: verdict[key] for key in ("title", "tldr", "details") if verdict.get(key)}}
-        if verdict["publish"] is True and not text_problem(fixed) and not unsupported_numbers(fixed, item["text"]):
-            keep.append(fixed)
+        if verdict["publish"] is True:
+            (again if wording_problem(fixed, item["text"]) else approved).append(fixed)
         else:
             notes.append(f"{item['title'][:90]}: reviewer said no ({verdict['reason'][:160]})")
-    return keep, notes
+    return approved, again, notes
 
 
 # --- Applying and publishing ----------------------------------------------------------
@@ -510,6 +530,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--publish", action="store_true", help="Commit and push accepted changes to master")
     parser.add_argument("--report", type=Path, help="Also save the full result as JSON")
+    parser.add_argument("--days", type=int, choices=range(1, MAX_WINDOW + 1), metavar="N", help="Look back N days instead of choosing automatically")
     args = parser.parse_args()
     if args.publish:
         # publish() may reset this checkout, so refuse to run where there is other work.
@@ -520,14 +541,15 @@ def main():
 
     today = datetime.now(timezone.utc).date()
     doc = json.loads(EVENTS_PATH.read_text(encoding="utf-8"))
-    days = window_days(json.loads(STATUS_PATH.read_text(encoding="utf-8")) if STATUS_PATH.exists() else {}, today)
+    days = args.days or window_days(json.loads(STATUS_PATH.read_text(encoding="utf-8")) if STATUS_PATH.exists() else {}, today)
     leads = news_leads(today, days)
     print(f"Looking back {days} days, with {len(leads)} headlines to consider.")
+    max_add, max_change = limits(days)
     prompt = Template((HERE / "scout_prompt.md").read_text(encoding="utf-8")).substitute(
-        today=today, since=today - timedelta(days=days), max_add=MAX_ADD, max_change=MAX_CHANGE,
+        today=today, since=today - timedelta(days=days), max_add=max_add, max_change=max_change,
         timeline=timeline_lines(doc, today - timedelta(days=days + 3)), leads="\n".join(leads))
     picks = ask(prompt, SCOUT_SCHEMA, 30)
-    written, pages = write_entries(doc, picks, today)
+    written, pages = write_entries(doc, picks, today, days)
     items, notes = check_proposals(doc, {**written, "hide": picks["hide"]}, today, pages, days)
     items, more = review(doc, items, today, days)
     for item in items:

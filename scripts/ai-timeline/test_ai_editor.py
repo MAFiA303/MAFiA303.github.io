@@ -38,9 +38,9 @@ class EditorTests(unittest.TestCase):
             event(),
         ]}
 
-    def check(self, page=PAGE, **answer):
+    def check(self, page=PAGE, days=ai_editor.LONG_WINDOW, **answer):
         pages = {s["url"]: page for kind in ("add", "promote") for i in answer.get(kind, []) for s in i["sources"]}
-        return ai_editor.check_proposals(self.doc, {"add": [], "promote": [], "hide": [], **answer}, TODAY, pages)
+        return ai_editor.check_proposals(self.doc, {"add": [], "promote": [], "hide": [], **answer}, TODAY, pages, days)
 
     def test_adds_a_supported_story_once(self):
         items, notes = self.check(add=[proposal(), proposal()])
@@ -56,9 +56,9 @@ class EditorTests(unittest.TestCase):
         bad = [
             proposal(date="2026-12-25"), proposal(date="2026-12-01"), proposal(date="soon"),
             proposal(shortTitle="A label that is far too long to fit"), proposal(category="funding"),
-            proposal(significance=9), proposal(tldr="The lab released 950 papers."),
             proposal(title="See <b>this</b> story"), proposal(details=[]), proposal(sources=[]),
             proposal(sources=[{"label": "Home", "url": "https://example.com/"}]),
+            proposal(significance=9),
             proposal(sources=[{"label": "Plain", "url": "http://example.com/papers"}]),
             proposal(sources=[{"label": "Index", "url": "https://example.com/docs/llms.txt"}]),
             proposal(sources=[{"label": "Search", "url": "https://news.google.com/rss/articles/abc"}]),
@@ -77,7 +77,8 @@ class EditorTests(unittest.TestCase):
 
     def test_limits_additions_per_run(self):
         many = [proposal(title=f"Story {n} from the lab", sources=[{"label": "E", "url": f"https://example.com/{n}"}]) for n in range(20)]
-        self.assertEqual(len(self.check(add=many)[0]), ai_editor.MAX_ADD)
+        for days, limit in ((ai_editor.SHORT_WINDOW, ai_editor.MAX_ADD), (ai_editor.LONG_WINDOW, 2 * ai_editor.MAX_ADD)):
+            self.assertEqual(len(self.check(add=many, days=days)[0]), limit)
 
     def test_curated_and_edited_entries_cannot_change(self):
         self.doc["events"].append(event(id="done", date="2026-12-21", edited=True, highlight=True))
@@ -118,6 +119,17 @@ class EditorTests(unittest.TestCase):
             with mock.patch.object(ai_editor, "ask", return_value={"reviews": [{"item": 0, "publish": True, "reason": "", **change}]}):
                 kept, _ = ai_editor.review(self.doc, items, TODAY)
             self.assertEqual([i["title"] for i in kept], [title] if title else [])
+
+    def test_a_wrong_figure_is_fixed_or_never_published(self):
+        items, _ = self.check(add=[proposal(tldr="The lab released 950 papers.")])
+        ok = {"item": 0, "publish": True, "reason": ""}
+        fixed = {**ok, "tldr": "The lab released 222 papers."}
+        for answers, kept, asked in (([fixed], 1, 1), ([ok, fixed], 1, 2), ([ok, ok], 0, 2), ([ok, {**ok, "publish": False}], 0, 2)):
+            with mock.patch.object(ai_editor, "ask", side_effect=[{"reviews": [r]} for r in answers]) as ask:
+                result, notes = ai_editor.review(self.doc, items, TODAY)
+            self.assertIn("Must be corrected: figures not found in its sources (950)", ask.call_args_list[0].args[0])
+            self.assertEqual((len(result), ask.call_count, len(notes)), (kept, asked, 1 - kept))
+            self.assertTrue(all("950" not in i["tldr"] for i in result))
 
     def test_agy_is_locked_down_and_falls_back(self):
         def run(command, **kwargs):
@@ -177,7 +189,7 @@ class EditorTests(unittest.TestCase):
                          {"headline": "Not opened", "date": "2026-12-22", "why": "", "urls": ["https://example.com/c"]}],
                  "promote": [{"id": "feed-aaaa", "why": "", "urls": []}, {"id": "curated", "why": "", "urls": []}]}
         with mock.patch.object(ai_editor, "ask", return_value={"add": [], "promote": []}) as ask, mock.patch("builtins.print"):
-            _, pages = ai_editor.write_entries(self.doc, picks, TODAY, lambda url: ("https://news.example.com/real", PAGE) if url.endswith("/a") else (url, ""), lambda pick, today: [])
+            _, pages = ai_editor.write_entries(self.doc, picks, TODAY, read=lambda url: ("https://news.example.com/real", PAGE) if url.endswith("/a") else (url, ""), find=lambda pick, today: [])
         prompt = ask.call_args.args[0]
         self.assertIn("Page https://news.example.com/real", prompt)  # The address after redirects.
         self.assertIn("rewrite of feed-aaaa", prompt)

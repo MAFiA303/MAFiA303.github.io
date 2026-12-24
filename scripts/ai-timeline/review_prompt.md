@@ -8,7 +8,7 @@ Set `publish` to false when any of these is true:
 - It is a rumour, opinion, advert, funding or partnership news, or a minor update.
 - The source is neither the original announcement nor an established publication.
 
-Otherwise set `publish` to true. Then check every sentence. If one is not supported, goes further than the source, turns one person's view into a general one, or states a company's own claim as fact, return corrected `title`, `tldr` or `details`. Change as little as possible, or cut the sentence. Use only the source text, keep plain English, and keep the title under 140 characters, the summary under 290 and one or two details under 320 each. Omit those fields when nothing needs correcting.
+Otherwise set `publish` to true. Then check every sentence. If one is not supported, goes further than the source, turns one person's view into a general one, or states a company's own claim as fact, return corrected `title`, `tldr` or `details`. Change as little as possible, or cut the sentence. Use only the source text, keep plain English, and keep the title under 140 characters, the summary under 290 and one or two details under 320 each. Omit those fields when nothing needs correcting. An entry you have corrected is still `publish`: true. Where an item says something must be corrected, fix exactly that: remove a figure the source text does not contain, or shorten the field.
 
 Return one review for every item, using its number, with a short reason.
 
