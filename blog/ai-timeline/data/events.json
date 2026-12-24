@@ -8293,8 +8293,8 @@
       "highlight": true,
       "tldr": "OpenAI uploaded four math preprints to GitHub claiming an unnamed internal model proved the Beal conjecture, a generalization of Fermat's Last Theorem open for over 30 years. It included companion Lean code using a different proof method that yields Fermat's theorem too.",
       "details": [
-        "No mathematician has confirmed the proof, and OpenAI calls the files raw research data. Its Lean formalization covers Beal's conjecture, not the main results of the other three papers.",
-        "MIT's Andrew Sutherland cautions that Lean checks internal consistency, not whether the proof matches the paper. The million-dollar prize requires a peer-reviewed journal paper."
+        "MIT's Andrew Sutherland ran independent checks on the computer-verified (Lean) proof, and all of them passed on December 15. He says they do not settle whether it matches what the paper claims.",
+        "OpenAI calls the files raw research data, and the other three papers' main results have no such proof. The million-dollar prize requires a peer-reviewed journal paper."
       ],
       "related": [],
       "sources": [
@@ -8305,6 +8305,10 @@
         {
           "label": "AI Weekly: OpenAI Beal conjecture release",
           "url": "https://aiweekly.co/node/28068"
+        },
+        {
+          "label": "MIT, Andrew Sutherland: checks of the Lean proof",
+          "url": "https://math.mit.edu/~drew/beal/"
         },
         {
           "label": "Scientific American: AI solves the Beal conjecture",
@@ -13461,7 +13465,7 @@
       "highlight": true,
       "tldr": "Chinese lab Z.ai published open weights for its 754-billion-parameter GLM-5.4 model on Hugging Face after about a month in its own products and API. It uses a Loop Transformer design that runs a block of layers twice per pass and supports visual inputs with a 1-million-token context.",
       "details": [
-        "Z.ai claims the model reaches intelligence comparable to 2–3 trillion parameter models, but it released no benchmark data to back that up. Running a model of this size locally demands heavy multi-GPU hardware, and the model card text does not state license terms."
+        "Z.ai claims the model reaches intelligence comparable to 2–3 trillion parameter models, but it released no benchmark data to back that up. Running a model of this size locally demands heavy multi-GPU hardware."
       ],
       "related": [],
       "sources": [

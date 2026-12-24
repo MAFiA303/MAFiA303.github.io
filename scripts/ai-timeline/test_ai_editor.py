@@ -139,8 +139,9 @@ class EditorTests(unittest.TestCase):
             return subprocess.CompletedProcess(command, 0, json.dumps({"event": "result", "result": result}) + "\n", "")
 
         calls = []
-        with mock.patch.object(ai_editor.subprocess, "run", run), mock.patch.object(ai_editor, "MODELS", ["a", "b"]), mock.patch.object(ai_editor, "remaining", return_value={}), mock.patch("builtins.print"):
-            self.assertEqual(ai_editor.ask("hi", ai_editor.REVIEW_SCHEMA, 1), {"reviews": []})
+        with mock.patch.object(ai_editor.subprocess, "run", run), mock.patch.object(ai_editor, "MODELS", ["a", "b"]), mock.patch.object(ai_editor, "models_used", []) as used, mock.patch.object(ai_editor, "remaining", return_value={}), mock.patch("builtins.print"):
+            self.assertEqual(ai_editor.ask("hi", ai_editor.REVIEW_SCHEMA, 1, "Step 3"), {"reviews": []})
+        self.assertEqual(used, ["b"])  # Only the model that did the work is named.
         for command in calls:
             self.assertNotIn("--dangerously-skip-permissions", command)
             rules = json.loads(command[command.index("--settings") + 1])["permissions"]
@@ -152,7 +153,7 @@ class EditorTests(unittest.TestCase):
         with (mock.patch.object(ai_editor, "remaining", return_value={"gemini": 0.05, "other": 0.09}),
               mock.patch.object(ai_editor.subprocess, "run") as run, mock.patch("builtins.print")):
             with self.assertRaises(SystemExit):
-                ai_editor.ask("hi", ai_editor.REVIEW_SCHEMA, 1)
+                ai_editor.ask("hi", ai_editor.REVIEW_SCHEMA, 1, "Step 3")
         run.assert_not_called()
 
     def test_finds_the_article_behind_a_headline(self):

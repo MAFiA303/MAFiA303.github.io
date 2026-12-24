@@ -226,8 +226,12 @@ def remaining():
         return {}
 
 
-def ask(prompt, schema, minutes):
+models_used = []  # For the commit message and the status file.
+
+
+def ask(prompt, schema, minutes, step):
     """Run one locked-down agy prompt and return its structured answer."""
+    prompt = f"AI timeline: {step}\n\n{prompt}"  # Antigravity uses the first line as the conversation title.
     message = json.dumps({"event": "user", "message": {"content": prompt}}) + "\n"
     left = remaining()
     for model in MODELS:
@@ -238,6 +242,7 @@ def ask(prompt, schema, minutes):
         command = ["agy", "--no-server", "--settings", json.dumps(LOCKDOWN), "--disable-slash-commands",
                    "--model", model, "--json-schema", json.dumps(schema), "--print-timeout", f"{minutes}m",
                    "--input-format", "stream-json", "--output-format", "stream-json"]
+        print(f"{step}: {model} is working on it now")
         with tempfile.TemporaryDirectory() as empty:
             try:
                 run = subprocess.run(command, input=message, capture_output=True, text=True, cwd=empty, timeout=minutes * 60 + 60)
@@ -255,7 +260,9 @@ def ask(prompt, schema, minutes):
         answer = result.get("structured_output")
         # agy can exit 0 without a usable answer, so check the content.
         if result.get("status") == "SUCCESS" and isinstance(answer, dict) and all(k in answer for k in schema["required"]):
-            print(f"{model}: {result.get('duration_seconds', 0):.0f}s, {result.get('usage', {}).get('total_tokens', 0):,} tokens")
+            print(f"{step}: {model} finished in {result.get('duration_seconds', 0):.0f}s, {result.get('usage', {}).get('total_tokens', 0):,} tokens")
+            if model not in models_used:
+                models_used.append(model)
             return answer
         print(f"{model}: {result.get('error') or run.stderr.strip()[-300:] or 'no usable answer'}")
     raise SystemExit("No model returned a usable answer. Timeline unchanged.")
@@ -300,7 +307,7 @@ def write_entries(doc, picks, today, days=LONG_WINDOW, read=read_page, find=find
     if not blocks:
         return {"add": [], "promote": [], "left_out": []}, pages
     prompt = Template((HERE / "writer_prompt.md").read_text(encoding="utf-8")).substitute(today=today, stories="\n\n".join(blocks))
-    return ask(prompt, WRITER_SCHEMA, 20), pages
+    return ask(prompt, WRITER_SCHEMA, 20, "Step 2 of 3, writing entries"), pages
 
 
 # --- Checking proposals ---------------------------------------------------------------
@@ -428,7 +435,7 @@ def review_round(doc, written, today, days):
               f"Source text:\n{i['text']}" for n, i in enumerate(written)]
     prompt = Template((HERE / "review_prompt.md").read_text(encoding="utf-8")).substitute(
         today=today, items="\n\n".join(blocks), timeline=timeline_lines(doc, today - timedelta(days=days + 3)))
-    verdicts = {r["item"]: r for r in ask(prompt, REVIEW_SCHEMA, 15)["reviews"]}
+    verdicts = {r["item"]: r for r in ask(prompt, REVIEW_SCHEMA, 15, "Step 3 of 3, checking entries")["reviews"]}
     approved, again, notes = [], [], []
     for n, item in enumerate(written):
         verdict = verdicts.get(n, {"publish": False, "reason": "not reviewed"})
@@ -507,7 +514,7 @@ def publish(items, today):
             raise SystemExit("An entry disappeared. Nothing published.")
         if added or changed:
             save(EVENTS_PATH, doc)
-        save(STATUS_PATH, {"last_run": datetime.now(timezone.utc).isoformat(timespec="seconds"), "added": added, "changed": changed})
+        save(STATUS_PATH, {"last_run": datetime.now(timezone.utc).isoformat(timespec="seconds"), "added": added, "changed": changed, "models": models_used})
         checks = [[sys.executable, str(HERE / "validate_db.py")],
                   [sys.executable, "-m", "unittest", "discover", "-s", str(HERE)]]
         for command in checks:
@@ -516,7 +523,7 @@ def publish(items, today):
                 git("checkout", "--", ".")
                 raise SystemExit(f"Checks failed. Nothing published.\n{(result.stdout + result.stderr)[-1500:]}")
         git("add", "--", str(EVENTS_PATH), str(STATUS_PATH))
-        git("commit", "-m", f"Update AI timeline from daily AI editor ({added} added, {changed} changed)")
+        git("commit", "-m", f"Update AI timeline from daily AI editor ({added} added, {changed} changed) using {', '.join(models_used)}")
         if git("push", "origin", "HEAD:master", check=False).returncode == 0:
             print(f"Published: {added} added, {changed} changed.")
             return
@@ -548,7 +555,7 @@ def main():
     prompt = Template((HERE / "scout_prompt.md").read_text(encoding="utf-8")).substitute(
         today=today, since=today - timedelta(days=days), max_add=max_add, max_change=max_change,
         timeline=timeline_lines(doc, today - timedelta(days=days + 3)), leads="\n".join(leads))
-    picks = ask(prompt, SCOUT_SCHEMA, 30)
+    picks = ask(prompt, SCOUT_SCHEMA, 30, "Step 1 of 3, choosing stories")
     written, pages = write_entries(doc, picks, today, days)
     items, notes = check_proposals(doc, {**written, "hide": picks["hide"]}, today, pages, days)
     items, more = review(doc, items, today, days)
