@@ -67,22 +67,6 @@
       padding-bottom: 10px;
       border-bottom: 1px solid var(--rule);
     }
-    .stat-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .stat-box {
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--rule);
-      background: var(--well);
-      display: grid;
-      gap: 2px;
-    }
-    .stat-label { font: 500 var(--text-xs)/1.2 var(--mono); color: var(--muted); }
-    .stat-val { font: 600 var(--text-md)/1.2 var(--mono); color: var(--ink); }
-
     .scale-row {
       padding: 8px 10px;
       border-radius: var(--radius-sm);
@@ -151,10 +135,6 @@
       color: var(--muted);
     }
     .plain-list strong { color: var(--ink); }
-
-    @media (max-width: 720px) {
-      .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
   </style>
 </head>
 <body>
@@ -256,10 +236,9 @@
         </div>
 
         <div class="canvas-frame">
-          <canvas id="rsa-canvas" style="height: 292px;"></canvas>
+          <canvas id="rsa-canvas" role="img" style="height: 292px;"></canvas>
         </div>
 
-        <div id="rsa-stats" class="stat-strip"></div>
         <div id="rsa-caption" class="well-box muted-text" style="font-size: var(--text-md);"></div>
       </div>
     </section>
@@ -577,17 +556,17 @@
     // RSA KEY SCALE & 4-STEP GNFS PIPELINE CANVAS
     // -------------------------------------------------------------------------
     const RSA_KEYS = {
-      rsa260: { label: 'RSA-260', bits: 862, digits: 260, status: 'Factored (2026)', statusColor: 'crimson', relativeWork: '0.35× RSA-896', barPct: 16, caption: 'RSA-260 (862 bits, 260 decimal digits): factored in 2026 using AI-assisted GNFS orchestration.' },
-      rsa896: { label: 'RSA-896', bits: 896, digits: 270, status: 'Factored (Sept 2026)', statusColor: 'crimson', relativeWork: '1× baseline (~10d GPU)', barPct: 24, caption: 'RSA-896 (896 bits, 270 digits): Claude ported GNFS sieving to GPUs, finishing the run in ~10 days.' },
-      rsa1024: { label: 'RSA-1024', bits: 1024, digits: 309, status: 'Retire now', statusColor: 'amber', relativeWork: '~1,000× RSA-896', barPct: 48, caption: 'RSA-1024 (309 digits): only 39 digits past RSA-896, placing legacy 1024-bit keys within reach of large GPU clusters.' },
-      rsa2048: { label: 'RSA-2048', bits: 2048, digits: 617, status: 'Safe classically', statusColor: 'emerald', relativeWork: '~35B× RSA-896', barPct: 100, caption: 'RSA-2048 (617 digits): sub-exponential GNFS scaling makes classical factoring ~35 billion times harder than RSA-896.' }
+      rsa260: { label: 'RSA-260', bits: 862, digits: 260, status: 'Factored (2026)', statusColor: 'crimson', relativeWork: '0.35× RSA-896', barPct: 16, caption: 'Factored using AI-assisted GNFS orchestration.' },
+      rsa896: { label: 'RSA-896', bits: 896, digits: 270, status: 'Factored (Sept 2026)', statusColor: 'crimson', relativeWork: '1× baseline', barPct: 24, caption: 'Claude ported GNFS sieving to GPUs, finishing the run in ~10 days.' },
+      rsa1024: { label: 'RSA-1024', bits: 1024, digits: 309, status: 'Retire now', statusColor: 'amber', relativeWork: '~1,000× RSA-896', barPct: 48, caption: 'Only 39 digits past RSA-896, placing legacy 1024-bit keys within reach of large GPU clusters.' },
+      rsa2048: { label: 'RSA-2048', bits: 2048, digits: 617, status: 'Safe classically', statusColor: 'emerald', relativeWork: '~35B× RSA-896', barPct: 100, caption: 'Sub-exponential GNFS scaling keeps classical factoring out of practical reach.' }
     };
 
     const GNFS_STEPS = [
-      { title: '1. Polynomial selection', short: 'Map N onto algebraic and rational polynomials sharing a root mod N', metric: 'Stage 1 / 4', desc: 'GNFS chooses two polynomials f(x) and g(x) sharing a root m mod N, reducing factoring to finding small-prime smooth values.' },
-      { title: '2. GPU sieving', short: 'Scan pairs (a, b) for B-smooth values factoring into small primes', metric: 'Stage 2 / 4 (~80% time)', desc: 'This is where GPU porting mattered: sweeping huge (a, b) grids in parallel to harvest millions of B-smooth relations.' },
-      { title: '3. Sparse GF(2) matrix', short: 'Find row combinations whose prime exponents sum to even powers', metric: 'Stage 3 / 4', desc: 'Linear algebra over GF(2) selects relations whose product yields even exponents on every prime, producing X² ≡ Y² (mod N).' },
-      { title: '4. Square root & split', short: 'Compute gcd(X − Y, N) to recover factors p and q', metric: 'Stage 4 / 4', desc: 'Since N divides (X − Y)(X + Y), computing gcd(X − Y, N) extracts the prime factors p and q.' }
+      { title: '1. Polynomial selection', desc: 'GNFS chooses two polynomials f(x) and g(x) sharing a root m mod N, reducing factoring to finding small-prime smooth values.' },
+      { title: '2. GPU sieving', desc: 'This stage takes ~80% of the time, so this is where GPU porting mattered: sweeping huge (a, b) grids in parallel to harvest millions of B-smooth relations (values that factor into small primes).' },
+      { title: '3. Sparse GF(2) matrix', desc: 'Linear algebra over GF(2) selects relations whose product yields even exponents on every prime, producing X² ≡ Y² (mod N).' },
+      { title: '4. Square root & split', desc: 'Since N divides (X − Y)(X + Y), computing gcd(X − Y, N) extracts the prime factors p and q.' }
     ];
 
     let rsaView = 'scale';
@@ -693,12 +672,7 @@
         ctx.fillStyle = c.muted;
         ctx.fillText('Sub-exponential GNFS cost (RSA-2048 ≈ 35B× RSA-896)', pad, barY + 22, w - pad * 2);
 
-        document.getElementById('rsa-stats').innerHTML = `
-          <div class="stat-box"><span class="stat-label">Bits</span><span class="stat-val">${info.bits}</span></div>
-          <div class="stat-box"><span class="stat-label">Digits</span><span class="stat-val">${info.digits}</span></div>
-          <div class="stat-box"><span class="stat-label">Effort</span><span class="stat-val">${info.relativeWork}</span></div>
-          <div class="stat-box"><span class="stat-label">Status</span><span class="stat-val" style="color: var(--${info.statusColor});">${info.status}</span></div>
-        `;
+        canvas.setAttribute('aria-label', `${info.label}: ${info.digits} digits, ${info.bits} bits. ${info.status}. Effort: ${info.relativeWork}.`);
         document.getElementById('rsa-caption').textContent = info.caption;
       } else {
         const st = GNFS_STEPS[gnfsStep];
@@ -738,14 +712,11 @@
         ctx.fillStyle = c.ink;
         ctx.font = '600 13px "Lexend", system-ui, sans-serif';
         ctx.fillText(st.title, pad + 14, stageY + 12, w - pad * 2 - 28);
-        ctx.fillStyle = c.muted;
-        ctx.font = '400 11.5px "Lexend", system-ui, sans-serif';
-        ctx.fillText(st.short, pad + 14, stageY + 32, w - pad * 2 - 28);
 
         const vx = pad + 16;
-        const vy = stageY + 60;
+        const vy = stageY + 44;
         const vw = w - pad * 2 - 32;
-        const vh = 142;
+        const vh = 158;
 
         if (gnfsStep === 0) {
           ctx.strokeStyle = c.cobalt;
@@ -872,12 +843,7 @@
           }
         }
 
-        document.getElementById('rsa-stats').innerHTML = `
-          <div class="stat-box"><span class="stat-label">Algorithm</span><span class="stat-val">GNFS</span></div>
-          <div class="stat-box"><span class="stat-label">Stage</span><span class="stat-val">${st.metric}</span></div>
-          <div class="stat-box"><span class="stat-label">2026 delta</span><span class="stat-val">GPU code port</span></div>
-          <div class="stat-box"><span class="stat-label">RSA-2048</span><span class="stat-val" style="color: var(--emerald);">Safe (35B× gap)</span></div>
-        `;
+        canvas.setAttribute('aria-label', `GNFS step ${st.title}`);
         document.getElementById('rsa-caption').textContent = st.desc;
       }
     }
@@ -1045,8 +1011,8 @@
       ctx.fillText('Purple = secret · Amber = noisy · Click grid to move', 20, 43, legW - 16);
 
       document.getElementById('lattice-feedback').textContent = latStruct === 'structured'
-        ? 'Module-LWE adds polynomial ring symmetry (dashed circles), shrinking keys ~100×. Anthropic\'s Nov 30 asymptotic quantum algorithm targets this structure, but standardized keys remain unaffected.'
-        : 'Unstructured lattices lack ring symmetry—harder to attack, much larger keys. Anthropic\'s papers 2–4 tightened security bounds for this family. Try Compare + Animate decode.';
+        ? 'Module-LWE adds polynomial ring symmetry (dashed circles), shrinking keys ~100×. The Nov 30 lead paper targets this structure.'
+        : 'Unstructured lattices lack ring symmetry—harder to attack, much larger keys. Try Compare + Animate decode.';
     }
 
     document.getElementById('lattice-canvas').addEventListener('pointerdown', (e) => {
@@ -1120,19 +1086,19 @@
     // -------------------------------------------------------------------------
     const letterDocs = {
       oa: {
-        meta: 'Dec 5, 2026 · OpenAI & Anthropic',
+        meta: '',
         passages: [
-          { label: '1. Independent classical-math weaknesses', quote: '"In recent months, while testing unreleased models, researchers at Anthropic and OpenAI separately found weaknesses in some of the cryptography that protects the internet. The weaknesses are in the underlying mathematics and have always existed."', meaning: 'Both labs independently found pre-existing mathematical weaknesses in classical internet cryptography using unreleased models.' },
-          { label: '2. Unrelated to NIST PQC or Nov 30 lattice papers', quote: '"These findings do not affect NIST\'s post-quantum standards and they aren\'t an immediate threat to the public… These weaknesses are also unrelated to Anthropic\'s recent papers on lattice cryptography."', meaning: 'Separate from the Nov 30 Lean 4 lattice papers; NIST ML-KEM and ML-DSA remain unaffected.' },
+          { label: '1. Independent classical-math weaknesses', quote: '"In recent months, while testing unreleased models, researchers at Anthropic and OpenAI separately found weaknesses in some of the cryptography that protects the internet. The weaknesses are in the underlying mathematics and have always existed."', meaning: '“Classical” means encryption designed before the post-quantum standards.' },
+          { label: '2. Unrelated to NIST PQC or Nov 30 lattice papers', quote: '"These findings do not affect NIST\'s post-quantum standards and they aren\'t an immediate threat to the public… These weaknesses are also unrelated to Anthropic\'s recent papers on lattice cryptography."', meaning: 'NIST\'s post-quantum standards include ML-KEM and ML-DSA.' },
           { label: '3. Triggered the Dec 2 NSA/CISA advisory', quote: '"We promptly reported these weaknesses to the US government and have been working closely with them since then… The government referred to these discoveries in its December 2 announcement."', meaning: 'Explains why ONCD, NSA (PP-26-4956), and CISA accelerated guidance on Dec 2.' },
-          { label: '4. Internal migrations moved to H1 2027', quote: '"AI is advancing quickly, and American labs are not the only research labs… Anthropic and OpenAI are aggressively bringing forward the migration of our own systems from several years out to the first half of 2027."', meaning: 'Restricting publication does not stop independent rediscovery elsewhere, so both labs compressed internal migration to H1 2027.' },
+          { label: '4. Internal migrations moved to H1 2027', quote: '"AI is advancing quickly, and American labs are not the only research labs… Anthropic and OpenAI are aggressively bringing forward the migration of our own systems from several years out to the first half of 2027."', meaning: 'Restricting publication does not stop independent rediscovery elsewhere.' },
           { label: '5. Withheld methods', quote: '"We have restricted access to these findings, tightened security around our most capable models, and are not publishing our methods."', meaning: 'Exploit details remain non-public to buy time for PQC deployment.' }
         ]
       },
       coalition: {
-        meta: 'Dec 2–3, 2026 · Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI, Oracle',
+        meta: 'Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI, Oracle',
         passages: [
-          { label: '1. Nine-company NIST PQC alignment', quote: '"We strongly support the guidance issued by the U.S. government urging organizations to move to the algorithms in the National Institute of Standards and Technology (NIST) Post-Quantum Cryptography (PQC) standards and to accelerate the migration as soon as possible."', meaning: 'Cloud, browser, OS, and AI providers aligned behind accelerating NIST PQC rollouts.' },
+          { label: '1. Nine-company NIST PQC alignment', quote: '"We strongly support the guidance issued by the U.S. government urging organizations to move to the algorithms in the National Institute of Standards and Technology (NIST) Post-Quantum Cryptography (PQC) standards and to accelerate the migration as soon as possible."', meaning: 'The signers cover cloud, browsers, operating systems, and AI.' },
           { label: '2. Pulled-forward infrastructure targets', quote: '"We are working to support organizations and governments in implementing this change across the internet."', meaning: 'Cloudflare immediately pulled its full PQC target from 2029 to 2027.' }
         ]
       }
@@ -1157,7 +1123,6 @@
       const cur = doc.passages[activePassageIdx];
       document.getElementById('letter-annotation').innerHTML = `
         <div class="mono" style="font-size: var(--text-sm); color: var(--muted);">Note · ${activePassageIdx + 1}/${doc.passages.length}</div>
-        <strong style="font-size: var(--text-base);">${cur.label}</strong>
         <p class="muted-text" style="font-size: var(--text-md);">${cur.meaning}</p>
       `;
       for (const btn of listEl.querySelectorAll('.passage-btn')) {
@@ -1255,7 +1220,7 @@
       ctx.fillText(statusSub, centerX, advY + 49, advW - 18);
 
       document.getElementById('hndl-explanation').textContent = simMode === 'classical'
-        ? `Classical TLS holds in 2026, but traffic archived today remains exposed in ${simYear >= 2034 ? simYear : 'the 2030s'}. Turning on hybrid TLS 1.3 closes the capture window immediately.`
+        ? `Classical TLS holds in 2026, but traffic archived today remains exposed in ${simYear >= 2034 ? simYear : 'the 2030s'}.`
         : simMode === 'hybrid'
           ? 'Hybrid X25519 + ML-KEM requires breaking both classical and lattice assumptions to recover the session key.'
           : 'CNSA 2.0 pairs ML-KEM-1024, ML-DSA-87, LMS/XMSS firmware signing, AES-256, and SHA-384/512.';
@@ -1346,7 +1311,7 @@
       `).join('');
       const sel = algorithms.find(a => a.name === selectedAlgoName) || filtered[0];
       document.getElementById('algo-inspector').innerHTML = `
-        <div class="mono" style="font-size: var(--text-sm); color: var(--ink);">${sel.name} · <span style="color: var(--${sel.color});">${sel.status}</span> · <span style="color: var(--muted);">${sel.standard}</span></div>
+        <div class="mono" style="font-size: var(--text-sm); color: var(--ink);">${sel.name}</div>
         <p class="muted-text" style="font-size: var(--text-md);">${sel.detail}</p>
       `;
       for (const row of tbody.querySelectorAll('.algo-row')) {

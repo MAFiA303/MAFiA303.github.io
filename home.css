@@ -437,44 +437,15 @@ section[tabindex="-1"]:focus { outline: none; }
   object-position: 50% 85%;
 }
 
-/* Dynamic Filter & View Control Deck */
+/* View Control Deck */
 .work-shell {
   padding-top: 8px;
 }
 .control-deck {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
+  justify-content: flex-end;
   padding: 12px 0 clamp(24px, 3.6vw, 38px);
 }
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.filter-btn {
-  min-block-size: 36px;
-  padding: 0 16px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-pill);
-  background: color-mix(in oklab, var(--sheet) 70%, transparent);
-  color: var(--muted);
-  font: 500 .84rem/1 var(--sans);
-  cursor: pointer;
-  transition: color 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out;
-}
-.filter-btn:hover {
-  color: var(--ink);
-  border-color: var(--rule-strong);
-}
-.filter-btn[aria-pressed="true"] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-}
-
 .view-switch {
   display: inline-flex;
   padding: 3px;
@@ -510,7 +481,6 @@ section[tabindex="-1"]:focus { outline: none; }
   display: grid;
   gap: 18px;
 }
-.work-band[hidden] { display: none; }
 
 ::view-transition { pointer-events: none; }
 ::view-transition-group(.work-band) {
@@ -1252,9 +1222,6 @@ section[tabindex="-1"]:focus { outline: none; }
   .masthead-nav ul { gap: 2px; }
   .masthead-nav a { padding: 0 7px; font-size: .75rem; min-block-size: 32px; }
   .theme-toggle { inline-size: 32px; block-size: 32px; }
-  .filter-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
-  .filter-bar::-webkit-scrollbar { display: none; }
-  .filter-btn { flex: none; padding: 0 13px; font-size: .8rem; }
   .photo-gallery-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .photo-gallery-3 .gallery-frame:first-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
   .gallery-caption { padding: 28px 11px 10px; font-size: .78rem; }
@@ -1274,7 +1241,6 @@ section[tabindex="-1"]:focus { outline: none; }
 @media (forced-colors: active) {
   .masthead-nav a.target-current,
   .cta-pill,
-  .filter-btn[aria-pressed="true"] { background: Highlight; color: HighlightText; border-color: Highlight; }
   .scroll-progress { background: Highlight; }
   .footer-mark { background-color: CanvasText; }
 }

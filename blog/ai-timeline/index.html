@@ -177,7 +177,7 @@
     .is-loading { min-height: 100vh; }
     .is-loading .stage-body { min-height: 60vh; }
     .is-loading .hover-bar { visibility: hidden; }
-    .is-loading :is(.chronicle-col, .data-foot) { display: none; }
+    .is-loading .chronicle-col { display: none; }
     .exhibit-card.is-fullscreen {
       position: fixed;
       inset: 0;
@@ -1044,19 +1044,6 @@
     }
     .show-more-btn:hover { background: var(--rpt-surface); border-color: var(--rpt-ink); }
 
-    .data-foot {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--rpt-rule);
-      font: 400 var(--text-sm)/1.4 var(--mono);
-      color: var(--rpt-muted);
-    }
-    .data-foot a { text-decoration: underline; text-underline-offset: 3px; }
-    .data-foot a:hover { color: var(--rpt-ink); }
 
     body.has-fs-map { overflow: hidden; }
 
@@ -1225,13 +1212,6 @@
       <div id="chronicle-feed" aria-label="Stories, newest first" tabindex="-1"></div>
     </section>
 
-    <div class="data-foot">
-      <span>Feed checks are scheduled every 12 hours. “From feed” entries use the publisher’s date in UTC.</span>
-      <div class="row-wrap" style="gap: 12px;">
-        <a href="./data/events.json" target="_blank" rel="noopener noreferrer">events.json</a>
-        <a href="https://github.com/MAFiA303/MAFiA303.github.io/tree/master/scripts/ai-timeline" target="_blank" rel="noopener noreferrer">collector</a>
-      </div>
-    </div>
   </main>
 
   <footer class="site-footer">
@@ -1337,6 +1317,12 @@
         s = s.replace(/\s*\((?:EU|RU|China|Canada|UAE|India|Korea|France|Qatar|Saudi|Swiss|Global)\)\s*$/i, '');
       }
       return s;
+    }
+
+    // Where a story comes from; "Global" tells the reader nothing, so it is left out.
+    function placeOf(ev) {
+      const place = ev.country || ev.region;
+      return place === 'Global' ? '' : place;
     }
 
     function isoFor(ev) {
@@ -2336,11 +2322,10 @@
         `;
       } else if (activeEv) {
         const meta = LANE_META[activeEv.category];
-        const loc = activeEv.country || activeEv.region;
         bar.innerHTML = `
           <div class="hover-bar-main">
             <span class="mk ${meta.mk}" style="--chip-c:${meta.css};"></span>
-            <span class="hover-bar-date">${esc(activeEv.dateLabel)} · ${esc(loc)}</span>
+            <span class="hover-bar-date">${esc([activeEv.dateLabel, placeOf(activeEv)].filter(Boolean).join(' · '))}</span>
             <span class="hover-bar-title">${esc(activeEv.title)}</span>
           </div>
           <span class="hover-bar-hint">${hoveredId ? 'Click to focus' : 'Click empty space to reset'}</span>
@@ -2408,7 +2393,7 @@
 
       return `
         <div class="panel-grid ${groups.length ? 'has-links' : ''}">
-          ${panelHeadHtml(`${meta.short} · ${ev.dateLabel} · ${ev.country || ev.region}${ev.automated ? ' · From feed' : ''}`, {
+          ${panelHeadHtml([meta.short, ev.dateLabel, placeOf(ev)].filter(Boolean).join(' · '), {
             mark: `<span class="mk ${meta.mk}" style="--chip-c:${meta.css};"></span>${isRecentEvent(ev) ? '<span class="new-tag">New</span>' : ''}`,
             actions: summaryButtonHtml(ev),
           })}
@@ -2563,7 +2548,9 @@
     // =========================================================================
     function renderEntryArticleHtml(ev, { showDate = true } = {}) {
       const meta = LANE_META[ev.category];
-      const loc = ev.country || ev.region;
+      // The source links below already name the source, so only a different organization is added.
+      const org = ev.sources.some(s => s.label.startsWith(ev.org)) ? '' : ev.org;
+      const origin = [org, placeOf(ev)].filter(Boolean).join(' · ');
       const active = ev.id === selectedId;
       return `
         <article id="entry-${ev.id}" data-entry-id="${ev.id}" class="entry-row ${active ? 'is-active' : ''}" style="--entry-accent:${meta.css};">
@@ -2574,7 +2561,7 @@
               ${isRecentEvent(ev) ? '<span class="new-tag">New</span>' : ''}
             </div>
             ${showDate ? `<div>${esc(ev.dateLabel)}</div>` : ''}
-            <div class="entry-rail-org">${ev.automated ? 'From feed' : esc(ev.org)} · ${esc(loc)}</div>
+            ${origin ? `<div class="entry-rail-org">${esc(origin)}</div>` : ''}
           </div>
           <div class="entry-content">
             <div class="entry-head-row">

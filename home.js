@@ -5,7 +5,7 @@ import { renderAllBlogPreviews } from './blog/previews.js?v=5';
 // - Scrollspy
 // - Scroll progress hairline fallback
 // - Two-state Light/Dark theme toggle synced to <meta name="color-scheme">
-// - Discipline filter & Showcase/Compact view switcher with View Transitions
+// - Showcase/Compact view switcher with View Transitions
 // - Native <dialog> lightbox with top-layer exit & light-dismiss fallbacks
 // - Embedded Oddmeter metronome & Mafium skull-octopus swim animation
 
@@ -119,12 +119,9 @@ if (nav && navLinks.length) {
   }
 }
 
-// 4. Dynamic discipline filter & Showcase / Compact view switcher with View Transitions
+// 4. Showcase / Compact view switcher with View Transitions
 const stream = document.getElementById('work-stream');
-const bands = [...document.querySelectorAll('.work-band')];
-const filterButtons = [...document.querySelectorAll('.filter-btn')];
 const viewButtons = [...document.querySelectorAll('.view-btn')];
-let activeFilter = 'all';
 
 function runTransition(updateFn) {
   if (document.startViewTransition && !reducedMotionQuery.matches) {
@@ -135,39 +132,6 @@ function runTransition(updateFn) {
     triggerRedraws();
     updateNav();
   }
-}
-
-function setFilter(nextFilter) {
-  const target = nextFilter === activeFilter && nextFilter !== 'all' ? 'all' : nextFilter;
-  activeFilter = target;
-  runTransition(() => {
-    for (const btn of filterButtons) {
-      btn.setAttribute('aria-pressed', String(btn.dataset.filter === activeFilter));
-    }
-    for (const band of bands) {
-      band.hidden = activeFilter !== 'all' && band.dataset.category !== activeFilter;
-    }
-  });
-}
-
-for (const btn of filterButtons) {
-  btn.addEventListener('click', () => setFilter(btn.dataset.filter || 'all'));
-}
-
-// Clicking a sticky nav section link clears an incompatible filter so the target is visible
-for (const link of navLinks) {
-  link.addEventListener('click', () => {
-    const id = link.hash.slice(1);
-    if (id && activeFilter !== 'all' && id !== activeFilter) {
-      activeFilter = 'all';
-      for (const btn of filterButtons) {
-        btn.setAttribute('aria-pressed', String(btn.dataset.filter === 'all'));
-      }
-      for (const band of bands) band.hidden = false;
-      triggerRedraws();
-      updateNav();
-    }
-  });
 }
 
 for (const btn of viewButtons) {
