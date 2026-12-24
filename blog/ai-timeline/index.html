@@ -1229,7 +1229,7 @@
   </footer>
 
   <script type="module">
-    import { initParagraphTTS, SPEAKER_SVG, ttsButtonHtml } from '../theme.js?v=6';
+    import { initParagraphTTS, SPEAKER_SVG } from '../theme.js?v=6';
 
     initParagraphTTS({ audioBase: './audio', voiceLabel: 'Ava Neural' });
 
@@ -2282,7 +2282,8 @@
     // EXHIBIT 2A: STICKY EXECUTIVE DOSSIER (ACTIVE EVENT OR REAL-DATA SNAPSHOT)
     // =========================================================================
     function summaryButtonHtml(ev) {
-      if (!ev.automated) return ttsButtonHtml(ev.id, 'Listen to summary');
+      // The text is what the browser voice reads when an entry has no recorded clip.
+      if (!ev.automated) return `<button type="button" class="tts-btn" data-tts-id="${esc(ev.id)}" data-tts-text="${esc(ev.tldr)}" aria-label="Listen to summary" title="Listen to summary">${SPEAKER_SVG}</button>`;
       if (!('speechSynthesis' in window)) return '';
       return `<button type="button" class="tts-btn" data-tts-text="${esc(ev.tldr)}" aria-label="Listen to summary" title="Listen with browser voice">${SPEAKER_SVG}</button>`;
     }
