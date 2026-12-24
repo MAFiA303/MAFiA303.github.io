@@ -168,6 +168,7 @@
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto auto 1fr auto;
       overflow: hidden;
+      overflow: clip; /* unlike hidden, lets the story panel stick to the screen */
       max-width: 100%;
     }
     .exhibit-card > * { min-width: 0; max-width: 100%; }
@@ -312,13 +313,15 @@
        EXHIBIT 1B — MAIN INTERACTIVE STAGE (ANNOTATED DOM+SVG OR MACRO SVG)
        ========================================================================= */
     .stage-body {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
       min-width: 0;
       min-height: 0;
       background: var(--rpt-sheet);
     }
-    .exhibit-card.is-fullscreen .stage-body.has-reader {
+    .exhibit-card.is-fullscreen .stage-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .exhibit-card.is-fullscreen .stage-body.has-panel {
       grid-template-columns: minmax(0, 1fr) 390px;
     }
 
@@ -400,13 +403,12 @@
     }
 
     .daily-grid .rail-corner {
-      justify-content: space-between;
-      padding: 8px 9px;
-      letter-spacing: 0;
+      gap: 6px;
+      padding-block: 6px;
     }
     .daily-grid .rail-corner button:disabled { opacity: .3; cursor: default; }
-    .daily-grid .ruler-track { display: flex; height: 54px; }
-    .daily-grid .plot-overlay, .daily-grid .scrubber-veil { top: 54px; }
+    .daily-grid .ruler-track { display: flex; height: 44px; }
+    .daily-grid :is(.plot-overlay, .scrubber-veil, .link-tags) { top: 44px; }
     .day-tick {
       flex: 1 1 0;
       min-width: 0;
@@ -416,7 +418,6 @@
       background: transparent;
       display: grid;
       place-content: center;
-      gap: 5px;
       color: var(--rpt-ink);
       font: 600 var(--text-sm)/1.1 var(--mono);
       font-variant-numeric: tabular-nums;
@@ -424,13 +425,11 @@
       cursor: pointer;
     }
     .day-tick:last-child { border-right: 0; }
-    .day-tick small { font: 400 var(--text-xs)/1.1 var(--sans); color: var(--rpt-muted); }
     .day-tick.is-empty { color: var(--rpt-muted); }
     .day-tick[aria-current="date"] { box-shadow: inset 0 3px var(--rpt-new); }
     .day-tick:hover { background: var(--rpt-surface-hi); }
     .day-tick:focus-visible { outline: 2px solid var(--rpt-math); outline-offset: -3px; }
     .day-tick[aria-pressed="true"] { background: var(--rpt-ink); color: var(--rpt-sheet); }
-    .day-tick[aria-pressed="true"] small { color: inherit; }
     .daily-grid .ev-chip.is-left { transform: translateX(-100%); }
     .daily-grid .ev-chip.outside-day { opacity: .25; }
     .daily-grid .ev-chip[data-more] {
@@ -471,11 +470,6 @@
       gap: 7px;
       font: 600 var(--text-md)/1.2 var(--sans);
       color: var(--rpt-ink);
-    }
-    .lane-rail-sub {
-      font: 400 var(--text-xs)/1.3 var(--mono);
-      color: var(--rpt-muted);
-      font-variant-numeric: tabular-nums;
     }
 
     /* Lane Plot Surface (Strict CSS Clip!) */
@@ -668,16 +662,95 @@
       cursor: ew-resize;
     }
 
-    /* Fullscreen Side Reader */
-    .fs-reader {
+    /* Opened story or day. Sticks to the bottom of the screen while the timeline is in view. */
+    .story-panel {
       display: none;
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
       min-width: 0;
-      border-left: 1px solid var(--rpt-rule);
-      background: var(--rpt-sheet);
+      max-height: min(54vh, 440px);
       overflow-y: auto;
-      padding: 20px;
+      padding: 14px 18px 18px;
+      border-top: 1px solid var(--rpt-rule-strong);
+      background: var(--rpt-sheet);
+      box-shadow: 0 -8px 20px color-mix(in oklab, #000 16%, transparent);
     }
-    .exhibit-card.is-fullscreen .stage-body.has-reader .fs-reader { display: block; }
+    .story-panel:focus { outline: none; }
+    body:has(.tts-dock:not([hidden])) .story-panel { padding-bottom: 64px; }
+    .stage-body.has-panel .story-panel { display: block; }
+    .exhibit-card.is-fullscreen .story-panel {
+      position: static;
+      max-height: none;
+      padding: 20px;
+      border-top: 0;
+      border-left: 1px solid var(--rpt-rule);
+      box-shadow: none;
+    }
+    /* The open panel already names the story, so the bar under it is only for screen readers. */
+    .exhibit-card:not(.is-fullscreen) .stage-body.has-panel + .hover-bar {
+      position: absolute;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+    .panel-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px 32px;
+    }
+    .panel-head { flex-wrap: nowrap; }
+    .panel-head > :last-child { flex-shrink: 0; }
+    .panel-label { display: flex; align-items: center; gap: 7px; }
+    .panel-block { display: grid; gap: 10px; align-content: start; }
+    @media (min-width: 761px) {
+      .exhibit-card:not(.is-fullscreen) .panel-grid.has-links {
+        grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+        grid-template-rows: auto auto 1fr;
+      }
+      .exhibit-card:not(.is-fullscreen) .has-links .panel-head { grid-column: 1 / -1; }
+      .exhibit-card:not(.is-fullscreen) .has-links .rel-rows {
+        grid-area: 2 / 2 / 4;
+        padding: 0 0 0 20px;
+        border-top: 0;
+        border-left: 1px solid var(--rpt-rule);
+      }
+    }
+    .day-stories {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      gap: 6px;
+    }
+    .day-stories .rel-chip { padding: 9px 10px; line-height: 1.35; text-align: left; }
+
+    /* Names for linked stories that have no label on screen: outside these dates (dashed), or only a dot. */
+    .link-tags {
+      position: absolute;
+      top: 34px;
+      left: 146px;
+      right: 0;
+      bottom: 0;
+      z-index: 9;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .link-tag {
+      position: absolute;
+      height: 22px;
+      padding: 0 7px;
+      border: 1px solid color-mix(in oklab, var(--chip-c) 60%, var(--rpt-rule-strong));
+      border-radius: 3px;
+      background: var(--rpt-sheet);
+      color: var(--rpt-ink);
+      font: 500 12px/1 var(--sans);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .link-tags.is-live .link-tag { pointer-events: auto; }
+    .link-tag.is-off { border: 1px dashed var(--chip-c); }
+    .link-tag.is-self { border-color: var(--rpt-ink); }
+    .link-tag:hover { background: var(--rpt-surface-hi); }
 
     /* FIXED-HEIGHT 42px DOCKED READOUT BAR (ZERO LAYOUT SHIFT EVER!) */
     .hover-bar {
@@ -719,7 +792,7 @@
       flex-shrink: 0;
     }
 
-    /* Fullscreen Dossier Typography & Causal Chips (only shown inside Fullscreen side reader) */
+    /* Story panel text and links */
     .dossier-eyebrow {
       font: 600 var(--text-xs)/1.2 var(--mono);
       color: var(--rpt-muted);
@@ -736,7 +809,8 @@
     }
     .rel-rows {
       display: grid;
-      gap: 8px;
+      align-content: start;
+      gap: 12px;
       padding-top: 12px;
       border-top: 1px solid var(--rpt-rule);
     }
@@ -764,6 +838,7 @@
       cursor: pointer;
       transition: border-color 120ms ease, background-color 120ms ease;
     }
+    .rel-date { color: var(--rpt-muted); white-space: nowrap; }
     .rel-chip:hover { border-color: var(--rpt-ink); background: var(--rpt-surface-hi); }
 
     .spot-close {
@@ -797,31 +872,6 @@
       gap: 8px 14px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--rpt-rule);
-    }
-    .country-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px 14px;
-      padding: 7px 0 9px;
-      border-bottom: 1px solid var(--rpt-rule);
-      font: 400 var(--text-sm)/1.3 var(--mono);
-      font-variant-numeric: tabular-nums;
-      color: var(--rpt-muted);
-    }
-    .country-strip[hidden] { display: none; }
-    .country-strip-lbl {
-      font-weight: 600;
-      color: var(--rpt-ink-2);
-    }
-    .country-strip-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .country-strip-item strong {
-      color: var(--rpt-ink);
-      font-weight: 600;
     }
     .lane-filter {
       display: flex;
@@ -963,17 +1013,6 @@
       font: 500 var(--text-sm)/1.3 var(--mono);
       color: var(--rpt-ink-2);
     }
-    .focus-role {
-      display: inline-flex;
-      align-items: center;
-      padding: 1px 5px;
-      border-radius: 2px;
-      border: 1px solid var(--rpt-rule-strong);
-      background: var(--rpt-surface);
-      color: var(--rpt-ink);
-      font: 600 var(--text-xs)/1.2 var(--mono);
-    }
-
     .show-more-btn {
       justify-self: start;
       margin-top: 8px;
@@ -1004,11 +1043,11 @@
     body.has-fs-map { overflow: hidden; }
 
     @media (max-width: 960px) {
-      .exhibit-card.is-fullscreen .stage-body.has-reader {
+      .exhibit-card.is-fullscreen .stage-body.has-panel {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: minmax(260px, 1fr) minmax(180px, 42dvh);
       }
-      .exhibit-card.is-fullscreen .fs-reader {
+      .exhibit-card.is-fullscreen .story-panel {
         border-left: 0;
         border-top: 1px solid var(--rpt-rule);
         padding: 14px;
@@ -1031,6 +1070,9 @@
       .exhibit-controls .rpt-seg { flex-grow: 1; }
       .exhibit-controls .rpt-seg-btn { flex-grow: 1; padding-inline: 5px; }
       .hover-bar { padding: 0 12px; }
+      .story-panel { padding: 12px 12px 16px; }
+      .rel-chip { min-height: 32px; }
+      .panel-head :is(.spot-close, .tts-btn, .rpt-btn) { min-width: 36px; height: 36px; }
       .hover-bar-hint { display: none; }
       .entry-row {
         grid-template-columns: minmax(0, 1fr);
@@ -1138,14 +1180,14 @@
             <div id="timeline-grid" class="timeline-grid"></div>
           </div>
         </div>
-        <aside id="fs-reader" class="fs-reader" aria-label="Selected story"></aside>
+        <aside id="story-panel" class="story-panel" aria-label="Selected story" tabindex="-1"></aside>
       </div>
 
       <!-- FIXED-HEIGHT 42px EXECUTIVE READOUT BAR (ZERO SHIFT ON HOVER) -->
       <div id="hover-bar" class="hover-bar" aria-live="polite">
         <div class="hover-bar-main">
           <span class="mk mk-models" style="--chip-c: var(--rpt-muted);"></span>
-          <span class="hover-bar-title">Select a date to see its stories below</span>
+          <span class="hover-bar-title">Select a story or a date to open it</span>
         </div>
       </div>
     </section>
@@ -1162,13 +1204,11 @@
         </div>
       </div>
 
-      <div id="country-strip" class="country-strip" aria-label="Models by country in active window"></div>
-
       <div id="chronicle-feed" aria-label="Stories, newest first"></div>
     </section>
 
     <div class="data-foot">
-      <span><span id="source-counts"></span> Feed checks are scheduled every 12 hours. “From feed” entries use the publisher’s date in UTC.</span>
+      <span>Feed checks are scheduled every 12 hours. “From feed” entries use the publisher’s date in UTC.</span>
       <div class="row-wrap" style="gap: 12px;">
         <a href="./data/events.json" target="_blank" rel="noopener noreferrer">events.json</a>
         <a href="https://github.com/MAFiA303/MAFiA303.github.io/tree/master/scripts/ai-timeline" target="_blank" rel="noopener noreferrer">collector</a>
@@ -1236,7 +1276,9 @@
     let viewStart = Date.parse('2026-11-01T00:00:00Z');
     let viewEnd = Date.parse('2026-12-14T00:00:00Z');
     let selectedId = null;
-    let chronicleFocus = false;
+    let dayLane = 'all'; // topic opened with the selected day
+    let trail = []; // where the panel's Back button returns to
+    let chipBoxes = []; // { ids, more, x1, x2, y1, y2 } for every label on the plot
     let hoveredId = null;
     let hoveredMonth = null;
     let playheadOn = false;
@@ -1435,7 +1477,7 @@
           ? `<text x="${keepInside(String(b.total))}" y="${Math.max(10, curY - 3).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="${i === n - 1 ? 600 : 500}" fill="${inWin ? 'var(--rpt-ink)' : 'var(--rpt-muted)'}">${b.total}</text>`
           : '';
 
-        const showAxis = isYearStart || i === n - 1 || (i % showEvery === 0 && (n - 1 - i) * colW >= 24);
+        const showAxis = isYearStart || i === n - 1 || (i % showEvery === 0 && (n - 1 - i) * colW - Math.max(0, 10 - colW / 2) >= 24);
         const axisLbl = isYearStart ? String(b.y) : b.label;
         const axisText = showAxis
           ? `<text x="${keepInside(axisLbl)}" y="${h - 3}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="${isYearStart ? 600 : 400}" fill="${isYearStart ? 'var(--rpt-ink)' : 'var(--rpt-muted)'}">${axisLbl}</text>`
@@ -1498,7 +1540,7 @@
     function setViewMode(mode, bounds) {
       if (playheadOn) togglePlayhead(false);
       selectedId = hoveredId = selectedDay = null;
-      chronicleFocus = false;
+      trail = [];
       setLaneFilter('all');
       history.replaceState(null, '', location.pathname + location.search);
       viewMode = mode;
@@ -1516,7 +1558,7 @@
       syncHeaderControls();
       renderVelocityChart();
       renderTimeline();
-      renderDossier();
+      renderPanel();
       renderChronicle();
       renderHoverBar();
       const scroll = document.getElementById('timeline-scroll');
@@ -1538,15 +1580,17 @@
 
     function focusDay(day, lane = 'all') {
       if (playheadOn) togglePlayhead(false);
-      selectedDay = selectedDay === day && feedLane === lane ? null : day;
+      selectedDay = !selectedId && selectedDay === day && dayLane === lane ? null : day;
       selectedId = hoveredId = null;
-      chronicleFocus = false;
-      setLaneFilter(selectedDay ? lane : 'all');
+      trail = [];
+      dayLane = selectedDay ? lane : 'all';
+      setLaneFilter(dayLane);
       history.replaceState(null, '', location.pathname + location.search);
       applyFocusStates();
-      renderDossier();
+      renderPanel();
       renderChronicle();
       renderHoverBar();
+      revealSelection();
     }
 
     // =========================================================================
@@ -1572,7 +1616,6 @@
           const compare = !allReports && total > 0;
           ticks.push({
             x: toX(ts + DAY_MS / 2), day, count, today: ts === todayStart(),
-            summary: compare ? `${count} of ${total}` : `${count} ${count === 1 ? 'event' : 'events'}`,
             full: `${formatShortDate(ts)}, ${coverageCount(count)}${compare ? ' from ' + total + (total === 1 ? ' report' : ' reports') : ''}`,
             label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
           });
@@ -1636,22 +1679,22 @@
       const ticks = buildRulerTicks(plotW);
 
       nodeCoords = new Map();
+      chipBoxes = [];
       const rulerHtml = isDaily() ? `
         <div class="rail-corner">
           <button type="button" id="days-prev" class="rpt-btn is-icon" aria-label="Previous 14 days" title="Previous 14 days" ${viewStart <= DATA_MIN_TS ? 'disabled' : ''}>‹</button>
-          <span>14 days</span>
           <button type="button" id="days-next" class="rpt-btn is-icon" aria-label="Next 14 days" title="Next 14 days" ${viewMode === 'latest' ? 'disabled' : ''}>›</button>
         </div>
         <div class="ruler-track" id="ruler-track">
           ${ticks.map(t => `
             <button type="button" class="day-tick ${t.count ? '' : 'is-empty'}" data-day="${t.day}"
               ${t.today ? 'aria-current="date"' : ''} aria-pressed="${selectedDay === t.day}"
-              aria-label="${t.full}" title="${t.full}" aria-controls="chronicle-feed">
-              <time datetime="${t.day}">${t.label}</time><small>${t.summary}</small>
+              aria-label="${t.full}" title="${t.full}" aria-controls="story-panel chronicle-feed">
+              <time datetime="${t.day}">${t.label}</time>
             </button>`).join('')}
         </div>
       ` : `
-        <div class="rail-corner">${annotated ? 'All labeled' : 'Overview'}</div>
+        <div class="rail-corner"></div>
         <div class="ruler-track" id="ruler-track">
           ${ticks.map(t => `<div class="ruler-tick ${t.isYear ? 'is-year' : ''}" style="left:${t.x.toFixed(1)}px;"><span>${t.label}</span></div>`).join('')}
         </div>
@@ -1691,9 +1734,9 @@
             const shown = allReports ? 1 : 2;
             if (!isDaily() || events.length <= shown + 1) return events.map(ev => ({ ev }));
             return [...events.slice(0, shown).map(ev => ({ ev })),
-              { ev: events[shown], more: events.slice(shown) }];
+              { ev: events[shown], more: events.slice(shown), total: events.length }];
           });
-          for (const { ev, more } of markers) {
+          for (const { ev, more, total } of markers) {
             const x = Math.max(14, Math.min(plotW - 14, toX(evTs(ev))));
             const lbl = more ? `+${more.length} more` : cleanChipLabel(ev);
             const isMajor = !more && ev.significance >= 5;
@@ -1730,7 +1773,7 @@
 
             if (!rows[best.r]) rows[best.r] = [];
             rows[best.r].push({ x1: best.x1, x2: best.x2 });
-            placed.push({ ev, more, x, lbl, isMajor, iso, chipW, ...best });
+            placed.push({ ev, more, total, x, lbl, isMajor, iso, chipW, ...best });
           }
 
           const rowCount = Math.max(2, rows.length);
@@ -1741,18 +1784,20 @@
             const top = PAD_TOP + p.r * ROW_H + 1;
             const dotCenterX = p.side === 'right' ? (p.x1 + 10) : (p.x2 - 10);
             const dotCenterY = totalPlotH + top + 11.5;
+            const y1 = totalPlotH + top;
+            chipBoxes.push({ ids: (p.more || [p.ev]).map(ev => ev.id), more: p.more && `${p.ev.date} ${cat}`, x1: p.x1, x2: p.x2, y1, y2: y1 + 23 });
             for (const ev of p.more || [p.ev]) {
               nodeCoords.set(ev.id, { x: dotCenterX, y: dotCenterY, cat });
             }
             const description = p.more
-              ? `Show all ${p.more.length + 1} ${meta.name} entries for ${p.ev.dateLabel}`
+              ? `Show all ${p.total} ${meta.name} stories for ${p.ev.dateLabel}`
               : `${p.ev.dateLabel} · ${p.ev.title}`;
 
             return `
               <button
                 type="button"
                 class="ev-chip ${p.side === 'left' ? 'is-left' : ''} ${p.isMajor ? 'is-major' : ''} ${laneIdx % 2 === 1 ? 'is-alt-lane' : ''}"
-                ${p.more ? `data-more="${p.ev.date}" data-topic="${cat}" aria-controls="chronicle-feed"` : `data-ev-id="${p.ev.id}"`}
+                ${p.more ? `data-more="${p.ev.date}" data-topic="${cat}" aria-controls="story-panel chronicle-feed"` : `data-ev-id="${p.ev.id}"`}
                 style="left:${(isDaily() && p.side === 'left' ? p.x2 : p.x1).toFixed(1)}px; top:${top.toFixed(1)}px; --chip-c:${meta.css};"
                 title="${esc(description)}" aria-label="${esc(description)}"
               >
@@ -1769,7 +1814,6 @@
                 <span class="mk ${meta.mk}" aria-hidden="true"></span>
                 <span>${meta.name}</span>
               </div>
-              <span class="lane-rail-sub">${laneEvs.length} ${laneEvs.length === 1 ? 'event' : 'events'}</span>
             </div>
             <div class="lane-plot ${laneIdx % 2 === 1 ? 'is-alt' : ''}" data-lane-plot="${cat}" style="height:${laneH}px;">
               ${chipsHtml}
@@ -1866,7 +1910,6 @@
                 <span class="mk ${meta.mk}" aria-hidden="true"></span>
                 <span>${meta.name}</span>
               </div>
-              <span class="lane-rail-sub">${laneEvs.length} events</span>
             </div>
             <div class="lane-plot ${laneIdx % 2 === 1 ? 'is-alt' : ''}" data-lane-plot="${cat}" style="height:${LANE_H}px;">
               <svg width="${plotW}" height="${LANE_H}" viewBox="0 0 ${plotW} ${LANE_H}" style="display:block;width:100%;height:100%;">
@@ -1909,6 +1952,7 @@
             <g id="causal-links-layer"></g>
           </svg>
         </div>
+        <div id="link-tags" class="link-tags"></div>
         <div id="scrubber-layer" class="scrubber-layer" ${playheadOn ? '' : 'hidden'}>
           <div id="scrubber-veil" class="scrubber-veil"></div>
           <div id="scrubber-line" class="scrubber-line"></div>
@@ -1943,7 +1987,7 @@
         });
         el.addEventListener('click', (e) => {
           e.stopPropagation();
-          selectEvent(id, { focusChronicle: true });
+          selectEvent(id);
         });
       }
 
@@ -1976,7 +2020,7 @@
       const linkLayer = document.getElementById('causal-links-layer');
       if (!grid) return;
 
-      const focusId = hoveredId || selectedId;
+      const focusId = selectedId || hoveredId; // an open story keeps its lines while the pointer crosses others
       const related = getConnectedSet(focusId);
       const chainActive = !playheadOn && Boolean(focusId) && related.size > 0;
       const activeDay = eventsById.get(focusId)?.date || selectedDay;
@@ -1988,8 +2032,15 @@
           btn.setAttribute('aria-pressed', String(btn.dataset.day === selectedDay));
         }
         for (const btn of grid.querySelectorAll('[data-more]')) {
-          btn.setAttribute('aria-pressed', String(btn.dataset.more === selectedDay && btn.dataset.topic === feedLane));
-          btn.classList.toggle('outside-day', Boolean(selectedDay && btn.dataset.more !== selectedDay));
+          // A "+N more" label stands for its hidden stories: it fades unless one of them is selected or linked.
+          const { ids } = chipBoxes.find(b => b.more === `${btn.dataset.more} ${btn.dataset.topic}`);
+          const isAct = ids.includes(selectedId);
+          const isRel = !isAct && ids.some(id => related.has(id));
+          btn.setAttribute('aria-pressed', String(!selectedId && btn.dataset.more === selectedDay && btn.dataset.topic === dayLane));
+          btn.classList.toggle('is-active', isAct);
+          btn.classList.toggle('is-related', isRel);
+          btn.classList.toggle('is-dimmed', chainActive && !isAct && !isRel);
+          btn.classList.toggle('outside-day', Boolean(selectedDay && !selectedId && btn.dataset.more !== selectedDay));
         }
       }
 
@@ -2005,7 +2056,7 @@
         el.classList.toggle('is-related', isRel && !isAct);
         el.classList.toggle('is-dimmed', isDim);
         el.classList.toggle('is-future', Boolean(isFuture));
-        el.classList.toggle('outside-day', Boolean(selectedDay && ev?.date !== selectedDay && !isAct));
+        el.classList.toggle('outside-day', Boolean(selectedDay && !selectedId && ev?.date !== selectedDay && !isAct));
 
         // For SVG macro dots (no class styling on opacity needed, set directly)
         if (el.classList.contains('macro-dot')) {
@@ -2017,10 +2068,13 @@
         const id = cal.dataset.calloutId;
         const isAct = id === selectedId || id === hoveredId;
         const isRel = related.has(id);
-        cal.style.opacity = (!chainActive || isAct || isRel) ? '1' : '0.2';
+        // The story in focus and its links get name tags instead.
+        cal.style.opacity = isAct || isRel ? '0' : chainActive ? '0.2' : '1';
       }
 
       if (!linkLayer) return;
+      const tagLayer = document.getElementById('link-tags');
+      tagLayer.innerHTML = '';
       if (!focusId) {
         linkLayer.innerHTML = '';
         return;
@@ -2034,45 +2088,13 @@
       }
 
       let curves = `<line class="hover-guide" x1="${pFocus.x.toFixed(1)}" y1="0" x2="${pFocus.x.toFixed(1)}" y2="${currentTotalPlotH}"/>`;
-      let offLeftCount = 0;
-      let offRightCount = 0;
+      const offscreen = [];
       for (const relId of related) {
         const pRel = nodeCoords.get(relId);
         const other = eventsById.get(relId);
         if (!other) continue;
         if (!pRel) {
-          // Linked milestone lies outside the current zoomed date window: draw a subtle dashed off-window trace
-          const otherTs = evTs(other);
-          const col = LANE_META[other.category]?.css || 'var(--rpt-muted)';
-          if (otherTs < viewStart) {
-            const targetY = Math.max(14, Math.min(currentTotalPlotH - 14, pFocus.y + (offLeftCount % 2 === 0 ? -12 : 12) * Math.ceil((offLeftCount + 1) / 2)));
-            offLeftCount++;
-            curves += `
-              <path
-                d="M 4 ${targetY.toFixed(1)} C ${(pFocus.x * 0.35).toFixed(1)} ${targetY.toFixed(1)}, ${(pFocus.x * 0.65).toFixed(1)} ${pFocus.y.toFixed(1)}, ${pFocus.x.toFixed(1)} ${pFocus.y.toFixed(1)}"
-                fill="none"
-                stroke="${col}"
-                stroke-width="1.4"
-                stroke-dasharray="4 3"
-                stroke-opacity="0.7"
-              />
-              <polygon points="4,${targetY.toFixed(1)} 10,${(targetY - 3.5).toFixed(1)} 10,${(targetY + 3.5).toFixed(1)}" fill="${col}" fill-opacity="0.8"/>
-            `;
-          } else if (otherTs > viewEnd) {
-            const targetY = Math.max(14, Math.min(currentTotalPlotH - 14, pFocus.y + (offRightCount % 2 === 0 ? -12 : 12) * Math.ceil((offRightCount + 1) / 2)));
-            offRightCount++;
-            curves += `
-              <path
-                d="M ${pFocus.x.toFixed(1)} ${pFocus.y.toFixed(1)} C ${(pFocus.x + (currentPlotW - pFocus.x) * 0.4).toFixed(1)} ${pFocus.y.toFixed(1)}, ${(pFocus.x + (currentPlotW - pFocus.x) * 0.7).toFixed(1)} ${targetY.toFixed(1)}, ${(currentPlotW - 4).toFixed(1)} ${targetY.toFixed(1)}"
-                fill="none"
-                stroke="${col}"
-                stroke-width="1.4"
-                stroke-dasharray="4 3"
-                stroke-opacity="0.7"
-              />
-              <polygon points="${(currentPlotW - 4).toFixed(1)},${targetY.toFixed(1)} ${(currentPlotW - 10).toFixed(1)},${(targetY - 3.5).toFixed(1)} ${(currentPlotW - 10).toFixed(1)},${(targetY + 3.5).toFixed(1)}" fill="${col}" fill-opacity="0.8"/>
-            `;
-          }
+          offscreen.push(other);
           continue;
         }
 
@@ -2100,7 +2122,98 @@
           <circle cx="${toP.x.toFixed(1)}" cy="${toP.y.toFixed(1)}" r="3.2" fill="${col}"/>
         `;
       }
-      linkLayer.innerHTML = curves;
+      // Labels already name the stories on screen. Dots don't, so there the whole chain gets names.
+      const dots = chipBoxes.length ? [] : [focusId, ...related].filter(id => nodeCoords.has(id)).map(id => eventsById.get(id));
+      const taken = [focusId, ...related].filter(id => nodeCoords.has(id)).map(dotBox);
+      const tags = [...placeDotNames(dots, focusId, taken), ...placeLinkTags(offscreen, focusId, pFocus, related, taken)];
+      linkLayer.innerHTML = curves + tags.map(t => t.path).join('');
+      tagLayer.innerHTML = tags.map(t => t.html).join('');
+      tagLayer.classList.toggle('is-live', focusId === selectedId);
+    }
+
+    function shortDay(ev) {
+      const [y, m, d] = ev.date.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC',
+        ...(y === new Date(viewEnd).getUTCFullYear() ? {} : { year: 'numeric' }) });
+    }
+
+    const TAG_H = 22;
+    function boxesTouch(a, b, gap = 0) {
+      return a.x1 < b.x2 + gap && a.x2 > b.x1 - gap && a.y1 < b.y2 + gap && a.y2 > b.y1 - gap;
+    }
+
+    // The panel lists the same stories for keyboards and screen readers, so these are for the pointer only.
+    function tagHtml(ev, label, box, state) {
+      return `<button type="button" class="link-tag ${state}" data-link-id="${ev.id}" tabindex="-1" aria-hidden="true" title="${esc(ev.title)}"
+        style="left:${box.x1.toFixed(1)}px;top:${box.y1.toFixed(1)}px;width:${box.x2 - box.x1}px;--chip-c:${LANE_META[ev.category].css};">${esc(label)}</button>`;
+    }
+
+    function dotBox(id) {
+      const { x, y } = nodeCoords.get(id);
+      return { x1: x - 8, x2: x + 8, y1: y - 8, y2: y + 8 };
+    }
+
+    // Views too wide for labels: put a name near each dot of the story in focus.
+    function placeDotNames(events, focusId, taken) {
+      return events.map(ev => {
+        const dot = nodeCoords.get(ev.id);
+        const label = cleanChipLabel(ev) + (ev.id === focusId ? '' : ` · ${shortDay(ev)}`);
+        const w = measureTextPx(label) + 18;
+        let best = null;
+        for (const column of [0, -1, 1, -2, 2]) {
+          const x1 = Math.max(4, Math.min(currentPlotW - w - 4, dot.x - w / 2 + column * (w / 2 + 14)));
+          for (let y = TAG_H / 2 + 2; y <= currentTotalPlotH - TAG_H / 2 - 2; y += 6) {
+            const box = { x1, x2: x1 + w, y1: y - TAG_H / 2, y2: y + TAG_H / 2, y };
+            const cost = Math.abs(y - dot.y) + Math.abs(column) * 50;
+            if ((!best || cost < best.cost) && !taken.some(t => boxesTouch(box, t, 1))) best = { ...box, cost };
+          }
+        }
+        if (!best) return { path: '', html: '' };
+        taken.push(best);
+        const x = Math.max(best.x1 + 6, Math.min(best.x2 - 6, dot.x));
+        return {
+          path: `<path d="M ${dot.x.toFixed(1)} ${dot.y.toFixed(1)} L ${x.toFixed(1)} ${best.y.toFixed(1)}" stroke="${LANE_META[ev.category].css}" stroke-width="1"/>`,
+          html: tagHtml(ev, label, best, ev.id === focusId ? 'is-self' : ''),
+        };
+      });
+    }
+
+    // Stories outside the dates on screen get a dashed line to a name at that edge.
+    function placeLinkTags(events, focusId, from, related, taken) {
+      const scroller = document.getElementById('timeline-scroll');
+      const left = Math.max(0, scroller.scrollLeft - RAIL_W) + 4;
+      const right = Math.min(currentPlotW, scroller.scrollLeft + scroller.clientWidth - RAIL_W) - 4;
+      // Never cover the story itself or its linked stories. Other labels are faded, so they come second.
+      for (const box of chipBoxes) if (box.ids.some(id => id === focusId || related.has(id))) taken.push(box);
+
+      return events.sort((a, b) => b.date.localeCompare(a.date)).map(ev => {
+        const earlier = evTs(ev) < viewStart;
+        const name = `${cleanChipLabel(ev)} · ${shortDay(ev)}`;
+        const label = earlier ? `← ${name}` : `${name} →`;
+        const w = Math.min(measureTextPx(label) + 18, right - left);
+        let best = null;
+        for (let row = -12; row <= 12; row++) {
+          const y = from.y + row * 26;
+          if (y < TAG_H / 2 + 2 || y > currentTotalPlotH - TAG_H / 2 - 2) continue;
+          const box = { x1: earlier ? left : right - w, x2: earlier ? left + w : right, y1: y - TAG_H / 2, y2: y + TAG_H / 2, y };
+          if (taken.some(t => boxesTouch(box, t, 3))) continue;
+          const cost = Math.abs(row) + 3 * chipBoxes.filter(c => boxesTouch(box, c)).length;
+          if (!best || cost < best.cost) best = { ...box, cost };
+        }
+        if (!best) return { path: '', html: '' };
+        taken.push(best);
+
+        // Leave from the tag's side when the story is clear of it, otherwise from its top or bottom.
+        const beside = earlier ? best.x2 + 16 < from.x : best.x1 - 16 > from.x;
+        const x = beside ? (earlier ? best.x2 : best.x1) : Math.max(best.x1 + 8, Math.min(best.x2 - 8, from.x));
+        const y = beside ? best.y : (best.y < from.y ? best.y2 : best.y1);
+        const mid = beside ? [(x + from.x) / 2, y, (x + from.x) / 2, from.y] : [x, (y + from.y) / 2, from.x, (y + from.y) / 2];
+        return {
+          path: `<path d="M ${x.toFixed(1)} ${y.toFixed(1)} C ${mid.map(n => n.toFixed(1)).join(' ')} ${from.x.toFixed(1)} ${from.y.toFixed(1)}"
+            fill="none" stroke="${LANE_META[ev.category].css}" stroke-width="1.4" stroke-dasharray="4 3" stroke-opacity=".8"/>`,
+          html: tagHtml(ev, label, best, 'is-off'),
+        };
+      });
     }
 
     // =========================================================================
@@ -2146,9 +2259,9 @@
         if (!reached && vis.length) reached = vis[0];
         if (reached && reached.id !== selectedId) {
           selectedId = reached.id;
-          chronicleFocus = true;
-          renderDossier();
-          renderChronicle();
+          trail = [];
+          renderPanel();
+          highlightChronicleRow(selectedId);
           renderHoverBar();
           try { window.history.replaceState(null, '', `#${reached.id}`); } catch {}
         }
@@ -2164,6 +2277,7 @@
           const onUp = () => {
             window.removeEventListener('pointermove', onMove);
             window.removeEventListener('pointerup', onUp);
+            revealSelection();
           };
           window.addEventListener('pointermove', onMove);
           window.addEventListener('pointerup', onUp);
@@ -2195,41 +2309,29 @@
         ? eventsById.get(hoveredId)
         : (selectedId ? eventsById.get(selectedId) : null);
 
-      if (selectedDay) {
-        // Keep the reset button in place when the pointer crosses a marker.
-        if (!bar.querySelector('#clear-day-btn')) {
-          bar.innerHTML = `<div class="hover-bar-main">
-              <span class="hover-bar-date"></span>
-              <span class="hover-bar-title"></span>
-            </div>
-            <button type="button" class="rpt-btn" id="clear-day-btn">All days ×</button>`;
-          bar.querySelector('#clear-day-btn').addEventListener('click', () => focusDay(null));
-        }
-        const count = getVisibleEvents().filter(e => e.date === selectedDay && (feedLane === 'all' || feedLane === e.category)).length;
-        bar.querySelector('.hover-bar-date').textContent = formatShortDate(Date.parse(selectedDay));
-        bar.querySelector('.hover-bar-title').textContent = count ? coverageCount(count) : allReports ? 'No reports' : 'No highlights';
+      if (selectedDay && !activeEv) {
+        bar.innerHTML = `
+          <div class="hover-bar-main">
+            <span class="hover-bar-title">${formatShortDate(Date.parse(selectedDay))}</span>
+          </div>
+          <span class="hover-bar-hint">Click empty space to reset</span>
+        `;
       } else if (activeEv) {
         const meta = LANE_META[activeEv.category];
         const loc = activeEv.country || activeEv.region;
-        const relSet = getConnectedSet(activeEv.id);
-        const conn = relSet.size;
-        const offWin = [...relSet].filter(rid => !nodeCoords.has(rid)).length;
-        const linkNote = conn
-          ? `${conn} linked${offWin ? ` (${offWin} earlier)` : ''} · ${hoveredId ? 'Click to focus' : 'Click empty space to reset'}`
-          : (hoveredId ? 'Click to focus' : 'Click empty space to reset');
         bar.innerHTML = `
           <div class="hover-bar-main">
             <span class="mk ${meta.mk}" style="--chip-c:${meta.css};"></span>
             <span class="hover-bar-date">${esc(activeEv.dateLabel)} · ${esc(loc)}</span>
             <span class="hover-bar-title">${esc(activeEv.title)}</span>
           </div>
-          <span class="hover-bar-hint">${linkNote}</span>
+          <span class="hover-bar-hint">${hoveredId ? 'Click to focus' : 'Click empty space to reset'}</span>
         `;
       } else {
         bar.innerHTML = `
           <div class="hover-bar-main">
             <span class="mk mk-models" style="--chip-c: var(--rpt-muted);"></span>
-            <span class="hover-bar-title">${isDaily() ? 'Select a date to see its stories below' : 'Select an event to see its connections'}</span>
+            <span class="hover-bar-title">Select a story${isDaily() ? ' or a date' : ''} to open it</span>
           </div>
         `;
       }
@@ -2249,145 +2351,183 @@
         .map(s => `<a class="text-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join('');
     }
 
-    function buildEventDossierHtml(ev, { showDetails = false } = {}) {
-      const meta = LANE_META[ev.category];
-      const loc = ev.country || ev.region;
-      const curTs = evTs(ev);
-      const linked = [...getConnectedSet(ev.id)]
-        .map(rid => eventsById.get(rid))
-        .filter(Boolean)
-        .sort((a, b) => a.date.localeCompare(b.date));
-      const upstream = linked.filter(r => evTs(r) < curTs);
-      const downstream = linked.filter(r => evTs(r) >= curTs);
-
-      const chipHtml = (r) => {
-        const rm = LANE_META[r.category];
-        return `
-          <button type="button" class="rel-chip jump-rel" data-jump-id="${r.id}">
-            <span class="mk ${rm.mk}" style="--chip-c:${rm.css};"></span>
-            <span>${esc(cleanChipLabel(r))}</span>
-          </button>
-        `;
-      };
-
+    function panelHeadHtml(label, { mark = '', actions = '' } = {}) {
       return `
-        <div class="row-between" style="gap:8px;">
+        <div class="panel-head row-between" style="gap:8px;">
           <div class="row-wrap" style="gap:7px;">
-            <span class="mk ${meta.mk}" style="--chip-c:${meta.css};"></span>
-            ${isRecentEvent(ev) ? '<span class="new-tag">New</span>' : ''}
-            <span class="dossier-eyebrow">${esc(meta.short)} · ${esc(ev.dateLabel)} · ${esc(loc)}${ev.automated ? ` · From feed · ${esc(ev.org)}` : ''}</span>
+            ${trail.length ? '<button type="button" class="rpt-btn" data-panel-back>← Back</button>' : ''}
+            <span class="panel-label">${mark}<span class="dossier-eyebrow">${esc(label)}</span></span>
           </div>
           <div class="row-wrap" style="gap:4px;">
-            ${summaryButtonHtml(ev)}
-            <button type="button" class="spot-close" data-clear-sel aria-label="Clear selection">×</button>
+            ${actions}
+            <button type="button" class="spot-close" data-panel-close aria-label="Close" title="Close (Esc)">×</button>
           </div>
-        </div>
-
-        <h3 class="dossier-title">${esc(ev.title)}</h3>
-        <p class="dossier-body">${esc(ev.tldr)}</p>
-
-        ${showDetails && ev.details?.length ? `
-          <ul class="entry-details">
-            ${ev.details.map(d => `<li>${esc(d)}</li>`).join('')}
-          </ul>
-        ` : ''}
-
-        ${linked.length ? `
-          <div class="rel-rows">
-            ${upstream.length ? `
-              <div class="rel-row">
-                <span class="rel-dir">← Preceded by</span>
-                ${upstream.map(chipHtml).join('')}
-              </div>
-            ` : ''}
-            ${downstream.length ? `
-              <div class="rel-row">
-                <span class="rel-dir">Led to →</span>
-                ${downstream.map(chipHtml).join('')}
-              </div>
-            ` : ''}
-          </div>
-        ` : ''}
-
-        <div class="entry-foot" style="padding-top:10px; border-top:1px solid var(--rpt-rule);">
-          ${sourceLinksHtml(ev)}
-          ${ev.internalLink ? `<a class="text-link" href="${esc(ev.internalLink)}">Open lab →</a>` : ''}
         </div>
       `;
     }
 
-    function wireDossierActions(container) {
-      for (const btn of container.querySelectorAll('.jump-rel')) {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const targetId = btn.dataset.jumpId;
-          if (eventsById.has(targetId)) {
-            selectEvent(targetId, { ensureVisible: true, focusChronicle: true });
-          }
-        });
-      }
-      const closeBtn = container.querySelector('[data-clear-sel]');
-      if (closeBtn) {
-        closeBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (playheadOn) togglePlayhead(false);
-          else clearSelection();
-        });
-      }
+    function panelLinkHtml(ev, text, date = '') {
+      const meta = LANE_META[ev.category];
+      return `
+        <button type="button" class="rel-chip" data-link-id="${ev.id}" title="${esc(ev.title)}">
+          <span class="mk ${meta.mk}" style="--chip-c:${meta.css};" aria-hidden="true"></span>
+          <span>${esc(text)}</span>${date ? `<span class="rel-date">${esc(date)}</span>` : ''}
+        </button>
+      `;
     }
 
-    function renderDossier() {
-      const fsReader = document.getElementById('fs-reader');
-      const stageBody = document.getElementById('stage-body');
-      const ev = selectedId ? eventsById.get(selectedId) : null;
+    function storyPanelHtml(ev) {
+      const meta = LANE_META[ev.category];
+      const linked = [...getConnectedSet(ev.id)]
+        .map(id => eventsById.get(id))
+        .filter(Boolean)
+        .sort((a, b) => b.date.localeCompare(a.date));
+      const groups = [
+        ['Related, earlier', linked.filter(r => r.date < ev.date)],
+        ['Related, same day', linked.filter(r => r.date === ev.date)],
+        ['Related, later', linked.filter(r => r.date > ev.date)],
+      ].filter(([, stories]) => stories.length);
 
-      if (fsReader && stageBody) {
-        if (ev) {
-          fsReader.innerHTML = `<div style="display:grid;gap:12px;">${buildEventDossierHtml(ev, { showDetails: true })}</div>`;
-          wireDossierActions(fsReader);
-          stageBody.classList.add('has-reader');
-        } else {
-          fsReader.innerHTML = '';
-          stageBody.classList.remove('has-reader');
-        }
-        if (isFullscreen) requestAnimationFrame(() => renderTimeline());
+      return `
+        <div class="panel-grid ${groups.length ? 'has-links' : ''}">
+          ${panelHeadHtml(`${meta.short} · ${ev.dateLabel} · ${ev.country || ev.region}${ev.automated ? ' · From feed' : ''}`, {
+            mark: `<span class="mk ${meta.mk}" style="--chip-c:${meta.css};"></span>${isRecentEvent(ev) ? '<span class="new-tag">New</span>' : ''}`,
+            actions: summaryButtonHtml(ev),
+          })}
+          <div class="panel-block">
+            <h3 class="dossier-title">${esc(ev.title)}</h3>
+            <p class="dossier-body">${esc(ev.tldr)}</p>
+          </div>
+          ${groups.length ? `
+            <div class="rel-rows">
+              ${groups.map(([label, stories]) => `
+                <div class="rel-row">
+                  <span class="rel-dir">${label}</span>
+                  ${stories.map(r => panelLinkHtml(r, cleanChipLabel(r), shortDay(r))).join('')}
+                </div>`).join('')}
+            </div>
+          ` : ''}
+          <div class="panel-block">
+            ${ev.details?.length ? `<ul class="entry-details">${ev.details.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+            <div class="entry-foot">
+              ${sourceLinksHtml(ev)}
+              ${ev.internalLink ? `<a class="text-link" href="${esc(ev.internalLink)}">Open lab →</a>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function dayPanelHtml() {
+      const inDay = events => events
+        .filter(ev => ev.date === selectedDay && (dayLane === 'all' || ev.category === dayLane))
+        .sort((a, b) => b.significance - a.significance);
+      const stories = inDay(activeEvents);
+      const day = formatShortDate(Date.parse(selectedDay));
+      const total = inDay(db.events).length;
+      return `
+        <div class="panel-grid">
+          ${panelHeadHtml(dayLane === 'all' ? day : `${day} · ${LANE_META[dayLane].name}`)}
+          ${stories.length
+            ? `<div class="day-stories">${stories.map(ev => panelLinkHtml(ev, ev.title)).join('')}</div>`
+            : `<div class="row-wrap" style="gap:12px;">
+                <p class="dossier-body">${total ? 'No highlights on this day.' : 'No stories on this day.'}</p>
+                ${total ? `<button type="button" class="rpt-btn" data-panel-reports>${total === 1 ? 'Show 1 report' : `Show all ${total} reports`}</button>` : ''}
+              </div>`}
+        </div>
+      `;
+    }
+
+    function renderPanel() {
+      const panel = document.getElementById('story-panel');
+      const ev = selectedId ? eventsById.get(selectedId) : null;
+      const hadFocus = panel.contains(document.activeElement);
+      panel.innerHTML = ev ? storyPanelHtml(ev) : selectedDay ? dayPanelHtml() : '';
+      panel.setAttribute('aria-label', ev ? 'Selected story' : 'Selected day');
+      panel.scrollTop = 0;
+      document.getElementById('stage-body').classList.toggle('has-panel', Boolean(ev || selectedDay));
+      if (hadFocus) panel.focus({ preventScroll: true });
+      if (isFullscreen) requestAnimationFrame(() => { renderTimeline(); revealSelection(); });
+    }
+
+    // Follow a named story, remembering this view for the Back button.
+    function openLinked(id) {
+      if (id === selectedId) return;
+      trail.push({ selectedId, selectedDay, dayLane, feedLane, viewMode, viewStart, viewEnd });
+      selectEvent(id, { ensureVisible: true, keepTrail: true });
+    }
+
+    function goBack() {
+      const last = trail.pop();
+      if (!last) return;
+      setLaneFilter(last.feedLane);
+      ({ selectedId, selectedDay, dayLane, viewMode, viewStart, viewEnd } = last);
+      hoveredId = null;
+      renderReport();
+      history.replaceState(null, '', selectedId ? `#${selectedId}` : location.pathname + location.search);
+      revealSelection();
+    }
+
+    function closePanel() {
+      const from = selectedId ? `[data-ev-id="${selectedId}"]` : `[data-day="${selectedDay}"]`;
+      if (playheadOn) togglePlayhead(false);
+      clearSelection();
+      document.querySelector(`#timeline-grid button${from}`)?.focus({ preventScroll: true });
+    }
+
+    // Keep the selected label on screen: beside the panel, below the menu, and inside a sideways-scrolled timeline.
+    function revealSelection({ page = true } = {}) {
+      let mark = chipBoxes.find(b => selectedId ? b.ids.includes(selectedId) : b.more === `${selectedDay} ${dayLane}`);
+      const dot = nodeCoords.get(selectedId);
+      if (!mark && dot) mark = { x1: dot.x - 10, x2: dot.x + 10, y1: dot.y - 10, y2: dot.y + 10 };
+      if (!mark && selectedDay && !selectedId) {
+        const x = (Date.parse(selectedDay) - viewStart) / DAY_MS * currentPlotW / DAILY_DAYS;
+        mark = { x1: x, x2: x + currentPlotW / DAILY_DAYS, y1: -44, y2: 0 }; // the date in the row above the plot
       }
+      if (!mark) return;
+
+      const scroller = document.getElementById('timeline-scroll');
+      const x1 = RAIL_W + mark.x1 - 12;
+      const x2 = RAIL_W + mark.x2 + 12;
+      const wasLeft = scroller.scrollLeft;
+      if (x1 < wasLeft) scroller.scrollLeft = x1;
+      else if (x2 > wasLeft + scroller.clientWidth) scroller.scrollLeft = x2 - scroller.clientWidth;
+      if (scroller.scrollLeft !== wasLeft) applyFocusStates(); // names move to the new edge
+
+      if (!page) return;
+      const layer = document.getElementById('link-tags');
+      if (isFullscreen) {
+        const view = document.getElementById('stage-viewport');
+        const y1 = layer.offsetTop + mark.y1 - 12;
+        const y2 = layer.offsetTop + mark.y2 + 12;
+        if (y1 < view.scrollTop) view.scrollTop = y1;
+        else if (y2 > view.scrollTop + view.clientHeight) view.scrollTop = y2 - view.clientHeight;
+        return;
+      }
+      const plotTop = layer.getBoundingClientRect().top;
+      const top = document.querySelector('.masthead').getBoundingClientRect().bottom + 12;
+      const panel = document.getElementById('story-panel').getBoundingClientRect();
+      const bottom = Math.min(panel.top, innerHeight - panel.height) - 12;
+      // Show the linked stories too when they fit, but never push the selected one off screen.
+      const chain = [mark, ...[...layer.children].map(t => ({ y1: t.offsetTop, y2: t.offsetTop + t.offsetHeight }))];
+      for (const id of getConnectedSet(selectedId)) {
+        const p = nodeCoords.get(id);
+        if (p) chain.push({ y1: p.y - 12, y2: p.y + 12 });
+      }
+      const spare = plotTop + mark.y1 - top;
+      const hidden = plotTop + mark.y2 - bottom;
+      const chainHidden = plotTop + Math.max(...chain.map(c => c.y2)) - bottom;
+      const chainSpare = plotTop + Math.min(...chain.map(c => c.y1)) - top;
+      const move = spare < 0 ? spare : Math.min(spare, Math.max(hidden, Math.min(chainHidden, chainSpare)));
+      if (move > 0 || spare < 0) scrollBy(0, move);
     }
 
     // =========================================================================
     // FULL-WIDTH EDITORIAL CHRONICLE (SYNCED TO ACTIVE WINDOW, ZERO DUPLICATION)
     // =========================================================================
-    function renderCountryStrip(vis, focused) {
-      const strip = document.getElementById('country-strip');
-      if (!strip) return;
-      if (focused) {
-        strip.hidden = true;
-        return;
-      }
-      const counts = new Map();
-      let totalModels = 0;
-      for (const e of vis) {
-        if (e.category !== 'models') continue;
-        totalModels++;
-        const k = e.country || e.region || 'Other';
-        counts.set(k, (counts.get(k) || 0) + 1);
-      }
-      const rows = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-      if (!rows.length) {
-        strip.hidden = true;
-        return;
-      }
-      strip.hidden = false;
-      strip.innerHTML = `
-        <span class="country-strip-lbl">Models &amp; tools ${totalModels}</span>
-        ${rows.map(([country, n]) => `<span class="country-strip-item">${esc(country)} <strong>${n}</strong></span>`).join('<span aria-hidden="true">·</span>')}
-      `;
-    }
-
-    function renderEntryArticleHtml(ev, { roleLabel = '', showDate = true } = {}) {
+    function renderEntryArticleHtml(ev, { showDate = true } = {}) {
       const meta = LANE_META[ev.category];
       const loc = ev.country || ev.region;
-      const connCount = getConnectedSet(ev.id).size;
       const active = ev.id === selectedId;
       return `
         <article id="entry-${ev.id}" data-entry-id="${ev.id}" class="entry-row ${active ? 'is-active' : ''}" style="--entry-accent:${meta.css};">
@@ -2395,11 +2535,10 @@
             <div class="entry-rail-top">
               <span class="mk ${meta.mk}" style="--chip-c:${meta.css};"></span>
               <span style="color:var(--rpt-ink);">${esc(meta.short)}</span>
-              ${roleLabel ? `<span class="focus-role">${esc(roleLabel)}</span>` : ''}
               ${isRecentEvent(ev) ? '<span class="new-tag">New</span>' : ''}
             </div>
             ${showDate ? `<div>${esc(ev.dateLabel)}</div>` : ''}
-            <div class="entry-rail-org">${ev.automated ? 'From feed · ' : ''}${esc(ev.org)} · ${esc(loc)}</div>
+            <div class="entry-rail-org">${ev.automated ? 'From feed' : esc(ev.org)} · ${esc(loc)}</div>
           </div>
           <div class="entry-content">
             <div class="entry-head-row">
@@ -2415,7 +2554,6 @@
             <div class="entry-foot">
               ${sourceLinksHtml(ev)}
               ${ev.internalLink ? `<a class="text-link" href="${esc(ev.internalLink)}">Open lab →</a>` : ''}
-              ${connCount ? `<span>· ${connCount} linked ${connCount === 1 ? 'story' : 'stories'}</span>` : ''}
             </div>
           </div>
         </article>
@@ -2429,46 +2567,7 @@
 
       const vis = getVisibleEvents();
 
-      // FOCUS MODE: when an event is clicked on the timeline, filter Chronicle to Selected + Connected Chain!
-      if (chronicleFocus && selectedId) {
-        const selEv = eventsById.get(selectedId);
-        if (selEv) {
-          renderCountryStrip(vis, true);
-          const selTs = evTs(selEv);
-          const linked = [...getConnectedSet(selEv.id)]
-            .map(rid => eventsById.get(rid))
-            .filter(Boolean)
-            .sort((a, b) => b.date.localeCompare(a.date));
-
-          if (countEl) {
-            countEl.textContent = 'Selected story';
-          }
-
-          let html = `
-            <div class="focus-banner">
-              <span>Showing <strong>${esc(cleanChipLabel(selEv))}</strong>${linked.length ? ` and ${linked.length} linked ${linked.length === 1 ? 'story' : 'stories'}` : ''}</span>
-              <button type="button" id="clear-focus-btn" class="rpt-btn">Show all ${vis.length} ×</button>
-            </div>
-            <section class="month-group">
-              ${renderEntryArticleHtml(selEv, { roleLabel: 'Selected' })}
-              ${linked.map(r => renderEntryArticleHtml(r, { roleLabel: evTs(r) < selTs ? '← Preceded by' : 'Led to →' })).join('')}
-            </section>
-          `;
-
-          feed.innerHTML = html;
-          document.getElementById('clear-focus-btn')?.addEventListener('click', () => clearSelection());
-          for (const row of feed.querySelectorAll('.entry-row')) {
-            row.addEventListener('click', (e) => {
-              if (e.target.closest('a, .tts-btn, button')) return;
-              selectEvent(row.dataset.entryId, { ensureVisible: true, focusChronicle: true });
-            });
-          }
-          return;
-        }
-      }
-
       const dayEvents = selectedDay ? vis.filter(ev => ev.date === selectedDay) : vis;
-      renderCountryStrip(dayEvents, Boolean(selectedDay));
       let list = dayEvents.filter(ev => feedLane === 'all' || ev.category === feedLane);
       list = [...list].sort((a, b) => b.date.localeCompare(a.date) || b.significance - a.significance);
 
@@ -2491,7 +2590,7 @@
           }
         }
         const message = selectedDay && !dayEvents.length
-          ? `No entries for ${formatShortDate(Date.parse(selectedDay))}. Choose another date or select All days.`
+          ? `No entries for ${formatShortDate(Date.parse(selectedDay))}. Choose another date.`
           : 'No entries in this filter. Switch to All above.';
         feed.innerHTML = `<p class="dossier-body" style="padding:18px 0;">${message}</p>`;
         return;
@@ -2514,7 +2613,7 @@
       }
 
       if (viewMode === 'all' && list.length > shown.length) {
-        html += `<button type="button" id="show-more-entries" class="show-more-btn">Show more (${list.length - shown.length} earlier)</button>`;
+        html += `<button type="button" id="show-more-entries" class="show-more-btn">Show more</button>`;
       }
 
       feed.innerHTML = html;
@@ -2522,7 +2621,11 @@
       for (const row of feed.querySelectorAll('.entry-row')) {
         row.addEventListener('click', (e) => {
           if (e.target.closest('a, .tts-btn, button')) return;
-          selectEvent(row.dataset.entryId, { ensureVisible: true, focusChronicle: false });
+          // The panel opens up in the timeline, so hold this story where the reader clicked it.
+          const top = row.getBoundingClientRect().top;
+          selectEvent(row.dataset.entryId, { reveal: false });
+          const now = document.getElementById(row.id)?.getBoundingClientRect().top ?? top;
+          scrollBy({ top: now - top, behavior: 'instant' });
         });
       }
 
@@ -2544,29 +2647,36 @@
     // =========================================================================
     // SELECTION, STEPPING, PLAYHEAD & FULLSCREEN CONTROLS (ZERO SCROLL JUMP!)
     // =========================================================================
-    function selectEvent(id, { ensureVisible = false, focusChronicle = true } = {}) {
+    // Move the timeline to the two weeks of a story outside the dates on screen. Returns true if it moved.
+    function showDatesFor(ev) {
+      const ts = evTs(ev);
+      if (ts >= viewStart && ts <= viewEnd) return false;
+      const span = DAILY_DAYS * DAY_MS;
+      const { end } = getLatestBounds();
+      const pagesBack = Math.floor((end - ts) / span);
+      viewMode = pagesBack ? 'daily' : 'latest';
+      viewEnd = end - pagesBack * span;
+      viewStart = viewEnd + 1 - span;
+      return true;
+    }
+
+    function selectEvent(id, { ensureVisible = false, keepTrail = false, reveal = true } = {}) {
       const ev = eventsById.get(id);
       if (!ev) return;
-      const wasDay = selectedDay !== null;
-      selectedDay = null;
-      if (wasDay && focusChronicle) setLaneFilter('all');
+      if (!keepTrail) trail = [];
 
-      let windowChanged = false;
-      if (ensureVisible) {
-        const ts = evTs(ev);
-        if (ts < viewStart || ts > viewEnd) {
-          viewMode = 'custom';
-          viewStart = Math.max(MIN_TS, ts - DAY_MS * 20);
-          viewEnd = Math.min(MAX_TS, ts + DAY_MS * 20);
-          windowChanged = true;
-        }
+      const leavesDay = selectedDay && (ev.date !== selectedDay || (dayLane !== 'all' && ev.category !== dayLane));
+      if (leavesDay) {
+        selectedDay = null;
+        dayLane = 'all';
+        setLaneFilter('all');
       }
-
+      const moved = ensureVisible && showDatesFor(ev);
       selectedId = id;
-      chronicleFocus = Boolean(focusChronicle);
+      hoveredId = null;
       if (playheadOn) playheadTs = evTs(ev);
 
-      if (windowChanged) {
+      if (moved) {
         syncHeaderControls();
         renderVelocityChart();
         renderTimeline();
@@ -2575,21 +2685,22 @@
         updateScrubberPosition();
       }
 
-      renderDossier();
-      if (chronicleFocus || windowChanged || wasDay) renderChronicle();
+      renderPanel();
+      if (moved || leavesDay) renderChronicle();
       else highlightChronicleRow(id);
       renderHoverBar();
       try { window.history.replaceState(null, '', `#${id}`); } catch {}
+      if (reveal) revealSelection();
     }
 
     function clearSelection() {
       if (selectedDay) return focusDay(null);
-      if (!selectedId && !chronicleFocus) return;
+      if (!selectedId) return;
       selectedId = null;
-      chronicleFocus = false;
+      trail = [];
       applyFocusStates();
-      renderDossier();
-      renderChronicle();
+      renderPanel();
+      highlightChronicleRow(null);
       renderHoverBar();
       try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
     }
@@ -2601,7 +2712,7 @@
       let nextIdx;
       if (curIdx === -1) nextIdx = delta > 0 ? 0 : pool.length - 1;
       else nextIdx = Math.max(0, Math.min(pool.length - 1, curIdx + delta));
-      selectEvent(pool[nextIdx].id, { ensureVisible: false, focusChronicle: true });
+      selectEvent(pool[nextIdx].id);
     }
 
     function togglePlayhead(force) {
@@ -2623,15 +2734,16 @@
           playheadTs = midEv ? evTs(midEv) : (viewStart + viewEnd) / 2;
           if (midEv) {
             selectedId = midEv.id;
-            chronicleFocus = true;
-            renderDossier();
-            renderChronicle();
+            trail = [];
+            renderPanel();
+            highlightChronicleRow(selectedId);
           }
         }
       }
       updateScrubberPosition();
       applyFocusStates();
       renderHoverBar();
+      if (playheadOn) revealSelection();
     }
 
     function setFullscreen(next) {
@@ -2707,12 +2819,26 @@
     for (const btn of document.querySelectorAll('.lf-btn')) {
       btn.addEventListener('click', () => {
         setLaneFilter(btn.dataset.lane || 'all');
-        chronicleFocus = false;
         applyFocusStates();
         renderHoverBar();
         renderChronicle();
       });
     }
+
+    document.getElementById('map-stage').addEventListener('click', (e) => {
+      const link = e.target.closest('[data-link-id]');
+      if (link) openLinked(link.dataset.linkId);
+      else if (e.target.closest('[data-panel-back]')) goBack();
+      else if (e.target.closest('[data-panel-close]')) closePanel();
+      else if (e.target.closest('[data-panel-reports]')) setCoverage(true);
+    });
+
+    // Names sit at the visible edge, so they follow sideways scrolling on small screens.
+    let tagFrame = 0;
+    document.getElementById('timeline-scroll').addEventListener('scroll', () => {
+      if (!selectedId || tagFrame) return;
+      tagFrame = requestAnimationFrame(() => { tagFrame = 0; applyFocusStates(); });
+    }, { passive: true });
 
     window.addEventListener('keydown', (e) => {
       if (e.target.closest('input, textarea, select')) return;
@@ -2772,15 +2898,14 @@
       }
 
       const badge = document.getElementById('db-updated-badge');
-      const fromFeeds = db.events.filter(ev => ev.automated).length;
       if (badge) badge.textContent = `Updated ${formatShortDate(Date.parse(db.updated_at))}`;
-      document.getElementById('source-counts').textContent = `${db.events.length - fromFeeds} curated entries and ${fromFeeds} from feeds.`;
       applyCoverage();
     }
 
     function setCoverage(showAll) {
       if (showAll === allReports) return;
       allReports = showAll;
+      trail = [];
       applyCoverage();
       renderReport();
     }
@@ -2792,7 +2917,6 @@
       hoveredId = hoveredMonth = null;
       if (selectedId && !eventsById.has(selectedId)) {
         selectedId = null;
-        chronicleFocus = false;
         history.replaceState(null, '', location.pathname + location.search);
       }
 
@@ -2814,7 +2938,7 @@
       syncHeaderControls();
       renderVelocityChart();
       renderTimeline();
-      renderDossier();
+      renderPanel();
       renderChronicle();
       renderHoverBar();
     }
@@ -2835,18 +2959,14 @@
       viewMode = 'latest';
 
       if (hashEv) {
-        const ts = evTs(hashEv);
-        if (ts < viewStart || ts > viewEnd) {
-          viewMode = 'custom';
-          viewStart = Math.max(MIN_TS, ts - DAY_MS * 20);
-          viewEnd = Math.min(MAX_TS, ts + DAY_MS * 20);
-        }
+        showDatesFor(hashEv);
         selectedId = hashEv.id;
-        chronicleFocus = true;
       }
 
       renderReport();
       document.querySelector('.is-loading')?.classList.remove('is-loading');
+      // A shared link scrolls to its story. A reload keeps the reader's place.
+      revealSelection({ page: performance.getEntriesByType('navigation')[0]?.type === 'navigate' });
       scheduleRefresh();
       window.addEventListener('hashchange', () => {
         const ev = linkedEvent(db.events);
