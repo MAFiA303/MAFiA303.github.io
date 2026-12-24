@@ -321,7 +321,7 @@ function drawEncryptionPreview(canvas, c) {
   ctx.fill();
 
   // Minimal corner formula label
-  ctx.font = '500 10px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
   ctx.fillStyle = c.muted;
   ctx.textAlign = 'left';
   ctx.fillText('ML-KEM · 2D Lattice', 14, 18);
@@ -419,8 +419,9 @@ function drawZetaPreview(canvas, c) {
   ctx.stroke();
 
   // Non-trivial Riemann zeros along Z(t) = 0
-  ctx.font = '500 9.5px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
   ctx.textAlign = 'center';
+  let labelEnd = -Infinity;
   for (const z of ZETA_ZEROS) {
     const x = toX(z);
     ctx.beginPath();
@@ -428,7 +429,12 @@ function drawZetaPreview(canvas, c) {
     ctx.fillStyle = c.vermilion;
     ctx.fill();
     ctx.fillStyle = c.muted;
-    ctx.fillText(z.toFixed(1), x, midY + 16);
+    // On narrow screens, skip a label that would touch the one before it.
+    const label = z.toFixed(1);
+    const half = ctx.measureText(label).width / 2;
+    if (x - half < labelEnd + 4) continue;
+    ctx.fillText(label, x, midY + 16);
+    labelEnd = x + half;
   }
 
   ctx.textAlign = 'left';

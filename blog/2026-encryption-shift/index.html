@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@300..700&family=Metamorphous&display=swap">
-  <link rel="stylesheet" href="../blog.css?v=8">
+  <link rel="stylesheet" href="../blog.css?v=10">
   <script type="module" src="../theme.js?v=6"></script>
   <script src="../../js/analytics.js?v=1" defer fetchpriority="low"></script>
   <style>
@@ -44,7 +44,7 @@
       flex-wrap: wrap;
       gap: 6px 16px;
       padding-top: 6px;
-      font: 400 .78rem/1.4 var(--mono);
+      font: 400 var(--text-sm)/1.4 var(--mono);
       color: var(--muted);
     }
     .toc-row a { text-decoration: none; }
@@ -80,8 +80,8 @@
       display: grid;
       gap: 2px;
     }
-    .stat-label { font: 500 .66rem/1.2 var(--mono); text-transform: uppercase; color: var(--muted); }
-    .stat-val { font: 600 .86rem/1.2 var(--mono); color: var(--ink); }
+    .stat-label { font: 500 var(--text-xs)/1.2 var(--mono); color: var(--muted); }
+    .stat-val { font: 600 var(--text-md)/1.2 var(--mono); color: var(--ink); }
 
     .scale-row {
       padding: 8px 10px;
@@ -107,7 +107,7 @@
     }
     .passage-btn:hover { border-color: var(--rule-strong); }
     .passage-btn.is-selected { border-color: var(--ink); background: var(--sheet); }
-    .passage-quote { margin: 0; font-size: .84rem; line-height: 1.5; color: var(--muted); }
+    .passage-quote { margin: 0; font-size: var(--text-md); line-height: 1.5; color: var(--muted); }
 
     .mosca-row { display: grid; gap: 5px; }
     .mosca-summary {
@@ -119,22 +119,19 @@
       gap: 5px;
     }
     .mosca-head {
-      font: 600 .74rem/1.2 var(--mono);
-      text-transform: uppercase;
-      letter-spacing: .04em;
+      font: 600 var(--text-sm)/1.2 var(--mono);
     }
 
     .deadline-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: .85rem;
+      font-size: var(--text-md);
     }
     .deadline-table th {
       text-align: left;
       padding: 8px 10px;
       border-bottom: 1px solid var(--rule-strong);
-      font: 500 .71rem/1.2 var(--mono);
-      text-transform: uppercase;
+      font: 500 var(--text-sm)/1.2 var(--mono);
       color: var(--muted);
     }
     .deadline-table td {
@@ -149,7 +146,7 @@
       display: grid;
       gap: 7px;
       max-width: 66ch;
-      font-size: .92rem;
+      font-size: var(--text-base);
       line-height: 1.6;
       color: var(--muted);
     }
@@ -263,7 +260,7 @@
         </div>
 
         <div id="rsa-stats" class="stat-strip"></div>
-        <div id="rsa-caption" class="well-box muted-text" style="font-size: .85rem;"></div>
+        <div id="rsa-caption" class="well-box muted-text" style="font-size: var(--text-md);"></div>
       </div>
     </section>
 
@@ -290,7 +287,7 @@
               <button type="button" data-lstruct="unstructured" class="seg-btn lstruct-btn is-active">Unstructured</button>
               <button type="button" data-lstruct="structured" class="seg-btn lstruct-btn">Module-LWE Ring</button>
             </div>
-            <label class="row-wrap mono" style="font-size: .74rem; color: var(--muted); gap: 6px;">
+            <label class="row-wrap mono" style="font-size: var(--text-sm); color: var(--muted); gap: 6px;">
               <span>Noise</span>
               <input id="lat-noise" type="range" min="4" max="38" value="18" style="width: 82px;">
               <span id="lat-noise-val">18%</span>
@@ -302,12 +299,12 @@
           <canvas id="lattice-canvas" style="height: 308px; cursor: crosshair; touch-action: manipulation;"></canvas>
         </div>
 
-        <div id="lattice-feedback" class="well-box muted-text" style="font-size: .85rem;"></div>
+        <div id="lattice-feedback" class="well-box muted-text" style="font-size: var(--text-md);"></div>
 
         <div class="stack-sm" style="padding-top: 6px; border-top: 1px solid var(--rule);">
-          <div class="mono" style="font-size: .72rem; color: var(--muted); text-transform: uppercase;">Log₂ operation scale (click any row)</div>
+          <div class="mono" style="font-size: var(--text-sm); color: var(--muted);">Log₂ operation scale (click any row)</div>
           <div id="scale-bars" class="stack-sm" style="gap: 6px;"></div>
-          <div id="scale-note" class="muted-text" style="font-size: .83rem;"></div>
+          <div id="scale-note" class="muted-text" style="font-size: var(--text-md);"></div>
         </div>
       </div>
     </section>
@@ -325,7 +322,7 @@
             <button type="button" data-letter="oa" class="seg-btn letter-btn is-active">OpenAI &amp; Anthropic (Dec 5)</button>
             <button type="button" data-letter="coalition" class="seg-btn letter-btn">9-Company Statement (Dec 2–3)</button>
           </div>
-          <span id="letter-meta" class="mono" style="font-size: .72rem; color: var(--muted);"></span>
+          <span id="letter-meta" class="mono" style="font-size: var(--text-sm); color: var(--muted);"></span>
         </div>
 
         <div class="split-12">
@@ -349,7 +346,7 @@
             <button type="button" data-sim-mode="hybrid" class="seg-btn sim-mode-btn">Hybrid X25519 + ML-KEM</button>
             <button type="button" data-sim-mode="cnsa" class="seg-btn sim-mode-btn">CNSA 2.0</button>
           </div>
-          <label class="row-wrap mono" style="font-size: .76rem; color: var(--muted); gap: 8px;">
+          <label class="row-wrap mono" style="font-size: var(--text-sm); color: var(--muted); gap: 8px;">
             <span>Year</span>
             <input id="sim-year" type="range" min="2026" max="2038" value="2026" style="width: 120px;">
             <span id="sim-year-label" style="color: var(--ink); font-weight: 600; min-width: 38px;">2026</span>
@@ -360,12 +357,12 @@
           <canvas id="hndl-canvas" style="height: 248px;"></canvas>
         </div>
 
-        <div id="hndl-explanation" class="well-box muted-text" style="font-size: .85rem;"></div>
+        <div id="hndl-explanation" class="well-box muted-text" style="font-size: var(--text-md);"></div>
       </div>
 
       <div class="lab-panel">
         <div class="lab-bar">
-          <span class="mono" style="font-size: .76rem; color: var(--ink); font-weight: 600;"><button type="button" class="term" data-term="mosca">Mosca's inequality</button>: X + Y &gt; Z</span>
+          <span class="mono" style="font-size: var(--text-sm); color: var(--ink); font-weight: 600;"><button type="button" class="term" data-term="mosca">Mosca's inequality</button>: X + Y &gt; Z</span>
           <div class="row-wrap">
             <button type="button" data-preset="bank" class="pill-btn preset-btn is-active">Bank</button>
             <button type="button" data-preset="saas" class="pill-btn preset-btn">SaaS</button>
@@ -377,21 +374,21 @@
         <div class="split-6-6">
           <div class="stack-sm">
             <div class="mosca-row">
-              <div class="row-between mono" style="font-size: .76rem;">
+              <div class="row-between mono" style="font-size: var(--text-sm);">
                 <span style="color: var(--muted);">X · Secret shelf life</span>
                 <span id="mosca-x-val">15 yrs</span>
               </div>
               <input id="mosca-x" type="range" min="1" max="30" value="15">
             </div>
             <div class="mosca-row">
-              <div class="row-between mono" style="font-size: .76rem;">
+              <div class="row-between mono" style="font-size: var(--text-sm);">
                 <span style="color: var(--muted);">Y · Migration time</span>
                 <span id="mosca-y-val">4 yrs</span>
               </div>
               <input id="mosca-y" type="range" min="1" max="10" value="4">
             </div>
             <div class="mosca-row">
-              <div class="row-between mono" style="font-size: .76rem;">
+              <div class="row-between mono" style="font-size: var(--text-sm);">
                 <span style="color: var(--muted);">Z · Years until break</span>
                 <span id="mosca-z-val">8 yrs</span>
               </div>
@@ -402,7 +399,7 @@
           <div class="stack-sm">
             <div id="mosca-result-card" class="mosca-summary"></div>
             <div class="stack-sm" style="gap: 6px;">
-              <div class="row-between mono" style="font-size: .72rem; color: var(--muted);">
+              <div class="row-between mono" style="font-size: var(--text-sm); color: var(--muted);">
                 <span>X + Y (exposure window)</span>
                 <span id="mosca-xy-total">19 yrs</span>
               </div>
@@ -410,7 +407,7 @@
                 <div id="mosca-bar-x" style="height: 100%; background: var(--vermilion);"></div>
                 <div id="mosca-bar-y" style="height: 100%; background: var(--cobalt);"></div>
               </div>
-              <div class="row-between mono" style="font-size: .72rem; color: var(--muted);">
+              <div class="row-between mono" style="font-size: var(--text-sm); color: var(--muted);">
                 <span>Z (time until break)</span>
                 <span id="mosca-z-total">8 yrs</span>
               </div>
@@ -432,7 +429,7 @@
 
       <div class="lab-panel">
         <div class="lab-bar">
-          <span class="mono" style="font-size: .74rem; color: var(--muted);">Click a row for notes</span>
+          <span class="mono" style="font-size: var(--text-sm); color: var(--muted);">Click a row for notes</span>
           <div class="row-wrap">
             <button type="button" data-role="all" class="pill-btn algo-filter is-active">All</button>
             <button type="button" data-role="Key Exchange" class="pill-btn algo-filter">KEM</button>
@@ -813,7 +810,7 @@
               ctx.fillStyle = picked && bit ? c.vermilion : bit ? c.cobalt : c.well;
               ctx.fillRect(vx + col * cw + 2, vy + r * ch + 2, cw - 4, ch - 4);
               ctx.fillStyle = bit ? '#ffffff' : c.muted;
-              ctx.font = '500 10px "IBM Plex Mono", monospace';
+              ctx.font = '500 11px "IBM Plex Mono", monospace';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
               ctx.fillText(String(bit), vx + col * cw + cw / 2, vy + r * ch + ch / 2);
@@ -870,7 +867,7 @@
             ctx.font = '600 13px "IBM Plex Mono", monospace';
             ctx.fillText(label, fx + fw / 2, vy + 100);
             ctx.fillStyle = c.muted;
-            ctx.font = '400 10.5px "IBM Plex Mono", monospace';
+            ctx.font = '400 11px "IBM Plex Mono", monospace';
             ctx.fillText(sub, fx + fw / 2, vy + 118);
           }
         }
@@ -1044,7 +1041,7 @@
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.font = '500 11.5px "IBM Plex Mono", monospace'; ctx.fillStyle = c.ink;
       ctx.fillText(latMode === 'good' ? 'Private basis: short orthogonal cells' : latMode === 'bad' ? 'Public basis: skewed cells miss target' : 'Same grid: good snaps, bad misses', 20, 26, legW - 16);
-      ctx.font = '400 10.5px "IBM Plex Mono", monospace'; ctx.fillStyle = c.muted;
+      ctx.font = '400 11px "IBM Plex Mono", monospace'; ctx.fillStyle = c.muted;
       ctx.fillText('Purple = secret · Amber = noisy · Click grid to move', 20, 43, legW - 16);
 
       document.getElementById('lattice-feedback').textContent = latStruct === 'structured'
@@ -1100,7 +1097,7 @@
       const container = document.getElementById('scale-bars');
       container.innerHTML = scaleItems.map((item, idx) => `
         <div role="button" tabindex="0" data-sidx="${idx}" class="scale-row ${idx === activeScaleIdx ? 'is-selected' : ''}">
-          <div class="row-between" style="font-size: .78rem; margin-bottom: 4px;">
+          <div class="row-between" style="font-size: var(--text-sm); margin-bottom: 4px;">
             <span>${item.label}</span>
             <span class="mono" style="color: var(--muted);">${item.display}</span>
           </div>
@@ -1152,16 +1149,16 @@
       const listEl = document.getElementById('letter-passages');
       listEl.innerHTML = doc.passages.map((p, idx) => `
         <button type="button" data-pidx="${idx}" class="passage-btn ${idx === activePassageIdx ? 'is-selected' : ''}">
-          <span class="mono" style="font-size: .74rem; color: var(--ink);">${p.label}</span>
+          <span class="mono" style="font-size: var(--text-sm); color: var(--ink);">${p.label}</span>
           <p class="passage-quote">${p.quote}</p>
         </button>
       `).join('');
 
       const cur = doc.passages[activePassageIdx];
       document.getElementById('letter-annotation').innerHTML = `
-        <div class="mono" style="font-size: .72rem; color: var(--muted);">Note · ${activePassageIdx + 1}/${doc.passages.length}</div>
-        <strong style="font-size: .92rem;">${cur.label}</strong>
-        <p class="muted-text" style="font-size: .86rem;">${cur.meaning}</p>
+        <div class="mono" style="font-size: var(--text-sm); color: var(--muted);">Note · ${activePassageIdx + 1}/${doc.passages.length}</div>
+        <strong style="font-size: var(--text-base);">${cur.label}</strong>
+        <p class="muted-text" style="font-size: var(--text-md);">${cur.meaning}</p>
       `;
       for (const btn of listEl.querySelectorAll('.passage-btn')) {
         btn.addEventListener('click', () => { activePassageIdx = Number(btn.dataset.pidx); renderLetterReader(); });
@@ -1297,11 +1294,11 @@
       const gap = xy - z;
       const card = document.getElementById('mosca-result-card');
       if (gap > 0) {
-        card.innerHTML = `<span class="mosca-head" style="color: var(--crimson);">Exposed now · X + Y exceeds Z by ${gap} yrs</span><p class="muted-text" style="font-size: .84rem;">Classical traffic sent today can be decrypted before its ${x}-year confidentiality window expires.</p>`;
+        card.innerHTML = `<span class="mosca-head" style="color: var(--crimson);">Exposed now · X + Y exceeds Z by ${gap} yrs</span><p class="muted-text" style="font-size: var(--text-md);">Classical traffic sent today can be decrypted before its ${x}-year confidentiality window expires.</p>`;
       } else if (gap >= -2) {
-        card.innerHTML = `<span class="mosca-head" style="color: var(--amber);">Tight margin · ${Math.abs(gap)} yr buffer</span><p class="muted-text" style="font-size: .84rem;">Any migration delay or cryptanalytic speedup pushes this workload into HNDL exposure.</p>`;
+        card.innerHTML = `<span class="mosca-head" style="color: var(--amber);">Tight margin · ${Math.abs(gap)} yr buffer</span><p class="muted-text" style="font-size: var(--text-md);">Any migration delay or cryptanalytic speedup pushes this workload into HNDL exposure.</p>`;
       } else {
-        card.innerHTML = `<span class="mosca-head" style="color: var(--emerald);">Buffer · ${Math.abs(gap)} yrs runway</span><p class="muted-text" style="font-size: .84rem;">Short data lifetime reduces HNDL urgency; align migration with NIST deprecation milestones.</p>`;
+        card.innerHTML = `<span class="mosca-head" style="color: var(--emerald);">Buffer · ${Math.abs(gap)} yrs runway</span><p class="muted-text" style="font-size: var(--text-md);">Short data lifetime reduces HNDL urgency; align migration with NIST deprecation milestones.</p>`;
       }
     }
     for (const id of ['mosca-x', 'mosca-y', 'mosca-z']) document.getElementById(id).addEventListener('input', updateMosca);
@@ -1344,13 +1341,13 @@
           <td style="color: var(--muted);">${a.role}</td>
           <td style="color: var(--muted);">${a.math}</td>
           <td class="mono" style="color: var(--${a.color}); white-space: nowrap;">${a.status}</td>
-          <td class="mono" style="font-size: .74rem; color: var(--muted);">${a.standard}</td>
+          <td class="mono" style="font-size: var(--text-sm); color: var(--muted);">${a.standard}</td>
         </tr>
       `).join('');
       const sel = algorithms.find(a => a.name === selectedAlgoName) || filtered[0];
       document.getElementById('algo-inspector').innerHTML = `
-        <div class="mono" style="font-size: .74rem; color: var(--ink);">${sel.name} · <span style="color: var(--${sel.color});">${sel.status}</span> · <span style="color: var(--muted);">${sel.standard}</span></div>
-        <p class="muted-text" style="font-size: .84rem;">${sel.detail}</p>
+        <div class="mono" style="font-size: var(--text-sm); color: var(--ink);">${sel.name} · <span style="color: var(--${sel.color});">${sel.status}</span> · <span style="color: var(--muted);">${sel.standard}</span></div>
+        <p class="muted-text" style="font-size: var(--text-md);">${sel.detail}</p>
       `;
       for (const row of tbody.querySelectorAll('.algo-row')) {
         row.addEventListener('click', () => { selectedAlgoName = row.dataset.algo; renderAlgoTable(); });

@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@300..700&family=Metamorphous&family=STIX+Two+Text:ital,wght@0,500;0,600;1,500&display=swap">
-<link rel="stylesheet" href="../blog.css?v=8">
+<link rel="stylesheet" href="../blog.css?v=10">
 <script type="module" src="../theme.js?v=6"></script>
 <script src="../../js/analytics.js?v=1" defer fetchpriority="low"></script>
 <style>
@@ -86,25 +86,25 @@
 /* controls */
 .zeta-scope .controls { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: flex-end; }
 .zeta-scope .ctl { display: grid; gap: 6px; min-width: 0; }
-.zeta-scope .ctl-label { font: 500 11px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--z-muted); }
+.zeta-scope .ctl-label { font: 500 var(--text-xs)/1.3 var(--f-mono); color: var(--z-muted); }
 .zeta-scope .seg { display: inline-flex; border: 1px solid var(--z-hair); border-radius: var(--z-radius); overflow: hidden; background: var(--z-plane); }
-.zeta-scope .seg button { appearance: none; border: 0; background: transparent; color: var(--z-ink-2); font: 500 13.5px/1 var(--f-body); padding: 9px 13px; cursor: pointer; white-space: nowrap; }
+.zeta-scope .seg button { appearance: none; border: 0; background: transparent; color: var(--z-ink-2); font: 500 var(--text-md)/1 var(--f-body); padding: 9px 13px; cursor: pointer; white-space: nowrap; }
 .zeta-scope .seg button + button { border-left: 1px solid var(--z-hair); }
 .zeta-scope .seg button[aria-pressed="true"] { background: var(--z-ink); color: var(--z-surface); }
 .zeta-scope .seg button:hover:not([aria-pressed="true"]) { background: var(--z-hair); }
-.zeta-scope .seg .math { font-size: 15px; }
+.zeta-scope .seg .math { font-size: var(--text-base); }
 .zeta-scope button:focus-visible, .zeta-scope input:focus-visible { outline: 2px solid var(--z-grid-re); outline-offset: 2px; }
 .zeta-scope .shift-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .zeta-scope input[type="range"] { accent-color: var(--z-crit); width: 180px; max-width: 100%; }
-.zeta-scope output, .zeta-scope .val { font: 500 13.5px/1 var(--f-mono); font-variant-numeric: tabular-nums; min-width: 4.5ch; color: var(--z-ink); }
-.zeta-scope .check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--z-ink-2); cursor: pointer; padding-bottom: 7px; }
+.zeta-scope output, .zeta-scope .val { font: 500 var(--text-md)/1 var(--f-mono); font-variant-numeric: tabular-nums; min-width: 4.5ch; color: var(--z-ink); }
+.zeta-scope .check { display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-md); color: var(--z-ink-2); cursor: pointer; padding-bottom: 7px; }
 .zeta-scope .check input { accent-color: var(--z-crit); width: 16px; height: 16px; }
 
 .zeta-scope .formula { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; border-top: 1px solid var(--z-hair); padding-block: 12px 0; }
 .zeta-scope .formula-main { font: 500 1.35rem/1.3 var(--f-display); white-space: nowrap; color: var(--z-ink); }
-.zeta-scope .formula-notes { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--z-ink-2); }
+.zeta-scope .formula-notes { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--text-md); color: var(--z-ink-2); }
 .zeta-scope .formula-notes span { white-space: nowrap; }
-.zeta-scope .formula-notes b { font-weight: 500; color: var(--z-ink); font-family: var(--f-mono); font-size: 13px; }
+.zeta-scope .formula-notes b { font-weight: 500; color: var(--z-ink); font-family: var(--f-mono); font-size: var(--text-md); }
 
 /* the plane */
 .zeta-scope .stage { position: relative; width: 100%; aspect-ratio: 16 / 10; max-width: 100%; border: 1px solid var(--z-hair); border-radius: var(--z-radius); background: var(--z-plane); overflow: hidden; }
@@ -112,44 +112,44 @@
 .zeta-scope .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .zeta-scope .stage canvas:active { cursor: grabbing; }
 .zeta-scope .zoom { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
-.zeta-scope .zoom button { appearance: none; border: 1px solid var(--z-hair); background: var(--z-surface); color: var(--z-ink); border-radius: var(--z-radius); font: 500 13px/1 var(--f-mono); min-width: 34px; height: 32px; padding: 0 10px; cursor: pointer; }
+.zeta-scope .zoom button { appearance: none; border: 1px solid var(--z-hair); background: var(--z-surface); color: var(--z-ink); border-radius: var(--z-radius); font: 500 var(--text-md)/1 var(--f-mono); min-width: 34px; height: 32px; padding: 0 10px; cursor: pointer; }
 .zeta-scope .zoom button:hover { border-color: var(--z-axis); }
-.zeta-scope .busy { position: absolute; left: 10px; top: 10px; font: 500 12px/1 var(--f-mono); background: var(--z-surface); color: var(--z-ink-2); border: 1px solid var(--z-hair); border-radius: var(--z-radius); padding: 7px 9px; }
+.zeta-scope .busy { position: absolute; left: 10px; top: 10px; font: 500 var(--text-sm)/1 var(--f-mono); background: var(--z-surface); color: var(--z-ink-2); border: 1px solid var(--z-hair); border-radius: var(--z-radius); padding: 7px 9px; }
 
 .zeta-scope .morph { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .zeta-scope .morph input[type="range"] { flex: 1 1 220px; width: auto; }
-.zeta-scope .play { appearance: none; border: 1px solid var(--z-ink); background: var(--z-ink); color: var(--z-surface); border-radius: var(--radius-pill); font: 600 13px/1 var(--f-body); padding: 9px 15px; cursor: pointer; }
+.zeta-scope .play { appearance: none; border: 1px solid var(--z-ink); background: var(--z-ink); color: var(--z-surface); border-radius: var(--radius-pill); font: 600 var(--text-md)/1 var(--f-body); padding: 9px 15px; cursor: pointer; }
 .zeta-scope .play:hover { opacity: 0.88; }
 
-.zeta-scope .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--z-ink-2); }
+.zeta-scope .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: var(--text-md); color: var(--z-ink-2); }
 .zeta-scope .legend span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .zeta-scope .sw { display: inline-block; width: 20px; height: 0; border-top: 2px solid; }
 .zeta-scope .sw.thick { border-top-width: 3px; }
 .zeta-scope .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--z-crit); box-shadow: 0 0 0 2px var(--z-plane); }
 .zeta-scope .ring { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--z-crit); }
-.zeta-scope .cross { font: 600 14px/1 var(--f-mono); color: var(--z-ink); width: 10px; text-align: center; }
+.zeta-scope .cross { font: 600 var(--text-md)/1 var(--f-mono); color: var(--z-ink); width: 10px; text-align: center; }
 .zeta-scope .wheel { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: conic-gradient(from 90deg, #e7738a, #d99a3d, #9fb33f, #3fbf8f, #3fb3c9, #6f97e6, #b27be0, #e7738a); }
 
 .zeta-scope .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 18px; margin: 0; padding-top: 12px; border-top: 1px solid var(--z-hair); }
 .zeta-scope .readout div { min-width: 0; display: grid; gap: 2px; }
-.zeta-scope .readout dt { font: 500 11px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--z-muted); }
-.zeta-scope .readout dd { margin: 0; font: 400 14px/1.4 var(--f-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; color: var(--z-ink); }
+.zeta-scope .readout dt { font: 500 var(--text-xs)/1.3 var(--f-mono); color: var(--z-muted); }
+.zeta-scope .readout dd { margin: 0; font: 400 var(--text-md)/1.4 var(--f-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; color: var(--z-ink); }
 
 /* critical line chart */
 .zeta-scope .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
-.zeta-scope .panel p.note { color: var(--z-ink-2); max-width: 72ch; font-size: .92rem; line-height: 1.62; }
+.zeta-scope .panel p.note { color: var(--z-ink-2); max-width: 72ch; font-size: var(--text-base); line-height: 1.62; }
 .zeta-scope .zstage { position: relative; height: 250px; }
 .zeta-scope .zstage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.zeta-scope .tip { position: absolute; pointer-events: none; background: var(--z-surface); border: 1px solid var(--z-hair); border-radius: var(--z-radius); padding: 8px 10px; font: 400 12.5px/1.5 var(--f-mono); color: var(--z-ink); box-shadow: 0 4px 14px rgb(0 0 0 / 0.16); white-space: nowrap; }
+.zeta-scope .tip { position: absolute; pointer-events: none; background: var(--z-surface); border: 1px solid var(--z-hair); border-radius: var(--z-radius); padding: 8px 10px; font: 400 var(--text-sm)/1.5 var(--f-mono); color: var(--z-ink); box-shadow: 0 4px 14px rgb(0 0 0 / 0.16); white-space: nowrap; }
 .zeta-scope .tip .k { color: var(--z-muted); }
 
 /* checks */
 .zeta-scope .tablewrap { overflow-x: auto; }
-.zeta-scope table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14px; }
-.zeta-scope th { text-align: left; font: 500 11px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--z-muted); padding: 8px 10px; border-bottom: 1px solid var(--z-hair); }
+.zeta-scope table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: var(--text-md); }
+.zeta-scope th { text-align: left; font: 500 var(--text-xs)/1.3 var(--f-mono); color: var(--z-muted); padding: 8px 10px; border-bottom: 1px solid var(--z-hair); }
 .zeta-scope td { padding: 9px 10px; border-bottom: 1px solid var(--z-hair); vertical-align: top; color: var(--z-ink); }
-.zeta-scope td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 13px; white-space: nowrap; }
-.zeta-scope .status { display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px/1 var(--f-body); color: var(--z-ink); white-space: nowrap; }
+.zeta-scope td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: var(--text-md); white-space: nowrap; }
+.zeta-scope .status { display: inline-flex; align-items: center; gap: 6px; font: 500 var(--text-sm)/1 var(--f-body); color: var(--z-ink); white-space: nowrap; }
 .zeta-scope .status svg { width: 14px; height: 14px; }
 
 /* reading column */
@@ -164,35 +164,35 @@
   border: 1px solid var(--z-hair);
   background: var(--z-surface);
 }
-.zeta-scope .notes p { color: var(--z-ink-2); font-size: .9rem; line-height: 1.62; }
-.zeta-scope .foot { font-size: 13px; color: var(--z-muted); max-width: 80ch; line-height: 1.55; }
+.zeta-scope .notes p { color: var(--z-ink-2); font-size: var(--text-base); line-height: 1.62; }
+.zeta-scope .foot { font-size: var(--text-md); color: var(--z-muted); max-width: 80ch; line-height: 1.55; }
 .zeta-scope .foot a { color: inherit; }
 
 /* lines and regions */
 .zeta-scope .tools { display: grid; gap: 16px; padding-top: 14px; border-top: 1px solid var(--z-hair); }
 .zeta-scope .tools-head { display: grid; gap: 4px; }
-.zeta-scope .tools-head p { font-size: 13.5px; color: var(--z-ink-2); max-width: 78ch; line-height: 1.55; }
+.zeta-scope .tools-head p { font-size: var(--text-md); color: var(--z-ink-2); max-width: 78ch; line-height: 1.55; }
 .zeta-scope .tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px 28px; }
 .zeta-scope .tool { display: grid; gap: 10px; align-content: start; min-width: 0; }
 .zeta-scope .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.zeta-scope .chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--z-hair); border-radius: 999px; padding: 5px 11px 5px 8px; font-size: 13px; color: var(--z-ink-2); cursor: pointer; background: var(--z-plane); }
+.zeta-scope .chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--z-hair); border-radius: 999px; padding: 5px 11px 5px 8px; font-size: var(--text-md); color: var(--z-ink-2); cursor: pointer; background: var(--z-plane); }
 .zeta-scope .chip input { accent-color: var(--z-crit); margin: 0; width: 14px; height: 14px; }
 .zeta-scope .chip:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }
 .zeta-scope .linkrow { display: flex; flex-wrap: wrap; gap: 6px; }
-.zeta-scope .ghost { appearance: none; border: 1px solid var(--z-hair); background: transparent; color: var(--z-ink); border-radius: var(--z-radius); font: 500 12.5px/1.2 var(--f-body); padding: 7px 10px; cursor: pointer; text-align: left; }
+.zeta-scope .ghost { appearance: none; border: 1px solid var(--z-hair); background: transparent; color: var(--z-ink); border-radius: var(--z-radius); font: 500 var(--text-sm)/1.2 var(--f-body); padding: 7px 10px; cursor: pointer; text-align: left; }
 .zeta-scope .ghost:hover { border-color: var(--z-axis); background: var(--z-plane); }
-.zeta-scope .form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; color: var(--z-ink-2); }
-.zeta-scope .form input[type="text"], .zeta-scope .form select { font: 400 13px/1.2 var(--f-mono); color: var(--z-ink); background: var(--z-plane); border: 1px solid var(--z-hair); border-radius: var(--z-radius); padding: 7px 8px; width: 7.5ch; }
+.zeta-scope .form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--text-md); color: var(--z-ink-2); }
+.zeta-scope .form input[type="text"], .zeta-scope .form select { font: 400 var(--text-md)/1.2 var(--f-mono); color: var(--z-ink); background: var(--z-plane); border: 1px solid var(--z-hair); border-radius: var(--z-radius); padding: 7px 8px; width: 7.5ch; }
 .zeta-scope .form select { width: auto; }
 .zeta-scope .form .math { color: var(--z-ink); }
-.zeta-scope .add { appearance: none; border: 1px solid var(--z-ink); background: var(--z-ink); color: var(--z-surface); border-radius: var(--z-radius); font: 500 12.5px/1 var(--f-body); padding: 8px 11px; cursor: pointer; }
+.zeta-scope .add { appearance: none; border: 1px solid var(--z-ink); background: var(--z-ink); color: var(--z-surface); border-radius: var(--z-radius); font: 500 var(--text-sm)/1 var(--f-body); padding: 8px 11px; cursor: pointer; }
 .zeta-scope .add:hover { opacity: 0.88; }
 .zeta-scope .items { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.zeta-scope .items li { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--z-axis); border-radius: var(--z-radius); padding: 3px 3px 3px 10px; font: 400 12.5px/1.35 var(--f-mono); color: var(--z-ink); background: var(--z-surface); max-width: 100%; }
+.zeta-scope .items li { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--z-axis); border-radius: var(--z-radius); padding: 3px 3px 3px 10px; font: 400 var(--text-sm)/1.35 var(--f-mono); color: var(--z-ink); background: var(--z-surface); max-width: 100%; }
 .zeta-scope .items li.empty { border: 0; padding: 0; font-family: var(--f-body); color: var(--z-muted); background: none; }
-.zeta-scope .items button { appearance: none; border: 0; background: transparent; color: var(--z-muted); font-size: 16px; line-height: 1; padding: 4px 7px; cursor: pointer; border-radius: 4px; }
+.zeta-scope .items button { appearance: none; border: 0; background: transparent; color: var(--z-muted); font-size: var(--text-base); line-height: 1; padding: 4px 7px; cursor: pointer; border-radius: 4px; }
 .zeta-scope .items button:hover { color: var(--z-ink); background: var(--z-hair); }
-.zeta-scope .err { font-size: 13px; color: var(--z-crit); }
+.zeta-scope .err { font-size: var(--text-md); color: var(--z-crit); }
 .zeta-scope .err:empty { display: none; }
 .zeta-scope .sw.cased { border-top: 3px solid var(--z-ink); box-shadow: 0 0 0 2px var(--z-plane); }
 .zeta-scope .box { display: inline-block; width: 13px; height: 9px; border: 1.5px solid var(--z-ink); opacity: 0.75; }
@@ -459,8 +459,8 @@
     <nav class="footer-links" aria-label="Site links">
       <a href="../../">Home</a>
       <a href="../">Blog</a>
-      <a href="../ai-timeline/">AI Horizon Map</a>
-      <a href="../2026-encryption-shift/">2026 Encryption Guide</a>
+      <a href="../ai-timeline/">AI Timeline</a>
+      <a href="../2026-encryption-shift/">2026 Cryptography Notes</a>
       <a href="../../oddmeter/">Oddmeter</a>
     </nav>
   </div>

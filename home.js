@@ -1,8 +1,8 @@
 import { startLogoSwimIntro } from './js/logo-swim.js?v=8';
-import { renderAllBlogPreviews } from './blog/previews.js?v=4';
+import { renderAllBlogPreviews } from './blog/previews.js?v=5';
 
 // Dynamic single-page controller:
-// - Scrollspy (native scroll-target-group + IntersectionObserver fallback)
+// - Scrollspy
 // - Scroll progress hairline fallback
 // - Two-state Light/Dark theme toggle synced to <meta name="color-scheme">
 // - Discipline filter & Showcase/Compact view switcher with View Transitions
@@ -77,41 +77,31 @@ if (progressEl && !CSS.supports('animation-timeline', 'scroll()')) {
   updateProgress();
 }
 
-// 3. Scrollspy (native scroll-target-group + IntersectionObserver fallback)
+// 3. Scrollspy: highlight the last section to reach the top quarter of the screen
 const nav = document.querySelector('.masthead-nav');
-const navLinks = [...document.querySelectorAll('.masthead-nav a[href^="#"]')];
+const navLinks = [...document.querySelectorAll('.masthead-nav a')];
+// Blog opens its own page, so its link names the section it stands for.
+const spied = navLinks.map((link) => [link, document.getElementById(link.dataset.section ?? link.hash.slice(1))]);
+
+function updateNav() {
+  const shown = spied.filter(([, section]) => section?.offsetParent);
+  const atEnd = window.scrollY > 0 &&
+    window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  // Sections stop 86px down, so the line stays below that on short screens.
+  const line = Math.max(window.innerHeight / 4, 120);
+  const current = atEnd ? shown.at(-1)
+    : shown.findLast(([, section]) => section.getBoundingClientRect().top <= line);
+  for (const link of navLinks) {
+    const active = link === current?.[0];
+    link.classList.toggle('target-current', active);
+    link.setAttribute('aria-current', String(active));
+  }
+}
 
 if (nav && navLinks.length) {
-  if (CSS.supports('scroll-target-group: auto')) {
-    const syncAriaCurrent = () => {
-      const currentLink = nav.querySelector('a:target-current');
-      for (const link of navLinks) {
-        link.setAttribute('aria-current', link === currentLink ? 'true' : 'false');
-      }
-    };
-    syncAriaCurrent();
-    document.addEventListener('scrollend', syncAriaCurrent);
-  } else {
-    const observed = navLinks
-      .map((link) => document.querySelector(link.getAttribute('href')))
-      .filter(Boolean);
-    const setActive = (id) => {
-      for (const link of navLinks) {
-        const active = link.getAttribute('href') === `#${id}`;
-        link.classList.toggle('target-current', active);
-        link.setAttribute('aria-current', String(active));
-      }
-    };
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActive(entry.target.id);
-        }
-      },
-      { rootMargin: '-45% 0px -45% 0px', threshold: 0 },
-    );
-    for (const section of observed) observer.observe(section);
-  }
+  window.addEventListener('scroll', updateNav, { passive: true });
+  window.addEventListener('resize', updateNav, { passive: true });
+  updateNav();
 
   // Horizontal edge fade fallback for narrow viewports
   if (!CSS.supports('animation-timeline', 'scroll()') && navLinks.length >= 2) {
@@ -139,10 +129,11 @@ let activeFilter = 'all';
 function runTransition(updateFn) {
   if (document.startViewTransition && !reducedMotionQuery.matches) {
     const transition = document.startViewTransition(() => updateFn());
-    transition.finished.finally(() => triggerRedraws());
+    transition.finished.finally(() => { triggerRedraws(); updateNav(); });
   } else {
     updateFn();
     triggerRedraws();
+    updateNav();
   }
 }
 
@@ -166,7 +157,7 @@ for (const btn of filterButtons) {
 // Clicking a sticky nav section link clears an incompatible filter so the target is visible
 for (const link of navLinks) {
   link.addEventListener('click', () => {
-    const id = link.getAttribute('href')?.slice(1);
+    const id = link.hash.slice(1);
     if (id && activeFilter !== 'all' && id !== activeFilter) {
       activeFilter = 'all';
       for (const btn of filterButtons) {
@@ -174,6 +165,7 @@ for (const link of navLinks) {
       }
       for (const band of bands) band.hidden = false;
       triggerRedraws();
+      updateNav();
     }
   });
 }

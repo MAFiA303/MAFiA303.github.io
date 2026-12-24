@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@300..600&family=Metamorphous&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap">
-  <link rel="stylesheet" href="../blog.css?v=8">
+  <link rel="stylesheet" href="../blog.css?v=10">
   <script type="module" src="../theme.js?v=6"></script>
   <script src="../../js/analytics.js?v=1" defer fetchpriority="low"></script>
   <style>
@@ -138,9 +138,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px 14px;
-      font: 500 .74rem/1.2 var(--mono);
-      letter-spacing: .05em;
-      text-transform: uppercase;
+      font: 500 var(--text-sm)/1.2 var(--mono);
       color: var(--rpt-muted);
     }
     .report-title {
@@ -152,7 +150,7 @@
     }
     .report-deck {
       margin: 0;
-      font: 400 clamp(.95rem, .91rem + .16vw, 1.04rem)/1.56 var(--sans);
+      font: 400 var(--text-base)/1.56 var(--sans);
       color: var(--rpt-muted);
       max-width: 72ch;
     }
@@ -173,6 +171,12 @@
       max-width: 100%;
     }
     .exhibit-card > * { min-width: 0; max-width: 100%; }
+
+    /* Until the data arrives, hold back what sits below the timeline so nothing jumps. */
+    .is-loading { min-height: 100vh; }
+    .is-loading .stage-body { min-height: 60vh; }
+    .is-loading .hover-bar { visibility: hidden; }
+    .is-loading :is(.chronicle-col, .data-foot) { display: none; }
     .exhibit-card.is-fullscreen {
       position: fixed;
       inset: 0;
@@ -194,20 +198,9 @@
       border-bottom: 1px solid var(--rpt-rule);
       background: var(--rpt-sheet);
     }
-    .exhibit-titles {
-      display: grid;
-      gap: 2px;
-      min-width: 0;
-    }
-    .exhibit-eyebrow {
-      font: 600 .68rem/1.2 var(--mono);
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      color: var(--rpt-muted);
-    }
     .exhibit-heading {
       margin: 0;
-      font: 500 clamp(1.02rem, .95rem + .3vw, 1.18rem)/1.25 var(--serif);
+      font: 500 var(--text-lg)/1.25 var(--serif);
       color: var(--rpt-ink);
     }
 
@@ -231,7 +224,7 @@
       color: var(--rpt-muted);
       padding: 5px 11px;
       min-block-size: 30px;
-      font: 500 .73rem/1 var(--mono);
+      font: 500 var(--text-sm)/1 var(--mono);
       cursor: pointer;
       white-space: nowrap;
       transition: background-color 120ms ease, color 120ms ease;
@@ -255,7 +248,7 @@
       border-radius: 4px;
       background: transparent;
       color: var(--rpt-ink-2);
-      font: 500 .73rem/1 var(--mono);
+      font: 500 var(--text-sm)/1 var(--mono);
       cursor: pointer;
       white-space: nowrap;
       transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
@@ -289,13 +282,11 @@
       gap: 3px;
     }
     .velocity-label {
-      font: 600 .67rem/1.2 var(--mono);
-      letter-spacing: .06em;
-      text-transform: uppercase;
+      font: 600 var(--text-xs)/1.2 var(--mono);
       color: var(--rpt-ink);
     }
     .velocity-sub {
-      font: 400 .68rem/1.3 var(--sans);
+      font: 400 var(--text-xs)/1.3 var(--sans);
       color: var(--rpt-muted);
     }
     .velocity-chart-wrap {
@@ -366,9 +357,7 @@
       border-right: 1px solid var(--rpt-rule);
       border-bottom: 1px solid var(--rpt-rule);
       background: var(--rpt-sheet);
-      font: 500 .67rem/1.2 var(--mono);
-      letter-spacing: .05em;
-      text-transform: uppercase;
+      font: 500 var(--text-xs)/1.2 var(--mono);
       color: var(--rpt-muted);
       display: flex;
       align-items: center;
@@ -392,7 +381,7 @@
       pointer-events: none;
     }
     .ruler-tick span {
-      font: 500 .68rem/1 var(--mono);
+      font: 500 var(--text-xs)/1 var(--mono);
       font-variant-numeric: tabular-nums;
       color: var(--rpt-muted);
       white-space: nowrap;
@@ -429,13 +418,13 @@
       place-content: center;
       gap: 5px;
       color: var(--rpt-ink);
-      font: 600 .74rem/1.1 var(--mono);
+      font: 600 var(--text-sm)/1.1 var(--mono);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       cursor: pointer;
     }
     .day-tick:last-child { border-right: 0; }
-    .day-tick small { font: 400 .64rem/1.1 var(--sans); color: var(--rpt-muted); }
+    .day-tick small { font: 400 var(--text-xs)/1.1 var(--sans); color: var(--rpt-muted); }
     .day-tick.is-empty { color: var(--rpt-muted); }
     .day-tick[aria-current="date"] { box-shadow: inset 0 3px var(--rpt-new); }
     .day-tick:hover { background: var(--rpt-surface-hi); }
@@ -456,7 +445,7 @@
     /* Left Rail Lane Header — PHYSICALLY SEPARATE COLUMN (0% OVERLAP GUARANTEED!) */
     .lane-rail {
       position: relative;
-      padding: 12px 14px 12px 18px;
+      padding: 8px 14px 8px 18px;
       border-right: 1px solid var(--rpt-rule);
       border-bottom: 1px solid var(--rpt-rule);
       background: var(--rpt-sheet);
@@ -480,11 +469,11 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      font: 600 .83rem/1.2 var(--sans);
+      font: 600 var(--text-md)/1.2 var(--sans);
       color: var(--rpt-ink);
     }
     .lane-rail-sub {
-      font: 400 .69rem/1.3 var(--mono);
+      font: 400 var(--text-xs)/1.3 var(--mono);
       color: var(--rpt-muted);
       font-variant-numeric: tabular-nums;
     }
@@ -530,7 +519,7 @@
       border-radius: 3px;
       background: color-mix(in oklab, var(--rpt-sheet) 92%, transparent);
       color: var(--rpt-ink);
-      font: 450 11.75px/1 var(--sans);
+      font: 450 12px/1 var(--sans);
       white-space: nowrap;
       cursor: pointer;
       z-index: 3;
@@ -592,7 +581,7 @@
     .ev-chip.is-active .mk-sec { background: var(--chip-c); }
 
     .ev-iso {
-      font: 600 9.5px/1 var(--mono);
+      font: 600 11px/1 var(--mono);
       letter-spacing: .03em;
       color: var(--rpt-muted);
       padding: 1px 4px;
@@ -673,7 +662,7 @@
       border-radius: 3px;
       background: var(--rpt-ink);
       color: var(--rpt-sheet);
-      font: 600 .67rem/1.2 var(--mono);
+      font: 600 var(--text-xs)/1.2 var(--mono);
       white-space: nowrap;
       pointer-events: auto;
       cursor: ew-resize;
@@ -710,21 +699,21 @@
       overflow: hidden;
     }
     .hover-bar-date {
-      font: 500 .72rem/1 var(--mono);
+      font: 500 var(--text-sm)/1 var(--mono);
       font-variant-numeric: tabular-nums;
       color: var(--rpt-muted);
       white-space: nowrap;
       flex-shrink: 0;
     }
     .hover-bar-title {
-      font: 500 .83rem/1.2 var(--sans);
+      font: 500 var(--text-md)/1.2 var(--sans);
       color: var(--rpt-ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .hover-bar-hint {
-      font: 400 .7rem/1 var(--mono);
+      font: 400 var(--text-xs)/1 var(--mono);
       color: var(--rpt-muted);
       white-space: nowrap;
       flex-shrink: 0;
@@ -732,19 +721,17 @@
 
     /* Fullscreen Dossier Typography & Causal Chips (only shown inside Fullscreen side reader) */
     .dossier-eyebrow {
-      font: 600 .67rem/1.2 var(--mono);
-      letter-spacing: .07em;
-      text-transform: uppercase;
+      font: 600 var(--text-xs)/1.2 var(--mono);
       color: var(--rpt-muted);
     }
     .dossier-title {
       margin: 0;
-      font: 500 1.18rem/1.26 var(--serif);
+      font: 500 var(--text-lg)/1.26 var(--serif);
       color: var(--rpt-ink);
     }
     .dossier-body {
       margin: 0;
-      font: 400 .88rem/1.6 var(--sans);
+      font: 400 var(--text-md)/1.6 var(--sans);
       color: var(--rpt-ink-2);
     }
     .rel-rows {
@@ -761,9 +748,7 @@
     }
     .rel-dir {
       width: 100%;
-      font: 600 .67rem/1.2 var(--mono);
-      letter-spacing: .05em;
-      text-transform: uppercase;
+      font: 600 var(--text-xs)/1.2 var(--mono);
       color: var(--rpt-muted);
     }
     .rel-chip {
@@ -775,7 +760,7 @@
       border-radius: 3px;
       background: var(--rpt-surface);
       color: var(--rpt-ink);
-      font: 450 .75rem/1.2 var(--sans);
+      font: 450 var(--text-sm)/1.2 var(--sans);
       cursor: pointer;
       transition: border-color 120ms ease, background-color 120ms ease;
     }
@@ -791,7 +776,7 @@
       border-radius: 3px;
       background: transparent;
       color: var(--rpt-muted);
-      font: 500 .85rem/1 var(--mono);
+      font: 500 var(--text-md)/1 var(--mono);
       cursor: pointer;
     }
     .spot-close:hover { color: var(--rpt-ink); border-color: var(--rpt-ink); }
@@ -813,14 +798,6 @@
       padding-bottom: 12px;
       border-bottom: 1px solid var(--rpt-rule);
     }
-    .chronicle-heading {
-      display: grid;
-      gap: 2px;
-    }
-    .chronicle-count {
-      font: 500 .74rem/1.2 var(--mono);
-      color: var(--rpt-muted);
-    }
     .country-strip {
       display: flex;
       flex-wrap: wrap;
@@ -828,15 +805,13 @@
       gap: 6px 14px;
       padding: 7px 0 9px;
       border-bottom: 1px solid var(--rpt-rule);
-      font: 400 .73rem/1.3 var(--mono);
+      font: 400 var(--text-sm)/1.3 var(--mono);
       font-variant-numeric: tabular-nums;
       color: var(--rpt-muted);
     }
     .country-strip[hidden] { display: none; }
     .country-strip-lbl {
       font-weight: 600;
-      letter-spacing: .06em;
-      text-transform: uppercase;
       color: var(--rpt-ink-2);
     }
     .country-strip-item {
@@ -863,7 +838,7 @@
       border-radius: 3px;
       background: transparent;
       color: var(--rpt-muted);
-      font: 500 .73rem/1 var(--mono);
+      font: 500 var(--text-sm)/1 var(--mono);
       cursor: pointer;
       transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
     }
@@ -883,9 +858,7 @@
       padding: 10px 0 8px;
       background: var(--rpt-bg);
       border-bottom: 1px solid var(--rpt-rule-strong);
-      font: 600 .72rem/1 var(--mono);
-      letter-spacing: .08em;
-      text-transform: uppercase;
+      font: 600 var(--text-sm)/1 var(--mono);
       color: var(--rpt-muted);
     }
 
@@ -911,7 +884,7 @@
       display: grid;
       gap: 6px;
       align-content: start;
-      font: 500 .73rem/1.35 var(--mono);
+      font: 500 var(--text-sm)/1.35 var(--mono);
       font-variant-numeric: tabular-nums;
       color: var(--rpt-muted);
     }
@@ -922,7 +895,7 @@
       gap: 6px;
     }
     .entry-rail-org {
-      font: 400 .75rem/1.4 var(--sans);
+      font: 400 var(--text-sm)/1.4 var(--sans);
       color: var(--rpt-muted);
     }
     .entry-content {
@@ -938,13 +911,13 @@
     }
     .entry-title {
       margin: 0;
-      font: 500 clamp(1.12rem, 1.02rem + .34vw, 1.28rem)/1.28 var(--serif);
+      font: 500 var(--text-lg)/1.28 var(--serif);
       letter-spacing: -.01em;
       color: var(--rpt-ink);
     }
     .entry-tldr {
       margin: 0;
-      font: 400 .94rem/1.64 var(--sans);
+      font: 400 var(--text-base)/1.64 var(--sans);
       color: var(--rpt-ink-2);
       max-width: 72ch;
     }
@@ -953,7 +926,7 @@
       padding-left: 18px;
       display: grid;
       gap: 5px;
-      font: 400 .87rem/1.58 var(--sans);
+      font: 400 var(--text-md)/1.58 var(--sans);
       color: var(--rpt-muted);
       max-width: 70ch;
     }
@@ -963,7 +936,7 @@
       align-items: center;
       gap: 6px 14px;
       padding-top: 4px;
-      font: 500 .73rem/1.3 var(--mono);
+      font: 500 var(--text-sm)/1.3 var(--mono);
       color: var(--rpt-muted);
     }
 
@@ -974,8 +947,7 @@
       border-radius: 2px;
       border: 1px solid color-mix(in oklab, var(--rpt-new) 65%, transparent);
       color: var(--rpt-new);
-      font: 600 .62rem/1.2 var(--mono);
-      letter-spacing: .05em;
+      font: 600 var(--text-xs)/1.2 var(--mono);
     }
 
     .focus-banner {
@@ -988,7 +960,7 @@
       border: 1px solid var(--rpt-rule-strong);
       border-radius: 4px;
       background: var(--rpt-sheet);
-      font: 500 .74rem/1.3 var(--mono);
+      font: 500 var(--text-sm)/1.3 var(--mono);
       color: var(--rpt-ink-2);
     }
     .focus-role {
@@ -999,9 +971,7 @@
       border: 1px solid var(--rpt-rule-strong);
       background: var(--rpt-surface);
       color: var(--rpt-ink);
-      font: 600 .62rem/1.2 var(--mono);
-      letter-spacing: .04em;
-      text-transform: uppercase;
+      font: 600 var(--text-xs)/1.2 var(--mono);
     }
 
     .show-more-btn {
@@ -1012,7 +982,7 @@
       border-radius: 4px;
       background: var(--rpt-sheet);
       color: var(--rpt-ink);
-      font: 500 .76rem/1 var(--mono);
+      font: 500 var(--text-sm)/1 var(--mono);
       cursor: pointer;
     }
     .show-more-btn:hover { background: var(--rpt-surface); border-color: var(--rpt-ink); }
@@ -1025,7 +995,7 @@
       gap: 6px 14px;
       padding-top: 14px;
       border-top: 1px solid var(--rpt-rule);
-      font: 400 .73rem/1.4 var(--mono);
+      font: 400 var(--text-sm)/1.4 var(--mono);
       color: var(--rpt-muted);
     }
     .data-foot a { text-decoration: underline; text-underline-offset: 3px; }
@@ -1107,14 +1077,14 @@
     </div>
   </header>
 
-  <main class="report-frame report-main">
+  <main class="report-frame report-main is-loading">
     <!-- EDITORIAL REPORT HEADER -->
     <header class="report-header">
       <div class="report-kicker-row">
         <div class="report-kicker-left">
           <a class="article-back" href="../">← Blog</a>
           <span aria-hidden="true">·</span>
-          <span id="db-updated-badge">Data brief</span>
+          <span id="db-updated-badge">Updated daily</span>
         </div>
         <div class="row-wrap" style="gap: 6px;">
           <button type="button" class="tts-btn" data-tts-id="intro" aria-label="Listen to overview" title="Listen"></button>
@@ -1123,24 +1093,21 @@
           </button>
         </div>
       </div>
-      <h1 id="page-title" class="report-title">AI Timeline</h1>
+      <h1 id="page-title" class="report-title">AI Timeline (2025–2026)</h1>
       <p id="report-deck" class="report-deck">
-        Formal mathematical proofs, frontier model releases and cybersecurity incidents.
+        AI model releases, new tools, research and security milestones from January 2025 to December 2026. Choose All reports for broader coverage.
       </p>
     </header>
 
     <!-- EXHIBIT 1: MONTHLY ACCELERATION + FULLY LABELED ANNOTATED TIMELINE -->
-    <section id="map-stage" class="exhibit-card" aria-label="Exhibit 1: Interactive AI Timeline">
+    <section id="map-stage" class="exhibit-card" aria-label="Interactive AI timeline">
       <div class="exhibit-head">
-        <div class="exhibit-titles">
-          <span id="exhibit-eyebrow" class="exhibit-eyebrow">EXHIBIT 1</span>
-          <h2 id="exhibit-heading" class="exhibit-heading">Latest milestones</h2>
-        </div>
+        <h2 id="exhibit-heading" class="exhibit-heading">Latest</h2>
 
         <div class="exhibit-controls">
           <div class="rpt-seg" role="group" aria-label="Timeline scope">
             <button type="button" id="mode-latest" class="rpt-seg-btn is-active" aria-pressed="true">Latest</button>
-            <button type="button" id="mode-all" class="rpt-seg-btn" aria-pressed="false">All years</button>
+            <button type="button" id="mode-all" class="rpt-seg-btn" aria-pressed="false">2025–2026</button>
           </div>
           <div class="rpt-seg" role="group" aria-label="Story selection">
             <button type="button" id="coverage-highlights" class="rpt-seg-btn" aria-pressed="true">Highlights</button>
@@ -1156,7 +1123,7 @@
       <!-- EXHIBIT 1A: 24-MONTH ACCELERATION BAR CHART (CLICK ANY MONTH TO INSPECT) -->
       <div class="velocity-strip" aria-label="Monthly milestone volume">
         <div class="velocity-meta">
-          <span class="velocity-label">Monthly pace</span>
+          <span class="velocity-label">By month</span>
           <span id="velocity-sub" class="velocity-sub">Click any month to zoom</span>
         </div>
         <div class="velocity-chart-wrap">
@@ -1171,27 +1138,23 @@
             <div id="timeline-grid" class="timeline-grid"></div>
           </div>
         </div>
-        <aside id="fs-reader" class="fs-reader" aria-label="Selected milestone dossier"></aside>
+        <aside id="fs-reader" class="fs-reader" aria-label="Selected story"></aside>
       </div>
 
       <!-- FIXED-HEIGHT 42px EXECUTIVE READOUT BAR (ZERO SHIFT ON HOVER) -->
       <div id="hover-bar" class="hover-bar" aria-live="polite">
         <div class="hover-bar-main">
           <span class="mk mk-models" style="--chip-c: var(--rpt-muted);"></span>
-          <span class="hover-bar-title">Hover or click any event to trace its lineage</span>
+          <span class="hover-bar-title">Select a date to see its stories below</span>
         </div>
-        <span class="hover-bar-hint">Click any month bar above to inspect another window</span>
       </div>
     </section>
 
     <!-- FULL-WIDTH EDITORIAL CHRONICLE BRIEFING (ZERO REDUNDANT SIDEBAR) -->
-    <section class="chronicle-col" aria-label="Milestone Chronicle Briefing">
+    <section class="chronicle-col" aria-label="Stories">
       <div class="chronicle-bar">
-        <div class="chronicle-heading">
-          <span class="exhibit-eyebrow">CHRONICLE BRIEFING</span>
-          <span id="chronicle-count" class="chronicle-count">Showing milestones</span>
-        </div>
-        <div class="lane-filter" role="group" aria-label="Filter briefing by track">
+        <h2 id="chronicle-count" class="exhibit-heading">Stories</h2>
+        <div class="lane-filter" role="group" aria-label="Filter stories by topic">
           <button type="button" class="lf-btn is-active" data-lane="all">All</button>
           <button type="button" class="lf-btn" data-lane="math-rsi"><span class="mk mk-math" style="--chip-c: var(--rpt-math);"></span>Research</button>
           <button type="button" class="lf-btn" data-lane="models"><span class="mk mk-models" style="--chip-c: var(--rpt-models);"></span>Models</button>
@@ -1201,11 +1164,11 @@
 
       <div id="country-strip" class="country-strip" aria-label="Models by country in active window"></div>
 
-      <div id="chronicle-feed" aria-label="Reverse chronological milestone entries"></div>
+      <div id="chronicle-feed" aria-label="Stories, newest first"></div>
     </section>
 
     <div class="data-foot">
-      <span>Feed checks are scheduled every 12 hours. “From feed” entries use the publisher’s date in UTC.</span>
+      <span><span id="source-counts"></span> Feed checks are scheduled every 12 hours. “From feed” entries use the publisher’s date in UTC.</span>
       <div class="row-wrap" style="gap: 12px;">
         <a href="./data/events.json" target="_blank" rel="noopener noreferrer">events.json</a>
         <a href="https://github.com/MAFiA303/MAFiA303.github.io/tree/master/scripts/ai-timeline" target="_blank" rel="noopener noreferrer">collector</a>
@@ -1259,7 +1222,6 @@
     let MAX_TS = DATA_MAX_TS + DAY_MS * 10;
     let MIN_YEAR = 2025;
     let MAX_YEAR = 2026;
-    let RECENT_CUTOFF_TS = DATA_MAX_TS - DAY_MS * 10;
 
     let db = { categories: {}, events: [] };
     let activeEvents = [];
@@ -1292,12 +1254,13 @@
     const measureCtx = measureCanvas.getContext('2d');
 
     function measureTextPx(text, bold = false) {
-      measureCtx.font = `${bold ? 600 : 500} 11.75px "Lexend", system-ui, sans-serif`;
+      measureCtx.font = `${bold ? 600 : 500} 12px "Lexend", system-ui, sans-serif`;
       return Math.ceil(measureCtx.measureText(text).width);
     }
 
     function evTs(ev) { return Date.parse(ev.date + 'T12:00:00Z'); }
-    function isRecentEvent(ev) { return evTs(ev) >= RECENT_CUTOFF_TS; }
+    // NEW marks today's and yesterday's stories only.
+    function isRecentEvent(ev) { return ev.date >= new Date(Date.now() - DAY_MS).toISOString().slice(0, 10); }
     function getConnectedSet(id) { return connectedMap.get(id) || new Set(); }
 
     function esc(s) {
@@ -1441,6 +1404,10 @@
       }
 
       const showEvery = n > 28 ? 3 : (w < 540 ? 3 : 2);
+      // Labels are 11px mono, about 6.6px a character. Label every busy month or none,
+      // so narrow screens never show the quiet ones and hide the busiest.
+      const labelFits = b => String(b.total).length * 6.6 + 3 <= colW;
+      const busyLabelsFit = monthlyBuckets.every(b => b.total < 7 || labelFits(b));
       monthlyBuckets.forEach((b, i) => {
         const cx = i * colW + colW / 2;
         const x = cx - barW / 2;
@@ -1461,15 +1428,17 @@
           bars += `<rect class="vel-bar" x="${x.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1.5, sh - 0.8).toFixed(1)}" fill="${seg.fill}" rx="1"/>`;
         }
 
-        const showTopVal = b.total >= 7 || i === n - 1 || (inWin && viewMode !== 'all');
+        const keepInside = text => Math.min(w - text.length * 3.3, Math.max(text.length * 3.3, cx)).toFixed(1);
+        const showTopVal = i === n - 1 || (b.total >= 7 && busyLabelsFit)
+          || (inWin && viewMode !== 'all' && (labelFits(b) || firstIn === lastIn));
         const valText = showTopVal
-          ? `<text x="${cx.toFixed(1)}" y="${Math.max(9, curY - 3).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="${i === n - 1 ? 600 : 500}" fill="${inWin ? 'var(--rpt-ink)' : 'var(--rpt-muted)'}">${b.total}</text>`
+          ? `<text x="${keepInside(String(b.total))}" y="${Math.max(10, curY - 3).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="${i === n - 1 ? 600 : 500}" fill="${inWin ? 'var(--rpt-ink)' : 'var(--rpt-muted)'}">${b.total}</text>`
           : '';
 
-        const showAxis = isYearStart || i === n - 1 || (i % showEvery === 0 && (i + 1 < n));
+        const showAxis = isYearStart || i === n - 1 || (i % showEvery === 0 && (n - 1 - i) * colW >= 24);
         const axisLbl = isYearStart ? String(b.y) : b.label;
         const axisText = showAxis
-          ? `<text x="${cx.toFixed(1)}" y="${h - 3}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="${isYearStart ? 600 : 400}" fill="${isYearStart ? 'var(--rpt-ink)' : 'var(--rpt-muted)'}">${axisLbl}</text>`
+          ? `<text x="${keepInside(axisLbl)}" y="${h - 3}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="${isYearStart ? 600 : 400}" fill="${isYearStart ? 'var(--rpt-ink)' : 'var(--rpt-muted)'}">${axisLbl}</text>`
           : '';
 
         out += `
@@ -1512,9 +1481,7 @@
     function syncHeaderControls() {
       const btnLatest = document.getElementById('mode-latest');
       const btnAll = document.getElementById('mode-all');
-      const eyebrow = document.getElementById('exhibit-eyebrow');
       const heading = document.getElementById('exhibit-heading');
-      const vis = getVisibleEvents();
       document.getElementById('coverage-highlights').setAttribute('aria-pressed', String(!allReports));
       document.getElementById('coverage-all').setAttribute('aria-pressed', String(allReports));
       if (btnLatest) {
@@ -1525,14 +1492,7 @@
         btnAll.classList.toggle('is-active', viewMode === 'all');
         btnAll.setAttribute('aria-pressed', String(viewMode === 'all'));
       }
-      if (eyebrow) {
-        eyebrow.textContent = `EXHIBIT 1 · ${formatRange(viewStart, viewEnd).toUpperCase()}`;
-      }
-      if (heading) {
-        const scope = viewMode === 'all' ? `Full ${MIN_YEAR}–${MAX_YEAR} arc`
-          : isDaily() ? 'Day by day' : 'Selected month';
-        heading.textContent = `${scope} · ${coverageCount(vis.length)}`;
-      }
+      if (heading) heading.textContent = formatRange(viewStart, viewEnd);
     }
 
     function setViewMode(mode, bounds) {
@@ -1691,7 +1651,7 @@
             </button>`).join('')}
         </div>
       ` : `
-        <div class="rail-corner">${annotated ? 'ALL LABELED' : 'MACRO ARC'}</div>
+        <div class="rail-corner">${annotated ? 'All labeled' : 'Overview'}</div>
         <div class="ruler-track" id="ruler-track">
           ${ticks.map(t => `<div class="ruler-tick ${t.isYear ? 'is-year' : ''}" style="left:${t.x.toFixed(1)}px;"><span>${t.label}</span></div>`).join('')}
         </div>
@@ -2266,14 +2226,11 @@
           <span class="hover-bar-hint">${linkNote}</span>
         `;
       } else {
-        const vis = getVisibleEvents();
         bar.innerHTML = `
           <div class="hover-bar-main">
             <span class="mk mk-models" style="--chip-c: var(--rpt-muted);"></span>
-            <span class="hover-bar-date">${esc(formatRange(viewStart, viewEnd))}</span>
             <span class="hover-bar-title">${isDaily() ? 'Select a date to see its stories below' : 'Select an event to see its connections'}</span>
           </div>
-          <span class="hover-bar-hint">Click any month bar above to jump</span>
         `;
       }
     }
@@ -2317,7 +2274,7 @@
         <div class="row-between" style="gap:8px;">
           <div class="row-wrap" style="gap:7px;">
             <span class="mk ${meta.mk}" style="--chip-c:${meta.css};"></span>
-            ${isRecentEvent(ev) ? '<span class="new-tag">NEW</span>' : ''}
+            ${isRecentEvent(ev) ? '<span class="new-tag">New</span>' : ''}
             <span class="dossier-eyebrow">${esc(meta.short)} · ${esc(ev.dateLabel)} · ${esc(loc)}${ev.automated ? ` · From feed · ${esc(ev.org)}` : ''}</span>
           </div>
           <div class="row-wrap" style="gap:4px;">
@@ -2422,12 +2379,12 @@
       }
       strip.hidden = false;
       strip.innerHTML = `
-        <span class="country-strip-lbl">Models in window (${totalModels})</span>
+        <span class="country-strip-lbl">Models &amp; tools ${totalModels}</span>
         ${rows.map(([country, n]) => `<span class="country-strip-item">${esc(country)} <strong>${n}</strong></span>`).join('<span aria-hidden="true">·</span>')}
       `;
     }
 
-    function renderEntryArticleHtml(ev, { roleLabel = '' } = {}) {
+    function renderEntryArticleHtml(ev, { roleLabel = '', showDate = true } = {}) {
       const meta = LANE_META[ev.category];
       const loc = ev.country || ev.region;
       const connCount = getConnectedSet(ev.id).size;
@@ -2439,9 +2396,9 @@
               <span class="mk ${meta.mk}" style="--chip-c:${meta.css};"></span>
               <span style="color:var(--rpt-ink);">${esc(meta.short)}</span>
               ${roleLabel ? `<span class="focus-role">${esc(roleLabel)}</span>` : ''}
-              ${isRecentEvent(ev) ? '<span class="new-tag">NEW</span>' : ''}
+              ${isRecentEvent(ev) ? '<span class="new-tag">New</span>' : ''}
             </div>
-            <div>${esc(ev.dateLabel)}</div>
+            ${showDate ? `<div>${esc(ev.dateLabel)}</div>` : ''}
             <div class="entry-rail-org">${ev.automated ? 'From feed · ' : ''}${esc(ev.org)} · ${esc(loc)}</div>
           </div>
           <div class="entry-content">
@@ -2458,7 +2415,7 @@
             <div class="entry-foot">
               ${sourceLinksHtml(ev)}
               ${ev.internalLink ? `<a class="text-link" href="${esc(ev.internalLink)}">Open lab →</a>` : ''}
-              ${connCount ? `<span>· ${connCount} linked on exhibit</span>` : ''}
+              ${connCount ? `<span>· ${connCount} linked ${connCount === 1 ? 'story' : 'stories'}</span>` : ''}
             </div>
           </div>
         </article>
@@ -2484,12 +2441,12 @@
             .sort((a, b) => b.date.localeCompare(a.date));
 
           if (countEl) {
-            countEl.textContent = `Focused chain: 1 selected + ${linked.length} connected (of ${vis.length} in window)`;
+            countEl.textContent = 'Selected story';
           }
 
           let html = `
             <div class="focus-banner">
-              <span>Showing <strong>${esc(cleanChipLabel(selEv))}</strong>${linked.length ? ` and ${linked.length} connected ${linked.length === 1 ? 'milestone' : 'milestones'}` : ''}</span>
+              <span>Showing <strong>${esc(cleanChipLabel(selEv))}</strong>${linked.length ? ` and ${linked.length} linked ${linked.length === 1 ? 'story' : 'stories'}` : ''}</span>
               <button type="button" id="clear-focus-btn" class="rpt-btn">Show all ${vis.length} ×</button>
             </div>
             <section class="month-group">
@@ -2517,8 +2474,7 @@
 
       const shown = viewMode === 'all' ? list.slice(0, feedLimit) : list;
       if (countEl) {
-        const range = selectedDay ? formatShortDate(Date.parse(selectedDay)) : formatRange(viewStart, viewEnd);
-        countEl.textContent = `${shown.length < list.length ? shown.length + ' of ' : ''}${coverageCount(list.length)} · ${range}`;
+        countEl.textContent = `${shown.length < list.length ? shown.length + ' of ' : ''}${coverageCount(list.length)}`;
       }
 
       if (!shown.length) {
@@ -2553,7 +2509,7 @@
       let html = '';
       for (const [monthLabel, items] of groups.entries()) {
         html += `<section class="month-group"><h3 class="month-heading">${esc(monthLabel)}</h3>`;
-        for (const ev of items) html += renderEntryArticleHtml(ev);
+        for (const ev of items) html += renderEntryArticleHtml(ev, { showDate: !isDaily() });
         html += `</section>`;
       }
 
@@ -2801,7 +2757,6 @@
       MAX_TS = DATA_MAX_TS + DAY_MS * 10;
       MIN_YEAR = new Date(DATA_MIN_TS).getUTCFullYear();
       MAX_YEAR = new Date(DATA_MAX_TS).getUTCFullYear();
-      RECENT_CUTOFF_TS = DATA_MAX_TS - DAY_MS * 10;
 
       const yearSpan = MIN_YEAR === MAX_YEAR ? String(MIN_YEAR) : `${MIN_YEAR}–${MAX_YEAR}`;
       const pageTitle = document.getElementById('page-title');
@@ -2818,7 +2773,8 @@
 
       const badge = document.getElementById('db-updated-badge');
       const fromFeeds = db.events.filter(ev => ev.automated).length;
-      if (badge) badge.textContent = `Updated ${db.updated_at} · ${db.events.length - fromFeeds} curated · ${fromFeeds} from feeds`;
+      if (badge) badge.textContent = `Updated ${formatShortDate(Date.parse(db.updated_at))}`;
+      document.getElementById('source-counts').textContent = `${db.events.length - fromFeeds} curated entries and ${fromFeeds} from feeds.`;
       applyCoverage();
     }
 
@@ -2890,6 +2846,7 @@
       }
 
       renderReport();
+      document.querySelector('.is-loading')?.classList.remove('is-loading');
       scheduleRefresh();
       window.addEventListener('hashchange', () => {
         const ev = linkedEvent(db.events);
@@ -2920,7 +2877,11 @@
       });
     }
 
-    init().catch(err => console.error('Failed to initialize AI Timeline report:', err));
+    init().catch(err => {
+      console.error('Failed to initialize AI Timeline report:', err);
+      document.querySelector('.is-loading')?.classList.remove('is-loading');
+      document.getElementById('hover-bar').textContent = 'Could not load the timeline. Refresh the page to try again.';
+    });
   </script>
 </body>
 </html>

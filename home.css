@@ -276,7 +276,6 @@ a { color: inherit; }
 @keyframes hide-fade-end { from { --fade-end: var(--fade-size); } }
 
 .masthead-nav ul {
-  scroll-target-group: auto;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -300,7 +299,7 @@ a { color: inherit; }
   color: var(--ink);
   background: color-mix(in oklab, var(--ink) 7%, transparent);
 }
-.masthead-nav a:is(:target-current, .target-current) {
+.masthead-nav a.target-current {
   color: var(--ink);
   font-weight: 600;
   background: color-mix(in oklab, var(--vermilion) 16%, transparent);
@@ -404,7 +403,7 @@ section[tabindex="-1"]:focus { outline: none; }
 .hero-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0 20px;
   list-style: none;
   margin: 8px 0 0;
   padding: 0;
@@ -413,23 +412,12 @@ section[tabindex="-1"]:focus { outline: none; }
   display: inline-flex;
   align-items: center;
   min-block-size: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-pill);
-  background: color-mix(in oklab, var(--sheet) 75%, transparent);
   text-decoration: none;
-  font: 500 .82rem/1 var(--sans);
+  font: 500 .86rem/1 var(--sans);
   color: var(--muted);
-  transition: color 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out, transform 160ms ease-out;
+  transition: color 160ms ease-out;
 }
-.hero-links a:hover {
-  color: var(--ink);
-  border-color: color-mix(in oklab, var(--vermilion) 55%, var(--rule));
-  background: color-mix(in oklab, var(--vermilion) 10%, var(--sheet));
-}
-@media (prefers-reduced-motion: no-preference) {
-  .hero-links a:hover { transform: translateY(-1px); }
-}
+.hero-links a:hover { color: var(--vermilion); }
 
 .hero-portrait {
   margin: 0;
@@ -590,6 +578,7 @@ section[tabindex="-1"]:focus { outline: none; }
 
 /* Split Entry Layout */
 .entry {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr;
 }
@@ -631,6 +620,9 @@ section[tabindex="-1"]:focus { outline: none; }
 }
 .entry-title a { text-decoration: none; }
 .entry-title a:hover { color: var(--vermilion); }
+/* The title link covers the whole card. Other links, buttons and the live demo sit above it. */
+.entry-title a::after { content: ''; position: absolute; inset: 0; }
+.entry :is(.entry-actions a, .specimen-stage, .game-shots-wrap, .blog-visual) { position: relative; z-index: 1; }
 
 .entry-actions {
   display: flex;
@@ -778,12 +770,9 @@ section[tabindex="-1"]:focus { outline: none; }
   background: #0d0c14;
   cursor: zoom-in;
   box-shadow: 0 12px 26px -16px rgb(0 0 0 / 0.65);
-  transition: border-color 160ms ease-out, transform 180ms ease-out;
+  transition: border-color 160ms ease-out;
 }
 .shot-card:hover { border-color: var(--vermilion); }
-@media (prefers-reduced-motion: no-preference) {
-  .shot-card:hover { transform: translateY(-4px); }
-}
 .shot-card img {
   display: block;
   width: 100%;
@@ -851,21 +840,14 @@ section[tabindex="-1"]:focus { outline: none; }
   border: 1px solid color-mix(in oklab, var(--rule) 80%, transparent);
   text-decoration: none;
   color: #f6f0e8;
-  transition: border-color 180ms ease-out, transform 180ms ease-out;
+  transition: border-color 180ms ease-out;
 }
 .poster-card:hover { border-color: var(--vermilion); }
-@media (prefers-reduced-motion: no-preference) {
-  .poster-card:hover { transform: translateY(-3px); }
-}
 .poster-card img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 360ms ease-out;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .poster-card:hover img { transform: scale(1.04); }
 }
 .poster-badge {
   position: absolute;
@@ -914,22 +896,15 @@ section[tabindex="-1"]:focus { outline: none; }
   color: #f6f0e8;
   text-align: left;
   cursor: zoom-in;
-  transition: border-color 180ms ease-out, transform 180ms ease-out;
+  transition: border-color 180ms ease-out;
 }
 .gallery-frame:hover { border-color: var(--vermilion); }
-@media (prefers-reduced-motion: no-preference) {
-  .gallery-frame:hover { transform: translateY(-3px); }
-}
 .gallery-frame img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 20%;
-  transition: transform 380ms ease-out;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .gallery-frame:hover img { transform: scale(1.035); }
 }
 .gallery-caption {
   position: absolute;
@@ -1283,7 +1258,7 @@ section[tabindex="-1"]:focus { outline: none; }
   .photo-gallery-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .photo-gallery-3 .gallery-frame:first-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
   .gallery-caption { padding: 28px 11px 10px; font-size: .78rem; }
-  .gallery-zoom { padding: 3px 8px; font-size: .68rem; }
+  .gallery-zoom { padding: 3px 8px; font-size: .7rem; }
   .clip-grid { gap: 10px; }
   .poster-title { font-size: .82rem; }
 }
@@ -1297,7 +1272,7 @@ section[tabindex="-1"]:focus { outline: none; }
 }
 
 @media (forced-colors: active) {
-  .masthead-nav a:is(:target-current, .target-current),
+  .masthead-nav a.target-current,
   .cta-pill,
   .filter-btn[aria-pressed="true"] { background: Highlight; color: HighlightText; border-color: Highlight; }
   .scroll-progress { background: Highlight; }
