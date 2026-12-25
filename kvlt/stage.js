@@ -1,0 +1,236 @@
+// The live show. One low-resolution canvas holds the backdrop, band, guitar,
+// crowd and mothership; a second, sharp one holds the flying numbers.
+
+import { rect, line, oval, poly, sheet, mark, makeGuitar, hero, seated, shirtOf, skinOf } from './draw.js?v=22';
+import { WORLDS } from './bands.js?v=22';
+import { createDrummer } from './drummer.js?v=22';
+import { createCrowd } from './crowd.js?v=22';
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
+const seeded = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+export function createStage({ box, canvas, fx, still }) {
+  const g = canvas.getContext('2d'); const f = fx.getContext('2d');
+  const drums = createDrummer();
+  let W = 1; let H = 1; let s = 3; let VW = 280; let VH = 240; let floor = 150; let dpr = 1;
+  let world = 'garage'; let back = null; let guitar = null; let gsize = 1; let strings = 1;
+  let band = { drummer: false, heroes: [], amps: 0, mum: false };
+  let t = 0; let ring = []; let sparks = []; let floats = []; let shake = 0; let kick = 0; let flash = 0;
+  let bolts = []; let boltIn = 0; let pointer = null; let strumAt = 9; let solo = null; let effects = {}; let ufo = null; let beamed = [];
+  let fire = null; let lastTap = null;
+  const crowd = createCrowd({
+    still, burst: (...at) => burst(...at), shake: (n) => { shake = Math.max(shake, n); },
+    say: (x, y, words, more = {}) => float(...fromV(x, y), words, { size: 15, life: 1.8, rise: 24, ...more }),
+  });
+
+  /* ---------- Things drawn once ---------- */
+
+  function amp(c, x, y, tint) {
+    rect(c, '#07060a', x - 13, y - 22, 26, 22); rect(c, '#1d1a22', x - 12, y - 21, 24, 20); rect(c, tint, x - 12, y - 21, 24, 1);
+    for (const [a, b] of [[-6, -15], [6, -15], [-6, -6], [6, -6]]) { oval(c, '#07060a', x + a, y + b, 4); oval(c, '#33303a', x + a, y + b, 2); }
+  }
+  function paintBack() {
+    const w = WORLDS[world]; const [c, b] = sheet(VW, VH);
+    w.back(b, VW, floor, seeded(world.length * 7919 + 31));
+    // Floor boards, then the front edge of the stage
+    const [top, low, edge] = w.floor; rect(b, low, 0, floor, VW, VH - floor); rect(b, edge, 0, floor, VW, 1);
+    for (let y = floor + 1, i = 0; y < VH; i += 1) { const h = 3 + i * 2; rect(b, i % 2 ? low : top, 0, y, VW, h); for (let x = (i % 2) * 20 - 10; x < VW; x += 46 + i * 5) rect(b, '#00000055', x, y, 1, h); y += h; }
+    const tint = w.lights[0]; const cx = VW / 2;
+    for (const d of [-1, 1]) for (let i = 0; i < 2; i += 1) for (let j = 0; j < Math.min(3, band.amps - i * 2); j += 1) amp(b, cx + d * (101 + i * 27), floor + 6 - j * 21, tint);
+    back = c;
+  }
+  function paintGuitar() {
+    gsize = Math.min(1.1, (VW * (W < 480 ? 0.64 : 0.56)) / 183, (VH * 0.38) / 95);
+    guitar = makeGuitar(WORLDS[world].guitar, gsize, 0.2, strings);
+    ring = guitar.strings.map(() => 0);
+  }
+  const bridge = () => ({ x: Math.round(VW / 2 + 42 * gsize), y: Math.round(floor + 49 + 6 * gsize) });
+
+  function resize() {
+    const r = box.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); dpr = Math.min(3, window.devicePixelRatio || 1);
+    s = Math.max(1, Math.floor(Math.min(W / 250, H / 222) * dpr) / dpr);
+    VW = Math.ceil(W / s); VH = Math.ceil(H / s); // The band stands just above the middle, so the guitar sits in it; tall windows get a deeper crowd.
+    floor = Math.min(VH - 114, Math.round(VH * 0.45)); crowd.size(VW, VH, 3 + Math.max(0, Math.floor((VH - floor - 122) / 13)));
+    canvas.width = VW; canvas.height = VH; canvas.style.width = `${VW * s}px`; canvas.style.height = `${VH * s}px`;
+    const k = Math.min(2, dpr); fx.width = Math.round(W * k); fx.height = Math.round(H * k); f.setTransform(k, 0, 0, k, 0, 0);
+    const fw = Math.ceil(VW / 2); const [fc, fg] = sheet(fw, 34); fire = { w: fw, h: 34, a: new Uint8Array(fw * 34), c: fc, g: fg, img: fg.createImageData(fw, 34), lit: false }; paintFlames();
+    paintBack(); paintGuitar();
+  }
+  let flames = [];
+  function paintFlames() { const stops = WORLDS[world].fire.map(rgb); flames = Array.from({ length: 36 }, (_, i) => { const k = (i / 35) * (stops.length - 1); const j = Math.min(stops.length - 2, Math.floor(k)); return [...stops[j].map((v, q) => v + (stops[j + 1][q] - v) * (k - j)), i < 5 ? i * 40 : 255]; }); }
+
+  /* ---------- Settings from the game ---------- */
+
+  function setWorld(id) { if (id === world && back) return; world = id; crowd.dress(WORLDS[id].ui.acc); paintFlames(); paintBack(); paintGuitar(); }
+  function setBand(next) { const amps = band.amps; band = { ...band, ...next }; if (band.amps !== amps && back) paintBack(); }
+  function setStrings(n) { if (n === strings) return; strings = n; if (guitar) paintGuitar(); }
+  /* ---------- Reactions ---------- */
+
+  const toV = (x, y) => [x / s, y / s];
+  const fromV = (x, y) => [x * s, y * s];
+  function burst(x, y, n, big, tints = [...WORLDS[world].lights, '#fff']) {
+    if (still()) n = Math.min(n, 4);
+    for (let i = 0; i < n && sparks.length < 260; i += 1) { const a = rand(0, 6.3); const v = rand(20, big ? 150 : 80); sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: rand(0.3, big ? 1.1 : 0.6), c: pickOne(tints), z: big && Math.random() > 0.5 ? 2 : 1 }); }
+  }
+  function float(x, y, words, { size = 18, color = '#fff', life = 1, rise = 60 } = {}) { floats.push({ x, y, words: String(words), size, color, life, full: life, rise }); if (floats.length > 60) floats.shift(); }
+  // x and y in page pixels; without them the pick lands on the strings.
+  const LUCK = ['#7dff6a', '#3fae4a', '#eaffe0'];
+  function pluck(x, y, heat, squeal, lucky) {
+    const b = bridge(); const at = [b.x + guitar.pick[0], b.y + guitar.pick[1]];
+    const [vx, vy] = x == null ? [at[0] + rand(-12, 12), at[1] + rand(-3, 3)] : toV(x, y);
+    strumAt = 0; lastTap = { x: vx, y: vy, t: 0 };
+    ring = ring.map((v, i) => Math.max(v, still() ? 0.35 : 1 - i * 0.03)); kick = Math.max(kick, 0.6 + heat * 0.4); crowd.hop(0.4 + heat);
+    burst(vx, vy, squeal ? 40 : 4 + Math.round(heat * 7) + (lucky ? 5 : 0), squeal, lucky ? LUCK : undefined);
+    if (squeal) { flash = 0.5; shake = Math.max(shake, 5); } else shake = Math.max(shake, heat * 1.6);
+    return fromV(vx, vy);
+  }
+  const effect = (name, seconds, data = {}) => { effects[name] = { left: seconds, full: seconds, ...data }; };
+
+  /* ---------- Drawing ---------- */
+
+  function beams(env) {
+    const { lights } = WORLDS[world]; const n = 6; const power = (0.05 + env.heat * 0.1 + (env.boost ? 0.07 : 0) + Math.max(0, env.combo - 1) * 0.035) * (env.hush ? 0.15 : 1);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < n; i += 1) {
+      const x = ((i + 0.5) / n) * VW; const a = Math.PI / 2 + (still() ? (i - 2.5) * 0.12 : Math.sin(t * (0.5 + env.heat * 1.6) + i * 1.3) * 0.5); const len = floor + 26;
+      g.globalAlpha = power * (still() ? 1 : 0.7 + 0.3 * Math.sin(t * 3 + i * 2)); poly(g, lights[i % lights.length], [[x - 1, 0], [x + 1, 0], [x + Math.cos(a - 0.12) * len, Math.sin(a - 0.12) * len], [x + Math.cos(a + 0.12) * len, Math.sin(a + 0.12) * len]]);
+    }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  }
+
+  // Four things at once bring lightning, five wake the octopus behind the band.
+  function storm(dt, e, cx, tint) {
+    if (e.combo > 4) { const size = Math.max(3, Math.min(6, Math.floor(floor / 34))); const lift = still() ? 0 : Math.round(Math.sin(t * 2) * 3); g.globalAlpha = 0.85; mark(g, cx, floor - 10.5 * size - 6 + lift, size, tint, (r) => (r > 11 && !still() ? Math.sin(t * 5 + r * 0.8) * (r - 11) * 0.45 * size : 0)); g.globalAlpha = 1; }
+    if (e.combo > 3 && !still() && (boltIn -= dt) < 0) { boltIn = rand(0.35, 1); let x = rand(VW * 0.05, VW * 0.95); const pts = [[x, 0]]; for (let y = 0; y < floor;) { y += rand(8, 20); x += rand(-13, 13); pts.push([x, Math.min(floor, y)]); } bolts.push({ pts, left: 0.2 }); burst(x, floor, 10); }
+    bolts = bolts.filter((b) => { b.left -= dt; g.globalAlpha = Math.min(1, b.left / 0.12); for (const [c, w] of [[tint, 3], ['#fff', 1]]) for (let i = 1; i < b.pts.length; i += 1) line(g, c, ...b.pts[i - 1], ...b.pts[i], w); g.globalAlpha = 1; return b.left > 0; });
+  }
+
+  function pyro(power) {
+    const { a, w, h, img } = fire; let any = 0;
+    if (power <= 0 && !fire.lit) return;
+    for (let x = 0; x < w; x += 1) { const d = Math.abs(x / w - 0.5) * 2; const lick = 0.55 + 0.45 * Math.sin(x * 0.31 + t * 3.1) * Math.sin(x * 0.083 - t * 1.7); a[(h - 1) * w + x] = Math.min(35, Math.max(0, power * (0.28 + d * d * 1.1) * (6 + 34 * lick))); }
+    for (let y = 1; y < h; y += 1) for (let x = 0; x < w; x += 1) { const v = a[y * w + x]; const nx = Math.min(w - 1, Math.max(0, x - 1 + Math.floor(Math.random() * 3))); a[(y - 1) * w + nx] = Math.max(0, v - (Math.random() < 0.8 ? 1 : 0) - (Math.random() < 0.4 ? 1 : 0)); any |= v; }
+    fire.lit = !!any;
+    for (let i = 0; i < a.length; i += 1) { const c = flames[Math.min(35, a[i])]; const o = i * 4; img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = c[3]; }
+    fire.g.putImageData(img, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(fire.c, 0, VH - 76, VW, 76);
+  }
+
+  function mum(heat) {
+    const x = Math.round(VW * 0.24); const y = VH - 6 - (still() ? 0 : Math.abs(Math.sin(t * 4)) * (1 + heat * 3));
+    rect(g, '#7a4ad0', x - 6, y - 2, 12, 12); oval(g, '#b9b2c4', x, y - 8, 5, 5); rect(g, '#f0c8a4', x - 3, y - 7, 7, 5);
+    rect(g, '#6a4a2a', x + 9, y - 14, 2, 18); rect(g, '#0b0910', x - 3, y - 26, 28, 13); rect(g, '#fff6e0', x - 2, y - 25, 26, 11);
+    // "MY SON" spelled small
+    const F = { M: ['101', '111', '101', '101', '101'], Y: ['101', '101', '010', '010', '010'], B: ['110', '101', '110', '101', '110'], A: ['010', '101', '111', '101', '101'] };
+    [...'MY', ' ', ...'BABY'].forEach((ch, i) => { if (F[ch]) F[ch].forEach((row, j) => [...row].forEach((v, q) => { if (v === '1') rect(g, '#c2202f', x + 0 + i * 3.4 + q - 1, y - 22 + j); })); });
+  }
+
+  const hover = () => 58 + Math.max(0, floor - 110) * 0.4; // sky height for the ship and the whale, below the score
+  function ship(u) {
+    const x = Math.round(VW / 2 + (still() ? 0 : Math.sin(t * 0.9) * 10)); const y = Math.round(-46 + u.in * (46 + hover()) - u.out * (92 + hover())); const wob = u.hurt > 0 ? rand(-3, 3) : 0;
+    if (u.in > 0.95 && !u.out) {
+      const bx = u.victimX; g.globalAlpha = 0.22 + (still() ? 0 : 0.08 * Math.sin(t * 14)); poly(g, '#7dff6a', [[x - 13, y + 8], [x + 13, y + 8], [bx + 30, VH - 12], [bx - 30, VH - 12]]); g.globalAlpha = 0.3; poly(g, '#d8ffd0', [[x - 6, y + 8], [x + 6, y + 8], [bx + 12, VH - 12], [bx - 12, VH - 12]]); g.globalAlpha = 1;
+      for (let i = 0; i < 7; i += 1) { const k = ((still() ? 0.5 : t * 0.35) + i / 7) % 1; const px = bx + Math.sin(i * 9 + t * 2) * 20 * (1 - k) + (x - bx) * k; const py = VH - 14 - (VH - 24 - y) * k; rect(g, '#0f0c14', px - 2, py, 5, 7); rect(g, '#0f0c14', px - 1, py - 4, 4, 4); rect(g, '#0f0c14', px - 5, py - 1, 3, 1); rect(g, '#0f0c14', px + 3, py - 1, 3, 1); }
+    }
+    const X = x + wob; oval(g, '#07060a', X, y - 12, 30, 20); oval(g, '#8fe8ff', X, y - 12, 28, 18); oval(g, '#d5f8ff', X - 9, y - 19, 9, 5);
+    for (const [d, e] of [[-13, 0], [0, -3], [13, 0]]) { oval(g, '#2f9a3a', X + d, y - 9 + e, 5, 6); rect(g, '#07060a', X + d - 3, y - 10 + e, 2, 3); rect(g, '#07060a', X + d + 2, y - 10 + e, 2, 3); }
+    oval(g, '#07060a', X, y, 74, 13); oval(g, '#6a6f7e', X, y - 1, 72, 11); oval(g, '#8f95a6', X, y - 4, 64, 6); oval(g, '#4a4e5c', X, y + 5, 46, 5);
+    for (let i = 0; i < 13; i += 1) { const a = (i / 12) * 2 - 1; const on = Math.floor(t * 8 + i) % 3 === 0; rect(g, on ? '#fff' : ['#ff4d8d', '#ffd23f', '#7dff6a'][i % 3], X + a * 62 - 1, y + 2 + (1 - a * a) * 5, 4, 3); }
+    mark(g, X, y - 1, 0.45, '#2c2f3a');
+  }
+
+  // Lights out: only the lantern, the strings and the eyes of the dead can be seen.
+  let dark = null;
+  let light = 0; // grows from a small circle to the whole crowd
+  function night(k, x, y) {
+    if (!dark || dark[0].width !== VW || dark[0].height !== VH) dark = sheet(VW, VH); const [c, d] = dark; const b = bridge(); const flick = still() ? 0 : Math.sin(t * 11) * 1.5 + Math.sin(t * 7.3) * 1.5;
+    d.globalCompositeOperation = 'source-over'; d.globalAlpha = 1; d.clearRect(0, 0, VW, VH); rect(d, '#04030a', 0, 0, VW, VH); d.globalCompositeOperation = 'destination-out'; d.globalAlpha = 0.3;
+    for (let i = 5; i; i -= 1) { const r = i * (17 + light * 17); oval(d, '#000', x, y + light * 14, r + flick, r * 0.94 + flick); oval(d, '#000', b.x - 42 * gsize, b.y - 6 * gsize, (30 + i * 15) * gsize, (10 + i * 10) * gsize); }
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.9 * k; g.drawImage(c, 0, 0); g.restore(); // the dark stays put when the stage shakes
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.07 * k; for (let i = 4; i; i -= 1) oval(g, '#ff9a3a', x, y + light * 14, i * (15 + light * 16) + flick); g.globalCompositeOperation = 'source-over'; g.globalAlpha = k; crowd.eyes(g); g.globalAlpha = 1;
+  }
+
+  let onStage = [];
+  function figure(id, x, y, o) { hero(g, id, x, y, { t, ...o }); }
+
+  function frame(dt, env) {
+    env = { combo: 0, wild: 0, ...env };
+    t += still() ? dt * 0.25 : dt;
+    strumAt += dt; kick = Math.max(0, kick - dt * 6); flash = Math.max(0, flash - dt * 2); shake = Math.max(0, shake - dt * 14);
+    for (const k of Object.keys(effects)) { effects[k].left -= dt; if (effects[k].left <= 0) delete effects[k]; }
+    ring = ring.map((v) => Math.max(0, v - dt * 1.6)); drums.step(dt);
+    const w = WORLDS[world]; const e = { ...env, hush: !!effects.hush || !!effects.lantern }; const cx = Math.round(VW / 2);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    if (shake > 0.4 && !still()) g.setTransform(1, 0, 0, 1, Math.round(rand(-shake, shake) / 2), Math.round(rand(-shake, shake) / 2));
+    g.drawImage(back, 0, 0); g.save(); g.beginPath(); g.rect(0, 0, VW, floor); g.clip(); w.live(g, VW, floor, t, e); g.restore();
+    if (effects.wall) { const rows = Math.ceil((1 - effects.wall.left / effects.wall.full) * 8); for (let j = 0; j < rows; j += 1) for (let i = 0; i < Math.ceil(VW / 27) + 1; i += 1) amp(g, i * 27 + (j % 2) * 13, floor + 8 - j * 21, w.lights[(i + j) % w.lights.length]); }
+    beams(e); storm(dt, e, cx, w.lights[0]);
+    const foot = Math.min(VH - 16, floor + 112); // a soloist stands at the very edge, below everyone else
+    const lifted = ufo && ufo.in > 0.95 && !ufo.out ? ufo.pull : 0; const lift = (id) => (ufo?.victim === id ? lifted * (floor - 2 - hover()) : 0);
+    if (band.drummer || w.drummer) { const up = lift('drummer'); if (!(ufo?.lost && ufo.victim === 'drummer')) drums.draw(g, cx, floor - 62 - Math.round(up), still(), w.drummer && { body: (c, x, y) => seated(c, w.drummer, x, y), shirt: shirtOf(w.drummer), skin: skinOf(w.drummer) }); } else {
+      rect(g, '#0b0e17', cx - 40, floor - 4, 80, 18); rect(g, w.floor[2], cx - 39, floor - 3, 78, 11); rect(g, '#475569', cx - 1, floor - 16, 3, 14); rect(g, '#7a2a2a', cx - 7, floor - 19, 15, 4);
+    }
+    const slots = [-104, 104, -132, 132, -162, 162, -192, 192].filter((d) => Math.abs(d) < VW / 2 - 8);
+    const nod = still() ? 0 : Math.max(0, Math.sin(t * (4 + e.heat * 7))) * (1 + e.heat * 2);
+    // Two each side of the drums and one out in front, or one each side and two in front.
+    const sides = slots.map((d) => [cx + d, floor + 14]); const near = slots.slice(0, 4).map((d) => [cx + d - Math.sign(d) * 6, floor + 14]); const front = [cx - 62, floor + 27];
+    const places = slots.length < 4 ? [...near, front, [cx + 62, floor + 27]] : w.cast ? [...near, front] : sides;
+    onStage = (w.cast || band.heroes).slice(0, places.length); const spot = (id, i) => (w.spots ? [cx + w.spots[id][0], floor + w.spots[id][1]] : places[i]);
+    onStage.map((id, i) => ({ id, i, at: spot(id, i) })).sort((a, b) => a.at[1] - b.at[1]).forEach(({ id, i, at: [x, y] }) => { if (id === solo?.id || (ufo?.lost && ufo.victim === id)) return; const up = lift(id); if (ufo?.victim === id) ufo.victimX = x; figure(id, x, y + (i % 2) - up, { nod, strum: t * (id === 'saad' ? 24 : 9) + i, face: up > 0 }); });
+    if (ufo?.victim === 'drummer' || ufo?.victim === 'crowd') ufo.victimX = ufo.victim === 'crowd' ? VW * 0.24 : cx;
+    pyro(e.hush ? 0 : Math.max(0, e.heat - 0.45) * 1.3 + (e.boost ? 0.3 : 0) + Math.max(0, e.combo - 2) * 0.25 + (effects.pyro ? 0.9 : 0));
+    if (solo) {
+      const [c, cg] = sheet(64, 56); hero(cg, solo.id, 34, 54, { face: true, t, strum: t * 26, nod: still() ? 0 : Math.sin(t * 12) * 2, step: 2 });
+      const x = Math.round(VW * 0.14); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.28; poly(g, w.lights[0], [[x - 3, 0], [x + 3, 0], [x + 46, foot + 2], [x - 46, foot + 2]]); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; oval(g, '#00000066', x, foot, 34, 5); g.imageSmoothingEnabled = false; g.drawImage(c, x - 66, foot - 110, 128, 112);
+    }
+    if (effects.whale) { const k = 1 - effects.whale.left / effects.whale.full; const x = VW + 90 - k * (VW + 200); const y = hover() + 12 + Math.sin(t * 1.4) * 6; const wag = Math.sin(t * 3) * 8; const P = (c, p) => poly(g, c, p.map(([a, b]) => [x + a, y + b])); P('#07181e', [[-84, 0], [-66, -24], [-10, -34], [44, -20], [82, -4 + wag / 2], [112, -30 + wag], [106, -4 + wag], [116, 16 + wag], [80, 8 + wag / 2], [36, 22], [-34, 28], [-74, 18]]); P('#2a6f7e', [[-80, -1], [-64, -21], [-10, -31], [42, -18], [30, 2], [-40, 4]]); P('#d9efe8', [[-78, 6], [-26, 12], [28, 10], [-14, 24], [-66, 16]]); for (let i = 0; i < 6; i += 1) line(g, '#8fb8b0', -70 + x + i * 14, y + 9 + i * 0.6, -64 + x + i * 13, y + 18); P('#07181e', [[-22, 12], [6, 14], [-6, 48 - wag], [-24, 40 - wag]]); rect(g, '#fff', x - 58, y - 4, 4, 3); rect(g, '#07060a', x - 57, y - 4, 2, 3); }
+    if (ufo) ship(ufo);
+    // The guitar
+    const b = bridge(); const jig = still() ? 0 : Math.round(Math.sin(strumAt * 60) * kick * 2.4); const ox = b.x + jig; const oy = b.y + Math.round(kick * 2) - (still() ? 0 : Math.round(Math.sin(t * 1.7) * 1.4));
+    // It swells a little under each pick.
+    const pop = still() ? 1 : 1 + kick * 0.07; const px0 = ox - 43 * gsize; const py0 = oy - 6 * gsize; g.save(); g.translate(px0, py0); g.scale(pop, pop); g.translate(-px0, -py0);
+    g.drawImage(guitar.c, ox - guitar.ox, oy - guitar.oy);
+    const n = guitar.strings.length;
+    guitar.strings.forEach(({ a, b: z }, i) => {
+      const amp2 = ring[i] * (2.2 + e.heat * 1.6) * Math.min(1, 4 / n); const low = i < n * 0.55; const c = low ? (i % 2 ? '#a9823f' : '#dcb968') : i % 2 ? '#aeb3c0' : '#f4f5f8';
+      const steps = 14; let px = ox + a[0]; let py = oy + a[1];
+      for (let k = 1; k <= steps; k += 1) { const q = k / steps; const v = Math.sin(q * Math.PI) * amp2 * Math.sin(t * 90 + i * 2 + q * 9); const x = ox + a[0] + (z[0] - a[0]) * q; const y = oy + a[1] + (z[1] - a[1]) * q + v; line(g, ring[i] > 0.6 && n < 6 ? '#fff' : c, px, py, x, y); px = x; py = y; }
+    });
+    g.restore();
+    if (effects.notes) for (let i = 0; i < 3; i += 1) { const q = Math.random(); const st = pickOne(guitar.strings); burst(ox + st.a[0] + (st.b[0] - st.a[0]) * q, oy + st.a[1] + (st.b[1] - st.a[1]) * q, 1); }
+    // Sparks, the audience, mum
+    sparks = sparks.filter((p) => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 190 * dt; if (p.life > 0) rect(g, p.c, p.x, p.y, p.z, p.z); return p.life > 0; });
+    crowd.step(dt, { heat: e.heat, pit: e.pit, busy: !!ufo }); crowd.draw(g, { wild: e.wild });
+    if (band.mum) mum(e.heat);
+    if (!effects.lantern) light = 0; else { const { left, full, wide = 0 } = effects.lantern; light = still() ? wide : light + (wide - light) * Math.min(1, dt * 2.5); night(Math.min(1, (full - left) / 0.7, left / 0.5), VW * 0.14 + 36, foot - 30); }
+    if (effects.hush) { g.globalAlpha = 0.55; rect(g, '#05030a', 0, 0, VW, VH); g.globalAlpha = 1; }
+    if (flash > 0 && !still()) { g.globalAlpha = flash * 0.5; rect(g, '#fff', 0, 0, VW, VH); g.globalAlpha = 1; }
+    // The pick: follows the mouse, or shows where the last tap landed
+    if (lastTap) lastTap.t += dt;
+    const p = pointer ? { x: pointer.x / s, y: pointer.y / s } : lastTap && lastTap.t < 0.35 ? lastTap : null;
+    if (p) { const dip = strumAt < 0.12 ? Math.sin((strumAt / 0.12) * Math.PI) * 7 : 0; const x = Math.round(p.x); const y = Math.round(p.y + dip); poly(g, '#07060a', [[x - 9, y - 17], [x, y - 20], [x + 9, y - 17], [x + 7, y - 7], [x, y + 2], [x - 7, y - 7]]); poly(g, w.ui.acc, [[x - 7, y - 16], [x, y - 18], [x + 7, y - 16], [x + 5, y - 7], [x, y], [x - 5, y - 7]]); rect(g, '#ffffffaa', x - 4, y - 15, 3, 2); }
+    // Sharp text on top
+    f.clearRect(0, 0, W, H); f.textAlign = 'center'; f.lineJoin = 'round';
+    floats = floats.filter((q) => {
+      q.life -= dt; if (q.life <= 0) return false; const k = 1 - q.life / q.full; const y = q.y - (still() ? 0 : q.rise * (1 - (1 - k) ** 2));
+      f.globalAlpha = Math.min(1, q.life / (q.full * 0.35)); f.font = `400 ${q.size}px ${WORLDS.garage.head}`; const half = f.measureText(q.words).width / 2; const x = Math.max(half + 6, Math.min(W - half - 6, q.x));
+      f.lineWidth = Math.max(4, q.size / 5); f.strokeStyle = '#07060a'; f.strokeText(q.words, x, y); f.fillStyle = q.color; f.fillText(q.words, x, y); return true;
+    }); f.globalAlpha = 1;
+  }
+
+  return {
+    resize, frame, setWorld, setBand, setStrings, pluck, burst, effect, float, crowd,
+    setCrowd(n, crew, guests) { crowd.hire(crew, guests); crowd.fill(n); },
+    burstAt(x, y, n, big, lucky) { burst(...toV(x, y), n, big, lucky ? LUCK : undefined); },
+    beat(name) { drums.hit(name); if (name === 'kick') crowd.hop(0.5); },
+    point(x, y) { pointer = x == null ? null : { x, y }; },
+    setSolo(id) { solo = id ? { id } : null; },
+    setUfo(u) { ufo = u; },
+    shake(n) { shake = Math.max(shake, n); }, flash() { flash = 1; },
+    clear() { effects = {}; solo = null; ufo = null; floats = []; sparks = []; bolts = []; beamed = []; crowd.clear(); },
+    get size() { return { W, H }; }, get edge() { return (floor + 16) * s; }, // where the front of the stage is, for whoever walks along it
+    get beamed() { return beamed; }, get cast() { return onStage; },
+    get guitarBox() { const b = bridge(); return { x: (b.x - 135 * gsize) * s, y: (b.y - 48 * gsize) * s, w: Math.min(W, 184 * gsize * s), h: 84 * gsize * s }; },
+  };
+}

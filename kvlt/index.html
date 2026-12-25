@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A metal clicker. Start in a garage with one string, recruit guitar heroes, survive an alien abduction and climb to the biggest bands in metal.">
+  <meta name="theme-color" content="#0b0910">
+  <title>Kvlt Following — mafium</title>
+  <link rel="icon" href="../images/brand/favicon-32.png?v=8" type="image/png" sizes="32x32">
+  <link rel="icon" href="../favicon.ico?v=8" sizes="48x48">
+  <link rel="apple-touch-icon" href="../images/brand/apple-touch-icon.png?v=8" sizes="180x180">
+  <link rel="stylesheet" href="./kvlt.css?v=22">
+  <script type="module" src="./main.js?v=22" onerror="addEventListener('DOMContentLoaded', () => { document.querySelector('#hint p').textContent = 'The van broke down. Refresh to try again.'; }); if (document.readyState !== 'loading') document.querySelector('#hint p').textContent = 'The van broke down. Refresh to try again.';"></script>
+  <script src="../js/analytics.js?v=1" defer fetchpriority="low"></script>
+</head>
+<body class="cold">
+  <main id="stage">
+    <canvas id="show" aria-hidden="true"></canvas>
+    <h1 class="sr">Kvlt Following</h1>
+    <button id="guitar" type="button" aria-label="Pick the guitar"></button>
+    <div class="hud">
+      <p class="onstage" id="onstage"></p>
+      <p class="count"><b id="digits" aria-hidden="true">0</b> <span id="unit" aria-hidden="true">fans</span><span class="sr" id="spoken"></span></p>
+      <p class="rate" id="rate"></p>
+      <div class="next" id="next" hidden><p><span id="next-label">Next band:</span> <b id="next-name"></b></p><div class="meter" id="next-bar" role="progressbar" aria-labelledby="next-name" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+    </div>
+    <div class="dial" id="dial" aria-hidden="true"><i></i><b id="dial-x"></b><span>HEAVY</span></div>
+    <div id="combo" role="img" hidden><p><b id="total"></b><span>on every pick</span></p><p><span id="heavy"></span><span id="stack"></span></p><div id="slots"></div></div>
+    <div id="visitors"></div>
+    <div id="hint"><canvas id="logo" aria-hidden="true"></canvas><p>It says “Kvlt Following”.<br><b>Hit the string.</b></p></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div id="cutin" aria-hidden="true" hidden></div>
+    <div id="toasts" role="status"></div>
+  </main>
+
+  <section class="shop" id="shop" aria-label="Shop" hidden>
+    <div class="tabs" role="tablist" aria-label="Shop sections">
+      <button type="button" role="tab" id="tab-crew" aria-controls="crew" aria-selected="true">Crew</button>
+      <button type="button" role="tab" id="tab-gear" aria-controls="gear" aria-selected="false" tabindex="-1">Gear<i class="badge" id="badge-gear" hidden></i></button>
+      <button type="button" role="tab" id="tab-heroes" aria-controls="heroes" aria-selected="false" tabindex="-1">Heroes<i class="badge" id="badge-heroes" hidden></i></button>
+      <button type="button" role="tab" id="tab-luck" aria-controls="luck" aria-selected="false" tabindex="-1" hidden>Luck<i class="badge" id="badge-luck" hidden></i></button>
+      <button type="button" role="tab" id="tab-bands" aria-controls="bands" aria-selected="false" tabindex="-1">Bands</button>
+      <button type="button" role="tab" id="tab-vest" aria-controls="vest" aria-selected="false" tabindex="-1" hidden>Vest<i class="badge" id="badge-vest" hidden></i></button>
+    </div>
+    <p class="news" id="news"></p>
+    <div class="pages">
+      <div role="tabpanel" id="crew" aria-labelledby="tab-crew">
+        <div class="amount" id="amount" role="group" aria-label="How many to buy" hidden>Buy <button type="button" data-buy="1">1</button><button type="button" data-buy="10">10</button><button type="button" data-buy="max">Max</button></div>
+        <div id="crew-list"></div>
+      </div>
+      <div role="tabpanel" id="gear" aria-labelledby="tab-gear" hidden>
+        <button type="button" class="btn wide" id="buy-all" hidden>Buy everything I can afford</button>
+        <div id="gear-list"></div>
+        <p class="empty" id="gear-empty">Nothing yet. Get some crew.</p>
+        <div id="owned" class="owned"></div>
+      </div>
+      <div role="tabpanel" id="heroes" aria-labelledby="tab-heroes" hidden>
+        <p class="lead"><b id="horns">0</b> horns</p>
+        <p class="how">Combo: 2 things at once ×2, 3 ×5, 4 ×15, 5 ×50.</p>
+        <p class="how" id="horns-how">New band +10 · lucky +6 · aliens beaten +5 · golden pick +3 · trophy +2 · right call +2 · every 100 picks +1</p>
+        <div id="hero-list"></div>
+      </div>
+      <div role="tabpanel" id="luck" aria-labelledby="tab-luck" hidden>
+        <p class="lead"><b id="horns2">0</b> horns</p>
+        <p class="how" id="luck-how"></p>
+        <div id="charm-list"></div>
+        <p class="how">Horns: new band +10 · lucky +6 · aliens beaten +5 · golden pick +3 · trophy +2 · right call +2 · every 100 picks +1</p>
+      </div>
+      <div role="tabpanel" id="bands" aria-labelledby="tab-bands" hidden>
+        <p class="home-lead" id="home-lead"><span>Two heroes are at home on every stage. A solo there counts as two things in a combo, and gold caught during it makes you lucky.</span></p>
+        <div id="band-list"></div>
+        <p class="lead" id="trophy-lead"></p>
+        <div id="trophy-list" class="case"></div>
+      </div>
+      <div role="tabpanel" id="vest" aria-labelledby="tab-vest" hidden>
+        <p class="lead" id="split-lead"></p><p class="small" id="split-next"></p>
+        <button type="button" class="btn hot wide" id="split">Break up the band</button>
+        <p class="lead" id="thread-lead"></p>
+        <div id="patch-list"></div>
+      </div>
+    </div>
+    <p class="status" id="status"></p>
+  </section>
+
+  <footer class="bar">
+    <button type="button" class="btn start" id="start" aria-haspopup="true" aria-expanded="false" aria-controls="menu" aria-label="Menu"><img src="./art/mafium.webp" alt="" width="32" height="32"></button>
+    <div class="solos" id="solos" role="group" aria-label="Solos"></div>
+    <button type="button" class="btn tray" id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 6h3v-1h1v-1h1v-1h1v-1h1v12h-1v-1h-1v-1h-1v-1h-1v-1h-3z"/><path class="on" d="M10 6h1v4h-1zM12 4h1v8h-1zM14 2h1v12h-1z"/><path class="off" d="M10 5h1v1h1v1h1v-1h1v-1h1v1h-1v1h-1v2h1v1h1v1h-1v-1h-1v-1h-1v1h-1v1h-1v-1h1v-1h1v-2h-1v-1h-1z"/></svg></button>
+    <nav class="menu" id="menu" aria-label="Menu" hidden>
+      <a href="../">mafium.com</a>
+      <a href="https://orphic1.bandcamp.com/" target="_blank" rel="noopener">Hear Orphic</a>
+      <button type="button" id="reset">Start over…</button>
+      <p class="keys">Space: pick · 1–6: solos · G: golden pick · Y/N: answer people · M: sound</p>
+    </nav>
+  </footer>
+
+  <div id="popups"></div>
+  <dialog class="box" id="box" aria-labelledby="box-title"></dialog>
+</body>
+</html>
