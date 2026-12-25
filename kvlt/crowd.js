@@ -1,8 +1,8 @@
 // The audience. Everyone you hire sends their own people, from mums to aliens,
 // and now and then they all do something together.
 
-import { rect, line, oval, poly, sheet, mark } from './draw.js?v=22';
-import { CREW } from './economy.js?v=22';
+import { rect, line, oval, poly, sheet, mark } from './draw.js?v=23';
+import { CREW } from './economy.js?v=23';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];

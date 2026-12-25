@@ -1,10 +1,10 @@
 // The live show. One low-resolution canvas holds the backdrop, band, guitar,
 // crowd and mothership; a second, sharp one holds the flying numbers.
 
-import { rect, line, oval, poly, sheet, mark, makeGuitar, hero, seated, shirtOf, skinOf } from './draw.js?v=22';
-import { WORLDS } from './bands.js?v=22';
-import { createDrummer } from './drummer.js?v=22';
-import { createCrowd } from './crowd.js?v=22';
+import { rect, line, oval, poly, sheet, mark, makeGuitar, hero, seated, shirtOf, skinOf } from './draw.js?v=23';
+import { WORLDS } from './bands.js?v=23';
+import { createDrummer } from './drummer.js?v=23';
+import { createCrowd } from './crowd.js?v=23';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
@@ -127,11 +127,13 @@ export function createStage({ box, canvas, fx, still }) {
   }
 
   const hover = () => 58 + Math.max(0, floor - 110) * 0.4; // sky height for the ship and the whale, below the score
+  const shipX = () => VW / 2 + (still() ? 0 : Math.sin(t * 0.9) * 10);
   function ship(u) {
-    const x = Math.round(VW / 2 + (still() ? 0 : Math.sin(t * 0.9) * 10)); const y = Math.round(-46 + u.in * (46 + hover()) - u.out * (92 + hover())); const wob = u.hurt > 0 ? rand(-3, 3) : 0;
+    const x = Math.round(shipX()); const y = Math.round(-46 + u.in * (46 + hover()) - u.out * (92 + hover())); const wob = u.hurt > 0 ? rand(-3, 3) : 0;
     if (u.in > 0.95 && !u.out) {
-      const bx = u.victimX; g.globalAlpha = 0.22 + (still() ? 0 : 0.08 * Math.sin(t * 14)); poly(g, '#7dff6a', [[x - 13, y + 8], [x + 13, y + 8], [bx + 30, VH - 12], [bx - 30, VH - 12]]); g.globalAlpha = 0.3; poly(g, '#d8ffd0', [[x - 6, y + 8], [x + 6, y + 8], [bx + 12, VH - 12], [bx - 12, VH - 12]]); g.globalAlpha = 1;
-      for (let i = 0; i < 7; i += 1) { const k = ((still() ? 0.5 : t * 0.35) + i / 7) % 1; const px = bx + Math.sin(i * 9 + t * 2) * 20 * (1 - k) + (x - bx) * k; const py = VH - 14 - (VH - 24 - y) * k; rect(g, '#0f0c14', px - 2, py, 5, 7); rect(g, '#0f0c14', px - 1, py - 4, 4, 4); rect(g, '#0f0c14', px - 5, py - 1, 3, 1); rect(g, '#0f0c14', px + 3, py - 1, 3, 1); }
+      // Down to the boards for somebody at the side of the stage, into the crowd for everyone else.
+      const bx = u.victimX; const by = u.victimY || VH - 12; g.globalAlpha = 0.22 + (still() ? 0 : 0.08 * Math.sin(t * 14)); const wide = u.victimY ? 6 : 0; poly(g, '#7dff6a', [[x - 13 - wide, y + 8], [x + 13 + wide, y + 8], [bx + 30 + wide, by], [bx - 30 - wide, by]]); if (wide) oval(g, '#7dff6a', bx, by, 36, 5); g.globalAlpha = 0.3; poly(g, '#d8ffd0', [[x - 6, y + 8], [x + 6, y + 8], [bx + 12, by], [bx - 12, by]]); g.globalAlpha = 1;
+      if (!u.victimY) for (let i = 0; i < 7; i += 1) { const k = ((still() ? 0.5 : t * 0.35) + i / 7) % 1; const px = bx + Math.sin(i * 9 + t * 2) * 20 * (1 - k) + (x - bx) * k; const py = VH - 14 - (VH - 24 - y) * k; rect(g, '#0f0c14', px - 2, py, 5, 7); rect(g, '#0f0c14', px - 1, py - 4, 4, 4); rect(g, '#0f0c14', px - 5, py - 1, 3, 1); rect(g, '#0f0c14', px + 3, py - 1, 3, 1); }
     }
     const X = x + wob; oval(g, '#07060a', X, y - 12, 30, 20); oval(g, '#8fe8ff', X, y - 12, 28, 18); oval(g, '#d5f8ff', X - 9, y - 19, 9, 5);
     for (const [d, e] of [[-13, 0], [0, -3], [13, 0]]) { oval(g, '#2f9a3a', X + d, y - 9 + e, 5, 6); rect(g, '#07060a', X + d - 3, y - 10 + e, 2, 3); rect(g, '#07060a', X + d + 2, y - 10 + e, 2, 3); }
@@ -177,7 +179,7 @@ export function createStage({ box, canvas, fx, still }) {
     const sides = slots.map((d) => [cx + d, floor + 14]); const near = slots.slice(0, 4).map((d) => [cx + d - Math.sign(d) * 6, floor + 14]); const front = [cx - 62, floor + 27];
     const places = slots.length < 4 ? [...near, front, [cx + 62, floor + 27]] : w.cast ? [...near, front] : sides;
     onStage = (w.cast || band.heroes).slice(0, places.length); const spot = (id, i) => (w.spots ? [cx + w.spots[id][0], floor + w.spots[id][1]] : places[i]);
-    onStage.map((id, i) => ({ id, i, at: spot(id, i) })).sort((a, b) => a.at[1] - b.at[1]).forEach(({ id, i, at: [x, y] }) => { if (id === solo?.id || (ufo?.lost && ufo.victim === id)) return; const up = lift(id); if (ufo?.victim === id) ufo.victimX = x; figure(id, x, y + (i % 2) - up, { nod, strum: t * (id === 'saad' ? 24 : 9) + i, face: up > 0 }); });
+    onStage.map((id, i) => ({ id, i, at: spot(id, i) })).sort((a, b) => a.at[1] - b.at[1]).forEach(({ id, i, at: [x, y] }) => { if (id === solo?.id || (ufo?.lost && ufo.victim === id)) return; const up = lift(id); if (ufo?.victim === id) { ufo.victimX = x; ufo.victimY = y + 3; } figure(id, up ? x + (shipX() - x) * Math.min(1, up / 14) * Math.min(1, (up + 18) / (y - 5 - hover())) : x, y + (i % 2) - up, { nod, strum: t * (id === 'saad' ? 24 : 9) + i, face: up > 0 }); });
     if (ufo?.victim === 'drummer' || ufo?.victim === 'crowd') ufo.victimX = ufo.victim === 'crowd' ? VW * 0.24 : cx;
     pyro(e.hush ? 0 : Math.max(0, e.heat - 0.45) * 1.3 + (e.boost ? 0.3 : 0) + Math.max(0, e.combo - 2) * 0.25 + (effects.pyro ? 0.9 : 0));
     if (solo) {

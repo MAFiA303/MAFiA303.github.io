@@ -235,6 +235,12 @@ canvas { image-rendering: pixelated; }
 .box p + p { margin-top: 7px; }
 .box .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 
+/* The aliens' box keeps clear of the multiplier: beside it on a wide stage, above it on a tall one. */
+@media (min-width: 720px) and (min-height: 501px) {
+  @container (min-width: 700px) { .raid { left: calc(50% + 137px); } }
+  @container (max-width: 699.9px) and (min-height: 700px) { .raid { bottom: 121px; } }
+}
+
 /* ---------- Phones ---------- */
 
 @media (max-width: 719px) and (min-height: 501px) {

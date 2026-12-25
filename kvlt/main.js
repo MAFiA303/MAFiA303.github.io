@@ -1,10 +1,10 @@
-import * as E from './economy.js?v=22';
-import { icon, portrait, prowl, rect, line, poly, smooth } from './draw.js?v=22';
-import { NAMES, WORLDS } from './bands.js?v=22';
-import { createStage } from './stage.js?v=22';
-import { setBeat, groove } from './beat.js?v=22';
-import { play, wake, setSound, setTune } from './sound.js?v=22';
-import { headline, OFFERS, YELLS, CLASSICS, idOf } from './words.js?v=22';
+import * as E from './economy.js?v=23';
+import { icon, portrait, prowl, rect, line, poly, smooth } from './draw.js?v=23';
+import { NAMES, WORLDS } from './bands.js?v=23';
+import { createStage } from './stage.js?v=23';
+import { setBeat, groove } from './beat.js?v=23';
+import { play, wake, setSound, setTune } from './sound.js?v=23';
+import { headline, OFFERS, YELLS, CLASSICS, idOf } from './words.js?v=23';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
