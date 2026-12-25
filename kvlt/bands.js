@@ -1,6 +1,6 @@
 // One world per band: colours, backdrop, guitar, drum pattern and a melody written for this game.
 
-import { rect, line, oval, poly, mark, sign } from './draw.js?v=23';
+import { rect, line, oval, poly, mark, sign } from './draw.js?v=24';
 
 const IMPACT = "Impact, 'Haettenschweiler', 'HelveticaNeue-CondensedBlack', 'AvenirNextCondensed-Heavy', 'Roboto Condensed', 'Arial Narrow', sans-serif";
 const SERIF = "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif";

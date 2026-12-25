@@ -71,7 +71,7 @@ export function bandProgress(s) {
 // {n} in `does` starts at `base` and grows by `step` with every upgrade in `ups`;
 // `gain` says the same thing shorter, for the upgrade itself.
 export const HEROES = [
-  { id: 'saad', name: 'Saad MAFiA', horns: 10, fee: 60e3, power: 'Too fast for doom', does: 'The band plays one note. Saad plays up to {n}', gain: '{n} notes', base: 19, step: 8, last: 16, wait: 180, home: ['garage', 'btbam', 'orphic', 'dream', 'sabbath'], say: 'Orphic’s lefty. Fast prog in a doom band. The doom is coping.',
+  { id: 'saad', name: 'Saad MAFiA', horns: 10, fee: 60e3, power: 'Too fast for doom', does: 'The band plays one note, Saad {n}. Up to ×{n}', gain: 'up to ×{n}', base: 19, step: 8, last: 16, wait: 180, home: ['garage', 'btbam', 'orphic', 'dream', 'sabbath'], say: 'Orphic’s lefty. Fast prog in a doom band. The doom is coping.',
     ups: ['Click track, ignored', 'Triplets in the quiet bit', 'Time signature with a decimal', 'A second left hand', 'Finishes before the song starts', 'The green half plays in 7/8', 'The doom asks for a break', 'Plays tomorrow’s solo today'] },
   { id: 'sharkas', name: 'Adam', horns: 25, fee: 150e3, power: 'Follow the Lantern', does: 'Every pick wakes the dead. Everything up to ×{n}', gain: 'up to ×{n}', base: 6, step: 2, last: 16, wait: 240, home: ['orphic', 'immortal', 'opeth', 'maiden', 'sabbath'], say: 'Fronts Orphic. The sharkas hat has its own backstage pass.',
     ups: ['Brighter lantern', 'Taller hat', 'The cats sing backing', 'A hat for the hat', 'Lantern visible from space', 'A growl with its own basement', 'The hat gets a solo', 'The dead buy merch'] },
@@ -98,7 +98,7 @@ export const horns = (s) => Math.max(0, hornsWon(s) - s.spent);
 // Upgrades: each one costs far more than the last, so they keep coming all tour.
 export const levelOf = (s, id) => s.levels[id] || 0;
 export const powerOf = (s, id) => HERO[id].base + HERO[id].step * levelOf(s, id);
-export const doesOf = (s, id, more = 0) => HERO[id].does.replace('{n}', powerOf(s, id) + HERO[id].step * more);
+export const doesOf = (s, id, more = 0) => HERO[id].does.replaceAll('{n}', powerOf(s, id) + HERO[id].step * more);
 export function nextUp(s, id) {
   const n = levelOf(s, id); const h = HERO[id];
   return n < h.ups.length ? { name: h.ups[n], cost: h.fee * 2000 ** n, does: doesOf(s, id, 1), gain: h.gain.replace('{n}', `${powerOf(s, id)} → ${powerOf(s, id) + h.step}`) } : null;

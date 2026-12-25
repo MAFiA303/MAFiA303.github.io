@@ -19,7 +19,23 @@ canvas { image-rendering: pixelated; }
 
 /* ---------- Stage ---------- */
 
-#stage { position: relative; min-width: 0; overflow: hidden; container-type: size; }
+#stage { position: relative; min-width: 0; overflow: hidden; overflow: clip; container-type: size; }
+/* Two quick two-finger taps on a trackpad zoom in on whatever is under them, and no
+   event says so. Things as wide as the window are left alone, so whatever gets
+   clicked has an unseen part that wide, cut back to its own edges. */
+.calm { position: absolute; inset: 0 calc(-100vw - 1px); clip-path: inset(0 100vw); }
+@supports (-moz-appearance: none) {
+  :where(button, .menu a) { position: relative; }
+  button::after, .menu a::after, .menu::before, .nag::before { content: ''; position: absolute; inset: -2px calc(-100vw - 2px); clip-path: inset(0 100vw); }
+  .row, .solo { overflow-clip-margin: 2px; }
+  .shop .pages, .bar .solos { margin-left: -100vw; padding-left: calc(100vw + var(--in, 0px)); clip-path: inset(0 0 0 100vw); }
+  .solos { --in: 2px; }
+  .shop, .pages > div { pointer-events: none; }
+  .pages > div { overflow-x: clip; }
+  .pages, .shop button { pointer-events: auto; }
+  .box::before { content: ''; position: fixed; inset: 0; }
+  @media (min-height: 460px) { .box { overflow: clip; } }
+}
 #show, #fx { position: absolute; left: 0; top: 0; pointer-events: none; }
 #fx { width: 100%; height: 100%; z-index: 4; }
 #guitar { position: absolute; z-index: 2; background: none; border: 0; cursor: none; }
@@ -38,7 +54,7 @@ canvas { image-rendering: pixelated; }
 .next b { color: var(--acc); }
 .meter { height: 9px; margin-top: 3px; padding: 2px; background: #000; border: 1px solid var(--line); }
 .meter i { display: block; height: 100%; width: 0; background: var(--acc); }
-.dial { position: absolute; z-index: 3; right: 14px; width: 58px; height: 58px; border-radius: 50%; background: #0b0910; border: 3px solid #c9ced8; box-shadow: 0 3px 0 #000; pointer-events: none; }
+.dial { position: absolute; z-index: 3; right: 14px; top: var(--mid); translate: 0 -50%; width: 58px; height: 58px; border-radius: 50%; background: #0b0910; border: 3px solid #c9ced8; box-shadow: 0 3px 0 #000; pointer-events: none; }
 .dial i { position: absolute; left: 50%; top: 50%; width: 4px; height: 23px; margin: -23px 0 0 -2px; background: #fff; transform-origin: 50% 100%; rotate: -135deg; }
 .dial b { position: absolute; right: 0; left: 0; top: -25px; text-align: center; font: var(--heavy) 20px/1 var(--head); color: var(--acc); text-shadow: 0 2px 0 #000, 0 0 4px #000; }
 .dial span { position: absolute; left: -8px; right: -8px; bottom: -20px; text-align: center; font: var(--heavy) 13px/1 var(--head); color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
@@ -109,7 +125,7 @@ canvas { image-rendering: pixelated; }
 .pages { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) var(--panel); }
 .pages > div { padding: 8px; }
 .status { display: flex; align-items: center; min-height: 48px; padding: 6px 14px; font-size: 13px; color: var(--dim); border-top: 1px solid var(--line); }
-.row { position: relative; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 0 11px; width: 100%; min-height: 58px; margin-bottom: 5px; padding: 6px 12px 6px 8px; text-align: left; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
+.row { position: relative; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 0 11px; width: 100%; min-height: 58px; margin-bottom: 5px; padding: 6px 12px 6px 8px; text-align: left; background: var(--bg); border: 1px solid var(--line); overflow: hidden; overflow: clip; }
 .row::before { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--acc); opacity: .75; transform: scaleX(var(--p, 0)); transform-origin: 0 0; }
 .row.can { background: var(--raise); border-color: var(--acc); }
 .row.can::before { display: none; }
@@ -187,7 +203,7 @@ canvas { image-rendering: pixelated; }
 .tray[aria-pressed='false'] .off { display: block; }
 .solos { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: auto hidden; scrollbar-width: none; padding: 2px; }
 .solos::-webkit-scrollbar { display: none; }
-.solo { position: relative; flex: 0 1 52px; min-width: 38px; aspect-ratio: 1; padding: 0; overflow: hidden; background: var(--panel); border: 2px solid var(--line); }
+.solo { position: relative; flex: 0 1 52px; min-width: 38px; aspect-ratio: 1; padding: 0; overflow: hidden; overflow: clip; background: var(--panel); border: 2px solid var(--line); }
 .solo canvas { display: block; width: 100%; height: 100%; }
 .solo i { position: absolute; inset: 0; background: rgb(0 0 0 / .72); transform-origin: 0 100%; transform: scaleY(0); }
 .solo.on i { background: var(--acc); opacity: .5; }
@@ -243,7 +259,7 @@ canvas { image-rendering: pixelated; }
 
 /* ---------- Phones ---------- */
 
-@media (max-width: 719px) and (min-height: 501px) {
+@media (max-width: 719px) and (min-height: 501px), (max-width: 519px) {
   body { grid-template: minmax(0, 48fr) minmax(0, 52fr) auto / minmax(0, 1fr); }
   .shop { grid-area: 2 / 1; border-left: 0; border-top: 3px solid #000; }
   .bar { grid-area: 3 / 1; gap: 6px; min-height: 60px; padding: 4px 6px; }
@@ -262,10 +278,6 @@ canvas { image-rendering: pixelated; }
   .dial i { height: 17px; margin-top: -17px; }
   .dial b { font-size: 17px; top: -20px; }
   .dial span { bottom: -17px; font-size: 11px; }
-  #combo { bottom: auto; top: 29cqh; left: 6px; width: 200px; padding: 1px 6px 6px; --slot: 28px; }
-  #combo p { height: 15px; font-size: 12px; line-height: 15px; }
-  #combo p:first-child { height: 26px; line-height: 29px; }
-  #combo b { font-size: 23px; line-height: 26px; }
   .slot em { font-size: 12px; }
   .poster { top: 12cqh; padding: 10px 12px 12px; font-size: 13px; }
   .joins canvas { width: 40px; height: 40px; }
@@ -279,20 +291,30 @@ canvas { image-rendering: pixelated; }
   .next { position: relative; height: 17px; margin-top: 1px; font-size: 12px; line-height: 17px; }
   .next p { position: relative; z-index: 1; }
   .next b { color: inherit; }
+  #fx { z-index: 2; } /* flying numbers pass behind the count, not over it */
   .next .meter { position: absolute; inset: 0; height: auto; margin: 0; padding: 1px; }
   .next .meter i { opacity: .5; }
+  /* On the empty floor left of the guitar. The dial already says how heavy it is, and
+     the second line says what the number is for, or the combo. */
+  #combo { bottom: auto; top: clamp(95px, calc(var(--mid) - 46px), calc(100cqh - 138px)); left: 6px; width: 86px; padding: 1px 4px 4px; --slot: 24px; text-align: center; }
+  #combo p { display: block; height: 14px; font-size: 12px; line-height: 13px; }
+  #combo p:first-child { height: 37px; line-height: 13px; }
+  #combo b { display: block; font-size: 22px; line-height: 24px; }
+  #combo p + p { display: none; margin: 0 0 1px; }
+  #combo.stacked p:first-child { height: 23px; }
+  #combo.stacked p:first-child span, #heavy { display: none; }
+  #combo.stacked p + p { display: block; color: #ffd23f; }
+  #slots { flex-wrap: wrap; gap: 3px; }
+  #stage { --edge: 92px; } /* flying words stay right of the box */
+  .dial { top: 97px; translate: none; } /* the soloist stands under it */
 }
-@media (max-height: 500px) {
+@media (max-height: 500px) and (min-width: 520px) {
   body { grid-template-columns: minmax(0, 1fr) minmax(300px, 44vw); }
   .bar { min-height: 50px; padding: 3px 6px; }
   .start, .tray { width: 42px; height: 42px; min-height: 0; }
   .solo { flex-basis: 42px; }
   #cutin { top: 98px; }
   .onstage { height: 16px; font-size: 14px; line-height: 16px; }
-  #combo { bottom: auto; top: 31cqh; left: 6px; width: 200px; padding: 1px 6px 6px; --slot: 28px; }
-  #combo p { height: 14px; font-size: 12px; line-height: 14px; }
-  #combo p:first-child { height: 23px; line-height: 26px; }
-  #combo b { font-size: 21px; line-height: 23px; }
   .news, .status { display: none; }
   .tabs button { min-height: 38px; }
   .hud { padding: 3px 8px 8px; }

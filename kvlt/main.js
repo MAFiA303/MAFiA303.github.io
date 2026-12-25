@@ -1,10 +1,10 @@
-import * as E from './economy.js?v=23';
-import { icon, portrait, prowl, rect, line, poly, smooth } from './draw.js?v=23';
-import { NAMES, WORLDS } from './bands.js?v=23';
-import { createStage } from './stage.js?v=23';
-import { setBeat, groove } from './beat.js?v=23';
-import { play, wake, setSound, setTune } from './sound.js?v=23';
-import { headline, OFFERS, YELLS, CLASSICS, idOf } from './words.js?v=23';
+import * as E from './economy.js?v=24';
+import { icon, portrait, prowl, rect, line, poly, smooth } from './draw.js?v=24';
+import { NAMES, WORLDS } from './bands.js?v=24';
+import { createStage } from './stage.js?v=24';
+import { setBeat, groove } from './beat.js?v=24';
+import { play, wake, setSound, setTune } from './sound.js?v=24';
+import { headline, OFFERS, YELLS, CLASSICS, idOf } from './words.js?v=24';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -72,9 +72,11 @@ const show = createStage({ box, canvas: $('show'), fx: $('fx'), still });
 const text = new WeakMap();
 const put = (node, value) => { if (text.get(node) !== value) { text.set(node, value); node.textContent = value; } };
 const flag = (node, name, on) => { if (node.classList.contains(name) !== on) node.classList.toggle(name, on); };
-const mid = () => { const { W, H } = show.size; return { x: W / 2, y: H * 0.42 }; };
+// On a phone the big words stand still, under the count and clear of the multiplier box.
+const mid = () => { const { W, H } = show.size; return { x: W / 2, y: show.lane ? Math.max(H * 0.42, 96 + big() * 2) : H * 0.42 }; };
+const drift = (n) => (show.lane ? 0 : n);
 const big = () => Math.min(44, show.size.W / 11);
-const shout = (words, sub, life = 2.2) => { const m = mid(); show.float(m.x, m.y, words, { size: big(), color: WORLDS[band()].ui.acc, life, rise: 26 }); if (sub) show.float(m.x, m.y + big() * 0.9, sub, { size: big() * 0.55, life, rise: 26 }); };
+const shout = (words, sub, life = 2.2) => { const m = mid(); show.float(m.x, m.y, words, { size: big(), color: WORLDS[band()].ui.acc, life, rise: drift(26) }); if (sub) show.float(m.x, m.y + big() * 0.9, sub, { size: big() * 0.55, life, rise: drift(26) }); };
 
 function dress() {
   const id = band(); const w = WORLDS[id]; const root = document.documentElement;
@@ -115,7 +117,7 @@ function strike({ x, y, auto, quiet, worth = 1 } = {}) {
   if (Math.random() < 0.012 * (0.4 + heat) && s.run > 200) yell();
   return gain;
 }
-function yell() { const { W, H } = show.size; show.float(rand(W * 0.15, W * 0.85), H - 34, WORLDS[band()].cast?.includes('saad') && Math.random() < 0.5 ? pickOne(['ORPHIC!', 'ORPHIC!', 'SLOWER!', 'NICE HAT!']) : pickOne(YELLS), { size: 15, color: '#fff', life: 1.8, rise: 24 }); }
+function yell() { const { W, H } = show.size; show.float(rand(W * 0.15, W * 0.85), H - 34, WORLDS[band()].cast?.includes('saad') && Math.random() < 0.5 ? pickOne(['ORPHIC!', 'ORPHIC!', 'SLOWER!', 'NICE HAT!']) : pickOne(YELLS), { size: 15, color: '#fff', life: 1.8, rise: 30 }); }
 
 let pointed = false;
 guitar.addEventListener('pointerdown', (e) => {
@@ -130,8 +132,9 @@ guitar.addEventListener('pointerleave', () => show.point(null));
 guitar.addEventListener('click', (e) => { if (!pointed && e.detail === 0) strike(); });
 box.addEventListener('contextmenu', (e) => e.preventDefault());
 // Fast picking with two fingers must not zoom the page. A trackpad pinch arrives as
-// a wheel turn with Ctrl held, and Safari has events of its own for it.
-window.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+// a wheel turn with Ctrl held, and Safari has events of its own for it. The page
+// element listens too: Zen and Firefox check there before a double tap zooms (.calm).
+for (const on of [window, document.documentElement]) on.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 for (const type of ['gesturestart', 'gesturechange']) window.addEventListener(type, (e) => e.preventDefault(), { passive: false });
 
 document.addEventListener('keydown', (e) => {
@@ -215,21 +218,22 @@ const BANNER = 1.5; // seconds a solo's banner stays up, as in kvlt.css
 const minutes = (m) => now().plain * 60 * m + now().plainClick * 12 * m;
 const POWERS = {
   // The band hits one slow note; then a run of 5, 7, 9… notes has to fit before the next.
+  // The multiplier is the number of notes in the run. The run itself counts like one pick.
   saad: {
-    start(a) { a.beat = 0; a.run = 0; a.done = 0; a.count = 0; a.total = 0; },
+    start(a) { a.beat = 0; a.run = 0; a.done = 0; a.count = 0; a.from = s.all; },
     step(a) {
       show.effect('notes', a.left);
       const beat = Math.floor(a.t / 2) + 1; const m = mid();
-      if (beat !== a.beat) { a.beat = beat; a.run = Math.round(3 + (Math.min(beat, 8) * (a.power - 3)) / 8); a.done = 0; show.shake(8); show.float(m.x, m.y - 24, 'DOOOM', { size: Math.min(30, show.size.W / 16), color: '#fff', life: 1.9, rise: 26 }); }
+      if (beat !== a.beat) { a.beat = beat; a.run = Math.round(3 + (Math.min(beat, 8) * (a.power - 3)) / 8); a.done = 0; a.ups = a.run; change(); show.shake(8); if (beat === 8) { show.flash(); show.shake(16); show.effect('pyro', 6); shout('THE DOOM CAN’T COPE', `Everything ×${a.ups}`); } else show.float(m.x, m.y - 24, 'DOOOM', { size: Math.min(30, show.size.W / 16), color: '#fff', life: 1.9, rise: 30 }); }
       const due = Math.min(a.run, Math.floor(((a.t % 2) - 0.25) / (1.6 / a.run)) + 1);
-      while (a.done < due) { a.done += 1; a.count += 1; a.total += strike({ auto: true, worth: 2.25 * (a.power / 19) ** 1.4 }); play('note'); if (a.done === a.run) show.float(m.x + rand(-60, 60), m.y + 34, `${a.run}/8!`, { size: 18 + a.beat * 2, color: WORLDS[band()].ui.acc, life: 1.3, rise: 90 }); }
+      while (a.done < due) { a.done += 1; a.count += 1; strike({ auto: true, worth: heatX() / a.run }); play('note'); if (a.done === a.run) show.float(m.x + rand(-60, 60), m.y + 34, `${a.run}/8!`, { size: 18 + a.beat * 2, color: WORLDS[band()].ui.acc, life: 1.3, rise: 36 }); }
     },
-    end(a) { shout(`${a.count} NOTES. THE BAND PLAYED ${a.beat}`, `+${fans(a.total)}`, 3); },
+    end(a) { shout(`${a.count} NOTES. THE BAND PLAYED ${a.beat}`, `+${fans(s.all - a.from)}`, 3); },
   },
   // Lights out. Every pick wakes one of the dead, and each slow hit from the band wakes three.
   sharkas: {
     start(a) { a.dead = 0; a.beat = 0; this.wake(a, 0); },
-    wake(a, n) { const before = a.dead; a.dead += n; a.ups = 1 + (a.power - 1) * Math.min(1, a.dead / DEAD); show.crowd.raise(a.dead); change(); const m = mid(); if (before < DEAD && a.dead >= DEAD) { show.float(m.x, m.y, `ALL AWAKE ×${a.power}`, { size: big(), color: '#ffce6a', life: 2, rise: 26 }); show.shake(10); } else if (a.dead < DEAD && Math.floor(a.dead / 10) > Math.floor(before / 10)) show.float(m.x, m.y, `${Math.floor(a.dead / 10) * 10} AWAKE`, { size: big() * 0.7, color: '#ffce6a', life: 1.4, rise: 22 }); },
+    wake(a, n) { const before = a.dead; a.dead += n; a.ups = 1 + (a.power - 1) * Math.min(1, a.dead / DEAD); show.crowd.raise(a.dead); change(); const m = mid(); if (before < DEAD && a.dead >= DEAD) { show.float(m.x, m.y, `ALL AWAKE ×${a.power}`, { size: big(), color: '#ffce6a', life: 2, rise: drift(26) }); show.shake(10); } else if (a.dead < DEAD && Math.floor(a.dead / 10) > Math.floor(before / 10)) show.float(m.x, m.y, `${Math.floor(a.dead / 10) * 10} AWAKE`, { size: big() * 0.7, color: '#ffce6a', life: 1.4, rise: drift(22) }); },
     pick(a) { this.wake(a, 1); },
     step(a) { show.effect('lantern', a.left, { full: a.full, wide: Math.min(1, a.dead / DEAD) }); const beat = Math.floor(a.t / 2.1); if (beat > a.beat) { a.beat = beat; play('doom'); show.shake(7); this.wake(a, 3); } },
     end(a) { show.crowd.raise(0); shout(`${a.dead} WOKEN UP`, 'They want to see the merch', 3); },
@@ -300,7 +304,7 @@ function boost(id) {
 function tryLuck(later = 0) {
   if (!act || act.lucky || !E.atHome(act.id, band())) return;
   act.lucky = true; const x = E.luckier(s, luck?.x || 1); const full = E.luckLasts(s); luck = { x, left: full, full }; s.lucky += 1; s.luckiest = Math.max(s.luckiest, x); change(); play('lucky', later);
-  const m = mid(); const { W, H } = show.size; show.float(m.x, m.y - big() * 1.3, `LUCKY! PICKS ×${x}`, { size: big() * 0.9, color: '#7dff6a', life: 2.8, rise: 20 }); for (let i = 0; i < 4; i += 1) show.burstAt(rand(W * 0.15, W * 0.85), H * rand(0.2, 0.45), 26, true, true);
+  const m = mid(); const { W, H } = show.size; show.float(m.x, m.y - big() * 1.3, `LUCKY! PICKS ×${x}`, { size: big() * 0.9, color: '#7dff6a', life: 2.8, rise: drift(20) }); for (let i = 0; i < 4; i += 1) show.burstAt(rand(W * 0.15, W * 0.85), H * rand(0.2, 0.45), 26, true, true);
   drawCombo();
 }
 
@@ -317,7 +321,7 @@ function drawCombo() {
   const on = things(); const n = on.length; const node = $('combo'); const open = n > 0 || !!luck || sinceTap < 4 || total() > 1.1; if (node.hidden === open) node.hidden = !open;
   if (open) {
     drawTotal(); const lights = !!(s.picks || s.heroes.length); if ($('slots').hidden === lights) $('slots').hidden = !lights;
-    put($('stack'), n > 1 ? `Combo ×${E.comboOf(n)}` : '');
+    put($('stack'), n > 1 ? `Combo ×${E.comboOf(n)}` : ''); flag(node, 'stacked', n > 1);
     const label = `Every pick times ${E.short(total())}. ${[act && `${E.HERO[act.id].name}, solo`, on.includes('home') && 'home stage', ...boosts.map((b) => BOOSTS[b.id].name), luck && `lucky times ${luck.x}`].filter(Boolean).join(', ')}`; if (node.getAttribute('aria-label') !== label) node.setAttribute('aria-label', label);
     for (const { id, n: slot, pic, face, em } of SLOTS) {
       const b = id === 'lucky' ? luck : id === 'solo' || id === 'home' ? act : boosts.find((x) => x.id === id); const lit = id === 'lucky' ? !!luck : on.includes(id);
@@ -330,7 +334,7 @@ function drawCombo() {
   if (n > stacked && n > 2) cheer(n); stacked = n;
 }
 function cheer(n) {
-  const m = mid(); show.float(m.x, m.y + big() * 2.3, `COMBO ×${E.comboOf(n)}`, { size: big() * (0.7 + n * 0.12), color: '#ffd23f', life: 2.6, rise: 18 });
+  const m = mid(); show.float(m.x, m.y + big() * 2.3, `COMBO ×${E.comboOf(n)}`, { size: big() * (0.7 + n * 0.12), color: '#ffd23f', life: 2.6, rise: drift(18) });
   play('combo', n); show.shake(n * 3); show.effect('pyro', n); if (n > 3) { const { W, H } = show.size; for (let i = 0; i < n; i += 1) show.burstAt(rand(W * 0.1, W * 0.9), H * rand(0.15, 0.4), 30, true); }
 }
 function prize(kind) {
@@ -391,7 +395,7 @@ function fly(kind, { dir = side(), duo = null, low = 0, cat = false } = {}) {
 function sendGold(real) {
   const dir = side(); if (!real && s.picks >= 2 && Math.random() < 0.2) { fly('fake', { dir }); return; }
   const duo = s.picks >= 4 && Math.random() < (s.luck.includes('mirror') ? 0.5 : 0.25) ? { caught: 0 } : null; fly('pick', { dir, duo });
-  if (duo) { fly('pick', { dir: -dir, duo, low: 0.12 }); const { W, H } = show.size; show.float(W / 2, H * 0.34, 'DOUBLE PICK', { size: big() * 0.7, color: '#ffd23f', life: 2, rise: 14 }); }
+  if (duo) { fly('pick', { dir: -dir, duo, low: 0.12 }); const { W, H } = show.size; show.float(W / 2, mid().y - big() * 1.3, 'DOUBLE PICK', { size: big() * 0.7, color: '#ffd23f', life: 2, rise: drift(14) }); }
 }
 
 /* ---------- People with offers ---------- */
@@ -771,7 +775,8 @@ function start() {
 }
 const fit = () => { show.resize(); lineUp(); const b = show.guitarBox; const { W, H } = show.size; const pad = Math.min(48, W * 0.06);
   const left = Math.max(0, b.x - pad); const top = Math.max(H * 0.42, b.y - pad / 2); Object.assign(guitar.style, { left: `${left}px`, top: `${top}px`, width: `${Math.min(W, b.x + b.w + pad) - left}px`, height: `${Math.min(H, b.y + b.h + pad) - top}px` });
-  $('dial').style.top = `${b.y + b.h / 2 - $('dial').offsetHeight / 2}px`; };
+  box.style.setProperty('--mid', `${b.y + b.h / 2}px`);
+  const edge = parseFloat(getComputedStyle(box).getPropertyValue('--edge')); const c = Math.max(95, Math.min(b.y + b.h / 2 - 46, H - 138)); show.lane = edge ? { from: edge, to: W - 56, top: c, bottom: c + 94 } : null; };
 new ResizeObserver(fit).observe(box);
 show.resize(); start(); fit();
 requestAnimationFrame((t) => { prev = t; requestAnimationFrame(frame); });

@@ -1,10 +1,10 @@
 // The live show. One low-resolution canvas holds the backdrop, band, guitar,
 // crowd and mothership; a second, sharp one holds the flying numbers.
 
-import { rect, line, oval, poly, sheet, mark, makeGuitar, hero, seated, shirtOf, skinOf } from './draw.js?v=23';
-import { WORLDS } from './bands.js?v=23';
-import { createDrummer } from './drummer.js?v=23';
-import { createCrowd } from './crowd.js?v=23';
+import { rect, line, oval, poly, sheet, mark, makeGuitar, hero, seated, shirtOf, skinOf } from './draw.js?v=24';
+import { WORLDS } from './bands.js?v=24';
+import { createDrummer } from './drummer.js?v=24';
+import { createCrowd } from './crowd.js?v=24';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
@@ -17,12 +17,12 @@ export function createStage({ box, canvas, fx, still }) {
   let W = 1; let H = 1; let s = 3; let VW = 280; let VH = 240; let floor = 150; let dpr = 1;
   let world = 'garage'; let back = null; let guitar = null; let gsize = 1; let strings = 1;
   let band = { drummer: false, heroes: [], amps: 0, mum: false };
-  let t = 0; let ring = []; let sparks = []; let floats = []; let shake = 0; let kick = 0; let flash = 0;
+  let t = 0; let ring = []; let sparks = []; let floats = []; let shake = 0; let kick = 0; let flash = 0; let lane = null; // on a phone: the gap between the multiplier box and the dial
   let bolts = []; let boltIn = 0; let pointer = null; let strumAt = 9; let solo = null; let effects = {}; let ufo = null; let beamed = [];
   let fire = null; let lastTap = null;
   const crowd = createCrowd({
     still, burst: (...at) => burst(...at), shake: (n) => { shake = Math.max(shake, n); },
-    say: (x, y, words, more = {}) => float(...fromV(x, y), words, { size: 15, life: 1.8, rise: 24, ...more }),
+    say: (x, y, words, more = {}) => float(...fromV(x, y), words, { size: 15, life: 1.8, rise: 30, ...more }),
   });
 
   /* ---------- Things drawn once ---------- */
@@ -168,7 +168,8 @@ export function createStage({ box, canvas, fx, still }) {
     g.drawImage(back, 0, 0); g.save(); g.beginPath(); g.rect(0, 0, VW, floor); g.clip(); w.live(g, VW, floor, t, e); g.restore();
     if (effects.wall) { const rows = Math.ceil((1 - effects.wall.left / effects.wall.full) * 8); for (let j = 0; j < rows; j += 1) for (let i = 0; i < Math.ceil(VW / 27) + 1; i += 1) amp(g, i * 27 + (j % 2) * 13, floor + 8 - j * 21, w.lights[(i + j) % w.lights.length]); }
     beams(e); storm(dt, e, cx, w.lights[0]);
-    const foot = Math.min(VH - 16, floor + 112); // a soloist stands at the very edge, below everyone else
+    // A soloist stands at the very edge, below everyone else: on the left, or under the dial where the multiplier box is there.
+    const foot = Math.min(VH - 16, floor + 112); const side = Math.round(lane ? VW - 68 / s : VW * 0.14);
     const lifted = ufo && ufo.in > 0.95 && !ufo.out ? ufo.pull : 0; const lift = (id) => (ufo?.victim === id ? lifted * (floor - 2 - hover()) : 0);
     if (band.drummer || w.drummer) { const up = lift('drummer'); if (!(ufo?.lost && ufo.victim === 'drummer')) drums.draw(g, cx, floor - 62 - Math.round(up), still(), w.drummer && { body: (c, x, y) => seated(c, w.drummer, x, y), shirt: shirtOf(w.drummer), skin: skinOf(w.drummer) }); } else {
       rect(g, '#0b0e17', cx - 40, floor - 4, 80, 18); rect(g, w.floor[2], cx - 39, floor - 3, 78, 11); rect(g, '#475569', cx - 1, floor - 16, 3, 14); rect(g, '#7a2a2a', cx - 7, floor - 19, 15, 4);
@@ -184,7 +185,7 @@ export function createStage({ box, canvas, fx, still }) {
     pyro(e.hush ? 0 : Math.max(0, e.heat - 0.45) * 1.3 + (e.boost ? 0.3 : 0) + Math.max(0, e.combo - 2) * 0.25 + (effects.pyro ? 0.9 : 0));
     if (solo) {
       const [c, cg] = sheet(64, 56); hero(cg, solo.id, 34, 54, { face: true, t, strum: t * 26, nod: still() ? 0 : Math.sin(t * 12) * 2, step: 2 });
-      const x = Math.round(VW * 0.14); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.28; poly(g, w.lights[0], [[x - 3, 0], [x + 3, 0], [x + 46, foot + 2], [x - 46, foot + 2]]); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; oval(g, '#00000066', x, foot, 34, 5); g.imageSmoothingEnabled = false; g.drawImage(c, x - 66, foot - 110, 128, 112);
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.28; poly(g, w.lights[0], [[side - 3, 0], [side + 3, 0], [side + 46, foot + 2], [side - 46, foot + 2]]); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; oval(g, '#00000066', side, foot, 34, 5); g.imageSmoothingEnabled = false; g.drawImage(c, side - 66, foot - 110, 128, 112);
     }
     if (effects.whale) { const k = 1 - effects.whale.left / effects.whale.full; const x = VW + 90 - k * (VW + 200); const y = hover() + 12 + Math.sin(t * 1.4) * 6; const wag = Math.sin(t * 3) * 8; const P = (c, p) => poly(g, c, p.map(([a, b]) => [x + a, y + b])); P('#07181e', [[-84, 0], [-66, -24], [-10, -34], [44, -20], [82, -4 + wag / 2], [112, -30 + wag], [106, -4 + wag], [116, 16 + wag], [80, 8 + wag / 2], [36, 22], [-34, 28], [-74, 18]]); P('#2a6f7e', [[-80, -1], [-64, -21], [-10, -31], [42, -18], [30, 2], [-40, 4]]); P('#d9efe8', [[-78, 6], [-26, 12], [28, 10], [-14, 24], [-66, 16]]); for (let i = 0; i < 6; i += 1) line(g, '#8fb8b0', -70 + x + i * 14, y + 9 + i * 0.6, -64 + x + i * 13, y + 18); P('#07181e', [[-22, 12], [6, 14], [-6, 48 - wag], [-24, 40 - wag]]); rect(g, '#fff', x - 58, y - 4, 4, 3); rect(g, '#07060a', x - 57, y - 4, 2, 3); }
     if (ufo) ship(ufo);
@@ -205,7 +206,7 @@ export function createStage({ box, canvas, fx, still }) {
     sparks = sparks.filter((p) => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 190 * dt; if (p.life > 0) rect(g, p.c, p.x, p.y, p.z, p.z); return p.life > 0; });
     crowd.step(dt, { heat: e.heat, pit: e.pit, busy: !!ufo }); crowd.draw(g, { wild: e.wild });
     if (band.mum) mum(e.heat);
-    if (!effects.lantern) light = 0; else { const { left, full, wide = 0 } = effects.lantern; light = still() ? wide : light + (wide - light) * Math.min(1, dt * 2.5); night(Math.min(1, (full - left) / 0.7, left / 0.5), VW * 0.14 + 36, foot - 30); }
+    if (!effects.lantern) light = 0; else { const { left, full, wide = 0 } = effects.lantern; light = still() ? wide : light + (wide - light) * Math.min(1, dt * 2.5); night(Math.min(1, (full - left) / 0.7, left / 0.5), side + 36, foot - 30); }
     if (effects.hush) { g.globalAlpha = 0.55; rect(g, '#05030a', 0, 0, VW, VH); g.globalAlpha = 1; }
     if (flash > 0 && !still()) { g.globalAlpha = flash * 0.5; rect(g, '#fff', 0, 0, VW, VH); g.globalAlpha = 1; }
     // The pick: follows the mouse, or shows where the last tap landed
@@ -214,11 +215,14 @@ export function createStage({ box, canvas, fx, still }) {
     if (p) { const dip = strumAt < 0.12 ? Math.sin((strumAt / 0.12) * Math.PI) * 7 : 0; const x = Math.round(p.x); const y = Math.round(p.y + dip); poly(g, '#07060a', [[x - 9, y - 17], [x, y - 20], [x + 9, y - 17], [x + 7, y - 7], [x, y + 2], [x - 7, y - 7]]); poly(g, w.ui.acc, [[x - 7, y - 16], [x, y - 18], [x + 7, y - 16], [x + 5, y - 7], [x, y], [x - 5, y - 7]]); rect(g, '#ffffffaa', x - 4, y - 15, 3, 2); }
     // Sharp text on top
     f.clearRect(0, 0, W, H); f.textAlign = 'center'; f.lineJoin = 'round';
-    floats = floats.filter((q) => {
-      q.life -= dt; if (q.life <= 0) return false; const k = 1 - q.life / q.full; const y = q.y - (still() ? 0 : q.rise * (1 - (1 - k) ** 2));
-      f.globalAlpha = Math.min(1, q.life / (q.full * 0.35)); f.font = `400 ${q.size}px ${WORLDS.garage.head}`; const half = f.measureText(q.words).width / 2; const x = Math.max(half + 6, Math.min(W - half - 6, q.x));
-      f.lineWidth = Math.max(4, q.size / 5); f.strokeStyle = '#07060a'; f.strokeText(q.words, x, y); f.fillStyle = q.color; f.fillText(q.words, x, y); return true;
-    }); f.globalAlpha = 1;
+    floats = floats.filter((q) => (q.life -= dt) > 0);
+    for (const words of [false, true]) for (const q of floats) { // numbers first, so they never cover the words
+      if (words !== q.rise < 30) continue; const k = 1 - q.life / q.full; const y = Math.min(H - 5, q.y - (still() ? 0 : q.rise * (1 - (1 - k) ** 2)));
+      const { from, to } = lane && q.y > lane.top && q.y - q.rise - q.size < lane.bottom ? lane : { from: 0, to: W }; const set = (size) => { f.font = `400 ${size}px ${WORLDS.garage.head}`; return f.measureText(q.words).width; };
+      let { size } = q; let wide = set(size); const room = to - from - 12; if (wide > room) { size *= room / wide; wide = set(size); } const x = Math.max(from + 6 + wide / 2, Math.min(to - 6 - wide / 2, q.x));
+      f.globalAlpha = Math.min(1, q.life / (q.full * 0.35)); f.lineWidth = Math.max(4, size / 5); f.strokeStyle = '#07060a'; f.strokeText(q.words, x, y); f.fillStyle = q.color; f.fillText(q.words, x, y);
+    }
+    f.globalAlpha = 1;
   }
 
   return {
@@ -231,6 +235,7 @@ export function createStage({ box, canvas, fx, still }) {
     setUfo(u) { ufo = u; },
     shake(n) { shake = Math.max(shake, n); }, flash() { flash = 1; },
     clear() { effects = {}; solo = null; ufo = null; floats = []; sparks = []; bolts = []; beamed = []; crowd.clear(); },
+    get lane() { return lane; }, set lane(v) { lane = v; },
     get size() { return { W, H }; }, get edge() { return (floor + 16) * s; }, // where the front of the stage is, for whoever walks along it
     get beamed() { return beamed; }, get cast() { return onStage; },
     get guitarBox() { const b = bridge(); return { x: (b.x - 135 * gsize) * s, y: (b.y - 48 * gsize) * s, w: Math.min(W, 184 * gsize * s), h: 84 * gsize * s }; },

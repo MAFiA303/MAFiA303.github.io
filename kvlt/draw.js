@@ -1,6 +1,6 @@
 // Pixel drawing: shapes with hard edges, shop icons, guitars and guitar heroes.
 
-import { drawLine, KICK_LOGO_ART, KICK_LOGO_PALETTE } from './drummer.js?v=23';
+import { drawLine, KICK_LOGO_ART, KICK_LOGO_PALETTE } from './drummer.js?v=24';
 
 export const rect = (g, c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 export const line = (g, c, x0, y0, x1, y1, size = 1) => drawLine(g, x0, y0, x1, y1, c, size);
