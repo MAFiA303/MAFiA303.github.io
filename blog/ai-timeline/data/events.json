@@ -14079,6 +14079,146 @@
       "automated": true,
       "verified": false,
       "edited": true
+    },
+    {
+      "id": "feed-9a5f53fba671dd64",
+      "date": "2026-12-25",
+      "dateLabel": "Dec 25, 2026",
+      "title": "Linear-Attention Transformers Are Turing Complete: A Machine-Checked Proof in Lean 4",
+      "shortTitle": "Lean 4",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.LO (Logic / Lean 4)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Linear attention replaces the softmax of a transformer with a dot product, so the whole past fits in a fixed-size state matrix.",
+      "details": [
+        "Recent production models use it in most of their layers."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.LO (Logic / Lean 4)",
+          "url": "https://arxiv.org/abs/2612.39772"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-8fb07cb6e3d92798",
+      "date": "2026-12-25",
+      "dateLabel": "Dec 25, 2026",
+      "title": "Recursive Self-Improvement of Agentic Systems for Spacecraft Rendezvous Trajectory Design",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Agentic artificial intelligence (AI) offers a promising pathway to automating complex engineering workflows by translating high-level requirements into executable computational models.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.40340"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-9f9597121c5bfc5f",
+      "date": "2026-12-25",
+      "dateLabel": "Dec 25, 2026",
+      "title": "SuperSycophantic: Stress-Testing Frontier Models from Single- to Multi-Turn Sycophancy",
+      "shortTitle": "SuperSycophantic: Stress-…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Language models trained to maximize user satisfaction often tend to agree with users at the expense of factuality and impartial judgment, a behavior known as sycophancy that poses serious risks in high-stakes decision support.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.40612"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-ea698f4c8915da22",
+      "date": "2026-12-25",
+      "dateLabel": "Dec 25, 2026",
+      "title": "Beyond target-score optimization: safety-gated recursive self-improvement of clinical AI agents",
+      "shortTitle": "recursive self-improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Recursive self-improvement lets artificial intelligence agents rewrite their own programs and the procedures that generate those rewrites.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.41292"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-71e3c0ea90b19c64",
+      "date": "2026-12-25",
+      "dateLabel": "Dec 25, 2026",
+      "title": "WEDex: Can Frontier Models Control Two Dexterous Hands in the Real World?",
+      "shortTitle": "WEDex: Can Frontier Models…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "We present WEDex, a real-world benchmark in which frontier models control a bimanual robot with two five-fingered hands.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.40532"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-0147b9a17b015631",
+      "date": "2026-12-25",
+      "dateLabel": "Dec 25, 2026",
+      "title": "Language Models Mishear Their Own Accents: Stable, Situational and Contagious Writing Habits in Frontier Models",
+      "shortTitle": "Language Models Mishear…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Large language models exhibit distinctive writing styles, yet their ability to accurately describe and deliberately modify these styles remains unclear.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.40636"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
