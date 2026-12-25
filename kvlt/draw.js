@@ -1,6 +1,6 @@
 // Pixel drawing: shapes with hard edges, shop icons, guitars and guitar heroes.
 
-import { drawLine, KICK_LOGO_ART, KICK_LOGO_PALETTE } from './drummer.js?v=24';
+import { drawLine, KICK_LOGO_ART, KICK_LOGO_PALETTE } from './drummer.js?v=25';
 
 export const rect = (g, c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 export const line = (g, c, x0, y0, x1, y1, size = 1) => drawLine(g, x0, y0, x1, y1, c, size);
@@ -245,6 +245,13 @@ export function seated(g, id, x, y) {
   sign(g, x, y + 37, 4, '#d8d9dc'); headOf(g, x, y + 13, k, { face: false });
 }
 export const skinOf = (id) => LOOKS[id].skin || '#f0c8a4'; export const shirtOf = (id) => LOOKS[id].shirt;
+// Impact and its cousins are heavy as they are. A phone without them has a condensed font that must be asked for in bold.
+let weight = 0;
+export function heavy(g) {
+  const wide = (names) => { g.font = `40px ${names}monospace`; return g.measureText('SLAYER').width; };
+  if (!weight) weight = wide("Impact, 'Haettenschweiler', 'HelveticaNeue-CondensedBlack', 'AvenirNextCondensed-Heavy', ") === wide('') ? 800 : 400; return weight;
+}
+export const strumsAt = (id) => (LOOKS[id].lefty ? 1 : -1); // the side the strumming hand is on, seen from the crowd
 
 // Full figure; x is the middle, y is the floor. Drawn left-handed: seen from the
 // crowd, a lefty's neck points left. Right-handers are the mirror image.

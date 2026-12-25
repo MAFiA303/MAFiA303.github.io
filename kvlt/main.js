@@ -1,15 +1,17 @@
-import * as E from './economy.js?v=24';
-import { icon, portrait, prowl, rect, line, poly, smooth } from './draw.js?v=24';
-import { NAMES, WORLDS } from './bands.js?v=24';
-import { createStage } from './stage.js?v=24';
-import { setBeat, groove } from './beat.js?v=24';
-import { play, wake, setSound, setTune } from './sound.js?v=24';
-import { headline, OFFERS, YELLS, CLASSICS, idOf } from './words.js?v=24';
+import * as E from './economy.js?v=25';
+import { icon, portrait, prowl, rect, line, poly, smooth, heavy } from './draw.js?v=25';
+import { NAMES, WORLDS } from './bands.js?v=25';
+import { createStage } from './stage.js?v=25';
+import { setBeat, groove } from './beat.js?v=25';
+import { play, wake, setSound, setTune } from './sound.js?v=25';
+import { headline, plain, HIRED, WALKS_ON, OFFERS, YELLS, CLASSICS, idOf } from './words.js?v=25';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const btn = (cls, text) => { const b = el('button', cls, text); b.type = 'button'; return b; };
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+const root = document.documentElement; const touch = window.matchMedia('(pointer: coarse)');
+let win = fitPage(); // from index.html: the window's real size w and h, and k, how often a phone has shrunk the page
 const still = () => calm.matches;
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
@@ -72,14 +74,25 @@ const show = createStage({ box, canvas: $('show'), fx: $('fx'), still });
 const text = new WeakMap();
 const put = (node, value) => { if (text.get(node) !== value) { text.set(node, value); node.textContent = value; } };
 const flag = (node, name, on) => { if (node.classList.contains(name) !== on) node.classList.toggle(name, on); };
-// On a phone the big words stand still, under the count and clear of the multiplier box.
-const mid = () => { const { W, H } = show.size; return { x: W / 2, y: show.lane ? Math.max(H * 0.42, 96 + big() * 2) : H * 0.42 }; };
-const drift = (n) => (show.lane ? 0 : n);
+// Big words over the stage. A computer has room for several at once. On a phone they wait for the
+// banner to go and take turns right above the soloist's head, where they cover nobody's face.
 const big = () => Math.min(44, show.size.W / 11);
-const shout = (words, sub, life = 2.2) => { const m = mid(); show.float(m.x, m.y, words, { size: big(), color: WORLDS[band()].ui.acc, life, rise: drift(26) }); if (sub) show.float(m.x, m.y + big() * 0.9, sub, { size: big() * 0.55, life, rise: drift(26) }); };
+const turns = []; let cried = { at: -9e9, on: [] }; let yelled = 0;
+function cry(words, { sub, y, dy = 0, size = big(), color = '#fff', life = 2.2, rise = 26 } = {}) {
+  const { W, H } = show.size; const line = (what, at, px, tint, up) => show.float(W / 2, at, what, { size: px, color: tint, life, rise: up, room: show.lane && W * 0.72 });
+  if (!show.lane) { const at = y || H * 0.42 + dy; line(words, at, size, color, rise); if (sub) line(sub, at + size * 0.9, size * 0.55, '#fff', rise); return; }
+  turns.push(() => (sub ? [line(words, show.head - size * 0.62, size, color, 0), line(sub, show.head, size * 0.55, '#fff', 0)] : [line(words, show.head, size, color, 0)])); if (turns.length > 3) turns.shift(); nextCry();
+}
+function nextCry() {
+  const t = performance.now(); if (!turns.length || t - cried.at < 900 || !$('cutin').hidden) return;
+  for (const q of cried.on) q.life = Math.min(q.life, 0.1); cried = { at: t, on: turns.shift()() };
+}
+const shout = (words, sub, life) => cry(words, { sub, life, color: WORLDS[band()].ui.acc });
+// Numbers fly next to a soloist, never over the face.
+const beside = (x) => { const away = show.aside; return away ? show.size.W / 2 + pickOne([-1, 1]) * (away + rand(0, 70)) : x; };
 
 function dress() {
-  const id = band(); const w = WORLDS[id]; const root = document.documentElement;
+  const id = band(); const w = WORLDS[id];
   root.dataset.band = id;
   for (const [k, v] of Object.entries(w.ui)) root.style.setProperty(`--${k}`, v);
   document.querySelector('meta[name=theme-color]').content = w.ui.bg;
@@ -97,6 +110,16 @@ const crowdIn = () => show.setCrowd(s.run < 1 ? 0 : 2 + 6.2 * Math.log10(s.run +
 /* ---------- Picking ---------- */
 
 // One note. Without x and y it lands on the strings by itself.
+// On a phone the numbers climb in two columns, up to the soloist's head and no higher. Whoever would
+// start on top of another one starts a line below it.
+const freeAt = [0, 0]; const climbing = [[], []];
+function climb(y, words, look) {
+  const t = performance.now(); const side = freeAt[0] <= freeAt[1] ? 0 : 1; if (freeAt[side] > t) return; freeAt[side] = t + look.size * 17;
+  const { from, to } = show.lane; const out = show.aside ? 0.12 : 0.26; let at = Math.max(y, show.head + 58);
+  const up = (q) => q.y - q.rise * (1 - q.life / q.full); const others = climbing[side].filter((q) => q.life > 0).sort((a, b) => up(a) - up(b));
+  for (const q of others) { const line = (q.size + look.size) / 2; if (Math.abs(at - up(q)) < line) at = up(q) + line; }
+  climbing[side] = [...others, show.float(from + (to - from) * (side ? 1 - out : out), at, words, { life: 0.75, rise: 48, even: true, ...look })];
+}
 function strike({ x, y, auto, quiet, worth = 1 } = {}) {
   const r = now(); const squeal = Math.random() < r.crit; const friday = !auto && !quiet && s.luck.includes('friday') && (s.clicks + 1) % 13 === 0;
   const gain = r.click * worth * (auto ? 1 : heatX()) * (squeal ? r.critMult : 1) * (friday ? 13 : 1);
@@ -104,29 +127,34 @@ function strike({ x, y, auto, quiet, worth = 1 } = {}) {
   if (squeal) s.crits += 1;
   if (quiet) return gain;
   if (raid?.fight) raid.hurt(auto ? 0.3 : squeal ? 3 : 1);
-  if (auto) { if (squeal) { const m = mid(); show.float(m.x + rand(-90, 90), m.y + 40, `+${E.short(gain)}`, { size: 17, color: WORLDS[band()].ui.acc }); } return gain; }
+  if (auto) {
+    if (squeal) { const { W, H } = show.size; const look = { size: 17, color: WORLDS[band()].ui.acc }; if (show.lane) climb(0, `+${E.short(gain)}`, look); else show.float(beside(W / 2 + rand(-90, 90)), H * 0.42 + 40, `+${E.short(gain)}`, look); }
+    return gain;
+  }
   s.clicks += 1; sinceTap = 0;
   const before = heat; heat = Math.min(1, heat + 0.07);
   if (heat === 1 && before < 1) { s.fullHeat += 1; checkTrophies(); }
   if (act) play('hand', { id: act.id, loud: act.ups > 1 }); else play('tap', squeal);
   POWERS[act?.id]?.pick?.(act);
   const [px, py] = show.pluck(x, y, heat, squeal, !!luck); const loud = squeal || friday; const tint = luck ? '#7dff6a' : loud || heat > 0.95 ? WORLDS[band()].ui.acc : '#fff';
-  show.float(px + rand(-58, 58), py - rand(14, 40), `${squeal ? 'SQUEEEAL ' : friday ? '13! ' : ''}+${E.short(gain)}`, loud ? { size: Math.min(32, show.size.W / 18), color: tint, life: 1.6, rise: 100 } : { size: (18 + heat * 9) * Math.min(1, 0.45 + show.size.W / 1100), color: tint });
+  const size = (18 + heat * 9) * Math.min(1, 0.45 + show.size.W / 1100);
+  if (show.lane) climb(py - 20, `${friday ? '13! ' : ''}+${E.short(gain)}`, { size: size * (loud ? 1.15 : 1), color: tint });
+  else show.float(beside(px + rand(-58, 58)), py - rand(14, 40), `${squeal ? 'SQUEEEAL ' : friday ? '13! ' : ''}+${E.short(gain)}`, loud ? { size: Math.min(32, show.size.W / 18), color: tint, life: 1.6, rise: 100 } : { size, color: tint });
   if (s.clicks === 1) { flag(document.body, 'cold', false); $('hint').hidden = true; }
   if (s.clicks === 1 || squeal) checkTrophies();
   if (Math.random() < 0.012 * (0.4 + heat) && s.run > 200) yell();
   return gain;
 }
-function yell() { const { W, H } = show.size; show.float(rand(W * 0.15, W * 0.85), H - 34, WORLDS[band()].cast?.includes('saad') && Math.random() < 0.5 ? pickOne(['ORPHIC!', 'ORPHIC!', 'SLOWER!', 'NICE HAT!']) : pickOne(YELLS), { size: 15, color: '#fff', life: 1.8, rise: 30 }); }
+function yell() { if (show.lane && performance.now() < yelled) return; yelled = performance.now() + 1800; const { W, H } = show.size; show.shout(rand(W * 0.15, W * 0.85), H - 40, WORLDS[band()].cast?.includes('saad') && Math.random() < 0.5 ? pickOne(['ORPHIC!', 'ORPHIC!', 'SLOWER!', 'NICE HAT!']) : pickOne(YELLS)); }
 
-let pointed = false;
+let pointed = false; const spot = (e) => { const r = box.getBoundingClientRect(); return { x: (e.clientX - r.left) / win.k, y: (e.clientY - r.top) / win.k }; };
 guitar.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 && e.button !== 2) return; // two fingers on a trackpad count as button 2
   pointed = true; held = 0.0001; wake();
-  const r = box.getBoundingClientRect(); strike({ x: e.clientX - r.left, y: e.clientY - r.top });
+  strike(spot(e));
 });
 for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => { wake(); held = 0; setTimeout(() => { pointed = false; }, 60); });
-guitar.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { const r = box.getBoundingClientRect(); show.point(e.clientX - r.left, e.clientY - r.top); } });
+guitar.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { const { x, y } = spot(e); show.point(x, y); } });
 guitar.addEventListener('pointerleave', () => show.point(null));
 // Only screen readers and other tools get here without a pointer or a key.
 guitar.addEventListener('click', (e) => { if (!pointed && e.detail === 0) strike(); });
@@ -134,7 +162,7 @@ box.addEventListener('contextmenu', (e) => e.preventDefault());
 // Fast picking with two fingers must not zoom the page. A trackpad pinch arrives as
 // a wheel turn with Ctrl held, and Safari has events of its own for it. The page
 // element listens too: Zen and Firefox check there before a double tap zooms (.calm).
-for (const on of [window, document.documentElement]) on.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+for (const on of [window, root]) on.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 for (const type of ['gesturestart', 'gesturechange']) window.addEventListener(type, (e) => e.preventDefault(), { passive: false });
 
 document.addEventListener('keydown', (e) => {
@@ -162,7 +190,7 @@ function nextToast() {
   const shelf = $('toasts');
   if (!waiting.length || document.querySelector('.poster') || shelf.children.length >= (box.clientHeight < 420 ? 1 : 3)) return;
   const [title, words, pic] = waiting.shift(); const t = el('div', 'toast');
-  t.append(art(pic || 'horns'), el('b', '', title)); if (words) t.append(el('span', '', words));
+  t.append(art(pic || 'horns'), el('b', '', title)); if (words) t.append(el('span', '', plain(words)));
   shelf.append(t);
   setTimeout(() => { t.classList.add('out'); setTimeout(() => { t.remove(); nextToast(); }, 250); }, waiting.length ? 2200 : 3400);
 }
@@ -205,7 +233,7 @@ function checkClimb() {
   const b = E.BANDS[r]; s.theme = ''; s.low = 0; dress(); lineUp(); save(); checkTrophies();
   play('chord'); show.flash(); show.shake(14); show.effect('pyro', 5);
   // Only the poster wears the band's own lettering, so nothing else changes size.
-  const card = el('div', 'poster'); card.style.setProperty('--head', WORLDS[b.id].head); card.style.setProperty('--heavy', WORLDS[b.id].weight || 400); card.append(el('small', '', { orphic: 'The Lantern found you. You are now', mafium: 'Tonight. Everywhere.' }[b.id] || 'You now share a stage with'), el('strong', '', b.name), el('span', '', b.say));
+  const card = el('div', 'poster'); card.style.setProperty('--head', WORLDS[b.id].head); card.style.setProperty('--heavy', WORLDS[b.id].weight || 400); card.append(el('small', '', { orphic: 'The Lantern found you. You are now', mafium: 'Tonight. Everywhere.' }[b.id] || 'You now share a stage with'), el('strong', '', b.name), el('span', '', plain(b.say)));
   const who = el('div', 'joins'); const w = WORLDS[b.id]; for (const id of [...(w.cast || []), w.drummer]) if (id) who.append(portrait(id)); card.append(who, el('span', 'joined', `+${E.HORNS.band} horns`));
   document.querySelectorAll('.poster').forEach((n) => n.remove()); box.append(card); clearTimeout(raising); $('toasts').replaceChildren(); raising = setTimeout(() => { card.classList.add('out'); setTimeout(() => { card.remove(); nextToast(); }, 400); }, 5200);
 }
@@ -223,42 +251,45 @@ const POWERS = {
     start(a) { a.beat = 0; a.run = 0; a.done = 0; a.count = 0; a.from = s.all; },
     step(a) {
       show.effect('notes', a.left);
-      const beat = Math.floor(a.t / 2) + 1; const m = mid();
-      if (beat !== a.beat) { a.beat = beat; a.run = Math.round(3 + (Math.min(beat, 8) * (a.power - 3)) / 8); a.done = 0; a.ups = a.run; change(); show.shake(8); if (beat === 8) { show.flash(); show.shake(16); show.effect('pyro', 6); shout('THE DOOM CAN’T COPE', `Everything ×${a.ups}`); } else show.float(m.x, m.y - 24, 'DOOOM', { size: Math.min(30, show.size.W / 16), color: '#fff', life: 1.9, rise: 30 }); }
+      const beat = Math.floor(a.t / 2) + 1;
+      if (beat !== a.beat) { a.beat = beat; a.run = Math.round(3 + (Math.min(beat, 8) * (a.power - 3)) / 8); a.done = 0; a.ups = a.run; change(); show.shake(8); if (beat === 8) { show.flash(); show.shake(16); show.effect('pyro', 6); shout('THE DOOM CAN’T COPE', `Everything ×${a.ups}`); } else cry('DOOOM', { dy: -24, size: Math.min(30, show.size.W / 16), life: 1.9, rise: 30 }); }
       const due = Math.min(a.run, Math.floor(((a.t % 2) - 0.25) / (1.6 / a.run)) + 1);
-      while (a.done < due) { a.done += 1; a.count += 1; strike({ auto: true, worth: heatX() / a.run }); play('note'); if (a.done === a.run) show.float(m.x + rand(-60, 60), m.y + 34, `${a.run}/8!`, { size: 18 + a.beat * 2, color: WORLDS[band()].ui.acc, life: 1.3, rise: 36 }); }
+      while (a.done < due) { a.done += 1; a.count += 1; strike({ auto: true, worth: heatX() / a.run }); play('note'); if (a.done === a.run) { const { W, H } = show.size; const look = { size: 18 + a.beat * 2, color: WORLDS[band()].ui.acc }; if (show.lane) climb(0, `${a.run}/8!`, look); else show.float(beside(W / 2 + rand(-60, 60)), H * 0.42 + 34, `${a.run}/8!`, { ...look, life: 1.3, rise: 36 }); } }
     },
     end(a) { shout(`${a.count} NOTES. THE BAND PLAYED ${a.beat}`, `+${fans(s.all - a.from)}`, 3); },
   },
   // Lights out. Every pick wakes one of the dead, and each slow hit from the band wakes three.
   sharkas: {
     start(a) { a.dead = 0; a.beat = 0; this.wake(a, 0); },
-    wake(a, n) { const before = a.dead; a.dead += n; a.ups = 1 + (a.power - 1) * Math.min(1, a.dead / DEAD); show.crowd.raise(a.dead); change(); const m = mid(); if (before < DEAD && a.dead >= DEAD) { show.float(m.x, m.y, `ALL AWAKE ×${a.power}`, { size: big(), color: '#ffce6a', life: 2, rise: drift(26) }); show.shake(10); } else if (a.dead < DEAD && Math.floor(a.dead / 10) > Math.floor(before / 10)) show.float(m.x, m.y, `${Math.floor(a.dead / 10) * 10} AWAKE`, { size: big() * 0.7, color: '#ffce6a', life: 1.4, rise: drift(22) }); },
+    wake(a, n) { const before = a.dead; a.dead += n; a.ups = 1 + (a.power - 1) * Math.min(1, a.dead / DEAD); show.crowd.raise(a.dead); change(); if (before < DEAD && a.dead >= DEAD) { cry(`ALL AWAKE ×${a.power}`, { color: '#ffce6a', life: 2 }); show.shake(10); } else if (a.dead < DEAD && Math.floor(a.dead / 10) > Math.floor(before / 10)) cry(`${Math.floor(a.dead / 10) * 10} AWAKE`, { size: big() * 0.7, color: '#ffce6a', life: 1.4, rise: 22 }); },
     pick(a) { this.wake(a, 1); },
     step(a) { show.effect('lantern', a.left, { full: a.full, wide: Math.min(1, a.dead / DEAD) }); const beat = Math.floor(a.t / 2.1); if (beat > a.beat) { a.beat = beat; play('doom'); show.shake(7); this.wake(a, 3); } },
     end(a) { show.crowd.raise(0); shout(`${a.dead} WOKEN UP`, 'They want to see the merch', 3); },
   },
   james: { start(a) { a.click = a.power; }, step(a, dt) { if (held) { a.g = (a.g || 0) + dt * 8; while (a.g >= 1) { a.g -= 1; strike(); } } } },
-  john: { start(a) { a.count = 0; a.total = 0; }, step(a, dt) { show.effect('notes', a.left); a.g = (a.g || 0) + dt * a.power; while (a.g >= 1) { a.g -= 1; a.count += 1; a.total += strike({ auto: true, worth: 1 + Math.min(1, a.t / a.full) * 30 }); if (a.count % 40 === 0) { const m = mid(); show.float(m.x, m.y, `${a.count} NOTES`, { size: 20 + Math.min(1, a.t / a.full) * 20, color: '#fff', life: 1.2 }); } } heat = Math.max(heat, 0.8); }, end(a) { shout(`${a.count} NOTES, 0 MISTAKES`, `+${fans(a.total)}`, 3); } },
+  john: { start(a) { a.count = 0; a.total = 0; }, pick(a) { a.g = (a.g || 0) + 2; }, step(a, dt) { show.effect('notes', a.left); a.g = (a.g || 0) + dt * a.power; while (a.g >= 1) { a.g -= 1; a.count += 1; a.total += strike({ auto: true, worth: 1 + Math.min(1, a.t / a.full) * 30 }); if (a.count % 40 === 0) cry(`${a.count} NOTES`, { size: 20 + Math.min(1, a.t / a.full) * 20, life: 1.2, rise: 60 }); } heat = Math.max(heat, 0.8); }, end(a) { shout(`${a.count} NOTES, 0 MISTAKES`, `+${fans(a.total)}`, 3); } },
   devin: { step(a) { show.effect('wall', a.left, { full: a.full }); const n = 1 + Math.floor(Math.min(1, a.t / a.full) * (a.power - 0.01)); if (n !== a.ups) { a.ups = n; change(); } } },
   mikael: { start(a) { show.effect('hush', 6); a.ups = 0.5; }, step(a) { if (a.t > 6 && a.ups < 1) { a.ups = a.power; change(); show.flash(); show.shake(16); show.effect('pyro', 6); play('chord'); shout('ROOOAAAR', `Everything ×${a.power}`); } } },
 };
 
 function cutin(id, guest) {
   const c = $('cutin'); const h = E.HERO[id]; c.textContent = '';
-  const words = el('div'); words.append(el('small', '', `${guest ? 'Guest solo' : 'Solo'}${E.atHome(id, band()) ? ` on the home stage${guest || boosts.length ? '' : '. Catch gold!'}` : ''}`), el('strong', '', h.name), el('span', '', h.power));
+  // The first few times it says what to do.
+  const words = el('div'); words.append(el('small', '', s.solos < 5 ? `Tap ${h.name.split(' ')[0]} for more fans!` : `${guest ? 'Guest solo' : 'Solo'}${E.atHome(id, band()) ? ` on the home stage${guest || boosts.length ? '' : '. Catch gold!'}` : ''}`), el('strong', '', h.name), el('span', '', h.power));
   c.append(portrait(id), words); c.hidden = true; void c.offsetWidth; c.hidden = false;
   clearTimeout(cutin.timer); cutin.timer = setTimeout(() => { c.hidden = true; }, BANNER * 1000);
 }
+const offStage = () => { show.setSolo(null); guitar.setAttribute('aria-label', 'Pick the guitar'); };
+const walked = {}; const walkOn = (id) => { const all = WALKS_ON[id]; walked[id] = (walked[id] ?? Math.floor(rand(0, all.length))) + 1; tell(id, all[walked[id] % all.length]); };
 function callSolo(id, guest = false) {
   if (!id || (!guest && !E.lineup(s).includes(id)) || raid?.gone === id) return;
-  if (!guest && rest[id] > 0) { say(`${E.HERO[id].name} is ready in ${Math.ceil(rest[id])} s.`); return; }
+  if (!guest && rest[id] > 0) { say(`*${E.HERO[id].name}* is ready in *${Math.ceil(rest[id])} s*.`, id); return; }
   if (act) { const i = queue.findIndex((q) => q.id === id); if (i >= 0) { if (!guest) queue.splice(i, 1); } else if (act.id !== id || guest) queue.push({ id, guest }); drawSolos(); return; }
   if (raid?.victim === id) return;
   const h = E.HERO[id]; const r = now(); const full = h.last * r.last;
   act = { id, guest, power: E.powerOf(s, id), t: 0, left: full, full, ups: 1, click: 1 };
   if (!guest) { rest[id] = h.wait * r.wait + full; s.solos += 1; }
-  wake(); cutin(id, guest); play('solo', E.HEROES.indexOf(h)); show.setSolo(id); show.shake(6);
+  wake(); cutin(id, guest); play('solo', E.HEROES.indexOf(h)); show.setSolo(id); show.shake(6); guitar.setAttribute('aria-label', `Pick along with ${h.name}`); walkOn(id);
   POWERS[id].start?.(act); change(); drawSolos(); if (guest || boosts.length) tryLuck(1.1); drawCombo(); checkTrophies();
 }
 function stepSolo(dt) {
@@ -266,7 +297,7 @@ function stepSolo(dt) {
   if (act) {
     act.t += dt; if (!frozen()) act.left -= dt; POWERS[act.id].step?.(act, dt);
     if (act.t > 3 && !act.cat && !raid && s.luck.includes('cat') && E.atHome(act.id, band())) { act.cat = true; fly('pick', { cat: true }); }
-    if (act.left <= 0) { const a = act; act = null; show.setSolo(null); change(); POWERS[a.id].end?.(a); drawSolos(); drawCombo(); save(); }
+    if (act.left <= 0) { const a = act; act = null; offStage(); change(); POWERS[a.id].end?.(a); drawSolos(); drawCombo(); save(); }
   }
   if (!act && queue.length && !raid) { const q = queue.shift(); callSolo(q.id, q.guest); }
 }
@@ -277,7 +308,7 @@ function drawSolos() {
   const all = E.lineup(s); const shelf = $('solos');
   if ([...soloButtons.keys()].join() !== all.join()) {
     shelf.textContent = ''; soloButtons = new Map();
-    all.forEach((id, i) => { const h = E.HERO[id]; const b = btn('solo'); b.append(portrait(id), el('i'), el('span'), star()); if (i < 9) b.append(el('kbd', '', String(i + 1))); b.addEventListener('click', () => callSolo(id)); tip(b, () => `${h.name}. ${h.power}: ${E.doesOf(s, id)}.`); shelf.append(b); soloButtons.set(id, b); });
+    all.forEach((id, i) => { const h = E.HERO[id]; const b = btn('solo'); b.append(portrait(id), el('i'), el('span'), star()); if (i < 9) b.append(el('kbd', '', String(i + 1))); b.addEventListener('click', () => callSolo(id)); tip(b, () => (rest[id] || act ? `*${h.name}.* ${h.power}: ${E.doesOf(s, id)}.` : ''), id); shelf.append(b); soloButtons.set(id, b); });
   }
   const wait = now().wait;
   for (const [id, b] of soloButtons) {
@@ -304,7 +335,7 @@ function boost(id) {
 function tryLuck(later = 0) {
   if (!act || act.lucky || !E.atHome(act.id, band())) return;
   act.lucky = true; const x = E.luckier(s, luck?.x || 1); const full = E.luckLasts(s); luck = { x, left: full, full }; s.lucky += 1; s.luckiest = Math.max(s.luckiest, x); change(); play('lucky', later);
-  const m = mid(); const { W, H } = show.size; show.float(m.x, m.y - big() * 1.3, `LUCKY! PICKS ×${x}`, { size: big() * 0.9, color: '#7dff6a', life: 2.8, rise: drift(20) }); for (let i = 0; i < 4; i += 1) show.burstAt(rand(W * 0.15, W * 0.85), H * rand(0.2, 0.45), 26, true, true);
+  const { W, H } = show.size; cry(`LUCKY! PICKS ×${x}`, { dy: -big() * 1.3, size: big() * 0.9, color: '#7dff6a', life: 2.8, rise: 20 }); for (let i = 0; i < 4; i += 1) show.burstAt(rand(W * 0.15, W * 0.85), H * rand(0.2, 0.45), 26, true, true);
   drawCombo();
 }
 
@@ -315,6 +346,8 @@ const SLOTS = ['solo', 'home', 'break', 'pit', 'drums', 'lucky'].map((id) => {
   n.append(pic, face, el('i'), em); $('slots').append(n); return { id, n, pic, face, em };
 });
 let stacked = 0; let shownFace = null;
+// The six lights are small on a phone, where only whole numbers fit.
+const inCell = (x) => (x === 1 ? '' : x === 0.5 ? '×½' : `×${E.short(show.lane ? Math.round(x) : x)}`);
 const times = (x) => `×${x < 10 ? x.toFixed(1) : E.short(x)}`;
 const drawTotal = () => { const x = total(); put($('total'), times(x)); flag($('total'), 'big', x >= 50); put($('heavy'), `Heavy ${times(heatX())}`); };
 function drawCombo() {
@@ -327,14 +360,14 @@ function drawCombo() {
       const b = id === 'lucky' ? luck : id === 'solo' || id === 'home' ? act : boosts.find((x) => x.id === id); const lit = id === 'lucky' ? !!luck : on.includes(id);
       flag(slot, 'lit', lit); slot.children[2].style.transform = `scaleY(${lit ? Math.max(0, 1 - b.left / b.full).toFixed(3) : 0})`;
       if (id === 'lucky') { put(em, luck ? `×${luck.x}` : ''); flag(slot, 'near', !luck && on.includes('home') && !act.lucky); }
-      if (id === 'solo') { const x = act ? act.ups * act.click : 1; put(em, x === 1 ? '' : `×${E.short(x)}`); pic.hidden = !!act; face.hidden = !act; if (act && shownFace !== act.id) { shownFace = act.id; const g = face.getContext('2d'); g.clearRect(0, 0, 28, 28); g.drawImage(portrait(act.id), 0, 0); } }
+      if (id === 'solo') { const x = act ? act.ups * act.click : 1; put(em, inCell(x)); pic.hidden = !!act; face.hidden = !act; if (act && shownFace !== act.id) { shownFace = act.id; const g = face.getContext('2d'); g.clearRect(0, 0, 28, 28); g.drawImage(portrait(act.id), 0, 0); } }
     }
   }
   if (n > s.most) { s.most = n; dirty = true; }
   if (n > stacked && n > 2) cheer(n); stacked = n;
 }
 function cheer(n) {
-  const m = mid(); show.float(m.x, m.y + big() * 2.3, `COMBO ×${E.comboOf(n)}`, { size: big() * (0.7 + n * 0.12), color: '#ffd23f', life: 2.6, rise: drift(18) });
+  cry(`COMBO ×${E.comboOf(n)}`, { y: show.feet, size: big() * (0.7 + n * 0.12), color: '#ffd23f', life: 2.6, rise: 18 });
   play('combo', n); show.shake(n * 3); show.effect('pyro', n); if (n > 3) { const { W, H } = show.size; for (let i = 0; i < n; i += 1) show.burstAt(rand(W * 0.1, W * 0.9), H * rand(0.15, 0.4), 30, true); }
 }
 function prize(kind) {
@@ -360,12 +393,12 @@ const side = () => (flying.length ? -flying[0].dir : pickOne([-1, 1]));
 function fly(kind, { dir = side(), duo = null, low = 0, cat = false } = {}) {
   const stick = kind === 'stick'; const fake = kind === 'fake'; const b = btn(`gold ${kind}`); let paw = -1; const pic = icon(stick ? 'stick' : 'pick'); const tag = el('b');
   if (fake) { const g = pic.getContext('2d'); rect(g, '#0b0910', 5, 8, 6, 4); rect(g, '#0b0910', 13, 8, 6, 4); rect(g, '#0b0910', 5, 8, 14, 1); rect(g, '#0b0910', 9, 15, 6, 1); }
-  b.append(pic, tag); $('visitors').prepend(b); const { W, H } = show.size;
+  b.append(pic, tag); $('visitors').prepend(b);
   const faces = stick ? ['drums'] : fake && now().detect ? ['poser'] : !s.picks ? ['guest'] : ['break', 'viral', 'guest', ...(now().plain > 1 ? ['pit'] : [])].map((x) => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]); let up = -1;
   const me = {
     kind, dir, cat, x: 0, y: 0, t: 0, life: (cat ? 8 : stick ? 9 : 11) * now().stay,
     move(dt) {
-      this.t += dt; const k = still() ? 0.16 : this.t / this.life;
+      this.t += dt; const k = still() ? 0.16 : this.t / this.life; const { W, H } = show.size;
       if (cat) { // The black cat takes its time, along the front of the stage.
         const step = still() ? 0 : Math.floor(this.t * 6) % 2; if (step !== paw) { paw = step; prowl(pic.getContext('2d'), step); pic.style.scale = `${dir > 0 ? 1 : -1} 1`; }
         this.x = W / 2 + dir * (W / 2 + 40) * (2 * k - 1); this.y = show.edge; b.style.transform = `translate(${this.x}px, ${this.y}px)`;
@@ -395,7 +428,7 @@ function fly(kind, { dir = side(), duo = null, low = 0, cat = false } = {}) {
 function sendGold(real) {
   const dir = side(); if (!real && s.picks >= 2 && Math.random() < 0.2) { fly('fake', { dir }); return; }
   const duo = s.picks >= 4 && Math.random() < (s.luck.includes('mirror') ? 0.5 : 0.25) ? { caught: 0 } : null; fly('pick', { dir, duo });
-  if (duo) { fly('pick', { dir: -dir, duo, low: 0.12 }); const { W, H } = show.size; show.float(W / 2, mid().y - big() * 1.3, 'DOUBLE PICK', { size: big() * 0.7, color: '#ffd23f', life: 2, rise: drift(14) }); }
+  if (duo) { fly('pick', { dir: -dir, duo, low: 0.12 }); cry('DOUBLE PICK', { dy: -big() * 1.3, size: big() * 0.7, color: '#ffd23f', life: 2, rise: 14 }); }
 }
 
 /* ---------- People with offers ---------- */
@@ -414,12 +447,16 @@ function sendNag() {
   // Both buttons look alike and swap places, so only the words help.
   const acts = el('div', 'acts'); const yes = btn('btn', who.yes); const no = btn('btn', who.no); acts.append(...(Math.random() < 0.5 ? [yes, no] : [no, yes]));
   const clock = el('div', 'meter'); clock.append(el('i')); p.append(top, acts, clock); $('popups').append(p);
-  // Beside the band where there is room, over the shop on phones; never on the guitar.
-  const { W, H } = show.size; const w = p.offsetWidth; const h = p.offsetHeight; const wide = window.innerWidth; const stacked = W > wide - 40; const low = !stacked && H < 440;
-  const left = stacked ? rand(10, W - w - 10) : low ? (W + wide - w) / 2 : Math.random() < 0.5 ? 14 : W - w - 14; const topAt = stacked ? H + rand(56, 140) : low ? 46 : H * 0.2;
-  p.style.left = `${Math.max(6, left)}px`; p.style.top = `${Math.max(4, Math.min(window.innerHeight - h - 60, topAt))}px`;
+  // To the left or right of the guitar, or on a phone over the shop from the black bar down.
+  const left = Math.random() < 0.5; const { style } = p;
+  const place = () => {
+    const { W, H } = show.size; const bar = edge($('news')); const at = (n) => `${n / win.k}px`;
+    if (show.lane) { style.width = `${bar.width / win.k - 8}px`; style.left = `calc(${at(bar.left)} + 4px)`; style.top = at(bar.top); return; }
+    style.width = ''; style.left = `${left ? 14 : W - p.offsetWidth - 14}px`; style.top = `${H * 0.2}px`;
+  }; place();
   let time = OFFER_TIME; let done = false; const open = performance.now();
   nag = {
+    place,
     // No answer costs nothing: they simply leave.
     age(dt) { time -= dt; if (!done) clock.firstChild.style.width = `${Math.max(0, time / OFFER_TIME) * 100}%`; if (time < 0) { p.remove(); nag = null; nagIn = rand(60, 110); } },
     answer(doIt) {
@@ -468,44 +505,120 @@ function sendRaid() {
 
 /* ---------- Shop ---------- */
 
-const say = (words) => put($('status'), words || '');
+// On phones and tablets nothing in the shop has to be scrolled: each page is a board of tiles
+// that fills its room, and one line above it says what you touched, else the news.
+const boards = () => touch.matches || root.classList.contains('phone');
+let room = { w: 0, h: 0 }; let picked = null; const laid = {};
+
+// The black bar: a picture and a line about it, with the words between * * in colour. First comes
+// what you just did, then on some pages how you stand, in turns with the headlines.
+const INKS = ['#ffd23f', '#ff8ae0', '#5ce1ff', '#7dff6a', '#ff9a4a'];
+let paper = ['mum', '']; let said = null; let saidFor = 0; let facts = true; let ink = 0; let shown = '';
+const tell = (pic, words) => { said = [pic, words]; saidFor = 6; drawLine(); };
+// On a computer there is a line of its own for what the mouse is over.
+const say = (words, pic = 'horns') => { if (!boards()) put($('status'), plain(words || '')); else if (words) tell(pic, words); else { saidFor = 0; drawLine(); } };
+function drawLine() {
+  if (saidFor <= 0) { said = null; choose(null); }
+  const [pic, words] = said || (boards() && facts && STANDING[tab]?.()) || paper; if (words === shown) return;
+  // A line whose numbers have gone up is still the same line.
+  const same = words.replace(/[\d.,]+[A-Z]?[a-z]?/g, '') === shown.replace(/[\d.,]+[A-Z]?[a-z]?/g, ''); shown = words; if (!same) ink += 1;
+  const node = $('news'); const line = el('p'); words.split('*').forEach((part, i) => { if (!(i % 2)) { line.append(part); return; } const n = el('b', '', part); n.style.color = INKS[(ink + (i >> 1)) % INKS.length]; line.append(n); });
+  node.replaceChildren(art(pic), line); if (!same) { flag(node, 'fresh', false); void node.offsetWidth; flag(node, 'fresh', true); }
+  node.style.removeProperty('--joke'); const { height } = getComputedStyle(node); const most = parseFloat(height) - 5; for (let px = parseFloat(getComputedStyle(node).fontSize); px >= 12 && line.offsetHeight > most; px -= 0.5) node.style.setProperty('--joke', `${px}px`);
+}
+// Everybody you hire has something to say. Buying fast keeps the same joke up, so it can be read.
+const heard = {}; let teller = { at: -9e9 };
+function joke(id) {
+  const t = performance.now(); if (teller.id !== id || t - teller.at > 3000) { heard[id] = (heard[id] ?? (s.crew[id] > 10 ? Math.floor(rand(0, 3)) : -1)) + 1; teller = { id }; } teller.at = t;
+  const all = [E.MATE[id].say, ...HIRED[id]]; tell(id, `*${E.MATE[id].name}:* ${all[heard[id] % all.length]}`);
+}
+const choose = (b) => { if (picked === b) return; picked?.classList.remove('sel'); picked = b; b?.classList.add('sel'); };
+// Horns and thread are hard to come by, and a tile has no room to explain: the first tap tells, the second one buys.
+const sure = (b, words, pic) => { if (!boards() || picked === b) { choose(null); return true; } say(`${words} *Tap again to get it.*`, pic); choose(b); return false; };
+// The fewest columns that get n tiles in, so tiles stay as big and as wordy as they can. No n: as many tiles with a name as fit.
+function board(id, n) {
+  if (!boards() || !room.h) return { size: 'l', cells: Infinity };
+  const key = [n, room.w, room.h].join(); if (laid[id]?.key === key) return laid[id];
+  const tall = (rows) => (room.h - 3) / rows - 3; const wide = (cols) => (room.w - 3) / cols - 3; let cols; let rows;
+  // A finger needs about 50 by 40, a crew member 62 by 43, or 110 by 37, a long name 43 for its second line. If nothing gives them that, the closest does.
+  const least = id === 'crew' ? 62 : 50; const low = (k) => (id === 'crew' ? (wide(k) < 110 ? 43 : 37) : id === 'bands' || wide(k) >= 170 ? 40 : 43);
+  if (n) { let best = 0; for (let k = 1; k < 10; k += 1) { const fit = Math.min(1, tall(Math.ceil(n / k)) / low(k), wide(k) / least); if (fit > best + 0.02) { best = fit; cols = k; } } rows = Math.ceil(n / cols); }
+  else { rows = Math.max(1, Math.floor((room.h - 3) / 46), tall(3) >= 36 ? 3 : 1); cols = Math.max(1, Math.floor((room.w - 3) / (tall(rows) < 43 ? 170 : 125))); } // a low tile has one line for the name, so it has to be wide
+  const w = wide(cols); const page = $(id); const size = w < (id === 'crew' ? 130 : 92) ? 's' : w < (n ? 176 : 250) ? 'm' : 'l'; page.dataset.size = size; flag(page, 'tiny', w < (id === 'crew' ? 60 : 52) || tall(rows) < 33); flag(page, 'low', tall(rows) < 43);
+  page.style.setProperty('--cols', cols); page.style.setProperty('--rows', rows); page.style.setProperty('--tall', `${Math.floor(Math.min(60, tall(rows)) * 4) / 4}px`);
+  return (laid[id] = { key, size, cells: cols * rows, brief: size === 's' || (size === 'm' && tall(rows) < 43) });
+}
+// Phones do not have the same fonts, so a name gets the biggest size that fits its tile, and keeps
+// it whatever else comes onto the page. The crew stands in neat rows, so all of it shares one.
+const fitted = new Map(); const edge = (node) => node.getBoundingClientRect();
+const inside = (b, n, px) => n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight + px / 2 && edge(n).top >= edge(b).top && [...b.querySelectorAll('.cost, .own')].every((x) => edge(x).bottom <= edge(b).bottom);
+function fitNames(id) {
+  const page = $(id); const { key, size, cells, brief } = laid[id] || {}; if (!boards() || page.hidden || !key) return;
+  const rows = [...page.querySelectorAll('.row:not([hidden], .over)')]; const crew = id === 'crew';
+  for (const b of crew ? rows.slice(0, 1) : rows) {
+    const n = b.querySelector('.name'); const was = n.textContent; const mark = crew ? key : `${key}|${was}`; const on = crew ? page : n; if (fitted.get(on) === mark) continue; fitted.set(on, mark);
+    const names = crew ? E.CREW.slice(0, cells).map((c) => called(c, brief)) : [was];
+    for (let px = { s: 14, m: 13.5, l: 16 }[size]; px >= 11; px -= 0.5) {
+      on.style.setProperty('--name', `${px}px`);
+      if (names.every((name) => { put(n, name); return inside(b, n, px); })) break;
+    }
+    put(n, was); if (size !== 's' || !crew) continue;
+    // Next to the picture of a small tile there has to be room for the longest price, and for thousands of anybody.
+    const wide = page.classList.contains('low') || b.clientWidth < 70 ? 20 : b.clientWidth < 76 ? 22 : 26; page.style.setProperty('--art', `${wide}px`);
+    for (const [cls, sample, most] of [['cost', '888Qa', 16], ['own', '4888', 20]]) {
+      const node = b.querySelector(`.${cls}`); const had = node.textContent; put(node, sample); const text = document.createRange(); text.selectNodeContents(node);
+      for (let px = most; px >= 11; px -= 0.5) { page.style.setProperty(`--${cls}`, `${px}px`); if (edge(text).width / win.k <= b.clientWidth - (page.classList.contains('tiny') ? 4 : wide + 9)) break; }
+      put(node, had);
+    }
+  }
+}
 function row(name, pic) {
   const b = btn('row'); const mid2 = el('span'); const title = el('span', 'name', name); const cost = el('span', 'cost'); const fact = el('span', 'fact'); mid2.append(title, cost, ' ', fact);
   const own = el('span', 'own'); const p = art(pic); p.classList.add('art'); b.append(p, mid2, own); return { b, title, cost, fact, own };
 }
 const refuse = (b) => { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); };
 const afford = (b, price, purse) => { const can = price <= purse; flag(b, 'can', can); if (b.getAttribute('aria-disabled') !== String(!can)) b.setAttribute('aria-disabled', String(!can)); if (!can) b.style.setProperty('--p', Math.min(1, purse / price).toFixed(2)); };
-const tip = (b, words) => { for (const type of ['pointerenter', 'focus']) b.addEventListener(type, () => say(words())); };
+const tip = (b, words, pic) => { for (const type of ['pointerenter', 'focus']) b.addEventListener(type, () => { const line = words(); if (line) say(line, pic); }); };
 
 const known = (c) => !!s.crew[c.id] || s.run >= c.cost * 0.6;
+const met = (c) => known(c) || (boards() && s.all >= c.cost * 0.6); // a board keeps everyone's place on the next tour
 const crewRows = E.CREW.map((c) => {
-  const r = row(c.name, c.id); r.b.hidden = true; tip(r.b, () => (known(c) ? c.say : 'Who could it be?'));
+  const r = row(c.name, c.id); r.b.hidden = true; const many = () => (s.buy === 'max' ? Math.max(1, E.mostAffordable(s, c.id)) : Number(s.buy));
+  // On a board: what the next one costs, unless a tap gets you one anyway.
+  tip(r.b, () => { if (!met(c)) return '*Who* could it be?'; if (!boards()) return c.say; const n = many(); const price = E.crewPrice(s, c.id, n); return known(c) && price <= s.fans ? '' : `*${n > 1 ? `${n} × ` : ''}${c.name}* costs *${fans(price)}* and brings *${E.short(now().each[c.id] * n)} per second*`; }, c.id);
   r.b.addEventListener('click', () => {
     if (!known(c)) { refuse(r.b); return; }
-    const n = s.buy === 'max' ? Math.max(1, E.mostAffordable(s, c.id)) : Number(s.buy);
+    const n = many();
     const first = !s.crew[c.id];
     if (!E.hire(s, c.id, n)) { refuse(r.b); return; }
-     play('buy'); say(c.say); change(); if (first) lineUp(); crowdIn(); show.crowd.arrive(c.id); checkTrophies(); drawShop();
+     play('buy'); joke(c.id); change(); if (first) lineUp(); crowdIn(); show.crowd.arrive(c.id); checkTrophies(); drawShop();
   });
   $('crew-list').append(r.b); return { ...r, c };
 });
+// A small tile has room for one word and a short price, rounded up so it never promises too much.
+const ONE = { mum: 'Mum', tape: 'Demo', list: 'Playlist', merch: 'Merch', van: 'Van', qc: 'Cortex', label: 'Label', tour: 'Tour', volcano: 'Volcano', hole: 'Void', viking: 'Valhalla', dino: 'Jurassic', kraken: 'Kraken' };
+const tight = (text) => text.replace(/^(\d{1,2})(\.\d+)(?=\D)/, (all) => { const n = Number(all); return n > 9.9 ? Math.ceil(n) : (Math.ceil(n * 10 - 1e-9) / 10).toFixed(1); });
+const called = (c, brief) => (brief && ONE[c.id]) || c.name;
 function drawCrew() {
   const r = now(); let secrets = 0; const total = E.owned(s); $('amount').hidden = total < 10;
+  // It grows in steps, and one place is kept for the amount.
+  const places = Math.min(E.CREW.length, crewRows.filter((x) => met(x.c)).length + 1) + 1; const { size, brief } = board('crew', [3, 6, 9, 12, 15].find((n) => n >= places) || E.CREW.length + 1);
   for (const x of crewRows) {
-    const { c } = x; const open = known(c); const seen = open || secrets === 0; if (!open) secrets += 1;
+    const { c } = x; const open = met(c); const seen = open || secrets === 0; if (!open) secrets += 1;
     if (x.b.hidden === seen) x.b.hidden = !seen; if (!seen) continue;
-    const n = s.buy === 'max' ? Math.max(1, E.mostAffordable(s, c.id)) : Number(s.buy); const price = E.crewPrice(s, c.id, n);
-    flag(x.b, 'locked', !open); put(x.title, open ? c.name : '???'); put(x.cost, `${E.short(price, true)} ${n > 1 ? `for ${n}` : 'fans'}`); put(x.fact, open ? `· +${E.short(r.each[c.id] * n)}/s` : ''); put(x.own, s.crew[c.id] ? String(s.crew[c.id]) : '');
+    const n = s.buy === 'max' ? Math.max(1, E.mostAffordable(s, c.id)) : Number(s.buy); const price = E.crewPrice(s, c.id, n); const have = s.crew[c.id];
+    flag(x.b, 'locked', !open); put(x.title, !open ? '???' : called(c, brief)); put(x.cost, size === 'l' ? `${E.short(price, true)} ${n > 1 ? `for ${n}` : 'fans'}` : have ? '' : size === 's' ? tight(E.short(price, true)) : E.short(price, true)); put(x.fact, open ? `· +${E.short(r.each[c.id] * n)}/s` : ''); put(x.own, have ? String(have) : '');
     afford(x.b, open ? price : Infinity, s.fans); flag(x.b, 'nudge', c.id === 'mum' && total === 0 && s.tours === 1 && s.fans >= price);
   }
+  fitNames('crew');
 }
-for (const b of $('amount').querySelectorAll('button')) b.addEventListener('click', () => { s.buy = b.dataset.buy; drawAmount(); drawCrew(); });
+for (const b of $('amount').querySelectorAll('button')) b.addEventListener('click', () => { const next = boards() ? b.nextElementSibling || $('amount').firstElementChild : b; s.buy = next.dataset.buy; drawAmount(); drawCrew(); if (next !== b) next.focus({ preventScroll: true }); });
 const drawAmount = () => { for (const b of $('amount').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.buy === s.buy)); };
 
 let gearRows = []; let gearKey = null;
 function getGear(a, b) {
   if (!E.buyGear(s, a.id)) { refuse(b); return; }
-   play('gear'); say(`${a.name}. ${a.does}.`); change(); const next = b.nextElementSibling || b.previousElementSibling; const focused = document.activeElement === b;
+   play('gear'); say(`*${a.name}.* ${a.does}.`, a.icon); change(); const next = b.nextElementSibling || b.previousElementSibling; const focused = document.activeElement === b;
   if (a.string || a.drummer) lineUp(); if (a.drummer) { toast('The drummer is here', 'He brought his own time signatures.', 'drums'); show.effect('pyro', 2); }
   checkTrophies(); drawShop(); if (focused) (next?.isConnected ? next : $('tab-gear')).focus();
 }
@@ -513,7 +626,7 @@ function drawGear() {
   const open = E.GEAR.filter((a) => a.show(s) && !s.gear.includes(a.id)).sort((a, b) => a.cost - b.cost); const key = `${open.map((a) => a.id)}|${s.gear.length}`;
   if (key !== gearKey) {
     gearKey = key; const old = new Map(gearRows.map((r) => [r.a.id, r]));
-    gearRows = open.map((a) => { if (old.has(a.id)) return old.get(a.id); const r = row(a.name, a.icon); put(r.cost, `${E.short(a.cost, true)} fans`); put(r.fact, `· ${a.does}`); r.b.addEventListener('click', () => getGear(a, r.b)); tip(r.b, () => `${a.name}. ${a.does}.`); return { ...r, a }; });
+    gearRows = open.map((a) => { if (old.has(a.id)) return old.get(a.id); const r = row(a.name, a.icon); put(r.fact, `· ${a.does}`); r.b.addEventListener('click', () => getGear(a, r.b)); tip(r.b, () => `*${a.name}.* ${a.does}.`, a.icon); return { ...r, a }; });
     // Only touch rows that moved, so focus and half-finished taps survive.
     const shelf = $('gear-list'); for (const r of old.values()) if (!gearRows.includes(r)) r.b.remove();
     gearRows.forEach((r, i) => { if (shelf.children[i] !== r.b) shelf.insertBefore(r.b, shelf.children[i] || null); });
@@ -521,33 +634,44 @@ function drawGear() {
     if (got.children.length > s.gear.length) got.textContent = '';
     for (const id of s.gear.slice(got.children.length)) { const a = E.ITEM[id]; const c = art(a.icon); c.title = `${a.name}: ${a.does}`; got.append(c); }
   }
-  let can = 0; for (const r of gearRows) { afford(r.b, r.a.cost, s.fans); if (r.a.cost <= s.fans) can += 1; }
+  let can = 0; for (const r of gearRows) { put(r.cost, `${E.short(r.a.cost, true)}${boards() ? '' : ' fans'}`); afford(r.b, r.a.cost, s.fans); if (r.a.cost <= s.fans) can += 1; }
+  if (tab === 'gear') { const { cells } = board('gear'); gearRows.forEach((r, i) => flag(r.b, 'over', i >= cells - 1)); fitNames('gear'); put($('buy-all'), boards() ? 'Buy all' : 'Buy everything I can afford'); }
   $('buy-all').hidden = can < 3; const badge = $('badge-gear'); badge.hidden = can === 0; put(badge, String(can));
 }
-$('buy-all').addEventListener('click', () => { let n = 0; for (const r of [...gearRows]) if (E.buyGear(s, r.a.id)) n += 1; if (n) { say(`${n} pieces of gear.`); change(); lineUp(); checkTrophies(); drawShop(); } });
+$('buy-all').addEventListener('click', () => { let n = 0; for (const r of [...gearRows]) if (E.buyGear(s, r.a.id)) n += 1; if (n) { say(`*${n} pieces* of gear. Somebody has to *carry* that.`, 'pedal'); change(); lineUp(); checkTrophies(); drawShop(); } });
 
 const heroRows = E.HEROES.map((h) => {
-  const r = row(h.name, h.id); r.b.classList.add('tall'); tip(r.b, () => { if (!E.lineup(s).includes(h.id)) return h.say; const homes = E.BANDS.filter((b, i) => i <= rank && E.atHome(h.id, b.id)); return homes.length ? `At home: ${homes.map((b) => b.name).join(', ')}.` : 'No home stage yet.'; });
+  const r = row(h.name, h.id); r.b.classList.add('tall'); const next = () => { const u = E.lineup(s).includes(h.id) && E.nextUp(s, h.id); return `*${h.name}.* ${u ? u.does : E.doesOf(s, h.id)}.`; };
+  tip(r.b, () => { if (boards()) return next(); if (!E.lineup(s).includes(h.id)) return h.say; const homes = E.BANDS.filter((b, i) => i <= rank && E.atHome(h.id, b.id)); return homes.length ? `At home: ${homes.map((b) => b.name).join(', ')}.` : 'No home stage yet.'; }, h.id);
   r.b.addEventListener('click', () => {
-    if (E.lineup(s).includes(h.id)) { callSolo(h.id); return; }
+    if (E.lineup(s).includes(h.id)) { if (!boards()) callSolo(h.id); else if (E.nextUp(s, h.id)) improve(r.b); return; }
+    if (h.horns <= E.horns(s) && !sure(r.b, next(), h.id)) return;
     if (!E.recruit(s, h.id)) { refuse(r.b); return; }
-     play('gear'); say(h.say); change(); lineUp(); toast(`${h.name} joined for good`, h.say, h.id); show.effect('pyro', 2); checkTrophies(); drawShop(); save();
+     play('gear'); say(`*${h.name}.* ${h.say}`, h.id); change(); lineUp(); toast(`${h.name} joined for good`, h.say, h.id); show.effect('pyro', 2); checkTrophies(); drawShop(); save();
   });
-  const up = row('', h.id); up.b.classList.add('up'); up.b.firstChild.remove(); tip(up.b, () => { const u = E.nextUp(s, h.id); return u ? `${h.name}: ${u.does}.` : ''; });
-  up.b.addEventListener('click', () => {
-    const u = E.nextUp(s, h.id); if (!E.upgrade(s, h.id)) { refuse(up.b); return; }
-    play('gear'); say(`${u.name}. ${u.does}.`); change(); checkTrophies(); drawShop(); drawSolos(); save(); if (up.b.hidden) r.b.focus();
-  });
+  const up = row('', h.id); up.b.classList.add('up'); up.b.firstChild.remove(); tip(up.b, () => { const u = E.nextUp(s, h.id); return u ? `*${h.name}.* ${u.does}.` : ''; }, h.id);
+  const improve = (b) => {
+    const u = E.nextUp(s, h.id); if (!E.upgrade(s, h.id)) { refuse(b); return; }
+    play('gear'); say(`*${u.name}.* ${u.does}.`, h.id); change(); checkTrophies(); drawShop(); drawSolos(); save(); if (up.b.hidden) r.b.focus();
+  };
+  up.b.addEventListener('click', () => improve(up.b));
   $('hero-list').append(r.b, up.b); return { ...r, h, up };
 });
 function drawHeroes() {
   const all = E.lineup(s); const have = E.horns(s); put($('horns'), have.toLocaleString('en-US')); const full = all.length === E.HEROES.length; $('horns').parentNode.hidden = full; $('horns-how').hidden = full;
+  const { size } = board('heroes', heroRows.length);
   for (const x of heroRows) {
-    const { h } = x; const got = all.includes(h.id); drawUpgrade(x, got);
+    const { h } = x; const got = all.includes(h.id);
+    if (boards()) { // one tile each: unlock, then upgrade. The solos are in the bar.
+      const u = got && E.nextUp(s, h.id); x.up.b.hidden = true; flag(x.b, 'mine', got); flag(x.b, 'done', got && !u); put(x.cost, u ? `${E.short(u.cost, true)}${size === 'l' ? ' fans' : ''}` : got ? h.power : `${h.horns} horns`); put(x.fact, ''); put(x.own, got ? `${E.levelOf(s, h.id)}/${h.ups.length}` : '');
+      if (u) afford(x.b, u.cost, s.fans); else if (got) { flag(x.b, 'can', false); x.b.style.setProperty('--p', 0); x.b.setAttribute('aria-disabled', 'true'); } else afford(x.b, h.horns, have); continue;
+    }
+    drawUpgrade(x, got); flag(x.b, 'done', false);
     const on = act?.id === h.id;
     flag(x.b, 'mine', got); put(x.cost, got ? h.power : `${h.horns} horns`); put(x.fact, E.doesOf(s, h.id));
     put(x.own, !got ? '' : on ? '♪' : queue.some((q) => q.id === h.id && !q.guest) ? 'Next' : rest[h.id] ? `${Math.ceil(rest[h.id])}s` : 'Solo'); if (got) { flag(x.b, 'can', on || !rest[h.id]); x.b.style.setProperty('--p', 0); x.b.setAttribute('aria-disabled', String(!!rest[h.id])); } else afford(x.b, h.horns, have);
   }
+  fitNames('heroes');
 }
 function drawUpgrade({ h, up }, got) {
   const u = got && E.nextUp(s, h.id); up.b.hidden = !u; if (!u) return;
@@ -556,15 +680,16 @@ function drawUpgrade({ h, up }, got) {
 /* ---------- Lucky things ---------- */
 
 const charmRows = E.CHARMS.map((c) => {
-  const r = row(c.name, c.id); put(r.fact, c.does); tip(r.b, () => c.say);
-  r.b.addEventListener('click', () => { if (s.luck.includes(c.id)) return; if (!E.getCharm(s, c.id)) { refuse(r.b); return; } play('gear'); say(c.say); change(); checkTrophies(); drawShop(); save(); });
+  const r = row(c.name, c.id); put(r.fact, c.does); const words = () => `*${c.name}.* ${c.does}.`; tip(r.b, () => (boards() ? words() : c.say), c.id);
+  r.b.addEventListener('click', () => { if (s.luck.includes(c.id)) return; if (c.horns <= E.horns(s) && !sure(r.b, words(), c.id)) return; if (!E.getCharm(s, c.id)) { refuse(r.b); return; } play('gear'); say(`*${c.name}.* ${c.say}`, c.id); change(); checkTrophies(); drawShop(); save(); });
   $('charm-list').append(r.b); return { ...r, c };
 });
 // A thing you get once and keep: a price until then, a tick after.
-function drawKept(r, got, price, cost, purse) { flag(r.b, 'done', got); put(r.cost, got ? '' : price); put(r.own, got ? '✓' : ''); if (got) { flag(r.b, 'can', false); r.b.style.setProperty('--p', 0); } else afford(r.b, cost, purse); }
+function drawKept(r, got, price, cost, purse) { flag(r.b, 'done', got); put(r.cost, got ? '' : boards() ? price.replace(' ·', '') : price); put(r.own, got ? '✓' : ''); if (got) { flag(r.b, 'can', false); r.b.style.setProperty('--p', 0); } else afford(r.b, cost, purse); }
 function drawLuck() {
-  const have = E.horns(s); put($('horns2'), have.toLocaleString('en-US')); put($('luck-how'), `Catch gold during a ★ solo and you’re lucky: picks ×2 for ${E.luckLasts(s)} seconds.`);
+  const have = E.horns(s); board('luck', charmRows.length); put($('horns2'), have.toLocaleString('en-US')); put($('luck-how'), `Catch gold during a ★ solo and you’re lucky: picks ×2 for ${E.luckLasts(s)} seconds.`);
   for (const r of charmRows) drawKept(r, s.luck.includes(r.c.id), `${r.c.horns} horns ·`, r.c.horns, have);
+  fitNames('luck');
 }
 
 /* ---------- What’s new in the shop ---------- */
@@ -572,7 +697,7 @@ function drawLuck() {
 // Everything you can pay for right now gets a number on its tab, and one message per tour.
 let told = null; let hornsSeen = 0;
 function news() {
-  const won = E.hornsWon(s); if (told && won - hornsSeen > 1) { const { W, H } = show.size; show.float(W * 0.5 + rand(-1, 1) * Math.min(90, W * 0.2), H * 0.42 + big() * 3.6, `+${won - hornsSeen} horns`, { size: 20, color: WORLDS[band()].ui.acc, life: 1.8, rise: 40 }); } hornsSeen = won;
+  const won = E.hornsWon(s); if (told && won - hornsSeen > 1) { const { W, H } = show.size; const words = `+${won - hornsSeen} horns`; const look = { size: 20, color: WORLDS[band()].ui.acc, life: 1.8 }; if (show.lane) climb(show.head + 80, words, { ...look, life: 1.1, rise: 70 }); else show.float(beside(W / 2 + rand(-90, 90)), H * 0.42 + big() * 3.6, words, { ...look, rise: 40 }); } hornsSeen = won;
   const all = E.lineup(s); const have = E.horns(s); const ready = { crew: [], heroes: [], luck: [], vest: [] };
   for (const h of E.HEROES) {
     if (!all.includes(h.id)) { if (h.horns <= have) ready.heroes.push({ key: h.id, pic: h.id, title: `You can unlock ${h.name}`, words: `Heroes tab · ${h.horns} horns` }); continue; }
@@ -593,13 +718,22 @@ function news() {
 $('home-lead').prepend(icon('star'));
 const bandRows = E.BANDS.map((b, i) => {
   const n = btn('band'); const who = el('i', 'who'); const locals = E.HEROES.filter((h) => E.atHome(h.id, b.id)); who.append(...(locals.length > 2 ? ['horns'] : locals.map((h) => h.id)).map(art)); n.append(el('b', '', b.name), el('span'), who); n.style.setProperty('--c', WORLDS[b.id].ui.acc); n.style.setProperty('--b', WORLDS[b.id].ui.panel); n.style.setProperty('--f', WORLDS[b.id].head); n.style.setProperty('--w', WORLDS[b.id].weight || 400);
+  tip(n, () => (!boards() ? '' : i > rank ? `${i > rank + 1 ? '*Who* could it be? ' : ''}Needs *${E.short(b.at)} fans* ever.` : `${b.say}${locals.length ? ` ★ *${locals.length > 2 ? 'Everyone' : locals.map((h) => h.name).join(', ')}*` : ''}`), locals.length > 2 ? 'horns' : locals[0].id);
   n.addEventListener('click', () => { if (i > rank) { refuse(n); return; } s.theme = i === rank ? '' : b.id; dress(); drawSolos(); drawCombo(); drawBands(); save(); }); $('band-list').append(n); return { n, b, i };
 });
-const trophyTiles = E.TROPHIES.map((t) => { const b = btn(''); b.append(art(t.icon || 'cup')); const words = () => (s.trophies.includes(t.id) ? `${t.name}: ${t.how}` : `Not yet: ${t.how}`); tip(b, words); b.addEventListener('click', () => say(words())); $('trophy-list').append(b); return { t, b, words }; });
+const trophyTiles = E.TROPHIES.map((t) => { const b = btn(''); b.append(art(t.icon || 'cup')); const words = () => (s.trophies.includes(t.id) ? `*${t.name}:* ${t.how}` : `*Not yet:* ${t.how}`); tip(b, words, t.icon || 'cup'); b.addEventListener('click', () => say(words(), t.icon || 'cup')); $('trophy-list').append(b); return { t, b, words }; });
+$('cups').append(icon('cup'), ''); const turnCase = (on) => { flag($('bands'), 'cased', on); $('cups').setAttribute('aria-pressed', String(on)); };
+$('cups').addEventListener('click', () => { turnCase($('cups').getAttribute('aria-pressed') !== 'true'); say(); });
 function drawBands() {
-  for (const { n, b, i } of bandRows) { n.hidden = i > rank + 2; flag(n, 'dark', i > rank); n.lastChild.hidden = i > rank; n.setAttribute('aria-pressed', String(band() === b.id)); put(n.firstChild, i > rank + 1 ? '???' : b.name); put(n.children[1], i <= rank ? b.say : `${E.short(b.at)} fans ever`); }
-  put($('trophy-lead'), `Trophies: ${s.trophies.length} of ${E.TROPHIES.length} · everything +${s.trophies.length}%`);
-  for (const { t, b, words } of trophyTiles) { flag(b, 'dark', !s.trophies.includes(t.id)); b.setAttribute('aria-label', words()); }
+  board('bands', bandRows.length);
+  for (const { n, b, i } of bandRows) { n.hidden = !boards() && i > rank + 2; flag(n, 'dark', i > rank); n.lastChild.hidden = i > rank; n.setAttribute('aria-pressed', String(band() === b.id)); put(n.firstChild, i > rank + 1 ? '???' : b.name); put(n.children[1], i <= rank ? plain(b.say) : `${E.short(b.at)} fans ever`);
+    // Every band has its own lettering, and a phone may not have the same fonts: the name shrinks until it fits.
+    const { style } = n.firstChild; style.fontSize = ''; if (boards() && n.clientHeight) for (let px = 16; px > 8; px -= 0.5) { style.fontSize = `${px}px`; if (n.firstChild.scrollWidth <= n.firstChild.clientWidth && n.firstChild.offsetHeight <= n.clientHeight - 6) break; }
+  }
+  put($('trophy-lead'), `Trophies: ${s.trophies.length} of ${E.TROPHIES.length} · +1% each`); put($('cups').lastChild, `${s.trophies.length}/${E.TROPHIES.length}`);
+  // The case fits as well: as many to a row as makes them biggest.
+  if (boards() && room.h) { let best = 0; let across = 16; for (let n = 6; n < 40; n += 1) { const size = Math.min((room.w - 8) / n, (room.h - 5) / Math.ceil(E.TROPHIES.length / n)); if (size > best) { best = size; across = n; } } const { style } = $('trophy-list'); style.setProperty('--cups', across); style.setProperty('--cup', `${Math.floor(((room.h - 5) / Math.ceil(E.TROPHIES.length / across) - 3) * 4) / 4}px`); }
+  for (const { t, b, words } of trophyTiles) { flag(b, 'dark', !s.trophies.includes(t.id)); b.setAttribute('aria-label', plain(words())); }
 }
 
 const TINTS = ['#c2202f', '#3f5f8f', '#ffb02a', '#2f9a5a', '#7a3fd0', '#e8e4da', '#ff549c', '#1fb5a8', '#d9632a', '#8a8f9a', '#f2d024', '#5ce1ff', '#b98cff'];
@@ -609,13 +743,13 @@ function patchRow(id, name, i) {
 }
 const metres = (n) => `${n < 1e7 ? n.toLocaleString('en-US') : E.short(n)} m`; const thread = (n) => `${metres(n)} of thread`;
 const patchRows = E.PATCHES.map((p, i) => {
-  const r = patchRow(p.id, p.name, i); put(r.fact, p.does); tip(r.b, () => p.does);
-  r.b.addEventListener('click', () => { if (s.patches.includes(p.id)) return; if (!E.sew(s, p.id)) { refuse(r.b); return; } play('gear'); change(); lineUp(); drawShop(); save(); });
+  const r = patchRow(p.id, p.name, i); put(r.fact, p.does); const words = () => (boards() ? `*${p.name}.* ${p.does}.` : p.does); tip(r.b, words, 'vest');
+  r.b.addEventListener('click', () => { if (s.patches.includes(p.id)) return; if (p.cost <= s.thread && !sure(r.b, words(), 'vest')) return; if (!E.sew(s, p.id)) { refuse(r.b); return; } play('gear'); change(); lineUp(); drawShop(); save(); });
   return { ...r, p };
 });
 // The one that never runs out.
-const layerRow = patchRow('layer', 'Another layer', 5); put(layerRow.fact, 'Everything ×1.5, every time'); tip(layerRow.b, () => 'Sewn over all the others. There is always room for one more.');
-layerRow.b.addEventListener('click', () => { if (!E.sewLayer(s)) { refuse(layerRow.b); return; } play('gear'); change(); drawShop(); save(); });
+const layerRow = patchRow('layer', 'Another layer', 5); put(layerRow.fact, 'Everything ×1.5, every time'); tip(layerRow.b, () => (boards() ? '*Another layer.* Everything ×1.5, every time.' : 'Sewn over all the others. There is always room for one more.'), 'vest');
+layerRow.b.addEventListener('click', () => { if (E.layerCost(s) <= s.thread && !sure(layerRow.b, '*Another layer.* Everything ×1.5, every time.', 'vest')) return; if (!E.sewLayer(s)) { refuse(layerRow.b); return; } play('gear'); change(); drawShop(); save(); });
 // What you still need comes first. Only sorted when the tab opens, so no row jumps under your finger.
 const sortVest = () => { const has = (r) => s.patches.includes(r.p.id); const by = (a, b) => a.p.cost - b.p.cost; $('patch-list').replaceChildren(...[...patchRows.filter((r) => !has(r)).sort(by), layerRow, ...patchRows.filter(has).sort(by)].map((r) => r.b)); };
 function drawVest() {
@@ -624,29 +758,52 @@ function drawVest() {
   put($('split-next'), !gain ? `${E.short(s.run)} of ${fans(E.BREAKUP)} this tour` : pays.length ? `It pays for ${pays.slice(0, 2).map((p) => `“${p.name}”`).join(pays.length > 2 ? ', ' : ' and ')}${pays.length > 2 ? ` and ${pays.length - 2} more` : ''}.` : next ? `Next patch: “${next.name}”, ${metres(next.cost)}.` : `Next layer: ${metres(E.layerCost(s))}.`);
   $('split').setAttribute('aria-disabled', String(!gain)); $('thread-lead').hidden = !s.threadEver; const more = s.threadEver * each; put($('thread-lead'), `${thread(s.thread)} to sew with · everything ${more < 900 ? `+${E.short(more)}%` : `×${E.short(1 + more / 100)}`}`);
   for (const r of patchRows) drawKept(r, s.patches.includes(r.p.id), `${metres(r.p.cost)} ·`, r.p.cost, s.thread);
-  layerRow.b.hidden = s.patches.length < 12 && !s.layers; put(layerRow.cost, `${metres(E.layerCost(s))} ·`); put(layerRow.own, s.layers ? String(s.layers) : ''); afford(layerRow.b, E.layerCost(s), s.thread);
+  layerRow.b.hidden = s.patches.length < 12 && !s.layers; put(layerRow.cost, `${metres(E.layerCost(s))}${boards() ? '' : ' ·'}`); put(layerRow.own, s.layers ? String(s.layers) : ''); afford(layerRow.b, E.layerCost(s), s.thread);
+  const { cells } = board('vest'); let place = 1; for (const b of $('patch-list').children) if (!b.hidden) { flag(b, 'over', place >= cells); place += 1; } fitNames('vest');
 }
+// What the line says on a page while there is nothing else to say.
+const STANDING = {
+  heroes: () => ['horns', E.lineup(s).length === E.HEROES.length ? 'Combo: 2 things at once *×2*, 3 *×5*, 4 *×15*, 5 *×50*' : `You have *${E.horns(s).toLocaleString('en-US')} horns*. More from bands, gold, luck, trophies and aliens.`],
+  luck: () => ['clover', `You have *${E.horns(s).toLocaleString('en-US')} horns*. Gold during a *★ solo* makes picks *×2* for ${E.luckLasts(s)} seconds.`],
+  bands: () => ($('cups').getAttribute('aria-pressed') === 'true' ? ['cup', 'Every *trophy* makes everything *1%* stronger.'] : ['star', 'On this stage a *★ solo* counts *twice* in a combo.']),
+  vest: () => { const { gain, stronger } = E.afterBreakUp(s); return ['vest', gain ? `Break up for *${metres(gain)} of thread* and everything *${stronger < 1.1 ? `+${Math.max(1, Math.floor((stronger - 1) * 100))}%` : `×${E.short(stronger)}`}*. You have ${metres(s.thread)}.` : `A break-up takes *${fans(E.BREAKUP)}*, you have ${E.short(s.run)}. Thread: ${metres(s.thread)}.`]; },
+};
 
 const TABS = ['crew', 'gear', 'heroes', 'luck', 'bands', 'vest']; let tab = 'crew';
 function openTab(id) {
   tab = id;
   for (const t of TABS) { const b = $(`tab-${t}`); const on = t === id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on) b.classList.remove('new'); $(t).hidden = !on; }
-  document.querySelector('.pages').scrollTop = 0; if (id === 'bands') drawBands(); if (id === 'vest') sortVest(); drawShop();
+  document.querySelector('.pages').scrollTop = 0; saidFor = 0; facts = true; newsIn = 9; $('cups').hidden = id !== 'bands'; turnCase(false); if (id === 'bands') drawBands(); if (id === 'vest') sortVest(); drawShop();
 }
 for (const t of TABS) {
   $(`tab-${t}`).addEventListener('click', () => openTab(t));
   $(`tab-${t}`).addEventListener('keydown', (e) => { const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!step) return; const open = TABS.filter((x) => !$(`tab-${x}`).hidden); const to = open[(open.indexOf(t) + step + open.length) % open.length]; openTab(to); $(`tab-${to}`).focus(); });
 }
 function drawShop() {
-  const shop = $('shop'); const ready = s.run >= 8 || s.tours > 1; if (shop.hidden === ready) shop.hidden = !ready; if (!ready) return;
+  const shop = $('shop'); flag(shop, 'board', boards()); const ready = s.run >= 8 || s.tours > 1 || root.classList.contains('upright'); if (shop.hidden === ready) shop.hidden = !ready; if (!ready) return;
   const vest = s.run >= E.BREAKUP * 0.05 || s.tours > 1; if ($('tab-vest').hidden === vest) $('tab-vest').hidden = !vest; const lucky = s.heroes.length > 0; if ($('tab-luck').hidden === lucky) $('tab-luck').hidden = !lucky;
-  if (tab === 'crew') drawCrew(); if (tab === 'heroes') drawHeroes(); if (tab === 'luck') drawLuck(); if (tab === 'vest') drawVest(); drawGear(); news();
+  if (tab === 'crew') drawCrew(); if (tab === 'heroes') drawHeroes(); if (tab === 'luck') drawLuck(); if (tab === 'vest') drawVest(); drawGear(); news(); drawLine();
 }
 
 /* ---------- Menu, starting over ---------- */
 
-function drawSound() { $('sound').setAttribute('aria-pressed', String(s.sound)); setSound(s.sound); }
-$('sound').addEventListener('click', () => { s.sound = !s.sound; wake(); drawSound(); if (s.sound) play('gear'); save(); });
+// Browsers only fill the screen after a tap, so a phone does it with the first one: at touchend,
+// because two fingers tapping fast make no click. Whoever leaves through the menu stays out.
+// Computers have a key for it, an iPhone cannot do it at all.
+const full = $('full'); let tries = document.fullscreenEnabled && touch.matches ? 3 : 0; full.hidden = !tries;
+const onPhone = () => Math.min(window.screen.width, window.screen.height, win.w) < 500;
+const fill = () => root.requestFullscreen({ navigationUI: 'hide' });
+document.addEventListener('fullscreenchange', () => put(full, document.fullscreenElement ? 'Leave full screen' : 'Full screen'));
+window.addEventListener('touchend', (e) => { if (!tries || s.framed || document.fullscreenElement || !onPhone() || full.contains(e.target)) return; tries -= 1; fill().then(() => { tries = 0; }, () => {}); });
+full.addEventListener('click', () => {
+  toggleMenu(false); tries = 0; const leave = !!document.fullscreenElement; if (onPhone()) { s.framed = leave; save(); }
+  (leave ? document.exitFullscreen() : fill()).catch(() => {});
+});
+const mute = $('sound'); const volume = $('volume');
+function drawSound() { setSound(s.sound ? s.volume : 0); put(mute, s.sound ? 'Mute' : 'Unmute'); flag(mute, 'on', !s.sound); volume.value = s.sound ? s.volume * 100 : 0; }
+mute.addEventListener('click', () => { s.sound = !s.sound; wake(); drawSound(); if (s.sound) play('gear'); tell('ear', s.sound ? '*Sound on.* The neighbour is packing.' : '*Muted.* The neighbour sent flowers.'); save(); });
+volume.addEventListener('input', () => { wake(); setSound(volume.value / 100); });
+volume.addEventListener('change', () => { const v = volume.value / 100; s.sound = v > 0; if (v) s.volume = v; drawSound(); play('gear'); save(); });
 function toggleMenu(open = $('menu').hidden) { $('menu').hidden = !open; $('start').setAttribute('aria-expanded', String(open)); }
 $('start').addEventListener('click', () => toggleMenu());
 document.addEventListener('pointerdown', (e) => { if (!$('menu').hidden && !e.target.closest('#menu, #start')) toggleMenu(false); });
@@ -654,7 +811,7 @@ $('reset').addEventListener('click', async () => {
   toggleMenu(false);
   const yes = await ask({ title: 'Start over', lines: ['Delete everything?', 'Fans, bands, heroes, vest. Back to one string.'], pic: 'string', buttons: [['Delete everything', true], ['Keep playing', false, 'hot']] });
   if (!yes) return;
-  const { sound } = s; store.del(E.SAVE_KEY); store.del(E.BACKUP_KEY); s = E.fresh(); s.sound = sound; begin();
+  const { sound, volume: loud, framed } = s; store.del(E.SAVE_KEY); store.del(E.BACKUP_KEY); s = E.fresh(); Object.assign(s, { sound, volume: loud, framed }); begin();
 });
 
 let splitting = false;
@@ -689,7 +846,7 @@ function live(dt) {
 function catchUp() {
   const t = Date.now(); let gap = (t - paidUntil) / 1000; paidUntil = t;
   if (!(gap > 0) || elsewhere) return 0;
-  if (gap > 120) { boosts = []; luck = null; show.crowd.raise(0); if (act) { act = null; show.setSolo(null); } queue.length = 0; for (const id in rest) rest[id] -= gap; change(); drawCombo(); welcomeBack(gap); return 0; }
+  if (gap > 120) { boosts = []; luck = null; show.crowd.raise(0); if (act) { act = null; offStage(); } queue.length = 0; for (const id in rest) rest[id] -= gap; change(); drawCombo(); welcomeBack(gap); return 0; }
   const dt = gap; while (gap > 0) { const k = Math.min(0.5, gap); live(k); stepSolo(k); gap -= 0.5; } return dt;
 }
 let slow = 0; let newsIn = 6; let saveIn = 15; let titleIn = 0;
@@ -701,17 +858,28 @@ function tick() {
 }
 
 let shownHeat = -1; let prev = 0; let shownSize = 0;
+const unitOf = (word) => (!word ? (s.fans >= 1 && s.fans < 2 ? 'fan' : 'fans') : show.lane && word.length > 11 ? word : `${word} fans`);
 // Every digit gets the same room, so the number never wobbles while it counts.
 function drawDigits(text) {
   const box = $('digits'); if (box.children.length !== text.length) box.replaceChildren(...[...text].map(() => el('i')));
   [...text].forEach((c, i) => { const n = box.children[i]; if (n.textContent !== c) { n.textContent = c; flag(n, 'dot', c < '0'); } });
 }
+// On a phone the band's name and the number share a line. Names get the room that the longest number
+// leaves, and one size at which all of them fit, so nothing moves from band to band or as you grow.
+function fitTitle() {
+  const name = $('onstage'); const { style } = name; style.width = ''; style.removeProperty('--title'); if (!show.lane) return;
+  const had = name.textContent; const count = $('digits').parentNode; let most = 0; drawDigits('888.888');
+  for (let i = 0; i < 22; i += 1) { put($('unit'), unitOf(E.longNumber(10 ** (i * 3 + 1)).word)); most = Math.max(most, count.offsetWidth); }
+  const { width } = getComputedStyle(name.parentNode); style.width = `${parseFloat(width) - 16 - most - 10}px`; // its padding and the gap
+  for (let px = 19; px >= 12; px -= 0.5) { style.setProperty('--title', `${px}px`); if (E.BANDS.every((b) => { put(name, b.name); return name.scrollWidth <= name.clientWidth && name.offsetHeight <= 31; })) break; }
+  put(name, had);
+}
 function frame(t) {
   requestAnimationFrame(frame); if (elsewhere) return;
   const dt = Math.min(0.1, Math.max(0, (t - prev) / 1000)); prev = t; tick();
-  const { digits, word } = E.longNumber(s.fans); drawDigits(digits); put($('unit'), word ? `${word} fans` : s.fans >= 1 && s.fans < 2 ? 'fan' : 'fans');
+  const { digits, word } = E.longNumber(s.fans); drawDigits(digits); put($('unit'), unitOf(word));
   if (digits.length !== shownSize) { shownSize = digits.length; $('digits').style.setProperty('--n', Math.max(5, shownSize)); }
-  for (const f of [...flying]) f.move(dt); if (nag) nag.age(dt);
+  for (const f of [...flying]) f.move(dt); if (nag) nag.age(dt); nextCry();
   const calmNow = !splitting && !$('box').open;
   if (raid && calmNow) raid.step(dt);
   if (calmNow) {
@@ -729,10 +897,10 @@ function frame(t) {
   if (!$('combo').hidden) drawTotal();
   const on = things(); show.frame(dt, { heat, boost: on.length > 0, combo: on.length, pit: on.includes('pit'), wild: (on.includes('break') ? 1 : 0) + Math.max(0, on.length - 2) * 0.6 });
   if (slow > 0.2) {
-    newsIn -= slow; slow = 0; const r = now(); put($('rate'), r.ups > 0 ? `${E.short(r.ups)} per second · ${r.crewX > 1 ? `×${E.short(r.crewX)} now` : E.VENUES[venue].name}` : ''); drawShop(); drawSolos(); drawCombo(); crowdIn();
+    newsIn -= slow; saidFor -= slow; slow = 0; const r = now(); put($('rate'), r.ups > 0 ? `${E.short(r.ups)} per second` : ''); put($('venue'), r.ups > 0 ? (r.crewX > 1 ? `×${E.short(r.crewX)} now` : E.VENUES[venue].name) : ''); drawShop(); drawSolos(); drawCombo(); crowdIn();
     const nextBand = E.BANDS[rank + 1]; $('next').hidden = !nextBand || s.run < 8;
     if (nextBand) { put($('next-name'), nextBand.name); const k = E.bandProgress(s); $('next-bar').firstElementChild.style.width = `${(k * 100).toFixed(1)}%`; $('next-bar').setAttribute('aria-valuenow', Math.round(k * 100)); }
-    if (dirty) { dirty = false; checkTrophies(); } if (newsIn < 0) { newsIn = rand(9, 14); put($('news'), headline(s, band())); }
+    if (dirty) { dirty = false; checkTrophies(); } if (newsIn < 0) { newsIn = rand(8, 12); facts = !facts; paper = headline(s, band()); drawLine(); }
   }
 }
 // Screen readers get the count now and then, not sixty times a second.
@@ -753,7 +921,7 @@ window.addEventListener('storage', (e) => {
 function drawLogo() {
   const c = $('logo'); const W = 320; const H = 120; c.width = W; c.height = H; const g = c.getContext('2d'); const ink = '#f2efe6';
   const root = (x, y, len, a, d) => { const x2 = x + Math.cos(a) * len; const y2 = y + Math.sin(a) * len; line(g, ink, x, y, x2, y2, d < 1 ? 2 : 1); line(g, ink, W - x, y, W - x2, y2, d < 1 ? 2 : 1); if (d < 4) for (const k of [-1, 1]) if (Math.random() > 0.18) root(x2, y2, len * rand(0.45, 0.8), a + k * rand(0.2, 0.75), d + 1); };
-  g.fillStyle = ink; g.textAlign = 'center'; g.font = `44px ${WORLDS.garage.head}`; g.fillText('KVLT', W / 2, 62); g.font = `22px ${WORLDS.garage.head}`; g.fillText('FOLLOWING', W / 2, 84);
+  const thick = heavy(g); g.fillStyle = ink; g.textAlign = 'center'; g.font = `${thick} 44px ${WORLDS.garage.head}`; g.fillText('KVLT', W / 2, 62); g.font = `${thick} 22px ${WORLDS.garage.head}`; g.fillText('FOLLOWING', W / 2, 84);
   for (let i = 0; i < 9; i += 1) { root(W / 2 - 6 - i * 7, 32, rand(6, 15), -Math.PI / 2 - i * 0.12, 0); root(W / 2 - 4 - i * 8, 82, rand(6, 13), Math.PI / 2 + i * 0.13, 0); }
   for (let i = 0; i < 5; i += 1) root(W / 2 - 44, 40 + i * 9, rand(14, 30), Math.PI + rand(-0.3, 0.3), 0);
   poly(g, ink, smooth([[W / 2 - 3, 84], [W / 2 + 3, 84], [W / 2 + 1, 112], [W / 2 - 1, 112]], 3));
@@ -762,21 +930,27 @@ function drawLogo() {
 /* ---------- Start ---------- */
 
 function begin() {
-  told = null; boosts = []; luck = null; act = null; queue.length = 0; for (const id in rest) delete rest[id]; heat = 0; holding = 0; goldIn = 35; stickIn = 140; nagIn = 70; raidIn = 150; gearKey = null; raid = null; flying = []; nag = null; stacked = 0;
+  told = null; boosts = []; luck = null; act = null; queue.length = 0; for (const id in rest) delete rest[id]; heat = 0; holding = 0; goldIn = 35; stickIn = 140; nagIn = 70; raidIn = 150; gearKey = null; raid = null; flying = []; nag = null; stacked = 0; turns.length = 0;
   box.classList.remove('raided'); $('visitors').replaceChildren(); $('popups').replaceChildren(); $('owned').replaceChildren(); document.querySelectorAll('.poster, .raid').forEach((n) => n.remove()); show.clear();
   rank = Math.max(0, ...E.BANDS.map((b, i) => (s.trophies.includes(`band-${b.id}`) ? i : 0))); venue = E.venueOf(s); change(); dress(); lineUp(); // a band without its trophy is still to be celebrated
   drawCombo(); drawAmount(); drawSound(); say();
-  const cold = s.all < 1; flag(document.body, 'cold', cold); $('hint').hidden = !cold; if (cold) drawLogo(); put($('news'), headline(s, band())); if (tab !== 'crew') openTab('crew'); else drawShop();
+  const cold = s.all < 1; flag(document.body, 'cold', cold); $('hint').hidden = !cold; if (cold) drawLogo(); paper = headline(s, band()); saidFor = 0; if (tab !== 'crew') openTab('crew'); else drawShop();
 }
 function start() {
   const away = s.seen ? (Date.now() - s.seen) / 1000 : 0; paidUntil = Date.now(); begin();
   if (away > 60) welcomeBack(away); else if (away > 0) E.earn(s, now().plain * away);
   checkClimb(); save();
 }
-const fit = () => { show.resize(); lineUp(); const b = show.guitarBox; const { W, H } = show.size; const pad = Math.min(48, W * 0.06);
-  const left = Math.max(0, b.x - pad); const top = Math.max(H * 0.42, b.y - pad / 2); Object.assign(guitar.style, { left: `${left}px`, top: `${top}px`, width: `${Math.min(W, b.x + b.w + pad) - left}px`, height: `${Math.min(H, b.y + b.h + pad) - top}px` });
+const css = (name) => parseFloat(getComputedStyle(box).getPropertyValue(name)) || 0;
+const fit = () => { show.resize(css('--sky')); lineUp(); const b = show.guitarBox; const at = show.tapBox; const { W, H } = show.size; const pad = Math.min(48, W * 0.06);
+  // One box for the guitar and for whoever takes its place, so the target never moves.
+  const left = Math.max(0, at.x - pad); const top = Math.max(H * 0.42, at.y - pad / 2); Object.assign(guitar.style, { left: `${left}px`, top: `${top}px`, width: `${Math.min(W, at.x + at.w + pad) - left}px`, height: `${Math.min(H, at.y + at.h + pad) - top}px` });
   box.style.setProperty('--mid', `${b.y + b.h / 2}px`);
-  const edge = parseFloat(getComputedStyle(box).getPropertyValue('--edge')); const c = Math.max(95, Math.min(b.y + b.h / 2 - 46, H - 138)); show.lane = edge ? { from: edge, to: W - 56, top: c, bottom: c + 94 } : null; };
-new ResizeObserver(fit).observe(box);
+  const edge = css('--edge'); const c = Math.max(95, Math.min(b.y + b.h / 2 - 46, H - 138)); show.lane = edge ? { from: edge, to: W - 56, top: c, bottom: c + 94 } : null;
+  fitTitle(); nag?.place(); };
+// A phone can fold, turn or leave full screen, and a "desktop site" may settle a moment after the page has its size.
+const measure = () => { win = fitPage(); fit(); drawShop(); };
+new ResizeObserver(fit).observe(box); for (const on of [window, window.visualViewport]) on?.addEventListener('resize', measure);
+new ResizeObserver(([e]) => { room = { w: e.contentRect.width, h: e.contentRect.height }; if (tab === 'bands') drawBands(); drawShop(); }).observe(document.querySelector('.pages'));
 show.resize(); start(); fit();
 requestAnimationFrame((t) => { prev = t; requestAnimationFrame(frame); });

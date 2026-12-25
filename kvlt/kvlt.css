@@ -7,7 +7,7 @@
 html, body { height: 100%; overflow: hidden; background: var(--bg); }
 html { font-synthesis-weight: none; }
 body {
-  font: 14px/1.35 var(--font); color: var(--ink); display: grid; height: 100dvh; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) clamp(340px, 33vw, 430px); transition: background .6s;
+  zoom: var(--k, 1); font: 14px/1.35 var(--font); color: var(--ink); display: grid; height: var(--h, 100dvh); grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) clamp(340px, 33vw, 430px); transition: background .6s;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
@@ -25,7 +25,7 @@ canvas { image-rendering: pixelated; }
    clicked has an unseen part that wide, cut back to its own edges. */
 .calm { position: absolute; inset: 0 calc(-100vw - 1px); clip-path: inset(0 100vw); }
 @supports (-moz-appearance: none) {
-  :where(button, .menu a) { position: relative; }
+  :where(button, input, .menu a) { position: relative; } /* above those unseen parts, or no finger gets to them */
   button::after, .menu a::after, .menu::before, .nag::before { content: ''; position: absolute; inset: -2px calc(-100vw - 2px); clip-path: inset(0 100vw); }
   .row, .solo { overflow-clip-margin: 2px; }
   .shop .pages, .bar .solos { margin-left: -100vw; padding-left: calc(100vw + var(--in, 0px)); clip-path: inset(0 0 0 100vw); }
@@ -46,9 +46,10 @@ canvas { image-rendering: pixelated; }
 .onstage { height: 25px; font: var(--heavy) 20px/25px var(--head); letter-spacing: .03em; white-space: nowrap; color: var(--acc); text-shadow: 0 2px 0 #000, 0 0 5px #000; }
 .count { font-weight: var(--heavy); font-family: var(--head); line-height: 1; letter-spacing: .01em; color: #fff; text-shadow: 0 3px 0 #000; }
 .count b { font-weight: inherit; font-size: min(calc(120cqw / var(--n, 5)), clamp(34px, 9.5cqh, 68px)); }
-.count i { display: inline-block; width: 1ch; font-style: normal; }
+.count i { display: inline-block; width: 1ch; font-style: normal; text-align: center; }
 .count .dot { width: auto; }
 .count span { margin-left: .12em; font-size: clamp(17px, 4cqh, 28px); color: var(--acc); }
+#venue:not(:empty)::before { content: ' · '; }
 .rate { margin-top: 3px; min-height: 19px; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 2px #000, 0 0 5px #000; }
 .next { width: min(78%, 360px); margin: 5px auto 0; text-shadow: 0 1px 2px #000, 0 0 5px #000; color: #fff; }
 .next b { color: var(--acc); }
@@ -112,7 +113,7 @@ canvas { image-rendering: pixelated; }
 
 /* ---------- Shop ---------- */
 
-.shop { grid-area: 1 / 2; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-left: 3px solid #000; box-shadow: inset 1px 0 0 var(--line); transition: background .6s; }
+.shop { position: relative; grid-area: 1 / 2; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-left: 3px solid #000; box-shadow: inset 1px 0 0 var(--line); transition: background .6s; }
 .tabs { display: flex; border-bottom: 2px solid var(--acc); }
 .tabs button { position: relative; flex: 1 1 auto; min-height: 46px; padding: 4px 3px; font: var(--heavy) 17px/1 var(--head); color: var(--dim); background: none; border: 0; }
 .tabs button[aria-selected='true'] { color: var(--on); background: var(--acc); }
@@ -121,7 +122,11 @@ canvas { image-rendering: pixelated; }
 .tabs button[aria-selected='true']:focus-visible { outline-color: var(--on); }
 .badge { position: absolute; right: 1px; top: 1px; min-width: 18px; padding: 2px 4px; font: 700 11px/1.2 var(--font); color: var(--on); background: var(--acc); border-radius: 9px; }
 [aria-selected='true'] .badge { color: var(--acc); background: var(--on); }
-.news { display: flex; align-items: center; min-height: 54px; padding: 7px 14px; font-style: italic; color: var(--ink); background: var(--bg); border-bottom: 1px solid var(--line); }
+.news { display: flex; align-items: center; gap: 10px; height: 58px; padding: 2px 14px 2px 10px; overflow: hidden; font-size: var(--joke, 15px); font-weight: 700; line-height: 1.22; color: #fff; background: #000; border-bottom: 1px solid var(--line); }
+.news canvas { flex: none; width: 34px; height: 34px; }
+.news b { font-weight: inherit; }
+.news.fresh > * { animation: tell .22s both; }
+@keyframes tell { from { transform: translateX(14px); opacity: 0; } }
 .pages { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) var(--panel); }
 .pages > div { padding: 8px; }
 .status { display: flex; align-items: center; min-height: 48px; padding: 6px 14px; font-size: 13px; color: var(--dim); border-top: 1px solid var(--line); }
@@ -135,8 +140,8 @@ canvas { image-rendering: pixelated; }
 .row .cost { font-weight: 700; color: var(--dim); }
 .row.can .cost { color: var(--acc); }
 .row .fact { color: var(--dim); }
-#crew-list .row { grid-template-columns: 44px minmax(0, 1fr) auto; }
-#crew-list .row > :nth-child(2) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+:where(#crew-list) .row { grid-template-columns: 44px minmax(0, 1fr) auto; }
+:where(#crew-list) .row > :nth-child(2) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .row.can .fact { color: var(--ink); }
 .row .own { font: var(--heavy) 26px/1 var(--head); min-width: 1.1em; text-align: right; color: var(--dim); }
 .row.can .own { color: var(--ink); }
@@ -174,7 +179,7 @@ canvas { image-rendering: pixelated; }
 #split-next { min-height: 42px; }
 #luck-how { min-height: 46px; }
 /* Room for two lines, bought or not, so nothing moves when a price disappears. */
-#charm-list .row, #patch-list .row { min-height: 76px; }
+:where(#charm-list, #patch-list) .row { min-height: 76px; }
 .empty { padding: 22px; text-align: center; color: var(--dim); }
 .owned { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 6px; }
 .owned canvas { width: 28px; height: 28px; padding: 2px; background: var(--bg); border: 1px solid var(--line); }
@@ -184,7 +189,7 @@ canvas { image-rendering: pixelated; }
 .who canvas { width: 30px; height: 30px; }
 .home-lead { display: grid; grid-template-columns: 19px 1fr; gap: 0 8px; align-items: center; padding: 2px 4px 9px; font-size: 13px; color: var(--dim); }
 .home-lead canvas { width: 19px; height: 19px; }
-.band[aria-pressed='true'] { box-shadow: inset 6px 0 0 var(--c); }
+.band[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--c); }
 .band.dark { background: var(--bg); border-color: var(--line); color: var(--dim); cursor: default; }
 .band.dark b { color: var(--dim); font-family: var(--head); }
 .case { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 5px; }
@@ -193,14 +198,82 @@ canvas { image-rendering: pixelated; }
 .case canvas { width: 100%; height: 100%; }
 .case .dark canvas { filter: brightness(0) invert(1); opacity: .14; }
 
+/* ---------- Boards: the shop on phones and tablets, with nothing to scroll ---------- */
+
+/* main.js counts the columns and says how big a tile is: s has a picture, a name and one
+   number, m a price as well, l more room for all of it. */
+.board .pages > div { display: grid; grid: auto-flow var(--tall, 46px) / repeat(var(--cols, 1), minmax(0, 1fr)); gap: 3px; padding: 3px; }
+.board :is(#crew-list, #gear-list, #hero-list, #charm-list, #band-list, #patch-list) { display: contents; }
+.board :is(.status, .pages .lead, .how, .small, .home-lead, .fact, .over, .owned) { display: none; }
+.board .badge { font-size: 12px; }
+.board .news { height: 42px; padding: 2px 8px 2px 6px; gap: 8px; font-size: var(--joke, 15px); line-height: 1.2; }
+.board .news canvas { width: 30px; height: 30px; }
+.board .empty { grid-area: 1 / 1 / 4 / -1; align-self: center; padding: 0; }
+.board .row { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 4px; min-height: 0; margin: 0; padding: 0 3px; line-height: 1.12; }
+.board .row > span:nth-child(2) { overflow: hidden; white-space: normal; padding-bottom: 3px; margin-bottom: -3px; }
+.board .row .art { width: 26px; height: 26px; }
+.board .row .name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-bottom: -.2em; padding-bottom: .2em; font-size: var(--name, 12.5px); line-height: 1.02; } /* the space is for the tail of a g */
+.board .row .cost { display: block; font-size: 14px; white-space: nowrap; }
+.board .low .row .name { -webkit-line-clamp: 1; }
+.board .row .own { position: absolute; left: 2px; bottom: 1px; width: auto; min-width: 0; font-size: 13.5px; color: #fff; text-shadow: 0 1px 1px #000, 0 0 3px #000, 0 0 2px #000; }
+.board .row::before { height: 2px; }
+.board .row.done { background: var(--panel); border-color: var(--line); }
+.board .sel { outline: 2px solid #fff; outline-offset: -2px; }
+.board [data-size='s'] .row { gap: 0 2px; align-content: center; padding: 0 2px; }
+.board [data-size='s'] .row .art { grid-area: 2 / 1; width: 20px; height: 20px; }
+.board [data-size='s'] .row > span:nth-child(2) { display: contents; }
+.board [data-size='s'] .name { grid-area: 1 / 1 / 2 / 3; }
+.board [data-size='s'] .cost { grid-area: 2 / 2; padding-right: 1px; font-size: 13px; text-align: right; }
+.board [data-size='s'] .own { left: 1.5px; bottom: 0; font-size: 12px; }
+/* A small crew tile has one number: how many you have, or what the first one costs. */
+.board #crew[data-size='s'] .name { margin: 0 -.5px -.2em; letter-spacing: 0; -webkit-line-clamp: 1; }
+.board #crew[data-size='s'] .art { width: var(--art, 22px); height: var(--art, 22px); }
+.board #crew[data-size='s'] :is(.cost, .own) { position: static; grid-area: 2 / 2; padding: 0 2px 0 0; text-align: right; line-height: 1; }
+.board #crew[data-size='s'] .cost { font: var(--heavy) var(--cost, 14px)/1 var(--head); }
+.board #crew[data-size='s'] .own { font-size: var(--own, 18px); }
+.board #crew[data-size='s'].low .art { width: 20px; height: 20px; }
+.board #crew[data-size='m'] .own { position: static; grid-area: auto; font-size: 20px; line-height: 1; }
+.board #crew[data-size='m'] .row { grid-template-columns: auto minmax(0, 1fr) auto; padding: 0 6px 0 4px; }
+.board .tiny .row .name { display: none; }
+.board #crew.tiny .row { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.board #crew.tiny .art { grid-area: 1 / 1; }
+.board #crew.tiny :is(.cost, .own) { grid-area: 2 / 1; padding: 0; }
+.board .tiny .row .cost { font-size: 12px; }
+.board [data-size='l'] .row { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 10px; padding: 0 10px 0 8px; }
+.board [data-size='l'] .row .art { width: 32px; height: 32px; }
+.board [data-size='l'] .name { font-size: var(--name, 16px); -webkit-line-clamp: 1; }
+.board [data-size='l'] .row > span:nth-child(2) { white-space: nowrap; }
+.board [data-size='l'] .cost { display: inline; }
+.board [data-size='l'] .own { position: static; width: auto; font-size: 20px; }
+.board #heroes[data-size='l'] .row { grid-template-columns: auto minmax(0, 1fr); }
+.board #heroes[data-size='l'] .own { position: absolute; left: auto; right: 8px; bottom: 5px; font-size: 15px; line-height: 1; }
+/* The trophies are the other side of the Bands board. */
+#cups { display: none; }
+.board #cups:not([hidden]) { position: absolute; right: 4px; top: 50px; z-index: 1; display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 9px 0 7px; font: var(--heavy) 15px/1 var(--head); color: var(--acc); background: var(--raise); border: 1px solid var(--acc); }
+#cups canvas { width: 20px; height: 20px; }
+.board:has(#cups:not([hidden])) .news { padding-right: 92px; }
+.board #bands > .case { display: none; }
+.board #bands.cased > .case { display: grid; }
+.board #bands.cased .band { display: none; }
+.board #bands.cased { grid: none; }
+.board .case { grid: auto-flow var(--cup, 24px) / repeat(var(--cups, 16), minmax(0, 1fr)); gap: 3px; }
+.board .case button { min-width: 0; padding: 2px; aspect-ratio: auto; display: grid; place-items: center; }
+.board .case canvas { width: auto; height: 100%; max-width: 100%; aspect-ratio: 1; object-fit: contain; }
+/* The last place on the board is kept for these, so they never push the others along. */
+.board .amount, .board #buy-all { grid-area: var(--rows) / var(--cols); margin: 0; }
+.board .amount { position: relative; display: block; font-size: 12px; line-height: 1; text-align: center; padding-top: 6px; }
+.board .amount button { display: none; }
+.board .amount button[aria-pressed='true'] { display: block; position: absolute; inset: 0; min-width: 0; min-height: 0; padding: 16px 0 0; font: var(--heavy) 17px/1 var(--head); color: var(--ink); background: none; border: 1px dashed var(--acc); }
+.board .btn.wide { min-height: 0; margin: 0; padding: 0 4px; font: var(--heavy) 14px/1.1 var(--head); border-color: var(--acc); }
+.board .band { min-height: 0; margin: 0; padding: 0 3px; text-align: center; }
+.board .band b { line-height: 1; }
+.board .band :is(span, .who) { display: none; }
+
 /* ---------- Bottom bar ---------- */
 
 .bar { grid-area: 2 / 1 / 3 / 3; position: relative; z-index: 8; display: flex; align-items: center; gap: 8px; padding: 6px 8px; min-height: 68px; background: var(--bg); border-top: 3px solid #000; box-shadow: inset 0 1px 0 var(--line); }
-.start, .tray { flex: none; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; }
-.start img { width: 38px; height: 38px; object-fit: contain; }
-.tray svg { width: 26px; height: 26px; fill: currentColor; }
-.tray .off, .tray[aria-pressed='false'] .on { display: none; }
-.tray[aria-pressed='false'] .off { display: block; }
+.start { flex: none; min-width: 64px; height: 52px; padding: 0 12px; font: var(--heavy) 18px/1 var(--head); }
+.start[aria-expanded='true'] { color: var(--on); background: var(--acc); border-color: var(--acc); }
 .solos { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: auto hidden; scrollbar-width: none; padding: 2px; }
 .solos::-webkit-scrollbar { display: none; }
 .solo { position: relative; flex: 0 1 52px; min-width: 38px; aspect-ratio: 1; padding: 0; overflow: hidden; overflow: clip; background: var(--panel); border: 2px solid var(--line); }
@@ -214,9 +287,13 @@ canvas { image-rendering: pixelated; }
 .solo .star { display: none; position: absolute; right: 0; top: 0; width: 17px; height: 17px; }
 .solo.home .star { display: block; }
 .solo kbd { position: absolute; left: 0; top: 0; padding: 1px 4px; font: 700 11px/1.2 var(--font); color: #fff; background: rgb(0 0 0 / .7); }
-.menu { position: absolute; left: 6px; bottom: calc(100% + 6px); width: min(290px, calc(100vw - 12px)); padding: 5px; background: var(--panel); border: 2px solid var(--acc); }
-.menu a, .menu button { display: block; width: 100%; padding: 13px; text-align: left; text-decoration: none; background: none; border: 0; }
-.menu a:hover, .menu button:hover { background: var(--raise); }
+.menu { position: absolute; left: 6px; bottom: calc(100% + 6px); width: min(300px, calc(var(--w, 100vw) - 12px)); padding: 5px; background: var(--panel); border: 2px solid var(--acc); }
+.menu a, .menu button { display: block; width: 100%; padding: 12px 13px; font-size: 16px; text-align: left; text-decoration: none; background: none; border: 0; }
+@media (hover: hover) { .menu a:hover, .menu button:hover { background: var(--raise); } }
+.volume { display: flex; align-items: center; gap: 12px; padding-left: 13px; font-size: 16px; }
+.volume input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--acc); cursor: pointer; touch-action: none; }
+.menu .volume button { flex: none; width: 82px; text-align: center; border: 1px solid var(--line); }
+.menu .volume .on { color: var(--on); background: var(--acc); border-color: var(--acc); font-weight: 700; }
 .keys { padding: 9px 13px 7px; font-size: 13px; color: var(--dim); border-top: 1px solid var(--line); }
 @media (hover: none) { .keys, .solo kbd { display: none; } }
 
@@ -242,7 +319,7 @@ canvas { image-rendering: pixelated; }
 .toast span { align-self: start; font-size: 13px; }
 .toast b:last-child { grid-row: 1 / 3; align-self: center; }
 @keyframes up { from { transform: translateY(26px); opacity: 0; } }
-.box { position: fixed; inset: 0; margin: auto; width: min(430px, calc(100vw - 24px)); height: fit-content; padding: 18px; color: var(--ink); background: var(--panel); border: 3px solid var(--acc); font-size: 15px; }
+.box { position: fixed; inset: 0; margin: auto; width: min(430px, calc(var(--w, 100vw) - 24px)); height: fit-content; padding: 18px; color: var(--ink); background: var(--panel); border: 3px solid var(--acc); font-size: 15px; }
 .box::backdrop { background: rgb(0 0 0 / .72); }
 .box h2 { font-size: 15px; font-weight: 600; color: var(--dim); }
 .box .say { display: flex; gap: 16px; align-items: center; padding: 12px 0 16px; }
@@ -252,84 +329,80 @@ canvas { image-rendering: pixelated; }
 .box .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 
 /* The aliens' box keeps clear of the multiplier: beside it on a wide stage, above it on a tall one. */
-@media (min-width: 720px) and (min-height: 501px) {
-  @container (min-width: 700px) { .raid { left: calc(50% + 137px); } }
-  @container (max-width: 699.9px) and (min-height: 700px) { .raid { bottom: 121px; } }
-}
+@container (min-width: 700px) { :root:not(.phone) .raid { left: calc(50% + 137px); } }
+@container (max-width: 699.9px) and (min-height: 700px) { :root:not(.phone) .raid { bottom: 121px; } }
 
 /* ---------- Phones ---------- */
 
-@media (max-width: 719px) and (min-height: 501px), (max-width: 519px) {
-  body { grid-template: minmax(0, 48fr) minmax(0, 52fr) auto / minmax(0, 1fr); }
-  .shop { grid-area: 2 / 1; border-left: 0; border-top: 3px solid #000; }
-  .bar { grid-area: 3 / 1; gap: 6px; min-height: 60px; padding: 4px 6px; }
-  .start, .tray { width: 46px; }
-  .solos { gap: 4px; }
-  .solo .star { width: 14px; height: 14px; }
-  #cutin { top: 108px; }
-  .tabs button { min-height: 46px; padding-top: 14px; font-size: 16px; }
-  .news { min-height: 48px; padding: 5px 12px; font-size: 13px; }
-  .status { min-height: 0; padding: 5px 12px; }
-  .status:empty { display: none; }
-  .hud { padding: 3px 8px 12px; }
-  .onstage { height: 17px; font-size: 15px; line-height: 17px; }
-  .rate { font-size: 13px; margin-top: 1px; }
-  .dial { width: 44px; height: 44px; right: 8px; }
-  .dial i { height: 17px; margin-top: -17px; }
-  .dial b { font-size: 17px; top: -20px; }
-  .dial span { bottom: -17px; font-size: 11px; }
-  .slot em { font-size: 12px; }
-  .poster { top: 12cqh; padding: 10px 12px 12px; font-size: 13px; }
-  .joins canvas { width: 40px; height: 40px; }
-  .toast { padding: 5px 10px 5px 7px; }
-  #toasts { left: auto; right: 8px; top: auto; bottom: 5px; }
-  .raid { bottom: 4px; padding: 3px 10px 6px; }
-  .raid p { font-size: 15px; }
-  .raid .meter { height: 10px; }
-}
-@media (max-width: 719px), (max-height: 500px) {
-  .next { position: relative; height: 17px; margin-top: 1px; font-size: 12px; line-height: 17px; }
-  .next p { position: relative; z-index: 1; }
-  .next b { color: inherit; }
-  #fx { z-index: 2; } /* flying numbers pass behind the count, not over it */
-  .next .meter { position: absolute; inset: 0; height: auto; margin: 0; padding: 1px; }
-  .next .meter i { opacity: .5; }
-  /* On the empty floor left of the guitar. The dial already says how heavy it is, and
-     the second line says what the number is for, or the combo. */
-  #combo { bottom: auto; top: clamp(95px, calc(var(--mid) - 46px), calc(100cqh - 138px)); left: 6px; width: 86px; padding: 1px 4px 4px; --slot: 24px; text-align: center; }
-  #combo p { display: block; height: 14px; font-size: 12px; line-height: 13px; }
-  #combo p:first-child { height: 37px; line-height: 13px; }
-  #combo b { display: block; font-size: 22px; line-height: 24px; }
-  #combo p + p { display: none; margin: 0 0 1px; }
-  #combo.stacked p:first-child { height: 23px; }
-  #combo.stacked p:first-child span, #heavy { display: none; }
-  #combo.stacked p + p { display: block; color: #ffd23f; }
-  #slots { flex-wrap: wrap; gap: 3px; }
-  #stage { --edge: 92px; } /* flying words stay right of the box */
-  .dial { top: 97px; translate: none; } /* the soloist stands under it */
-}
-@media (max-height: 500px) and (min-width: 520px) {
-  body { grid-template-columns: minmax(0, 1fr) minmax(300px, 44vw); }
-  .bar { min-height: 50px; padding: 3px 6px; }
-  .start, .tray { width: 42px; height: 42px; min-height: 0; }
-  .solo { flex-basis: 42px; }
-  #cutin { top: 98px; }
-  .onstage { height: 16px; font-size: 14px; line-height: 16px; }
-  .news, .status { display: none; }
-  .tabs button { min-height: 38px; }
-  .hud { padding: 3px 8px 8px; }
-  .rate { font-size: 12px; margin-top: 0; }
-  .dial { width: 38px; height: 38px; }
-  .dial i { height: 15px; margin-top: -15px; }
-  .dial span { display: none; }
-  .poster { top: 8cqh; padding: 8px; font-size: 13px; }
-  .raid { bottom: 3px; padding: 2px 10px 5px; }
-  .raid p { font-size: 14px; }
-  .raid .meter { height: 8px; }
-  #toasts { left: 6px; top: auto; bottom: 4px; }
-  .toast { grid-template-columns: 26px 1fr; padding: 3px 9px 3px 6px; }
-  .toast canvas { width: 26px; height: 26px; }
-  .nag { width: 270px; padding: 8px; }
-  .nag .say { min-height: 78px; }
-}
+/* index.html measures the screen: .phone is any phone, .upright has the shop below the stage
+   and .sideways beside it. */
+:where(.phone) #stage { --sky: 67px; --edge: 92px; } /* the score's height; flying words stay right of the multiplier */
+:where(.phone) #fx { z-index: 2; } /* flying numbers pass behind the score */
+/* The band's name and the fans share one line and never move, whatever else changes. */
+:where(.phone) .hud { display: grid; grid-template: 30px 16px 17px / minmax(0, 1fr) auto; align-items: center; gap: 0 10px; padding: 2px 8px 12px; text-align: left; }
+:where(.phone) .onstage { height: auto; font-size: var(--title, 17px); line-height: 1; letter-spacing: 0; white-space: normal; text-wrap: balance; }
+:where(.phone) .count { white-space: nowrap; }
+:where(.phone) .count b { font-size: min(28px, 7.2cqw); }
+:where(.phone) .count span { font-size: var(--unit, min(14px, 3.7cqw)); }
+:where(.phone) :is(.rate, .next) { grid-column: 1 / 3; width: auto; margin: 0; }
+:where(.phone) .rate { display: flex; justify-content: space-between; min-height: 0; font-size: 13px; line-height: 16px; white-space: nowrap; }
+:where(.phone) #venue::before { content: none !important; }
+:where(.phone) .next { position: relative; height: 17px; font-size: 13px; line-height: 17px; text-align: center; }
+:where(.phone) .next p { position: relative; z-index: 1; }
+:where(.phone) .next b { color: inherit; }
+:where(.phone) .next .meter { position: absolute; inset: 0; height: auto; margin: 0; padding: 1px; }
+:where(.phone) .next .meter i { opacity: .5; }
+/* The multiplier stands on the floor left of the guitar and the dial right of it. The dial
+   says how heavy it is, so the second line can say what the number is for, or the combo. */
+:where(.phone) #combo { bottom: auto; top: clamp(95px, calc(var(--mid) - 46px), calc(100cqh - 138px)); left: 6px; width: 86px; padding: 1px 4px 4px; --slot: 24px; text-align: center; }
+:where(.phone) #combo p { display: block; height: 14px; font-size: 12px; line-height: 13px; }
+:where(.phone) #combo p:first-child { height: 37px; line-height: 13px; }
+:where(.phone) #combo b { display: block; font-size: 22px; line-height: 24px; }
+:where(.phone) #combo p + p { display: none; margin: 0 0 1px; }
+:where(.phone) #combo.stacked p:first-child { height: 23px; }
+:where(.phone) #combo.stacked p:first-child span, :where(.phone) #heavy { display: none; }
+:where(.phone) #combo.stacked p + p { display: block; color: #ffd23f; }
+:where(.phone) #slots { flex-wrap: wrap; gap: 3px; }
+:where(.phone) .slot em { right: 0; font-size: 12px; letter-spacing: -.3px; }
+:where(.phone) #hint canvas { width: min(80cqw, 82cqh); }
+:where(.phone) .dial { width: 44px; height: 44px; right: 7px; }
+:where(.phone) .dial i { height: 17px; margin-top: -17px; }
+:where(.phone) .dial b { font-size: 17px; top: -20px; }
+:where(.phone) .dial span { bottom: -17px; font-size: 12px; }
+:where(.phone) #cutin { top: 84px; }
+:where(.phone) .poster { top: 12cqh; padding: 10px 12px 12px; font-size: 13px; }
+:where(.phone) .joins canvas { width: 40px; height: 40px; }
+:where(.phone) .tabs button { min-height: 46px; padding-top: 14px; font-size: 16px; }
+:where(.phone) .status { display: none; }
+:where(.phone) .bar { gap: 6px; min-height: 0; padding: 3px 5px; }
+:where(.phone) .start { min-width: 58px; height: 44px; min-height: 0; padding: 0 8px; font-size: 16px; }
+:where(.phone) .solos { gap: 4px; }
+:where(.phone) .solo { flex-basis: 44px; min-width: 36px; }
+:where(.phone) .solo .star { width: 14px; height: 14px; }
+
+/* The stage gets what its art needs to fill the width, the shop at least 240px, the bar 53. */
+:where(.upright) body { --room: calc(var(--h, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 53px); grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+:where(.upright) #stage { height: max(var(--room) * .5, min(var(--w, 100vw) * .704 + 67px, var(--room) - 240px)); }
+:where(.upright) .shop { grid-area: 2 / 1; border-left: 0; border-top: 3px solid #000; }
+:where(.upright) .bar { grid-area: 3 / 1; }
+:where(.upright) .toast { padding: 5px 10px 5px 7px; }
+:where(.upright) #toasts { left: auto; right: 8px; top: auto; bottom: 5px; }
+:where(.upright) .raid { bottom: 4px; padding: 3px 10px 6px; }
+:where(.upright) .raid p { font-size: 15px; }
+:where(.upright) .raid .meter { height: 10px; }
+
+:where(.sideways) body { grid-template-columns: minmax(0, 1fr) minmax(300px, 44vw); }
+:where(.sideways) .tabs button { min-height: 40px; }
+:where(.sideways) .board .news { height: 38px; font-size: var(--joke, 14px); }
+:where(.sideways) .board #cups:not([hidden]) { top: 44px; }
+:where(.sideways) .poster { top: 8cqh; padding: 8px; }
+:where(.sideways) .raid { bottom: 3px; padding: 2px 10px 5px; }
+:where(.sideways) .raid p { font-size: 14px; }
+:where(.sideways) .raid .meter { height: 8px; }
+:where(.sideways) #toasts { left: 6px; top: auto; bottom: 4px; }
+:where(.sideways) .toast { grid-template-columns: 26px 1fr; padding: 3px 9px 3px 6px; }
+:where(.sideways) .toast canvas { width: 26px; height: 26px; }
+:where(.sideways) .nag { padding: 8px; }
+:where(.sideways) .nag .say { min-height: 78px; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

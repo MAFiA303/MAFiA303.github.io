@@ -2,10 +2,11 @@
 // soft knock on the guitar, and while somebody solos it sounds like them. The
 // loud amp is kept for big moments.
 
-let ctx = null; let rig = null; let out = null; let on = true;
+let ctx = null; let rig = null; let out = null; let loud = 0.8;
 let tune = { root: 45, notes: [0] }; let step = 0; let last = 0; let lastTap = 0;
 
-export const setSound = (v) => { on = v; if (out) out.gain.setTargetAtTime(v ? 0.8 : 0, ctx.currentTime, 0.03); };
+// 0 is silent, 1 is full volume. Ears hear the square as an even slope.
+export const setSound = (v) => { loud = v * v * 0.8; if (out) out.gain.setTargetAtTime(loud, ctx.currentTime, 0.03); };
 export const setTune = (v) => { tune = v; step = 0; };
 
 // One plucked string. The loop filter's delay is set exactly, so every note is in tune.
@@ -104,7 +105,7 @@ export function buildRig(c, to) {
 export function wake() {
   if (!ctx) {
     const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
-    try { ctx = new Ctx(); out = ctx.createGain(); out.gain.value = on ? 0.8 : 0; const soft = ctx.createDynamicsCompressor(); soft.threshold.value = -16; soft.ratio.value = 3; out.connect(soft).connect(ctx.destination); rig = buildRig(ctx, out); } catch { ctx = null; return; }
+    try { ctx = new Ctx(); out = ctx.createGain(); out.gain.value = loud; const soft = ctx.createDynamicsCompressor(); soft.threshold.value = -16; soft.ratio.value = 3; out.connect(soft).connect(ctx.destination); rig = buildRig(ctx, out); } catch { ctx = null; return; }
   }
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
 }
@@ -177,4 +178,4 @@ const SOUNDS = {
   split(r) { const t = r.c.currentTime; [12, 10, 7, 3, 0].forEach((n, i) => r.pluck(tune.root + n, { at: t + i * 0.24, gain: 0.36, ring: 2 })); r.chord(tune.root > 44 ? tune.root - 12 : tune.root, { at: t + 1.25, gain: 0.8 }); },
 };
 export const perform = (r, name, arg) => SOUNDS[name](r, arg);
-export function play(name, arg) { if (on && ctx && ctx.state === 'running') perform(rig, name, arg); }
+export function play(name, arg) { if (loud && ctx && ctx.state === 'running') perform(rig, name, arg); }

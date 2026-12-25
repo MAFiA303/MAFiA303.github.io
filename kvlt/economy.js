@@ -9,44 +9,44 @@ const table = (list) => Object.fromEntries(list.map((x) => [x.id, x]));
 /* ---------- Crew: bought by the dozen, earns fans every second ---------- */
 
 export const CREW = [
-  { id: 'mum', name: 'Your Mum', cost: 15, ups: 0.3, say: 'Streams the demo on three devices. Skips the screaming.' },
-  { id: 'tape', name: 'Demo Tape', cost: 110, ups: 1.8, say: 'Recorded in a forest. The forest wants a remix.' },
-  { id: 'list', name: 'Spotify Playlist', cost: 950, ups: 10, say: 'Pays €0.003 per soul.' },
-  { id: 'merch', name: 'Merch Table', cost: 8.5e3, ups: 52, say: 'A T-shirt company with a noise problem.' },
-  { id: 'van', name: 'Tour Van', cost: 110e3, ups: 290, say: 'Smells like 2006. Nobody knows which part.' },
-  { id: 'qc', name: 'Quad Cortex', cost: 2e6, ups: 1700, say: '2,000 captures. You use one.' },
-  { id: 'studio', name: 'Studio', cost: 38e6, ups: 10e3, say: 'Day 11 of the snare sound.' },
-  { id: 'label', name: 'Record Label', cost: 900e6, ups: 62e3, say: 'Owns your songs, your name and the van.' },
-  { id: 'fest', name: 'Festival', cost: 22e9, ups: 400e3, say: '80,000 people in a field of mud. Happiest day of their lives.' },
-  { id: 'tour', name: 'World Tour', cost: 600e9, ups: 2.8e6, say: '“HELLO, [CITY NAME]!”' },
-  { id: 'choir', name: 'Orchestra', cost: 18e12, ups: 20e6, say: 'Every band gets one album of this.' },
-  { id: 'volcano', name: 'Volcano Venue', cost: 550e12, ups: 155e6, say: 'Pyro included. Exits not included.' },
-  { id: 'moon', name: 'Moon Gig', cost: 18e15, ups: 1.3e9, say: 'No air, no sound. Still got a noise complaint.' },
-  { id: 'hole', name: 'Black Hole Amp', cost: 700e15, ups: 12e9, say: 'The heaviest tone in physics.' },
-  { id: 'viking', name: 'Valhalla Residency', cost: 28e18, ups: 110e9, say: 'The crowd dies every night and is back by breakfast.' },
-  { id: 'dino', name: 'Time Machine', cost: 1.1e21, ups: 1.05e12, say: 'You headlined the Jurassic. The reviews were roars.' },
-  { id: 'kraken', name: 'The Kraken', cost: 45e21, ups: 10e12, say: 'Eight arms. The drummer has started practising.' },
+  { id: 'mum', name: 'Your Mum', cost: 15, ups: 0.3, say: 'Streams the demo on *three devices* and *skips the screaming*.' },
+  { id: 'tape', name: 'Demo Tape', cost: 110, ups: 1.8, say: 'Recorded in a *forest*. The forest wants *a remix*.' },
+  { id: 'list', name: 'Spotify Playlist', cost: 950, ups: 10, say: 'Pays *€0.003* per *soul*.' },
+  { id: 'merch', name: 'Merch Table', cost: 8.5e3, ups: 52, say: 'A *T-shirt company* with a *noise problem*.' },
+  { id: 'van', name: 'Tour Van', cost: 110e3, ups: 290, say: 'Smells like *2006*. Nobody knows *which part*.' },
+  { id: 'qc', name: 'Quad Cortex', cost: 2e6, ups: 1700, say: '*2,000* captures. You use *one*.' },
+  { id: 'studio', name: 'Studio', cost: 38e6, ups: 10e3, say: '*Day 11* of the *snare sound*.' },
+  { id: 'label', name: 'Record Label', cost: 900e6, ups: 62e3, say: 'Owns your *songs*, your *name* and *the van*.' },
+  { id: 'fest', name: 'Festival', cost: 22e9, ups: 400e3, say: '*80,000 people* in a field of *mud*. Happiest day of their lives.' },
+  { id: 'tour', name: 'World Tour', cost: 600e9, ups: 2.8e6, say: '“HELLO, *[CITY NAME]*!”' },
+  { id: 'choir', name: 'Orchestra', cost: 18e12, ups: 20e6, say: 'Every band gets *one album* of this.' },
+  { id: 'volcano', name: 'Volcano Venue', cost: 550e12, ups: 155e6, say: '*Pyro* is included. The *exits* are extra.' },
+  { id: 'moon', name: 'Moon Gig', cost: 18e15, ups: 1.3e9, say: 'Sound *can’t travel* here. The *complaints* can.' },
+  { id: 'hole', name: 'Black Hole Amp', cost: 700e15, ups: 12e9, say: 'The *heaviest tone* in *physics*.' },
+  { id: 'viking', name: 'Valhalla Residency', cost: 28e18, ups: 110e9, say: 'The crowd *dies* every night and is back by *breakfast*.' },
+  { id: 'dino', name: 'Time Machine', cost: 1.1e21, ups: 1.05e12, say: 'You headlined the *Jurassic*. The reviews were *roars*.' },
+  { id: 'kraken', name: 'The Kraken', cost: 45e21, ups: 10e12, say: '*Eight arms*. The drummer has started *practising*.' },
 ];
 export const MATE = table(CREW);
 
 /* ---------- Bands: the slow climb. Counts every fan ever won, so it never drops. ---------- */
 
 export const BANDS = [
-  { id: 'garage', name: 'Your Garage', at: 0, say: 'One string. One bulb. One complaint so far.' },
-  { id: 'btbam', name: 'Between the Buried and Me', at: 8e3, say: 'Eleven genres before the first chorus.' },
-  { id: 'orphic', name: 'Orphic', at: 300e3, say: 'May the Lantern guide you always!' },
-  { id: 'immortal', name: 'Immortal', at: 15e6, say: 'It is winter now. It will stay winter.' },
-  { id: 'devin', name: 'Devin Townsend', at: 1e9, say: 'The loudest hug in the world.' },
-  { id: 'meshuggah', name: 'Meshuggah', at: 40e9, say: 'Everyone nods. No two people at the same time.' },
-  { id: 'opeth', name: 'Opeth', at: 400e9, say: 'Half growling, half candlelight.' },
-  { id: 'gojira', name: 'Gojira', at: 6e12, say: 'The whales are here. They know every word.' },
-  { id: 'dream', name: 'Dream Theater', at: 150e12, say: 'Tonight’s short song is 24 minutes.' },
-  { id: 'megadeth', name: 'Megadeth', at: 5e15, say: 'Faster. No, faster. Dave is watching.' },
-  { id: 'a7x', name: 'Avenged Sevenfold', at: 150e15, say: 'So many bats. None of them pay rent.' },
-  { id: 'maiden', name: 'Iron Maiden', at: 40e18, say: 'The band has a plane. The singer flies it.' },
-  { id: 'sabbath', name: 'Black Sabbath', at: 4e21, say: 'This is where all of it started. Hats off.' },
-  { id: 'metallica', name: 'Metallica', at: 200e21, say: 'Everyone’s first metal shirt.' },
-  { id: 'mafium', name: 'mafium', at: 1e30, say: 'Opening act: Metallica.' },
+  { id: 'garage', name: 'Your Garage', at: 0, say: 'A *string*, a *bulb* and an *angry neighbour*.' },
+  { id: 'btbam', name: 'Between the Buried and Me', at: 8e3, say: '*Eleven genres* before the *first chorus*.' },
+  { id: 'orphic', name: 'Orphic', at: 300e3, say: 'May the *Lantern* guide you always!' },
+  { id: 'immortal', name: 'Immortal', at: 15e6, say: 'It is *winter* now. It will *stay* winter.' },
+  { id: 'devin', name: 'Devin Townsend', at: 1e9, say: 'The *loudest hug* in the world.' },
+  { id: 'meshuggah', name: 'Meshuggah', at: 40e9, say: 'Everyone *nods*. No two people *at the same time*.' },
+  { id: 'opeth', name: 'Opeth', at: 400e9, say: 'Half *growling*, half *candlelight*.' },
+  { id: 'gojira', name: 'Gojira', at: 6e12, say: 'The *whales* are here. They know *every word*.' },
+  { id: 'dream', name: 'Dream Theater', at: 150e12, say: 'Tonight’s *short song* is *24 minutes*.' },
+  { id: 'megadeth', name: 'Megadeth', at: 5e15, say: 'Faster. No, *faster*. *Dave* is watching.' },
+  { id: 'a7x', name: 'Avenged Sevenfold', at: 150e15, say: 'So many *bats*. None of them *pay rent*.' },
+  { id: 'maiden', name: 'Iron Maiden', at: 40e18, say: 'The band has a *plane*. The *singer* flies it.' },
+  { id: 'sabbath', name: 'Black Sabbath', at: 4e21, say: 'This is where *all of it* started. Hats off.' },
+  { id: 'metallica', name: 'Metallica', at: 200e21, say: 'Everyone’s *first metal shirt*.' },
+  { id: 'mafium', name: 'mafium', at: 1e30, say: 'Opening act: *Metallica*.' },
 ];
 export const BAND = table(BANDS);
 // A band once reached is kept, even if the numbers above are changed later.
@@ -71,17 +71,17 @@ export function bandProgress(s) {
 // {n} in `does` starts at `base` and grows by `step` with every upgrade in `ups`;
 // `gain` says the same thing shorter, for the upgrade itself.
 export const HEROES = [
-  { id: 'saad', name: 'Saad MAFiA', horns: 10, fee: 60e3, power: 'Too fast for doom', does: 'The band plays one note, Saad {n}. Up to ×{n}', gain: 'up to ×{n}', base: 19, step: 8, last: 16, wait: 180, home: ['garage', 'btbam', 'orphic', 'dream', 'sabbath'], say: 'Orphic’s lefty. Fast prog in a doom band. The doom is coping.',
+  { id: 'saad', name: 'Saad MAFiA', horns: 10, fee: 60e3, power: 'Too fast for doom', does: 'The band plays one note, Saad {n}. Up to ×{n}', gain: 'up to ×{n}', base: 19, step: 8, last: 16, wait: 180, home: ['garage', 'btbam', 'orphic', 'dream', 'sabbath'], say: 'Orphic’s *lefty*. Fast prog in a *doom band*. The doom is *coping*.',
     ups: ['Click track, ignored', 'Triplets in the quiet bit', 'Time signature with a decimal', 'A second left hand', 'Finishes before the song starts', 'The green half plays in 7/8', 'The doom asks for a break', 'Plays tomorrow’s solo today'] },
-  { id: 'sharkas', name: 'Adam', horns: 25, fee: 150e3, power: 'Follow the Lantern', does: 'Every pick wakes the dead. Everything up to ×{n}', gain: 'up to ×{n}', base: 6, step: 2, last: 16, wait: 240, home: ['orphic', 'immortal', 'opeth', 'maiden', 'sabbath'], say: 'Fronts Orphic. The sharkas hat has its own backstage pass.',
+  { id: 'sharkas', name: 'Adam', horns: 25, fee: 150e3, power: 'Follow the Lantern', does: 'Every pick wakes the dead. Everything up to ×{n}', gain: 'up to ×{n}', base: 6, step: 2, last: 16, wait: 240, home: ['orphic', 'immortal', 'opeth', 'maiden', 'sabbath'], say: 'Fronts Orphic. The *sharkas hat* has its own *backstage pass*.',
     ups: ['Brighter lantern', 'Taller hat', 'The cats sing backing', 'A hat for the hat', 'Lantern visible from space', 'A growl with its own basement', 'The hat gets a solo', 'The dead buy merch'] },
-  { id: 'james', name: 'James Hetfield', horns: 60, fee: 1.2e6, power: 'Downpicks only', does: 'Every pick hits {n}× harder. Hold to machine-gun', gain: '{n}× harder', base: 5, step: 3, last: 15, wait: 190, home: ['garage', 'gojira', 'megadeth', 'a7x', 'metallica'], say: 'Upstrokes were considered. Once.',
+  { id: 'james', name: 'James Hetfield', horns: 60, fee: 1.2e6, power: 'Downpicks only', does: 'Every pick hits {n}× harder. Hold to machine-gun', gain: '{n}× harder', base: 5, step: 3, last: 15, wait: 190, home: ['garage', 'gojira', 'megadeth', 'a7x', 'metallica'], say: 'He considered an *upstroke* once and felt *unwell*.',
     ups: ['Thicker pick', 'Upstroke detector', 'Wrist of iron', 'Extra YEAH', 'Right arm gets its own van', 'A YEAH for the YEAH', 'Left arm asks for a raise', 'Downpicks go through the floor'] },
-  { id: 'john', name: 'John Petrucci', horns: 120, fee: 450e6, power: 'Inhuman picking', does: '{n} notes a second, each stronger than the last', gain: '{n} a second', base: 20, step: 8, last: 14, wait: 240, home: ['btbam', 'meshuggah', 'dream', 'megadeth', 'maiden'], say: 'Warm-up: 6 hours. Beard: load-bearing.',
+  { id: 'john', name: 'John Petrucci', horns: 120, fee: 450e6, power: 'Inhuman picking', does: '{n} notes a second, two more for every tap', gain: '{n} a second', base: 20, step: 8, last: 14, wait: 240, home: ['btbam', 'meshuggah', 'dream', 'megadeth', 'maiden'], say: 'Warm-up: *6 hours*. Beard: *load-bearing*.',
     ups: ['Warm-up: 7 hours', 'Metronome asks him to slow down', 'Beard reaches the fretboard', 'Eighth string, for balance', 'Warm-up: 25 hours', 'Beard learns sweep picking', 'Notes land before the pick does', 'Warm-up: Monday to Friday'] },
-  { id: 'devin', name: 'Devin Townsend', horns: 200, fee: 7.5e9, power: 'Wall of sound', does: 'Adds a layer every second, up to ×{n}', gain: '×{n}', base: 12, step: 4, last: 20, wait: 250, home: ['devin', 'meshuggah', 'gojira', 'metallica'], say: 'It’s only 340 guitar tracks. And coffee.',
+  { id: 'devin', name: 'Devin Townsend', horns: 200, fee: 7.5e9, power: 'Wall of sound', does: 'Adds a layer every second, up to ×{n}', gain: '×{n}', base: 12, step: 4, last: 20, wait: 250, home: ['devin', 'meshuggah', 'gojira', 'metallica'], say: 'It’s only *340 guitar tracks* and *one coffee*.',
     ups: ['Second coffee', '400 more guitar tracks', 'Choir of Devins', 'Third coffee', 'The wall gets a balcony', 'Coffee gets its own coffee', 'The wall gets a wall', 'Everyone alive sings along'] },
-  { id: 'mikael', name: 'Mikael Åkerfeldt', horns: 300, fee: 1.2e12, power: 'The quiet part', does: '6 seconds of hush, then ×{n}', gain: '×{n}', base: 14, step: 5, last: 18, wait: 260, home: ['immortal', 'devin', 'opeth', 'a7x'], say: 'Tells one very dry joke, then growls like a bear.',
+  { id: 'mikael', name: 'Mikael Åkerfeldt', horns: 300, fee: 1.2e12, power: 'The quiet part', does: '6 seconds of hush, then ×{n}', gain: '×{n}', base: 14, step: 5, last: 18, wait: 260, home: ['immortal', 'devin', 'opeth', 'a7x'], say: 'Tells one *very dry joke*, then growls like *a bear*.',
     ups: ['Quieter quiet part', 'Candle budget', 'Drier joke', 'The bear takes notes', 'The quiet part gets a quiet part', 'Joke so dry it needs watering', 'Two bears', 'The candles growl back'] },
 ];
 export const HERO = table(HEROES);
@@ -124,14 +124,14 @@ export const comboOf = (n) => COMBO[Math.min(n, COMBO.length - 1)];
 export const LUCKY = { sec: 20, most: 13 };
 // Lucky things are bought with horns and kept for good.
 export const CHARMS = [
-  { id: 'sock', name: 'Lucky socks', horns: 60, does: 'Lucky lasts twice as long', say: 'Last washed before the first demo.' },
-  { id: 'cat', name: 'Black cat', horns: 120, does: 'Carries gold to every ★ solo', say: 'Crossed your path, then asked for a backstage pass.' },
-  { id: 'foot', name: 'Rabbit’s foot pedal', horns: 200, does: 'Lucky again? ×3, ×4, up to ×13', say: 'The rabbit would like it back.' },
-  { id: 'clover', name: 'Four-leaf plectrum', horns: 280, does: 'Picks ×2, lucky or not', say: 'Found in the sofa of a tour bus.' },
-  { id: 'friday', name: 'Friday the 13th', horns: 313, does: 'Every 13th pick hits ×13', say: 'On this tour every day is.' },
-  { id: 'dice', name: 'Loaded dice', horns: 400, does: 'Lucky sometimes rolls a 6', say: 'The bassist lost the van with these.' },
-  { id: 'mirror', name: 'Broken mirror', horns: 500, does: 'Twice as many double picks', say: 'Seven years of bad luck, sold to another band.' },
-  { id: 'beast', name: 'Room 666', horns: 666, does: 'Lucky works on the crew too', say: 'Late checkout. Very late.' },
+  { id: 'sock', name: 'Lucky socks', horns: 60, does: 'Lucky lasts twice as long', say: 'Last washed before the *first demo*.' },
+  { id: 'cat', name: 'Black cat', horns: 120, does: 'Carries gold to every ★ solo', say: 'Crossed your path, then asked for a *backstage pass*.' },
+  { id: 'foot', name: 'Rabbit’s foot pedal', horns: 200, does: 'Lucky again? ×3, ×4, up to ×13', say: 'The *rabbit* would like it *back*.' },
+  { id: 'clover', name: 'Four-leaf plectrum', horns: 280, does: 'Picks ×2, lucky or not', say: 'Found in the *sofa* of a tour bus.' },
+  { id: 'friday', name: 'Friday the 13th', horns: 313, does: 'Every 13th pick hits ×13', say: 'On this tour *every day* is.' },
+  { id: 'dice', name: 'Loaded dice', horns: 400, does: 'Lucky sometimes rolls a 6', say: 'The bassist lost *the van* with these.' },
+  { id: 'mirror', name: 'Broken mirror', horns: 500, does: 'Twice as many double picks', say: '*Seven years* of bad luck, sold to *another band*.' },
+  { id: 'beast', name: 'Room 666', horns: 666, does: 'Lucky works on the crew too', say: 'Checkout is in about *a thousand years*.' },
 ];
 export const CHARM = table(CHARMS);
 export function getCharm(s, id) {
@@ -191,8 +191,8 @@ const TIER_NAMES = {
   tape: ['Second forest', 'Worse microphone', 'Limited to 13 copies', 'Buried in soil for a week', 'So raw it’s just wind', 'Forest wants royalties', 'The forest goes on tour', 'A demo of the demo'],
   list: ['“Metal for Studying”', '“Doom for Dinner”', '“Blast Beats to Sleep To”', 'The algorithm is scared', 'Algorithm wears black', 'First whole euro', '“Riffs for Toddlers”', 'It plays you in its sleep'],
   merch: ['Black shirts', 'Other black shirts', 'Band logo on a bib', 'Logo nobody can read', 'Shirts, now in black', 'Shirts for the shirts', 'Black socks, finally', 'A shirt with a shirt on it'],
-  van: ['One working seat belt', 'Mystery mattress', 'A van for the smell', 'Van has a van', 'The van is in the band', 'The van goes solo', 'Third gear', 'Smells like 2007 now'],
-  qc: ['Cloud presets', 'A capture of a capture', 'Quad Quad Cortex', 'Looper on its own loop', 'It has opinions now', 'A capture of silence', 'A capture of you', 'Preset 2,001'],
+  van: ['One working seat belt', 'Mystery mattress', 'A van for the smell', 'Van has a van', 'The van is in the band', 'The van goes solo', 'Third gear', 'Smells like 2007'],
+  qc: ['Cloud presets', 'A capture of a capture', 'Quad Quad Cortex', 'Looper on its own loop', 'It has opinions', 'A capture of silence', 'A capture of you', 'Preset 2,001'],
   studio: ['Egg boxes', 'Snare sound found', 'Snare sound lost again', 'Reamp the reamp', '“Fix it in the mix”', 'It was the wrong snare', 'Day 900', 'One more take'],
   label: ['Read the contract', 'Better pen', 'Get the van back', 'Lawyer in corpse paint', 'Buy the label', 'The label sells hoodies', 'The label joins a band', 'Page 215'],
   fest: ['More toilets', 'One clean toilet', 'Mud import', 'Sunday headliner', 'It never ends', 'The mud has fans', 'The mud headlines', 'A tent you can find again'],
@@ -521,7 +521,7 @@ const EXACT = ['fans', 'run', 'all', 'heatHold', 'low'];
 const COUNTERS = [...EXACT, 'clicks', 'crits', 'fullHeat', 'picks', 'fooled', 'louder', 'quiet', 'rescues', 'taken', 'solos', 'sticks', 'pairs', 'most', 'lucky', 'luckiest', 'layers', 'thread', 'threadEver', 'spent', 'longestAway', 'seen'];
 
 export function fresh() {
-  const s = { v: 1, tours: 1, theme: '', sound: true, buy: '1', crew: {}, gear: [], heroes: [], levels: {}, trophies: [], patches: [], luck: [], asked: [] };
+  const s = { v: 1, tours: 1, theme: '', sound: true, volume: 1, framed: false, buy: '1', crew: {}, gear: [], heroes: [], levels: {}, trophies: [], patches: [], luck: [], asked: [] };
   for (const k of COUNTERS) s[k] = 0;
   return s;
 }
@@ -545,6 +545,8 @@ export function parseSave(text) {
   s.threadEver = Math.max(s.threadEver, s.thread);
   s.tours = Math.max(1, num(raw.tours, true));
   s.sound = raw.sound !== false;
+  s.volume = raw.volume > 0 && raw.volume <= 1 ? raw.volume : 1;
+  s.framed = raw.framed === true; // plays without full screen, on purpose
   s.theme = typeof raw.theme === 'string' && Object.hasOwn(BAND, raw.theme) ? raw.theme : '';
   s.buy = ['1', '10', 'max'].includes(raw.buy) ? raw.buy : '1';
   if (raw.crew && typeof raw.crew === 'object') {
