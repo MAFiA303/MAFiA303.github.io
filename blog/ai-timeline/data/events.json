@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "updated_at": "2026-12-24",
+  "updated_at": "2026-12-25",
   "categories": {
     "math-rsi": {
       "label": "Math, Science & RSI",
@@ -11771,15 +11771,18 @@
       "id": "feed-b833a61740195b0c",
       "date": "2026-12-21",
       "dateLabel": "Dec 21, 2026",
-      "title": "British Tax Agency Data Breach Impacts 8.5 Million",
-      "shortTitle": "British Tax Agency Data…",
+      "title": "UK tax agency confirms 2023 breach hit 8.5 million people",
+      "shortTitle": "UK HMRC 2023 Breach",
       "category": "security",
-      "region": "Global",
+      "region": "Europe",
       "org": "SecurityWeek",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "HM Revenue and Customs was hacked in 2023 via an Oracle WebLogic vulnerability it was aware of but did not patch.",
-      "details": [],
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Britain's tax agency HMRC confirmed that a 2023 hack stole contact details for 8.5 million people, following a formal reprimand from the UK privacy watchdog. Attackers exploited a known server flaw patched in 2017 that HMRC had left unfixed.",
+      "details": [
+        "Stolen records held names, addresses, and contact times, with at least one including a National Insurance number. HMRC says no tax accounts were accessed.",
+        "The watchdog said HMRC failed to scan the system or notice the theft until alerted months later, yet agreed individual notices were unnecessary given the low sensitivity."
+      ],
       "related": [],
       "sources": [
         {
@@ -11788,7 +11791,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-75756043619ce2b9",
@@ -11944,24 +11948,32 @@
       "id": "feed-c5e761caf55380e2",
       "date": "2026-12-21",
       "dateLabel": "Dec 21, 2026",
-      "title": "Yazio data breach exposes personal data of 26.5 million users",
-      "shortTitle": "Yazio data breach exposes…",
+      "title": "Yazio breach exposes personal data of about 26.5 million users",
+      "shortTitle": "Yazio Data Breach",
       "category": "security",
-      "region": "Global",
+      "region": "Europe",
       "org": "BleepingComputer",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Calorie-tracking app Yazio has suffered a data breach in an internal data analytics environment, exposing the personal information of more than 26 million users.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "German calorie-tracking app Yazio disclosed a breach of its internal analytics system that a German regulator reportedly says affects about 26.5 million users worldwide. Potentially exposed details include names, emails, birthdates, dietary goals, and billing info.",
+      "details": [
+        "Yazio says passwords, full card numbers, and bank details were unaffected, with no sign of leaks or misuse. It called the figure a precaution covering potentially affected users.",
+        "Business Insider's German edition, cited by SecurityWeek, reports attackers sought a 25,000-euro ransom that Yazio refused, and says user photos, videos, and employee data were also exposed."
+      ],
       "related": [],
       "sources": [
         {
           "label": "BleepingComputer",
           "url": "https://www.bleepingcomputer.com/news/security/yazio-data-breach-exposes-personal-data-of-265-million-users/"
+        },
+        {
+          "label": "SecurityWeek: Yazio users notified",
+          "url": "https://www.securityweek.com/hackers-accessed-data-of-26-5-million-yazio-users/"
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-64d0ad083c16361e",
@@ -12250,6 +12262,68 @@
         {
           "label": "StateScoop: AI agents accelerate attacks on states",
           "url": "https://statescoop.com/ai-agents-are-accelerating-cyberattacks-against-states-can-they-keep-up/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-15500406b173323a",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Mistral AI releases Voxtral 3.1 speech and voice models in preview",
+      "shortTitle": "Mistral Voxtral 3.1",
+      "category": "models",
+      "region": "Europe",
+      "org": "Mistral AI",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Mistral AI released four Voxtral 3.1 audio models in public preview for transcription and text-to-speech. They expand speech-to-text to 54 languages and text-to-speech to 39 languages, with speaker tools and voice cloning.",
+      "details": [
+        "Mistral claims Voxtral 3.1 makes fewer errors than ElevenLabs Scribe v3 and undercuts ElevenLabs on text-to-speech cost. Those comparisons are company claims.",
+        "The models run on EU-hosted and US-hosted APIs and can be self-hosted, which Crypto Briefing notes targets regulated firms. It is a point release over Voxtral 3 from October."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Mistral AI: Voxtral 3.1 release notes",
+          "url": "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family"
+        },
+        {
+          "label": "Crypto Briefing: Mistral Voxtral 3.1",
+          "url": "https://cryptobriefing.com/mistral-ai-voxtral-3-1-multilingual-transcription/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-3df0162a4f68cdb9",
+      "date": "2026-12-21",
+      "dateLabel": "Dec 21, 2026",
+      "title": "Google DeepMind rolls out real-time security monitor for AI agents",
+      "shortTitle": "DeepMind Agent Monitor",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "Google DeepMind",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Google DeepMind unveiled a security oversight agent that checks AI agent actions before they run, pairing fixed rules with selective AI judgment. It protects internal developer tools and is rolling out in Google Antigravity and the Gemini app against hidden prompt attacks.",
+      "details": [
+        "DeepMind's blog claims nearly 3x fewer attacks in Gray Swan AI testing than existing safeguards alone, but CASRAI notes its paper puts that figure at 2.2x.",
+        "Per CASRAI's review of the paper, attacks split across separate sessions succeeded at 80% of the undefended rate, and false alarms blocked authorized developer actions."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Google DeepMind: Security oversight for AI agents",
+          "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/"
+        },
+        {
+          "label": "CASRAI: Review of DeepMind oversight paper",
+          "url": "https://casrai.org/news/google-deepmind-security-oversight-agent-prompt-injection-2026"
         }
       ],
       "automated": true,
@@ -12569,15 +12643,18 @@
       "id": "feed-274032c4af2c78e3",
       "date": "2026-12-22",
       "dateLabel": "Dec 22, 2026",
-      "title": "Apple patches MobileBackup zero-day flaw exploited in attacks",
-      "shortTitle": "Apple patches MobileBackup…",
+      "title": "Apple patches iOS backup zero-day found by OpenAI and Citizen Lab",
+      "shortTitle": "Apple Backup Zero-Day",
       "category": "security",
       "region": "Global",
       "org": "BleepingComputer",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Apple has released security updates to fix a high-severity zero-day flaw exploited in \"extremely sophisticated\" targeted attacks against iOS devices.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Apple patched a serious flaw in the iPhone and iPad backup system that it says may have been used in targeted attacks on specific individuals. Researchers at OpenAI and The Citizen Lab discovered the bug.",
+      "details": [
+        "A crafted database file could let attackers run their own code on vulnerable devices. Apple fixed it by restricting which folders are processed during backups.",
+        "BleepingComputer notes it is the third actively exploited Apple zero-day patched this year. It affects a wide range of older and newer iPhones and iPads."
+      ],
       "related": [],
       "sources": [
         {
@@ -12586,7 +12663,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-02c455e249e08c9a",
@@ -12855,15 +12933,18 @@
       "id": "feed-f3449fcf073e300b",
       "date": "2026-12-22",
       "dateLabel": "Dec 22, 2026",
-      "title": "Insurance giant Sompo warns of breach exposing 27.6 million records",
-      "shortTitle": "Insurance giant Sompo warns…",
+      "title": "Sompo Japan warns vendor breach may expose 27.57 million records",
+      "shortTitle": "Sompo Japan Breach",
       "category": "security",
-      "region": "Global",
+      "region": "Asia",
       "org": "BleepingComputer",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Sompo Japan Insurance said a cybersecurity incident disclosed earlier this month may have exposed up to 27.57 million customer data records.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Sompo Japan Insurance warned that hackers breached a survey system run by vendor Scala Communications, potentially exposing up to 27.57 million records. Data may include names, contact details, policy numbers, and survey answers that could hold health information.",
+      "details": [
+        "SecurityWeek reports attackers had access for roughly 15 hours and may have accessed employee records. Sompo says no bank, card, or national ID details were exposed, and its own systems were untouched.",
+        "It is the second breach involving Scala after an October incident. Sompo says it has found no sign of public leaks or misuse yet, and no ransomware group has claimed it."
+      ],
       "related": [],
       "sources": [
         {
@@ -12872,7 +12953,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-f3f81b378d71d086",
@@ -13073,6 +13155,41 @@
         {
           "label": "Hugging Face: Dory2.0-4B-BF16",
           "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-e3e6b7a6d6598b9e",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Anthropic says OSS Scanner led to 21,337 patched open-source issues",
+      "shortTitle": "Anthropic OSS Scanner",
+      "category": "security",
+      "region": "Global",
+      "org": "Anthropic",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Anthropic says open-source maintainers patched 21,337 issues reported by its free, opt-in OSS Scanner since October. As of mid-December, the AI tool had sent 85,077 reports across 594 enrolled projects, covering vulnerabilities, ordinary bugs, and hardening advice.",
+      "details": [
+        "Anthropic says hired experts checked a sample of severe reports and found almost all qualified, while Curl's creator disputed its low-severity alerts.",
+        "Anthropic says 85% of unchanged Claude patches were complete and caused no extra problems, versus 62% of maintainer fixes, though developers may write their own for harder bugs. Two Drupal flaws it found saw real-world attacks, SecurityWeek reports."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Anthropic: OSS Scanner results",
+          "url": "https://www.anthropic.com/research/oss-scanner-dec-2026"
+        },
+        {
+          "label": "SecurityWeek: OSS Scanner issues fixed",
+          "url": "https://www.securityweek.com/open-source-projects-fix-21000-issues-reported-by-anthropics-ai-scanner/"
+        },
+        {
+          "label": "TechBooky: OSS Scanner analysis",
+          "url": "https://www.techbooky.com/anthropic-says-21337-open-source-flaws-were-patched-after-ai-reports/"
         }
       ],
       "automated": true,
@@ -13886,15 +14003,18 @@
       "id": "feed-a71864a518900ff6",
       "date": "2026-12-24",
       "dateLabel": "Dec 24, 2026",
-      "title": "KFC Japan warns of data breach affecting up to 17.45 million customers",
-      "shortTitle": "KFC Japan warns of data…",
+      "title": "KFC Japan warns vendor breach may affect 17.45 million app users",
+      "shortTitle": "KFC Japan Breach",
       "category": "security",
-      "region": "Global",
+      "region": "Asia",
       "org": "BleepingComputer",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "KFC Japan disclosed that hackers breached a third-party cloud-based data analytics service used by the company, exposing personal information belonging to KFC app users.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "KFC Japan disclosed that hackers accessed a third-party cloud analytics service and extracted customer data. The number affected is not yet known, but the KFC app has about 17.45 million users.",
+      "details": [
+        "Potentially exposed details for customers and employees include names, phone numbers, emails, birthdates, membership and KFC card numbers, and PINs.",
+        "KFC Japan says no credit cards or account passwords are at risk. It blocked access, paused some prepaid card features, and notified Japan's privacy regulator ahead of its busy Christmas Eve season."
+      ],
       "related": [],
       "sources": [
         {
@@ -13903,7 +14023,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-355e25057fd518ae",
@@ -13927,6 +14048,37 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-a3a7448dc0efd3e0",
+      "date": "2026-12-24",
+      "dateLabel": "Dec 24, 2026",
+      "title": "Dutch court halts Meta AI glasses sales and restricts AI training",
+      "shortTitle": "Dutch Meta Glasses Ban",
+      "category": "math-rsi",
+      "region": "Europe",
+      "org": "Courthouse News Service",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "An Amsterdam court issued an interim order halting Dutch sales of Meta's AI glasses, including Ray-Ban and Oakley models. It also bars Meta from processing identifiable recordings of Dutch residents, including for AI training, without a valid EU privacy-law basis.",
+      "details": [
+        "The court found the glasses' discreet design and weak recording light make unnoticed filming likely. It said Meta failed to prove removing detected face pixels makes assistant queries anonymous.",
+        "Each Meta entity faces penalties of 100,000 euros a day from January 18, capped at 10 million euros, once served. The court refused to mandate changes to already-sold glasses."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Courthouse News: Dutch court bans Meta glasses",
+          "url": "https://www.courthousenews.com/dutch-court-bans-sales-of-meta-smart-glasses/"
+        },
+        {
+          "label": "Unite.AI: Amsterdam ruling on Meta AI glasses",
+          "url": "https://www.unite.ai/amsterdam-district-court-orders-immediate-halt-to-meta-ai-glasses-sales/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
     }
   ]
 }

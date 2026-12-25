@@ -1,7 +1,7 @@
 {
-  "last_run": "2026-12-24T19:03:30+00:00",
-  "added": 6,
-  "changed": 2,
+  "last_run": "2026-12-25T13:06:02+00:00",
+  "added": 4,
+  "changed": 5,
   "models": [
     "gemini-helium-high"
   ]
