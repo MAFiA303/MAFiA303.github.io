@@ -14436,6 +14436,29 @@
       "automated": true,
       "verified": false,
       "edited": true
+    },
+    {
+      "id": "feed-e2f7fc1710f01712",
+      "date": "2026-12-26",
+      "dateLabel": "Dec 26, 2026",
+      "title": "Nexi Breach Exposes Card Data From About 42,000 Transactions, Including Some CVVs",
+      "shortTitle": "Nexi Breach Exposes Card…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Italian payments group Nexi has disclosed that it detected unauthorized access to its systems, allowing the attackers to harvest sensitive payment transaction data from a \"limited number\" of customers.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/nexi-breach-exposes-card-data-from.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
