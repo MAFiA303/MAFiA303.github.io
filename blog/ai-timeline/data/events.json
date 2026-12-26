@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "updated_at": "2026-12-25",
+  "updated_at": "2026-12-26",
   "categories": {
     "math-rsi": {
       "label": "Math, Science & RSI",
@@ -13008,24 +13008,32 @@
       "id": "feed-103d800d193f97bd",
       "date": "2026-12-22",
       "dateLabel": "Dec 22, 2026",
-      "title": "Hacker Breaches W3C via Critical HTML Validator Flaw, Steals Account Password Hashes",
-      "shortTitle": "Hacker Breaches W3C via…",
+      "title": "W3C resets all passwords after attacker breaches systems via HTML checker",
+      "shortTitle": "W3C Validator Breach",
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "The World Wide Web Consortium (W3C), the web standards organization, has reset every account password after an attacker broke into its network through its public HTML validator and copied its store of hashed account passwords, the organization said yesterday.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "The World Wide Web Consortium reset all account passwords after a hacker broke in through a critical flaw in its public HTML validator and moved inside its network for 32 hours. The intruder copied hashed passwords, which can be cracked offline, and accessed records, mail and code.",
+      "details": [
+        "W3C cut access on December 20, took its validator and other checking tools offline, and verified its published web standards were not altered.",
+        "W3C said the attacker searched emails for banking and crypto terms, suggesting a financial motive, with no evidence of misuse so far. Maintainers patched the checker."
+      ],
       "related": [],
       "sources": [
         {
           "label": "The Hacker News",
           "url": "https://thehackernews.com/2026/12/hacker-breaches-w3c-via-critical-html.html"
+        },
+        {
+          "label": "W3C: Security incident of 19-20 December 2026",
+          "url": "https://www.w3.org/blog/2026/security-incident-of-19-20-december-2026/"
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-01ea37c2462996ba",
@@ -13190,6 +13198,40 @@
         {
           "label": "TechBooky: OSS Scanner analysis",
           "url": "https://www.techbooky.com/anthropic-says-21337-open-source-flaws-were-patched-after-ai-reports/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-f956ba8ff4f6aa6c",
+      "date": "2026-12-22",
+      "dateLabel": "Dec 22, 2026",
+      "title": "Cloudflare reports 3,000% jump in attack response calls amid AI hacking",
+      "shortTitle": "Cloudflare AI Attack Surge",
+      "category": "security",
+      "region": "Global",
+      "org": "Cloudflare",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Cloudflare says calls to its cyberattack response team jumped 3,000% since December 1 as attackers adopt autonomous AI hacking tools. It reports nation-states are using these frameworks to hit government targets.",
+      "details": [
+        "Cloudflare says the AI tools probe weaker test and staging sites, use routine error messages to adjust attacks, and try stolen logins in bulk. Cloudflare did not disclose the underlying number of calls or how many customers use its response team."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Cloudflare: Defending against AI-powered cyberattacks",
+          "url": "https://blog.cloudflare.com/defending-against-ai-powered-cyber-attacks"
+        },
+        {
+          "label": "TechCrunch: Cloudflare reports 3,000% jump",
+          "url": "https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/"
+        },
+        {
+          "label": "American Bazaar: Cloudflare AI attacks report",
+          "url": "https://americanbazaaronline.com/2026/12/24/cloudflare-reports-3000-rise-in-cyberattack-response-calls-as-ai-attacks-spread/"
         }
       ],
       "automated": true,
@@ -13786,6 +13828,59 @@
       "edited": true
     },
     {
+      "id": "feed-1f668f320ef6721c",
+      "date": "2026-12-23",
+      "dateLabel": "Dec 23, 2026",
+      "title": "Google releases Gemini Helium for cyber to approved Fairwind defenders",
+      "shortTitle": "Gemini Helium for cyber",
+      "category": "models",
+      "region": "US",
+      "org": "Google",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Google released Gemini Helium for cyber, a defensive security model restricted to approved Fairwind Program accounts. Google says approved teams can use it to find flaws and draft patches, and that it nearly matched Gemini Neon on patch tests at half the cost.",
+      "details": [
+        "The Decoder reports it scored 70.5% on patch-writing tests and is available only through Google's API with prior approval.",
+        "Google eases some cyber restrictions for approved teams, keeps core misuse safeguards, and requires 30 days of logging to watch for abuse."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Decoder: Gemini Helium for cyber",
+          "url": "https://the-decoder.com/gemini-helium-for-cyber-is-googles-latest-ai-model-for-cyber-defense/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-95335c1bc0900a5c",
+      "date": "2026-12-23",
+      "dateLabel": "Dec 23, 2026",
+      "title": "Singapore raises national cyber threat alert amid attack surge and AI warnings",
+      "shortTitle": "Singapore Cyber Alert",
+      "category": "security",
+      "region": "Asia",
+      "org": "aseantechsec.com",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Singapore raised its National Cyber Threat Alert Level to heightened status after a surge in breaches and attacks on industrial systems. In an open letter, Cybersecurity Commissioner Gwenda Fong warned that AI is lowering the barrier to cybercrime.",
+      "details": [
+        "Fong urged executives to reduce internet exposure, hunt for flaws, patch faster and keep secure backups, noting many incidents still stem from basic weaknesses. Singapore's cyber agency is expanding funding and advisory support for small and mid-sized businesses amid similar cyber threats in Australia."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "aseantechsec.com: Singapore raises cyber threat alert",
+          "url": "https://aseantechsec.com/singapore-raises-national-cyber-threat-alert-as-commissioner-calls-for-immediate-action/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
       "id": "feed-3b1acf7b3ec6a11f",
       "date": "2026-12-24",
       "dateLabel": "Dec 24, 2026",
@@ -13858,15 +13953,17 @@
       "id": "feed-ce0a01345b9eb5a2",
       "date": "2026-12-24",
       "dateLabel": "Dec 24, 2026",
-      "title": "Attackers Exploit 3 Critical Trellix HX Flaws, Including a CVSS 10.0 Command Execution Flaw",
-      "shortTitle": "Attackers Exploit 3…",
+      "title": "Cyber agencies warn of active attacks on three critical Trellix HX flaws",
+      "shortTitle": "Trellix HX Flaws",
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Multiple security vulnerabilities impacting Trellix HX appliances have come under active exploitation, European cybersecurity agencies have warned.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "European and Canadian cyber agencies warned that attackers are actively exploiting three critical flaws in Trellix HX security appliances. The worst flaw could let hackers without a login run remote commands on the HX console.",
+      "details": [
+        "Trellix confirmed zero-day attacks on December 5 and released fixes; its wording suggested one zero-day, while Dutch officials said multiple flaws were exploited. The EU added all three to its known-exploited list, while US agency CISA had not yet done so. Trellix has not named the attackers or victim count."
+      ],
       "related": [],
       "sources": [
         {
@@ -13875,7 +13972,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-345cdcb168dd43d0",
@@ -13980,15 +14078,18 @@
       "id": "feed-58f4d3493225aaf3",
       "date": "2026-12-24",
       "dateLabel": "Dec 24, 2026",
-      "title": "Singapore healthcare data breach impacts 1.1 million people",
-      "shortTitle": "Singapore healthcare data…",
+      "title": "Singapore's NHG Health discloses breach affecting about 1.1 million people",
+      "shortTitle": "NHG Health Breach",
       "category": "security",
-      "region": "Global",
+      "region": "Asia",
       "org": "BleepingComputer",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Singapore's NHG Health has disclosed a data breach affecting approximately 1.1 million people, with the country's health minister indicating that threat actors may have used AI tools in the attack.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Public healthcare group NHG Health and IT provider Synapxe disclosed a breach affecting about 1.1 million people in Singapore. Intruders breached a CRM system via a feedback survey app three times in August and September, exposing ID numbers and contact details.",
+      "details": [
+        "Medical records and financial data were kept on separate systems and were not exposed, NHG Health and Synapxe said.",
+        "Health Minister Ong Ye Kung suggested AI tools may have been used, though officials found no sign data was copied or altered and named no specific tool."
+      ],
       "related": [],
       "sources": [
         {
@@ -13997,7 +14098,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-a71864a518900ff6",
@@ -14030,15 +14132,17 @@
       "id": "feed-355e25057fd518ae",
       "date": "2026-12-24",
       "dateLabel": "Dec 24, 2026",
-      "title": "Hackers Plant Card-Skimming Loaders on 300+ Payment Pages, Including Tax and Social Security Portals",
-      "shortTitle": "Hackers Plant Card-Skimming…",
+      "title": "PartyLine card-skimming campaign hits over 300 payment pages globally",
+      "shortTitle": "PartyLine Card Skimmer",
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "The card stealer that was discovered last month on dozens of U.S. newspaper checkout pages has been identified as a single deployment that's part of a much broader operation that spans more than 300 payment pages in eight countries.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Researchers at Guardio Labs linked a card-skimming campaign called PartyLine to more than 300 payment pages in eight countries, including tax and social security portals. It includes an earlier attack on about 80 US newspaper checkout pages.",
+      "details": [
+        "The skimmer uses WebRTC, the browser tool behind video calls, to deliver code without normal web requests, so security tools may miss it. Guardio says a separate group, QuickFetch, shares the technique but not the code, keys or servers, and researchers tracked it on retail and third-party scripts."
+      ],
       "related": [],
       "sources": [
         {
@@ -14047,7 +14151,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-a3a7448dc0efd3e0",
@@ -14074,6 +14179,32 @@
         {
           "label": "Unite.AI: Amsterdam ruling on Meta AI glasses",
           "url": "https://www.unite.ai/amsterdam-district-court-orders-immediate-halt-to-meta-ai-glasses-sales/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-0dd774c15d1791a2",
+      "date": "2026-12-24",
+      "dateLabel": "Dec 24, 2026",
+      "title": "Australia shuts over 100 federal online portals for Christmas amid attack surge",
+      "shortTitle": "Australia Portal Shutdown",
+      "category": "security",
+      "region": "Asia",
+      "org": "IBTimes Australia",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Australian federal agencies shut more than 100 online portals over Christmas, including tax and corporate record services, until early January. Officials say the move guards against cyberattacks by overseas criminal gangs and that AI is making the attacks worse.",
+      "details": [
+        "Security agencies reported a 70% rise in attacks in 2026, with December attacks hitting Australia Post, banks, hospitals and 14 million Woolworths customers. The opposition said Australians were left to piece together the closures; the government called them a precaution while offices are short-staffed."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "IBTimes Australia: Australia cyberattacks aftermath",
+          "url": "https://www.ibtimes.com.au/australia-cyberattacks-stolen-data-scams-1881916"
         }
       ],
       "automated": true,
@@ -14244,6 +14375,67 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-6ac6a20b4214ae3d",
+      "date": "2026-12-25",
+      "dateLabel": "Dec 25, 2026",
+      "title": "Alibaba releases HappyShrimp 2.0 AI music and singing voice model",
+      "shortTitle": "HappyShrimp 2.0",
+      "category": "models",
+      "region": "China",
+      "org": "The Decoder",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Alibaba released HappyShrimp 2.0, an AI music model that creates songs up to 10 minutes long from text or up to three reference clips. Alibaba says it copies singing styles, pronunciation and regional accents, and supports duets and targeted edits.",
+      "details": [
+        "Its documentation offers no independent proof of voice-matching quality, and does not list training data or track licensing terms, LetsDataScience notes.",
+        "The Decoder reports the API asks users to seek permission before cloning voices and appends an audible AI label by default, though developers can switch it off."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Decoder: Alibaba HappyShrimp 2.0",
+          "url": "https://the-decoder.com/alibaba-says-its-new-ai-music-model-happyshrimp-2-0-can-copy-a-singers-voice-accent-and-all/"
+        },
+        {
+          "label": "TechNode: Alibaba AI music model",
+          "url": "https://technode.com/2026/12/26/alibabas-new-ai-music-model-can-mimic-singing-styles-and-generate-10-minute-tracks/"
+        },
+        {
+          "label": "LetsDataScience: HappyShrimp 2.0 overview",
+          "url": "https://letsdatascience.com/news/alibaba-releases-happyshrimp-20-music-model-with-voice-mimic-72ceb960"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-8b71480868872222",
+      "date": "2026-12-26",
+      "dateLabel": "Dec 26, 2026",
+      "title": "Ant Group releases open-weight Ling-3.3-flash multimodal model under MIT license",
+      "shortTitle": "Ling-3.3-flash",
+      "category": "models",
+      "region": "China",
+      "org": "Unite.AI",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Ant Group released Ling-3.3-flash, an open-weight model for text, images and video, under an MIT license. It has 560 billion parameters, using 25 billion at a time, and accepts long inputs.",
+      "details": [
+        "Artificial Analysis scored it 41 on its intelligence index, above its predecessor, though high output volume weakens claims of cheaper completed tasks. Tests by the serving project SGLang verified only the four-GB300 setups and did not cover video or the full context window."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Unite.AI: Ant Group releases Ling-3.3-flash",
+          "url": "https://www.unite.ai/ant-group-releases-ling-3-3-flash-for-multimodal-agentic-workflows/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
     }
   ]
 }
