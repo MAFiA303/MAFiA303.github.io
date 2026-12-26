@@ -14459,6 +14459,29 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-d83bcec0872da022",
+      "date": "2026-12-26",
+      "dateLabel": "Dec 26, 2026",
+      "title": "Orlando Health confirms disruption caused by AI-powered ARTEX cyberattack",
+      "shortTitle": "Orlando Health confirms…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Florida healthcare system Orlando Health has confirmed that it's recent disruptions were caused by an ARTEX AI-powered cyberattack that forced the organization to take IT systems offline.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/orlando-health-confirms-ai-powered-artex-cyberattack/"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
