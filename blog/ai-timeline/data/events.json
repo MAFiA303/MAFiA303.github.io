@@ -14683,6 +14683,52 @@
       "automated": true,
       "verified": false,
       "edited": true
+    },
+    {
+      "id": "feed-38569d1f2dc8e07e",
+      "date": "2026-12-27",
+      "dateLabel": "Dec 27, 2026",
+      "title": "Vodafone data breach exposes banking details of some UK customers",
+      "shortTitle": "Vodafone data breach…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Vodafone has confirmed a data breach affecting fewer than 25,000 UK customers, potentially exposing personal information, bank account details, and partial payment card information.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/vodafone-data-breach-exposes-banking-details-of-some-uk-customers/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-f3a6a4f5a1c8a7d8",
+      "date": "2026-12-27",
+      "dateLabel": "Dec 27, 2026",
+      "title": "Rogers warns of data breach impacting internet and TV customers",
+      "shortTitle": "Rogers warns of data breach…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Canadian telecommunications giant Rogers Communications is warning customers of a data breach after attackers gained access to an internal system containing customer information.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/rogers-warns-of-data-breach-impacting-internet-and-tv-customers/"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
