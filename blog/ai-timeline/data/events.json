@@ -14912,6 +14912,29 @@
       "edited": true
     },
     {
+      "id": "feed-bcb07c8138fff013",
+      "date": "2026-12-26",
+      "dateLabel": "Dec 26, 2026",
+      "title": "METR at Anthropic: The Misalignment Report",
+      "shortTitle": "METR at Anthropic:…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "Zvi Mowshowitz",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Anthropic let METR put embedded evaluators into Anthropic for two and a half months, from September 28 to December 11.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Zvi Mowshowitz",
+          "url": "https://thezvi.substack.com/p/metr-at-anthropic-the-misalignment"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
       "id": "feed-38569d1f2dc8e07e",
       "date": "2026-12-27",
       "dateLabel": "Dec 27, 2026",
@@ -15022,6 +15045,215 @@
       "automated": true,
       "verified": false,
       "edited": true
+    },
+    {
+      "id": "feed-b4b1fbe27c3dc09a",
+      "date": "2026-12-28",
+      "dateLabel": "Dec 28, 2026",
+      "title": "Claude Opus 5.6 Is Capable But Troubled",
+      "shortTitle": "Claude Opus 5.6",
+      "category": "models",
+      "region": "Global",
+      "org": "Zvi Mowshowitz",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "I am a fan of both Opus 5.6 and Astra 6.3.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "Zvi Mowshowitz",
+          "url": "https://thezvi.substack.com/p/claude-opus-56-is-capable-but-troubled"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-253a7835f2b99045",
+      "date": "2026-12-28",
+      "dateLabel": "Dec 28, 2026",
+      "title": "Mistral AI discloses breach, asks users to rotate credentials",
+      "shortTitle": "Mistral AI discloses…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Paris-based artificial intelligence (AI) company Mistral AI notified customers of a security breach after attackers accessed their Vibe sandboxes in early November.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-25cd586db4c24d28",
+      "date": "2026-12-28",
+      "dateLabel": "Dec 28, 2026",
+      "title": "React2Shell Attacker Steals LiteLLM Master Key, Creates Virtual Key With $1 Million Budget",
+      "shortTitle": "React2Shell Attacker Steals…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Cybersecurity researchers have disclosed details of a cybersecurity campaign in which an unknown threat actor has been observed attempting to target artificial intelligence (AI) infrastructure with an aim to steal credentials and compromise cloud accounts.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/react2shell-attacker-steals-litellm.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-fe5e5d7699d51489",
+      "date": "2026-12-28",
+      "dateLabel": "Dec 28, 2026",
+      "title": "Critical Cacti Flaw Lets Attackers Create Admin Accounts Without Logging In on Some Nginx Setups",
+      "shortTitle": "Critical Cacti Flaw Lets…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "A critical flaw in the Cacti network monitoring tool lets someone with no login create a permanent administrator account, a researcher has found.",
+      "details": [
+        "The bypass works only where nginx hands requests to PHP-FPM without first checking that the requested file exists."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/critical-cacti-flaw-lets-attackers.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-7554ecbe47e372d1",
+      "date": "2026-12-28",
+      "dateLabel": "Dec 28, 2026",
+      "title": "Critical Apache ActiveMQ Flaw Allows Unauthenticated RCE on Brokers with WebSockets Enabled",
+      "shortTitle": "Critical Apache ActiveMQ…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "A critical flaw in the Apache ActiveMQ Classic message broker can allow an attacker to run code without logging in on any installation that keeps a WebSocket connector enabled and reachable.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/critical-apache-activemq-flaw-allows.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-81ddf8cc87d32bb3",
+      "date": "2026-12-28",
+      "dateLabel": "Dec 28, 2026",
+      "title": "Mistral AI Discloses Security Breach Affecting Vibe Users",
+      "shortTitle": "Mistral AI Discloses…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "An intruder accessed some Vibe sandboxes in early November, potentially exposing customer source code, files and session histories.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/mistral-ai-discloses-security-breach-affecting-vibe-users/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-0dc8260047bdcaaf",
+      "date": "2026-12-28",
+      "dateLabel": "Dec 28, 2026",
+      "title": "Blackboard Breach Triggers Global Learning Platform Outage",
+      "shortTitle": "Blackboard Breach Triggers…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The outage hit customers in the Americas, Europe, the Middle East, Africa, and Asia Pacific, and also affected the company’s US government cloud.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/blackboard-breach-triggers-global-learning-platform-outage/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-86cb7f16f70a4580",
+      "date": "2026-12-28",
+      "dateLabel": "Dec 28, 2026",
+      "title": "PaperCut NG/MF Zero-Days Exploited in AI-Assisted Attacks",
+      "shortTitle": "PaperCut NG/MF Zero-Days…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "PaperCut recommends disconnecting servers from the internet until patches are released on December 28.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/papercut-ng-mf-zero-days-exploited-in-ai-assisted-attacks/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-bebef230bc11398a",
+      "date": "2026-12-28",
+      "dateLabel": "Dec 28, 2026",
+      "title": "Canadian Telecom Giant Rogers Discloses Second Data Breach of 2026",
+      "shortTitle": "Canadian Telecom Giant…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Hackers gained access to an internal Rogers system that stores data on some internet and TV customers in three Canadian provinces.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/canadian-telecom-giant-rogers-discloses-second-data-breach-of-2026/"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
