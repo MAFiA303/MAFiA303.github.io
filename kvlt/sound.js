@@ -2,6 +2,8 @@
 // soft knock on the guitar, and while somebody solos it sounds like them. The
 // loud amp is kept for big moments.
 
+import { riffOf, step as playStep } from './riffs.js?v=26';
+
 let ctx = null; let rig = null; let out = null; let loud = 0.8;
 let tune = { root: 45, notes: [0] }; let step = 0; let last = 0; let lastTap = 0;
 
@@ -50,12 +52,12 @@ export function buildRig(c, to) {
   const wide = chain(filter('highpass', 110), filter('peaking', 2200, 0.7, 3), filter('lowpass', 3600, 0.6), speaker(0.26, 2.2));
   const cache = new Map(); const ringing = []; const layers = [];
 
-  function pluck(midi, { at = c.currentTime, gain = 0.5, ring = 2.4, soft = 0.18, pan = 0, cents = 0, slide = 0, into = clean } = {}) {
+  function pluck(midi, { at = c.currentTime, gain = 0.5, ring = 2.4, soft = 0.18, pan = 0, cents = 0, slide = 0, glide = 0.09, into = clean } = {}) {
     midi = Math.round(midi) || 45; // one bad number would silence everything after it
     // Three takes of each note, so repeats never sound copied.
     const key = `${midi} ${ring} ${soft} ${Math.floor(Math.random() * 3)}`; let b = cache.get(key);
     if (!b) { const d = string(c.sampleRate, midi, ring, soft); b = c.createBuffer(1, d.length, c.sampleRate); b.copyToChannel(d, 0); if (cache.size > 140) cache.clear(); cache.set(key, b); }
-    const src = c.createBufferSource(); src.buffer = b; src.detune.value = cents; if (slide) { src.detune.setValueAtTime(cents - slide * 100, at); src.detune.linearRampToValueAtTime(cents, at + 0.09); } const g = c.createGain(); g.gain.setValueAtTime(gain, at);
+    const src = c.createBufferSource(); src.buffer = b; src.detune.value = cents; if (slide) { src.detune.setValueAtTime(cents - slide * 100, at); src.detune.linearRampToValueAtTime(cents, at + glide); } const g = c.createGain(); g.gain.setValueAtTime(gain, at);
     if (c.createStereoPanner && pan) { const p = c.createStereoPanner(); p.pan.value = pan; src.connect(g).connect(p).connect(into); } else src.connect(g).connect(into);
     src.start(at); return g;
   }
@@ -86,9 +88,9 @@ export function buildRig(c, to) {
   // into place and pushes the last one aside.
   const fuzz = chain(filter('highpass', 48), filter('lowpass', 1500, 0.5), level(7), push(2.6), filter('peaking', 180, 0.8, 3), filter('peaking', 700, 0.7, 4), filter('lowpass', 1700, 0.7), filter('lowpass', 2200, 0.7), level(0.52), speaker(0.15, 0.8));
   let slow = [];
-  function doom(midi, { at = c.currentTime, gain = 0.5, ring = 2.6, slide = 2, five = false } = {}) {
+  function doom(midi, { at = c.currentTime, gain = 0.5, ring = 2.6, slide = 2, five = false, sour = false } = {}) {
     for (const g of slow) { g.gain.cancelScheduledValues(at); g.gain.setTargetAtTime(0, at, 0.045); }
-    slow = (five ? [[0, 1], [7, 0.6]] : [[0, 1], [12, 0.22]]).map(([n, k]) => pluck(midi + n, { at, gain: gain * k, ring, soft: 0.3, slide, into: fuzz }));
+    slow = (sour ? [[0, 1], [7, 0.45], [15, 0.4]] : five ? [[0, 1], [7, 0.6]] : [[0, 1], [12, 0.22]]).map(([n, k]) => pluck(midi + n, { at, gain: gain * k, ring, soft: 0.3, slide, into: fuzz }));
   }
 
   return {
@@ -110,13 +112,32 @@ export function wake() {
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
 }
 
-const PENTA = [0, 3, 5, 7, 10]; const high = (i) => tune.root + PENTA[((i % 5) + 5) % 5] + 12 * Math.floor(i / 5);
-const LICKS = [[0, 2, 3, 5, 7, 5, 6, 5], [7, 6, 5, 3, 5, 3, 2, 0], [0, 3, 1, 4, 2, 5, 3, 7], [5, 7, 5, 3, 2, 3, 5, 8], [2, 3, 5, 3, 5, 7, 8, 10]];
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 const low = () => (tune.root > 44 ? tune.root - 12 : tune.root); // the band's lowest string
 
+/* ---------- A riff, in time, for as long as somebody plays it ---------- */
+
+let playing = null; let clock = 0; // { id, riff, part, i, next, until, loop }
+function roll() {
+  const t = rig.c.currentTime; if (playing && playing.next < t - 0.3) playing = null; // the tab was asleep
+  while (playing && playing.next < t + 0.14) {
+    if (playing.next > playing.until) { playing = null; break; }
+    playStep(rig, playing.riff, playing.part[playing.i], playing.next); const [first] = playing.part[playing.i]; if (first && 'cdel'.includes(first[0])) [, playing.chord] = first; playing.next += playing.riff.sec; playing.i += 1;
+    if (playing.i === playing.part.length) { if (playing.then) { playing.part = playing.then; playing.then = null; playing.i = 0; } else if (playing.loop) playing.i = 0; else playing = null; }
+  }
+  if (!playing) { clearInterval(clock); clock = 0; }
+}
+// Starts a riff, or keeps the same one going for `sec` more seconds. The first note comes at once.
+function jam(id, part, sec) {
+  const t = rig.c.currentTime; if (playing?.solid) return; if (playing?.id === id && playing.part === riffOf(id)[part]) { playing.until = Math.max(playing.until, t + sec); return; }
+  const riff = riffOf(id); playing = { id, riff, part: riff[part], i: 0, next: t + 0.01, until: t + sec, loop: true, chord: 0 }; roll(); clock ||= setInterval(roll, 40);
+}
+// What a soloist walks on to, and what your picks keep alive.
+const SOLO = { sharkas: ['orphic', 'loop'], mikael: ['opeth', 'quiet'], james: ['metallica', 'loop'], devin: ['devin', 'loop'], john: ['dream', 'loop'], clem: ['clem', 'loop'], bursheh: ['bursheh', 'loop'] };
+const JAM = 0.75; // how long it goes on after a pick
+
 // A run up and down a scale that carries on where the last pick left it.
-let run = { i: 4, dir: 1, at: 0 }; let doomAt = 0; let sung = 0; let finger = 0;
+let run = { i: 4, dir: 1, at: 0 }; let doomAt = 0; let finger = 0;
 function shred(r, at, scale, count, gap, steps, opts) {
   if (run.at > at + 1) run.at = at; let t = Math.max(at, run.at); if (t - at > 0.2) return;
   for (let k = 0; k < count; k += 1) { const by = pickOne(steps) * run.dir; run.i += by; if (run.i > 14) { run.i = 13; run.dir = -1; } else if (run.i < 1) { run.i = 2; run.dir = 1; } r.sing(tune.root + 12 + scale[run.i % 7] + 12 * Math.floor(run.i / 7), { at: t, ...opts, gain: opts.gain * (k ? 0.85 : 1) }); t += gap; }
@@ -126,21 +147,10 @@ function shred(r, at, scale, count, gap, steps, opts) {
 const HANDS = {
   // Two or three quick notes for each slow one the band manages. Left-handed, so from the other side.
   saad(r, at, quick) { if (at - doomAt > 2.3 || at < doomAt) { doomAt = at; r.chord(low(), { at, gain: 0.26, ring: 2.4 }); } shred(r, at, [0, 2, 3, 5, 7, 8, 11], quick > 0.4 ? 2 : 3, 0.07, [2, -1, 1, 1], { gain: 0.115, pan: 0.45 }); },
-  // Slow and heavy: a new low note every half second at most, wandering near the root.
-  // Picks in between are a soft thump, so the riff never hurries.
-  sharkas(r, at, quick) {
-    if (at - doomAt < 0.46 && at >= doomAt) { r.knock({ at, gain: 0.2 - quick * 0.05, pitch: 0.62 }); return; }
-    doomAt = at; const from = sung; sung = Math.random() < 0.34 && from ? 0 : pickOne([0, 1, 3, 5, 7, 8, -2].filter((n) => n !== from && Math.abs(n - from) < 6)); r.doom(low() + sung, { at, gain: 0.45, slide: sung > from ? 2 : 1 });
-  },
-  james(r, at, quick) { r.chug(low() + (Math.random() < 0.82 ? 0 : pickOne([1, 3, 6])), { at, gain: 1 - quick * 0.2 }); },
-  john(r, at, quick) { shred(r, at, [0, 2, 3, 5, 7, 8, 10], quick > 0.4 ? 3 : 5, 0.056, [1, 1, 1, 1, -1], { gain: 0.12 - quick * 0.02, pan: -0.15 }); },
-  // Every pick adds two more strings to the wall.
-  devin(r, at, quick) { if (at - doomAt > 2.6 || at < doomAt) { doomAt = at; r.chord(low(), { at, gain: 0.32, ring: 3 }); } for (const i of [0, 1]) r.layer(low() + 12 + pickOne([0, 7, 12, 14, 19, 24, 26]), { at: at + i * 0.03, gain: 0.3 - quick * 0.1 }); },
-  // Candlelight first, then the other half.
-  mikael(r, at, quick, loud) {
-    if (!loud) { finger = (finger + 1) % 8; r.note(tune.root + (Math.random() < 0.75 ? [0, 7, 12, 15, 14, 19, 15, 12][finger] : pickOne([12, 14, 19, 22])), { at, gain: 0.46 - quick * 0.1, ring: 2.6, soft: 0.13, pan: (finger % 3) * 0.2 - 0.2 }); return; }
-    if (at - doomAt > 0.55 || at < doomAt) { doomAt = at; r.chord(low() + pickOne([0, 0, 0, 1, 3, -2]), { at, gain: 0.48, ring: 1.4 }); } else r.chug(low(), { at, gain: 0.7 });
-  },
+  // Every pick adds two more strings to the wall, out of the chord that is standing.
+  devin(r, at, quick) { for (const i of [0, 1]) r.layer(36 + (playing?.chord || 0) + pickOne([12, 16, 19, 24, 28, 31]), { at: at + i * 0.03, gain: 0.2 - quick * 0.08 }); },
+  // Your picks are his drums, one after the other.
+  qais(r) { finger = (finger + 1) % 16; SOUNDS.drum(r, ['kick', 'hat', 'snare', 'hat', 'kick', 'kick', 'snare', 'hat', 'kick', 'snare', 'kick', 'hat', 'snare', 'snare', 'kick', 'crash'][finger]); },
 };
 const SKINS = { kick: [62, 0.4, 0.24], snare: [186, 0.2, 0.15], hat: [252, 0.16, 0.12], crash: [118, 0.26, 0.26] };
 let lastHand = 0;
@@ -151,7 +161,9 @@ const SOUNDS = {
     r.knock({ gain: 0.34 - quick * 0.08 }); if (squeal) r.knock({ at: now + 0.07, gain: 0.24, pitch: 1.5 });
   },
   hand(r, { id, loud }) {
-    const now = r.c.currentTime; if (now >= lastTap && now - lastTap < 0.05) return; const quick = Math.min(1, Math.max(0, 1 - (now - lastTap) / 0.3)); lastTap = now; lastHand = now; HANDS[id](r, now, quick, loud);
+    const now = r.c.currentTime; if (now >= lastTap && now - lastTap < 0.05) return; const quick = Math.min(1, Math.max(0, 1 - (now - lastTap) / 0.3)); lastTap = now; lastHand = now; HANDS[id]?.(r, now, quick); if (!SOLO[id]) return;
+    // The band plays, and your pick is heard on top of it. Mikael is quiet until he isn't.
+    const [riff, part] = SOLO[id]; jam(riff, id === 'mikael' && loud ? 'loop' : part, JAM); if (id !== 'devin') r.knock({ gain: 0.13 - quick * 0.04 });
   },
   buy(r) { r.knock({ gain: 0.32, pitch: 0.78 }); },
   // One note of the band's own melody, for solos.
@@ -164,14 +176,25 @@ const SOUNDS = {
   trophy(r) { const t = r.c.currentTime; [12, 19, 24].forEach((n, i) => r.pluck(tune.root + n, { at: t + i * 0.1, gain: 0.24, ring: 1.6, soft: 0.3 })); },
   gold(r) { const t = r.c.currentTime; [12, 15, 19, 24, 27].forEach((n, i) => r.pluck(tune.root + n, { at: t + i * 0.075, gain: 0.26, ring: 1.8, soft: 0.28 })); },
   poser(r) { const t = r.c.currentTime; [7, 3, -2].forEach((n, i) => r.pluck(tune.root + n, { at: t + i * 0.17, gain: 0.34, ring: 0.8, soft: 0.25 })); },
-  solo(r, i = 0) { const t = r.c.currentTime; LICKS[i % LICKS.length].forEach((n, k, all) => r.pluck(high(n), { at: t + k * 0.11, gain: 0.38 + (k === all.length - 1 ? 0.06 : 0), ring: k === all.length - 1 ? 2.4 : 0.9, soft: 0.24, pan: (k % 2) * 0.3 - 0.15 })); },
+  // A soloist walks on. Two bars or so, then it is up to you.
+  solo(r, id) {
+    const t = r.c.currentTime; if (SOLO[id]) { jam(...SOLO[id], 2.4); return; }
+    if (id === 'saad') { doomAt = t; r.chord(low(), { at: t, gain: 0.3, ring: 2.6 }); shred(r, t + 0.1, [0, 2, 3, 5, 7, 8, 11], 16, 0.075, [2, -1, 1, 1], { gain: 0.12, pan: 0.45 }); return; }
+    ['snare', 'snare', 'kick', 'snare', 'kick', 'kick', 'snare', 'crash'].forEach((name, i) => { const [f, gain, sec] = SKINS[name]; r.skin(f, { at: t + i * 0.11, gain, sec }); });
+  },
+  // The band whose stage this is says hello, once. The apocalypse lets nobody interrupt it.
+  riff(r, id) { const riff = riffOf(id); const t = r.c.currentTime; playing = { id: `${id} hello`, riff, part: riff.start || riff.loop, then: riff.start && riff.quiet === undefined ? riff.loop : null, i: 0, next: t + 0.02, until: t + 60, loop: false, chord: 0, solid: id === 'doomsday' }; roll(); clock ||= setInterval(roll, 40); },
   // One note for each thing that is running.
   combo(r, n = 3) { const t = r.c.currentTime; [0, 7, 12, 15, 19, 24].slice(0, n + 1).forEach((k, i) => r.pluck(tune.root + k, { at: t + i * 0.055, gain: 0.3, ring: 1.8, soft: 0.24, pan: (i % 2) * 0.4 - 0.2 })); },
   drum(r, name) { const [f, gain, sec] = SKINS[name]; const loose = 0.96 + Math.random() * 0.08; r.skin(f * loose, { gain: gain * (0.8 + Math.random() * 0.2), sec }); if (name === 'crash') r.brush(); },
-  // The band's slow hit while Adam wakes the dead.
-  doom(r) { const at = r.c.currentTime; if (at >= lastHand && at - lastHand < 0.12) return; doomAt = at; sung = 0; r.doom(low(), { at, gain: 0.52, ring: 3, five: true, slide: 1 }); },
+  // The band's slow hit while Adam wakes the dead, unless the riff has it already.
+  doom(r) { const at = r.c.currentTime; if (playing || (at >= lastHand && at - lastHand < 0.12)) return; doomAt = at; r.doom(low(), { at, gain: 0.52, ring: 3, five: true, slide: 1 }); },
+  // Bursheh goes down a floor.
+  drop(r) { r.skin(58, { gain: 0.4, sec: 0.5 }); r.brush({ gain: 0.03 }); },
   // Everything else here is minor. Luck is not.
   lucky(r, later = 0) { const t = r.c.currentTime + later; [12, 16, 19, 24, 28, 31].forEach((n, i) => r.pluck(tune.root + n, { at: t + i * 0.06, gain: 0.25, ring: 1.7, soft: 0.28, pan: (i % 2) * 0.5 - 0.25 })); },
+  // Clem's last note, and every glass in the room.
+  glass(r) { const t = r.c.currentTime; [36, 43, 39, 48, 41, 46, 51].forEach((n, i) => r.pluck(tune.root + n, { at: t + i * 0.045 + Math.random() * 0.03, gain: 0.13, ring: 0.7, soft: 0.2, pan: Math.random() * 1.2 - 0.6 })); },
   chord(r, gain = 1) { r.chord(tune.root > 44 ? tune.root - 12 : tune.root, { gain }); },
   // Something large, humming quietly overhead.
   ship(r) { const t = r.c.currentTime; for (const f of [73.4, 77.8, 110]) { const o = r.c.createOscillator(); const g = r.c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.06, t + 2.4); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 0.9); g.gain.linearRampToValueAtTime(0, t + 2.6); o.connect(g); g.connect(r.to); g.connect(r.room); o.start(t); o.stop(t + 2.7); } },

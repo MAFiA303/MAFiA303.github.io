@@ -1,10 +1,13 @@
 // The live show. One low-resolution canvas holds the backdrop, band, guitar,
 // crowd and mothership; a second, sharp one holds the flying numbers.
 
-import { rect, line, oval, poly, sheet, mark, makeGuitar, hero, seated, shirtOf, skinOf, strumsAt, heavy } from './draw.js?v=25';
-import { WORLDS } from './bands.js?v=25';
-import { createDrummer } from './drummer.js?v=25';
-import { createCrowd } from './crowd.js?v=25';
+import { rect, line, oval, poly, sheet, mark, hero, seated, shirtOf, skinOf, strumsAt, heavy } from './draw.js?v=26';
+import { WORLDS } from './bands.js?v=26';
+import { makeGuitar } from './guitars.js?v=26';
+import { createDrummer } from './drummer.js?v=26';
+import { createCrowd } from './crowd.js?v=26';
+import { createGoths } from './goths.js?v=26';
+import { rider } from './riders.js?v=26';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
@@ -15,10 +18,11 @@ export function createStage({ box, canvas, fx, still }) {
   const g = canvas.getContext('2d'); const f = fx.getContext('2d');
   const drums = createDrummer();
   let W = 1; let H = 1; let s = 3; let VW = 280; let VH = 240; let floor = 150; let dpr = 1;
-  let world = 'garage'; let back = null; let guitar = null; let gsize = 1; let strings = 1;
+  // The look, and whose band stands in it.
+  let world = 'garage'; let people = 'garage'; let back = null; let guitar = null; let gsize = 1; let strings = 1;
   let band = { drummer: false, heroes: [], amps: 0, mum: false };
   let t = 0; let ring = []; let sparks = []; let floats = []; let shake = 0; let kick = 0; let flash = 0; let lane = null; // on a phone: the gap between the multiplier box and the dial
-  let bolts = []; let boltIn = 0; let pointer = null; let strumAt = 9; let effects = {}; let ufo = null; let beamed = [];
+  let bolts = []; let boltIn = 0; let strumAt = 9; let effects = {}; let ufo = null; let beamed = [];
   let fire = null; let lastTap = null;
   let solo = null; let star = null; // who should be in the middle of the stage, and who is, with how far up they are
   const body = sheet(64, 56);
@@ -26,6 +30,8 @@ export function createStage({ box, canvas, fx, still }) {
     still, burst: (...at) => burst(...at), shake: (n) => { shake = Math.max(shake, n); },
     say: (x, y, words, more) => shout(...fromV(x, y), words, more),
   });
+
+  const goths = createGoths({ still, say: (x, y, words, more) => shout(...fromV(x, y), words, more) });
 
   /* ---------- Things drawn once ---------- */
 
@@ -39,6 +45,7 @@ export function createStage({ box, canvas, fx, still }) {
     // Floor boards, then the front edge of the stage
     const [top, low, edge] = w.floor; rect(b, low, 0, floor, VW, VH - floor); rect(b, edge, 0, floor, VW, 1);
     for (let y = floor + 1, i = 0; y < VH; i += 1) { const h = 3 + i * 2; rect(b, i % 2 ? low : top, 0, y, VW, h); for (let x = (i % 2) * 20 - 10; x < VW; x += 46 + i * 5) rect(b, '#00000055', x, y, 1, h); y += h; }
+    w.ground?.(b, VW, floor, VH, seeded(4711));
     const tint = w.lights[0]; const cx = VW / 2;
     for (const d of [-1, 1]) for (let i = 0; i < 2; i += 1) for (let j = 0; j < Math.min(3, band.amps - i * 2); j += 1) amp(b, cx + d * (101 + i * 27), floor + 6 - j * 21, tint);
     back = c;
@@ -50,7 +57,17 @@ export function createStage({ box, canvas, fx, still }) {
   }
   const bridge = () => ({ x: Math.round(VW / 2 + 42 * gsize), y: Math.round(floor + 49 + 6 * gsize) });
   const foot = () => Math.min(VH - 16, floor + 112); // where a soloist stands
-  const hands = () => [Math.round(VW / 2) + strumsAt(star.id) * 20, foot() - 30]; // and where the strings are then
+  // Where a pick lands then: on the strings, at the singer's microphone, or on one of the drums.
+  const hands = () => { const c = Math.round(VW / 2); return star.id === 'clem' ? [c, foot() - 60] : star.id === 'qais' ? [c + pickOne([-40, 0, 40]), foot() - 30] : [c + strumsAt(star.id) * 20, foot() - 30]; };
+  // Room for goths: both sides of the soloist, clear of the multiplier box and the dial on a phone. The best places go first.
+  function gothSpots() {
+    const c = VW / 2; const f = foot(); const spots = [];
+    for (const [d, end] of [[1, lane ? lane.to / s - 4 : VW - 14], [-1, lane ? lane.from / s + 6 : 14]]) {
+      const wide = Math.abs(end - c) - 47; if (wide < 0) continue; // two rows, the back one half a step further out
+      for (const [row, start] of [[0, 0], [1, Math.min(13, wide)]]) for (let q = start; q <= wide && q < 90; q += 26) spots.push([Math.round(c + d * (47 + q)), f - (row ? 31 : 12) - (d < 0 ? 3 : 0), q + row * 4 + (d < 0 ? 1 : 0)]);
+    }
+    return spots.sort((a, b) => a[2] - b[2]).slice(0, 12);
+  }
 
   // `sky` is the height of the score on a phone, in page pixels: there everything has to fit below it.
   function resize(sky = 0) {
@@ -70,7 +87,7 @@ export function createStage({ box, canvas, fx, still }) {
 
   /* ---------- Settings from the game ---------- */
 
-  function setWorld(id) { if (id === world && back) return; world = id; crowd.dress(WORLDS[id].ui.acc); paintFlames(); paintBack(); paintGuitar(); }
+  function setWorld(id, whose = id) { people = whose; if (id === world && back) return; world = id; crowd.dress(WORLDS[id].ui.acc); paintFlames(); paintBack(); paintGuitar(); }
   function setBand(next) { const amps = band.amps; band = { ...band, ...next }; if (band.amps !== amps && back) paintBack(); }
   function setStrings(n) { if (n === strings) return; strings = n; if (guitar) paintGuitar(); }
   /* ---------- Reactions ---------- */
@@ -103,11 +120,11 @@ export function createStage({ box, canvas, fx, still }) {
     }
   }
   // x and y in page pixels; without them the pick lands on the strings.
-  const LUCK = ['#7dff6a', '#3fae4a', '#eaffe0'];
-  function pluck(x, y, heat, squeal, lucky) {
+  const LUCK = ['#7dff6a', '#3fae4a', '#eaffe0']; const ICE = ['#8fe8ff', '#eafcff', '#3f9ad8'];
+  function pluck(x, y, heat, squeal, lucky, finger) {
     const b = bridge(); const at = star ? hands() : [b.x + guitar.pick[0], b.y + guitar.pick[1]];
     const [vx, vy] = x == null ? [at[0] + rand(-12, 12), at[1] + rand(-3, 3)] : toV(x, y);
-    strumAt = 0; lastTap = { x: vx, y: vy, t: 0 };
+    strumAt = 0; lastTap = finger ? { x: vx, y: vy, t: 0 } : null;
     ring = ring.map((v, i) => Math.max(v, still() ? 0.35 : 1 - i * 0.03)); kick = Math.max(kick, 0.6 + heat * 0.4); crowd.hop(0.4 + heat);
     burst(vx, vy, squeal ? 40 : 4 + Math.round(heat * 7) + (lucky ? 5 : 0), squeal, lucky ? LUCK : undefined);
     if (squeal) { flash = 0.5; shake = Math.max(shake, 5); } else shake = Math.max(shake, heat * 1.6);
@@ -127,9 +144,8 @@ export function createStage({ box, canvas, fx, still }) {
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   }
 
-  // Four things at once bring lightning, five wake the octopus behind the band.
+  // Four things at once bring lightning. At five the horsemen come: see doomsday in bands.js.
   function storm(dt, e, cx, tint) {
-    if (e.combo > 4) { const size = Math.max(3, Math.min(6, Math.floor(floor / 34))); const lift = still() ? 0 : Math.round(Math.sin(t * 2) * 3); g.globalAlpha = 0.85; mark(g, cx, floor - 10.5 * size - 6 + lift, size, tint, (r) => (r > 11 && !still() ? Math.sin(t * 5 + r * 0.8) * (r - 11) * 0.45 * size : 0)); g.globalAlpha = 1; }
     if (e.combo > 3 && !still() && (boltIn -= dt) < 0) { boltIn = rand(0.35, 1); let x = rand(VW * 0.05, VW * 0.95); const pts = [[x, 0]]; for (let y = 0; y < floor;) { y += rand(8, 20); x += rand(-13, 13); pts.push([x, Math.min(floor, y)]); } bolts.push({ pts, left: 0.2 }); burst(x, floor, 10); }
     bolts = bolts.filter((b) => { b.left -= dt; g.globalAlpha = Math.min(1, b.left / 0.12); for (const [c, w] of [[tint, 3], ['#fff', 1]]) for (let i = 1; i < b.pts.length; i += 1) line(g, c, ...b.pts[i - 1], ...b.pts[i], w); g.globalAlpha = 1; return b.left > 0; });
   }
@@ -180,6 +196,8 @@ export function createStage({ box, canvas, fx, still }) {
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.07 * k; for (let i = 4; i; i -= 1) oval(g, '#ff9a3a', x, y + light * 14, i * (15 + light * 16) + flick); g.globalCompositeOperation = 'source-over'; g.globalAlpha = k; crowd.eyes(g); g.globalAlpha = 1;
   }
 
+  // An empty ring, one dot thick.
+  function ring2(c, x, y, rx, ry) { const n = Math.ceil((rx + ry) * 1.6); for (let i = 0; i < n; i += 1) { const a = (i / n) * Math.PI * 2; rect(g, c, x + Math.cos(a) * rx, y + Math.sin(a) * ry); } }
   let onStage = [];
   function figure(id, x, y, o) { hero(g, id, x, y, { t, ...o }); }
 
@@ -189,7 +207,7 @@ export function createStage({ box, canvas, fx, still }) {
     strumAt += dt; kick = Math.max(0, kick - dt * 6); flash = Math.max(0, flash - dt * 2); shake = Math.max(0, shake - dt * 14);
     for (const k of Object.keys(effects)) { effects[k].left -= dt; if (effects[k].left <= 0) delete effects[k]; }
     ring = ring.map((v) => Math.max(0, v - dt * 1.6)); drums.step(dt);
-    const w = WORLDS[world]; const e = { ...env, hush: !!effects.hush || !!effects.lantern }; const cx = Math.round(VW / 2);
+    const w = WORLDS[world]; const who = WORLDS[people]; const e = { ...env, hush: !!effects.hush || !!effects.lantern }; const cx = Math.round(VW / 2);
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (shake > 0.4 && !still()) g.setTransform(1, 0, 0, 1, Math.round(rand(-shake, shake) / 2), Math.round(rand(-shake, shake) / 2));
     g.drawImage(back, 0, 0); g.save(); g.beginPath(); g.rect(0, 0, VW, floor); g.clip(); w.live(g, VW, floor, t, e); g.restore();
@@ -200,25 +218,31 @@ export function createStage({ box, canvas, fx, still }) {
     if (star) star.k = star.id === solo ? Math.min(1, star.k + (still() ? 1 : dt * 3)) : star.k; else if (solo) { star = { id: solo, k: 0 }; burst(cx, foot(), 30, true); }
     const risen = star ? 1 - (1 - star.k) ** 3 : 0;
     const lifted = ufo && ufo.in > 0.95 && !ufo.out ? ufo.pull : 0; const lift = (id) => (ufo?.victim === id ? lifted * (floor - 2 - hover()) : 0);
-    if (band.drummer || w.drummer) { const up = lift('drummer'); if (!(ufo?.lost && ufo.victim === 'drummer')) drums.draw(g, cx, floor - 62 - Math.round(up), still(), w.drummer && { body: (c, x, y) => seated(c, w.drummer, x, y), shirt: shirtOf(w.drummer), skin: skinOf(w.drummer) }); } else {
+    if ((band.drummer || who.drummer) && !(star && star.id === who.drummer)) { const up = lift('drummer'); if (!(ufo?.lost && ufo.victim === 'drummer')) drums.draw(g, cx, floor - 62 - Math.round(up), still(), who.drummer && { body: (c, x, y) => seated(c, who.drummer, x, y), shirt: shirtOf(who.drummer), skin: skinOf(who.drummer) }); } else { // his place, with nobody in it
       rect(g, '#0b0e17', cx - 40, floor - 4, 80, 18); rect(g, w.floor[2], cx - 39, floor - 3, 78, 11); rect(g, '#475569', cx - 1, floor - 16, 3, 14); rect(g, '#7a2a2a', cx - 7, floor - 19, 15, 4);
     }
     const slots = [-104, 104, -132, 132, -162, 162, -192, 192].filter((d) => Math.abs(d) < VW / 2 - 8);
     const nod = still() ? 0 : Math.max(0, Math.sin(t * (4 + e.heat * 7))) * (1 + e.heat * 2);
     // Two each side of the drums and one out in front, or one each side and two in front.
     const sides = slots.map((d) => [cx + d, floor + 14]); const near = slots.slice(0, 4).map((d) => [cx + d - Math.sign(d) * 6, floor + 14]); const front = [cx - 62, floor + 27];
-    const places = slots.length < 4 ? [...near, front, [cx + 62, floor + 27]] : w.cast ? [...near, front] : sides;
-    onStage = (w.cast || band.heroes).slice(0, places.length); const spot = (id, i) => (w.spots ? [cx + w.spots[id][0], floor + w.spots[id][1]] : places[i]);
+    const places = slots.length < 4 ? [...near, front, [cx + 62, floor + 27]] : who.cast ? [...near, front] : sides;
+    onStage = (who.cast || band.heroes).slice(0, places.length); const spot = (id, i) => (who.spots ? [cx + who.spots[id][0], floor + who.spots[id][1]] : places[i]);
     onStage.map((id, i) => ({ id, i, at: spot(id, i) })).sort((a, b) => a.at[1] - b.at[1]).forEach(({ id, i, at: [x, y] }) => { if (id === star?.id || (ufo?.lost && ufo.victim === id)) return; if (Math.abs(x - cx) < 40) x += Math.round(62 * risen); // makes room for the soloist
       const up = lift(id); if (ufo?.victim === id) { ufo.victimX = x; ufo.victimY = y + 3; } figure(id, up ? x + (shipX() - x) * Math.min(1, up / 14) * Math.min(1, (up + 18) / (y - 5 - hover())) : x, y + (i % 2) - up, { nod, strum: t * (id === 'saad' ? 24 : 9) + i, face: up > 0 }); });
     if (ufo?.victim === 'drummer' || ufo?.victim === 'crowd') ufo.victimX = ufo.victim === 'crowd' ? VW * 0.24 : cx;
     pyro(e.hush ? 0 : Math.max(0, e.heat - 0.45) * 1.3 + (e.boost ? 0.3 : 0) + Math.max(0, e.combo - 2) * 0.25 + (effects.pyro ? 0.9 : 0));
+    // Across the whole stage, once, when the fifth thing starts.
+    if (effects.riders && !still()) { const q = effects.riders.full - effects.riders.left; for (let n = 0; n < 5; n += 1) rider(g, n, q * (VW + 520) / effects.riders.full - 60 - n * 92 - (n > 3 ? 30 : 0), floor + 62 - (n % 2) * 6, 1, t); }
+    goths.stand(gothSpots(), cx, foot()); goths.step(dt); goths.draw(g, false, foot());
+    if (effects.drop) { const k = 1 - effects.drop.left / effects.drop.full; g.globalAlpha = 0.5 * (1 - k); for (const q of [0, 0.22, 0.44]) if (k > q) ring2(w.lights[0], cx, foot() - 4, 20 + (k - q) * VW * 0.8, 5 + (k - q) * 50); g.globalAlpha = 1; }
     if (star) {
       const y = foot(); const [c, cg] = body; cg.clearRect(0, 0, 64, 56); hero(cg, star.id, 32, 54, { face: true, t, strum: t * 26, nod: still() ? 0 : Math.sin(t * 12) * 2, step: 2 });
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.28 * risen; poly(g, w.lights[0], [[cx - 3, 0], [cx + 3, 0], [cx + 46, y + 2], [cx - 46, y + 2]]); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; oval(g, '#00000066', cx, y, 34, 5);
       // Every pick makes them jump a little.
       const pop = still() ? 1 : 1 + kick * 0.06; g.save(); g.beginPath(); g.rect(0, 0, VW, y + 2); g.clip(); g.translate(cx, y); g.scale(pop, pop); g.imageSmoothingEnabled = false; g.drawImage(c, -64, -110 + Math.round((1 - risen) * 112), 128, 112); g.restore();
     }
+    if (effects.voice && star) for (let i = 0; i < 4; i += 1) { const k = ((still() ? 0.4 : t * 0.8) + i / 4) % 1; g.globalAlpha = 0.55 * (1 - k); ring2(i % 2 ? '#fff' : w.lights[0], cx, foot() - 64, 12 + k * 96, 9 + k * 70); g.globalAlpha = 1; }
+    if (effects.glass) { const { left, full } = effects.glass; const k = 1 - left / full; const r = seeded(77); for (let i = 0; i < 54; i += 1) { const x = r() * VW + (r() - 0.5) * 60 * k; const y = -10 + r() * floor * 0.7 + k * k * VH * (0.7 + r() * 0.6); const a = r() * 6 + k * 7 * (r() - 0.5); const z = 2 + r() * 4; poly(g, i % 3 ? '#cfeaff' : '#fff', [[x + Math.cos(a) * z, y + Math.sin(a) * z], [x + Math.cos(a + 2) * z, y + Math.sin(a + 2) * z], [x + Math.cos(a + 4) * z * 0.6, y + Math.sin(a + 4) * z * 0.6]]); } }
     if (effects.whale) { const k = 1 - effects.whale.left / effects.whale.full; const x = VW + 90 - k * (VW + 200); const y = hover() + 12 + Math.sin(t * 1.4) * 6; const wag = Math.sin(t * 3) * 8; const P = (c, p) => poly(g, c, p.map(([a, b]) => [x + a, y + b])); P('#07181e', [[-84, 0], [-66, -24], [-10, -34], [44, -20], [82, -4 + wag / 2], [112, -30 + wag], [106, -4 + wag], [116, 16 + wag], [80, 8 + wag / 2], [36, 22], [-34, 28], [-74, 18]]); P('#2a6f7e', [[-80, -1], [-64, -21], [-10, -31], [42, -18], [30, 2], [-40, 4]]); P('#d9efe8', [[-78, 6], [-26, 12], [28, 10], [-14, 24], [-66, 16]]); for (let i = 0; i < 6; i += 1) line(g, '#8fb8b0', -70 + x + i * 14, y + 9 + i * 0.6, -64 + x + i * 13, y + 18); P('#07181e', [[-22, 12], [6, 14], [-6, 48 - wag], [-24, 40 - wag]]); rect(g, '#fff', x - 58, y - 4, 4, 3); rect(g, '#07060a', x - 57, y - 4, 2, 3); }
     if (ufo) ship(ufo);
     // The guitar, unless a soloist has taken its place
@@ -236,16 +260,17 @@ export function createStage({ box, canvas, fx, still }) {
     g.restore();
     }
     if (effects.notes && star) for (let i = 0; i < 3; i += 1) { const [x, y] = hands(); burst(x + rand(-34, 34), y + rand(-12, 8), 1); }
+    goths.draw(g, true, foot());
     // Sparks, the audience, mum
     sparks = sparks.filter((p) => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 190 * dt; if (p.life > 0) rect(g, p.c, p.x, p.y, p.z, p.z); return p.life > 0; });
-    crowd.step(dt, { heat: e.heat, pit: e.pit, busy: !!ufo }); crowd.draw(g, { wild: e.wild });
+    crowd.step(dt, { heat: e.heat, pit: e.pit, busy: !!ufo || goths.on > 0, goths: goths.on > 0 }); crowd.draw(g, { wild: e.wild });
     if (band.mum) mum(e.heat);
     if (!effects.lantern) light = 0; else { const { left, full, wide = 0 } = effects.lantern; light = still() ? wide : light + (wide - light) * Math.min(1, dt * 2.5); night(Math.min(1, (full - left) / 0.7, left / 0.5), cx + 34, foot() - 28); }
     if (effects.hush) { g.globalAlpha = 0.55; rect(g, '#05030a', 0, 0, VW, VH); g.globalAlpha = 1; }
     if (flash > 0 && !still()) { g.globalAlpha = flash * 0.5; rect(g, '#fff', 0, 0, VW, VH); g.globalAlpha = 1; }
-    // The pick: follows the mouse, or shows where the last tap landed
+    // A finger hides what it hits, so a pick shows where the last tap landed. The mouse has one of its own.
     if (lastTap) lastTap.t += dt;
-    const p = pointer ? { x: pointer.x / s, y: pointer.y / s } : lastTap && lastTap.t < 0.35 ? lastTap : null;
+    const p = lastTap && lastTap.t < 0.35 ? lastTap : null;
     if (p) { const dip = strumAt < 0.12 ? Math.sin((strumAt / 0.12) * Math.PI) * 7 : 0; const x = Math.round(p.x); const y = Math.round(p.y + dip); poly(g, '#07060a', [[x - 9, y - 17], [x, y - 20], [x + 9, y - 17], [x + 7, y - 7], [x, y + 2], [x - 7, y - 7]]); poly(g, w.ui.acc, [[x - 7, y - 16], [x, y - 18], [x + 7, y - 16], [x + 5, y - 7], [x, y], [x - 5, y - 7]]); rect(g, '#ffffffaa', x - 4, y - 15, 3, 2); }
     // Sharp text on top
     f.clearRect(0, 0, W, H); f.textAlign = 'center'; f.lineJoin = 'round';
@@ -261,17 +286,17 @@ export function createStage({ box, canvas, fx, still }) {
   return {
     resize, frame, setWorld, setBand, setStrings, pluck, burst, effect, float, shout, crowd,
     setCrowd(n, crew, guests) { crowd.hire(crew, guests); crowd.fill(n); },
-    burstAt(x, y, n, big, lucky) { burst(...toV(x, y), n, big, lucky ? LUCK : undefined); },
+    burstAt(x, y, n, big, how) { burst(...toV(x, y), n, big, how === 'ice' ? ICE : how ? LUCK : undefined); },
+    goths(n) { goths.bring(n); },
     beat(name) { drums.hit(name); if (name === 'kick') crowd.hop(0.5); },
-    point(x, y) { pointer = x == null ? null : { x, y }; },
     setSolo(id) { solo = id; },
     setUfo(u) { ufo = u; },
     shake(n) { shake = Math.max(shake, n); }, flash() { flash = 1; },
-    clear() { effects = {}; solo = null; star = null; ufo = null; floats = []; sparks = []; bolts = []; beamed = []; crowd.clear(); },
+    clear() { effects = {}; solo = null; star = null; ufo = null; floats = []; sparks = []; bolts = []; beamed = []; crowd.clear(); goths.clear(); },
     get lane() { return lane; }, set lane(v) { lane = v; },
     get size() { return { W, H }; }, get edge() { return (floor + 16) * s; }, // where the front of the stage is, for whoever walks along it
     get head() { return (foot() - 96) * s; }, get feet() { return (foot() - 14) * s; }, get aside() { return star ? 40 * s : 0; }, // a soloist: top, bottom and half as wide
-    get beamed() { return beamed; }, get cast() { return onStage; },
+    get goth() { return goths.on > 0; }, get beamed() { return beamed; }, get cast() { return onStage; },
     get guitarBox() { const b = bridge(); return { x: (b.x - 135 * gsize) * s, y: (b.y - 48 * gsize) * s, w: Math.min(W, 184 * gsize * s), h: 84 * gsize * s }; },
     // The guitar and the soloist who takes its place.
     get tapBox() { const b = this.guitarBox; const x = Math.min(b.x, (VW / 2 - 44) * s); const y = Math.min(b.y, (foot() - 108) * s); return { x, y, w: Math.max(b.x + b.w, (VW / 2 + 44) * s) - x, h: Math.max(b.y + b.h, foot() * s) - y }; },

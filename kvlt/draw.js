@@ -1,6 +1,9 @@
-// Pixel drawing: shapes with hard edges, shop icons, guitars and guitar heroes.
+// Pixel drawing: shapes with hard edges, shop icons and guitar heroes. The big guitars are in guitars.js.
 
-import { drawLine, KICK_LOGO_ART, KICK_LOGO_PALETTE } from './drummer.js?v=25';
+import { drawLine, KICK_LOGO_ART, KICK_LOGO_PALETTE } from './drummer.js?v=26';
+import { BODIES, inset, smooth } from './bodies.js?v=26';
+
+export { KICK_LOGO_ART, KICK_LOGO_PALETTE, smooth };
 
 export const rect = (g, c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 export const line = (g, c, x0, y0, x1, y1, size = 1) => drawLine(g, x0, y0, x1, y1, c, size);
@@ -26,17 +29,6 @@ export function poly(g, c, pts) {
     for (let i = 0; i + 1 < xs.length; i += 2) { const x = Math.round(xs[i]); const w = Math.round(xs[i + 1]) - x; if (w > 0) g.fillRect(x, y, w, 1); }
   }
 }
-export function smooth(pts, n = 6) {
-  const out = []; const k = pts.length;
-  for (let i = 0; i < k; i += 1) {
-    const [a, b, c, d] = [pts[(i + k - 1) % k], pts[i], pts[(i + 1) % k], pts[(i + 2) % k]];
-    for (let j = 0; j < n; j += 1) {
-      const t = j / n; const u = t * t; const v = u * t;
-      out.push([0, 1].map((q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * v)));
-    }
-  }
-  return out;
-}
 export function sheet(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return [c, c.getContext('2d')]; }
 
 /* ---------- The mafium skull-octopus ---------- */
@@ -58,130 +50,68 @@ export function sign(g, x, y, r, ink) {
   }
 }
 
-/* ---------- Guitars. The bridge is at 0,0 and the neck runs off to the left. ---------- */
-
-const mirror = (pts) => [...pts, ...[...pts].reverse().map(([x, y]) => [x, -y])];
-const BODIES = {
-  super: smooth([[-33, -7], [-45, -18], [-39, -23], [-26, -17], [-12, -16], [4, -20], [20, -22], [31, -13], [33, 1], [30, 15], [18, 23], [2, 20], [-12, 15], [-24, 17], [-35, 21], [-37, 15], [-28, 7]]),
-  tele: smooth([[-31, -7], [-32, -14], [-23, -20], [-10, -16], [5, -18], [21, -22], [32, -13], [34, 0], [32, 14], [20, 22], [4, 18], [-10, 15], [-21, 18], [-33, 20], [-36, 14], [-27, 8]]),
-  single: smooth([[-27, -8], [-28, -17], [-17, -20], [-4, -16], [8, -20], [24, -23], [34, -11], [34, 11], [24, 23], [8, 20], [-6, 15], [-18, 18], [-31, 17], [-33, 10], [-24, 7]]),
-  sg: smooth([[-30, -6], [-43, -18], [-33, -19], [-20, -14], [4, -16], [22, -21], [33, -12], [34, 0], [33, 12], [22, 21], [4, 16], [-20, 14], [-33, 19], [-42, 17], [-28, 6]]),
-  v: mirror([[-30, -7], [-18, -10], [36, -36], [42, -28], [15, -1]]),
-  explorer: [[-28, -7], [-30, -13], [-43, -28], [-31, -32], [4, -18], [40, -28], [47, -20], [30, 2], [45, 23], [36, 31], [0, 18], [-22, 20], [-28, 7]],
-  bat: [[-30, -7], [-38, -16], [-49, -31], [-34, -25], [-18, -17], [2, -18], [25, -31], [33, -25], [28, -8], [31, 6], [40, 27], [27, 25], [6, 18], [-14, 17], [-31, 26], [-45, 30], [-34, 14], [-28, 7]],
-  axe: mirror([[-27, -6], [-14, -9], [-8, -22], [-12, -36], [8, -31], [28, -37], [25, -20], [20, -8], [34, -5]]),
-  headless: smooth([[-30, -7], [-46, -16], [-44, -24], [-30, -20], [-13, -14], [6, -17], [24, -24], [36, -20], [29, -8], [25, 1], [31, 11], [38, 22], [26, 25], [8, 18], [-8, 13], [-20, 17], [-34, 23], [-40, 16], [-28, 7]]),
-};
-const HEADS = {
-  inline: [[-103, -4], [-106, -8], [-126, -9], [-130, -4], [-124, 1], [-108, 5], [-103, 4]],
-  point: [[-103, -4], [-108, -7], [-134, -12], [-126, -2], [-112, 7], [-103, 4]],
-  three: mirror([[-103, -4], [-107, -8], [-126, -9], [-127, -4]]),
-  vee: mirror([[-103, -4], [-107, -7], [-131, -10], [-122, -1]]),
-  none: mirror([[-103, -4], [-107, -4], [-107, -1]]),
-};
-
-// Draws one guitar on its own canvas and says where the strings run.
-export function makeGuitar({ shape = 'super', head = 'inline', body, edge, shine, neck = '#2a1c18', dots = '#d9d2c4', metal = '#c9ced8', stripes, plate, burst }, size, angle, count) {
-  const cos = Math.cos(angle) * size; const sin = Math.sin(angle) * size;
-  const W = Math.ceil(200 * size); const H = Math.ceil(150 * size); const ox = W * 0.7; const oy = H * 0.52;
-  const [c, g] = sheet(W, H);
-  const at = ([x, y]) => [ox + x * cos - y * sin, oy + x * sin + y * cos];
-  const fill = (colour, pts) => poly(g, colour, pts.map(at));
-  const box = (colour, x, y, w, h) => fill(colour, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
-  const scaled = (pts, k, dx = 0, dy = 0) => { const mx = -2; return pts.map(([x, y]) => [mx + (x - mx) * k + dx, y * k + dy]); };
-  if (shape === 'octopus') {
-    KICK_LOGO_ART.forEach((row, r) => [...row].forEach((ch, q) => { if (ch !== '.') box('#0a0610', -38 + q * 3.7 - 1.3, (r - 9.5) * 3.7 - 1.3, 6.4, 6.4); }));
-    KICK_LOGO_ART.forEach((row, r) => [...row].forEach((ch, q) => { if (ch !== '.') box(KICK_LOGO_PALETTE[ch], -38 + q * 3.7, (r - 9.5) * 3.7, 4.1, 4.1); }));
-  } else {
-    const o = BODIES[shape];
-    fill('#07060a', scaled(o, 1.06)); fill(edge, o); fill(body, scaled(o, 0.93));
-    if (burst) fill(burst, scaled(o, 0.66));
-    if (stripes) for (const y of [-15, -11, -8, 8, 11, 15]) box(stripes, -24, y - 0.7, 50, 1.4);
-    if (plate) fill(plate, [[-14, 7], [10, 7], [22, 14], [6, 18], [-12, 13]]);
-    fill(shine, scaled(o, 0.93).slice(2, 5).concat(scaled(o, 0.84).slice(2, 5).reverse()));
-  }
-  // Neck, frets, headstock
-  const nw = 4.2 + Math.max(0, count - 6) * 0.5;
-  box('#07060a', -105, -nw - 1.3, 84, nw * 2 + 2.6);
-  const hd = HEADS[head]; fill('#07060a', hd.map(([x, y]) => [x + (x < -110 ? -1.4 : 0), y * 1.18])); fill(shape === 'octopus' ? '#6420d8' : edge, hd);
-  box(neck, -104, -nw, 82, nw * 2);
-  for (let i = 1, x = 0; i < 20; i += 1) { x = 103 * (1 - 2 ** (-i / 12)); box(metal, -103 + x, -nw, 0.9, nw * 2); if ([3, 5, 7, 9, 12, 15, 17].includes(i)) { const px = -103 + 103 * (1 - 2 ** (-(i - 0.5) / 12)); box(dots, px - 0.4, -1.3, 2.4, 2.6); } }
-  box('#efeadd', -104, -nw, 1.6, nw * 2);
-  if (head !== 'none') for (let i = 0; i < Math.min(8, count); i += 1) box(metal, -110 - i * 2.5, head === 'inline' || head === 'point' ? -10 - i * 0.3 : i % 2 ? 8 : -10, 1.7, 2.6);
-  // Pickups, bridge, knobs
-  const sp = nw * 1.05 + 1.2;
-  for (const x of [-18, -5]) { box('#07060a', x - 0.8, -sp - 0.8, 8.2, sp * 2 + 1.6); box('#26232c', x, -sp, 6.6, sp * 2); box(metal, x + 1.4, -sp + 1, 1.1, sp * 2 - 2); box(metal, x + 4.2, -sp + 1, 1.1, sp * 2 - 2); }
-  box('#07060a', 5, -sp - 0.5, 7, sp * 2 + 1); box(metal, 6, -sp, 5, sp * 2);
-  if (shape !== 'octopus') { box('#07060a', 14, 10, 4.6, 4.6); box(metal, 15, 11, 2.6, 2.6); box('#07060a', 22, 7, 4.6, 4.6); box(metal, 23, 8, 2.6, 2.6); }
-  const strings = Array.from({ length: count }, (_, i) => {
-    const k = count === 1 ? 0 : (i / (count - 1)) * 2 - 1; const w = nw * 0.82;
-    return { a: at([-103, k * w]).map((v, j) => v - [ox, oy][j]), b: at([8, k * (w + 0.9)]).map((v, j) => v - [ox, oy][j]) };
-  });
-  return { c, ox, oy, strings, pick: at([-10, 0]).map((v, j) => v - [ox, oy][j]) };
-}
-
 /* ---------- Guitar heroes: kind little caricatures ---------- */
 
 const DEVIN = { hair: '#c9b48c', cut: 'bald', beard: '#a98d5e', beardLen: 2 };
 const LOOKS = {
   // Orphic
-  saad: { lefty: true, hair: '#1f1714', cut: 'curly', grey: '#46332a', half: ['#128a5c', '#35c98a'], shirt: '#2a2831', pendant: true, tongue: true, axe: ['bat', '#c98a1c', '#14100a'], skin: '#ecbf98' },
-  sharkas: { hair: '#17110f', cut: 'short', beard: '#17110f', beardLen: 3, fur: '#3d3531', shirt: '#24232b', coat: true, lantern: true, axe: ['explorer', '#7d2f1c', '#ffce6a'], skin: '#e6b48c' },
+  saad: { lefty: true, hair: '#1f1714', cut: 'curly', grey: '#46332a', half: ['#128a5c', '#35c98a'], shirt: '#2a2831', pendant: true, tongue: true, axe: ['gates', '#d39a26', '#14100a', 'stripes'], skin: '#ecbf98' },
+  sharkas: { hair: '#17110f', cut: 'short', beard: '#17110f', beardLen: 3, fur: '#3d3531', shirt: '#24232b', coat: true, lantern: true, axe: ['explorer', '#7d2f1c'], skin: '#e6b48c' },
   clem: { hair: '#2a1a16', cut: 'curly', grey: '#5c3a2c', shirt: '#2c2433', dress: '#54455e', lips: '#8a2438', pendant: true, mic: true, skin: '#efc6a2' },
-  bursheh: { hair: '#1f1815', cut: 'tied', bun: '#43352d', beard: '#1d1613', beardLen: 7, flowing: '#7c736a', shirt: '#434a5c', vest: '#5a7399', bass: true, axe: ['super', '#6a4228'], skin: '#e6b48c' },
-  qais: { hair: '#241a16', cut: 'short', crop: '#3d2d25', beard: '#241a16', beardLen: 0, shirt: '#1b1b22', skin: '#e2ae84' },
+  bursheh: { hair: '#1f1815', cut: 'tied', bun: '#43352d', beard: '#1d1613', beardLen: 7, flowing: '#7c736a', shirt: '#434a5c', vest: '#5a7399', bass: true, voice: true, axe: ['super', '#6a4228'], skin: '#e6b48c' },
+  qais: { hair: '#241a16', cut: 'short', crop: '#3d2d25', beard: '#241a16', beardLen: 0, shirt: '#1b1b22', skin: '#e2ae84', kit: true },
   // Between the Buried and Me
   tommy: { hair: '#4a3222', cut: 'short', beard: '#4a3222', beardLen: 3, shirt: '#26242c', badge: '#8f95a6', keys: '#2a2c38' },
   paul: { hair: '#77706a', cut: 'slick', beard: '#77706a', beardLen: 1, shirt: '#2a2c34', bare: true, axe: ['super', '#eceaf0'] },
-  dan: { hair: '#3a2a20', cut: 'short', beard: '#3a2a20', cutBeard: 'tache', shirt: '#3f5a3a', bass: true, axe: ['super', '#34343c'] },
+  dan: { hair: '#3a2a20', cut: 'short', beard: '#3a2a20', cutBeard: 'tache', shirt: '#3f5a3a', bass: true, axe: ['super', '#4a3226'] },
   // Immortal
-  abbath: { hair: '#0d0d12', cut: 'long', paint: true, shirt: '#121218', spikes: true, axe: ['v', '#20222c'], skin: '#eef0f2' },
+  abbath: { hair: '#0d0d12', cut: 'long', paint: true, shirt: '#121218', spikes: true, axe: ['vee', '#1b1d26', '#c3ccd8', 'pin'], skin: '#eef0f2' },
   apollyon: { hair: '#17131a', cut: 'long', puff: true, paint: true, shirt: '#1c1b22', spikes: true, bass: true, axe: ['explorer', '#2a2c38'], skin: '#eef0f2' },
   // Devin Townsend, several times
-  devin: { ...DEVIN, shirt: '#8a5cff', coffee: true, axe: ['v', '#ff7ad9'] },
+  devin: { ...DEVIN, shirt: '#8a5cff', coffee: true, axe: ['storm', '#342e46'] },
   devin2: { ...DEVIN, shirt: '#2f8f8a', mic: true }, devin3: { ...DEVIN, shirt: '#c98a2a', bass: true, axe: ['super', '#4ce3e8'] }, devin4: { ...DEVIN, shirt: '#b03a6a', keys: '#e8e4da' },
   // Meshuggah
   jens: { hair: '#3a2c22', cut: 'bald', beard: '#3a2c22', beardLen: 1, shirt: '#1d1d24', mic: true },
-  fredrik: { hair: '#a19c94', cut: 'slick', beard: '#e4e1da', beardLen: 6, shirt: '#1d1d24', bare: true, axe: ['explorer', '#8a8258'] },
-  marten: { hair: '#2a1c16', cut: 'long', puff: true, beard: '#9a948c', beardLen: 2, shirt: '#1d1d24', bare: true, axe: ['super', '#4a4850'] },
-  dick: { hair: '#7a5a3a', cut: 'short', beard: '#6a4528', beardLen: 3, shirt: '#1d1d24', bare: true, bass: true, axe: ['explorer', '#2a2a32'] },
+  fredrik: { hair: '#a19c94', cut: 'slick', beard: '#e4e1da', beardLen: 6, shirt: '#1d1d24', bare: true, axe: ['iceman', '#3f3c39'] },
+  marten: { hair: '#2a1c16', cut: 'long', puff: true, beard: '#9a948c', beardLen: 2, shirt: '#1d1d24', bare: true, axe: ['super', '#34312f'] },
+  dick: { hair: '#7a5a3a', cut: 'short', beard: '#6a4528', beardLen: 3, shirt: '#1d1d24', bare: true, bass: true, axe: ['super', '#5a4632'] },
   // Opeth
-  mikael: { hair: '#6a4a2e', cut: 'long', puff: true, beard: '#6a4a2e', cutBeard: 'tache', shades: true, shirt: '#1d1b20', axe: ['single', '#8ac23a'] },
-  akesson: { hair: '#5a3626', cut: 'long', puff: true, shirt: '#1d1d24', axe: ['single', '#b05a22'] },
-  mendez: { hair: '#2a2220', cut: 'bald', beard: '#2a2220', beardLen: 1, shirt: '#1d1d24', bare: true, bass: true, axe: ['super', '#eceaf0'], skin: '#dba67c' },
+  mikael: { hair: '#6a4a2e', cut: 'long', puff: true, beard: '#6a4a2e', cutBeard: 'tache', shades: true, shirt: '#1d1b20', axe: ['prs', '#f1ede3'] },
+  akesson: { hair: '#5a3626', cut: 'long', puff: true, shirt: '#1d1d24', axe: ['tele', '#7a4426'] },
+  mendez: { hair: '#2a2220', cut: 'bald', beard: '#2a2220', beardLen: 1, shirt: '#1d1d24', bare: true, bass: true, axe: ['strat', '#eceaf0'], skin: '#dba67c' },
   svalberg: { hair: '#9a7650', cut: 'long', beard: '#9a7650', beardLen: 1, shirt: '#26242c', badge: '#b9b2a4', keys: '#b8262e' },
   // Gojira
-  joe: { hair: '#1f1714', cut: 'slick', beard: '#4a3a30', cutBeard: 'handle', shirt: '#1d1d24', badge: '#eceae4', bare: true, axe: ['tele', '#eceaf0'] },
-  christian: { hair: '#2a1d16', cut: 'long', beard: '#3a2a20', beardLen: 2, shirt: '#24262e', badge: '#6a7a8a', bare: true, axe: ['v', '#34343e'] },
-  jeanmi: { hair: '#17110f', cut: 'short', beard: '#17110f', beardLen: 2, shirt: '#1d1d24', bare: true, bass: true, axe: ['super', '#efece2'] },
+  joe: { hair: '#1f1714', cut: 'slick', beard: '#4a3a30', cutBeard: 'handle', shirt: '#1d1d24', badge: '#eceae4', bare: true, axe: ['tele', '#8f5430'] },
+  christian: { hair: '#2a1d16', cut: 'long', beard: '#3a2a20', beardLen: 2, shirt: '#24262e', badge: '#6a7a8a', bare: true, axe: ['vee', '#34343e'] },
+  jeanmi: { hair: '#17110f', cut: 'short', beard: '#17110f', beardLen: 2, shirt: '#1d1d24', bare: true, bass: true, axe: ['strat', '#efece2'] },
   // Dream Theater
-  john: { hair: '#1c1512', cut: 'long', beard: '#1c1512', beardLen: 8, shirt: '#3a2a20', buff: true, axe: ['super', '#dfe0ea'], skin: '#e0ae86' },
+  john: { hair: '#1c1512', cut: 'long', beard: '#1c1512', beardLen: 8, shirt: '#3a2a20', buff: true, axe: ['majesty', '#7a6fc4'], skin: '#e0ae86' },
   labrie: { hair: '#a8845a', cut: 'long', beard: '#8a6a48', beardLen: 1, shirt: '#1d1d24', badge: '#d8c9a4', ink: true, mic: true },
-  myung: { hair: '#1a1414', cut: 'long', shirt: '#1d1d24', bare: true, bass: true, axe: ['super', '#d8362e'], skin: '#ecc39a' },
+  myung: { hair: '#1a1414', cut: 'long', shirt: '#1d1d24', bare: true, bass: true, axe: ['super', '#2f4a9a'], skin: '#ecc39a' },
   rudess: { hair: '#eceae4', cut: 'bald', beard: '#eceae4', beardLen: 7, glasses: true, shirt: '#1d1d24', keys: '#26262e' },
   // Megadeth
-  dave: { hair: '#d9743a', cut: 'long', wave: true, puff: true, shirt: '#1d1d24', axe: ['v', '#d98a2a'] },
+  dave: { hair: '#d9743a', cut: 'long', wave: true, puff: true, shirt: '#1d1d24', axe: ['vee', '#b9c0ca'] },
   teemu: { hair: '#3a261c', cut: 'long', shirt: '#22222a', axe: ['explorer', '#2a6ab0'] },
-  lomenzo: { hair: '#c4b698', cut: 'long', puff: true, beard: '#c4b698', beardLen: 4, shirt: '#1d1d24', badge: '#c2202f', bare: true, bass: true, axe: ['super', '#8a7a5a'] },
+  lomenzo: { hair: '#c4b698', cut: 'long', puff: true, beard: '#c4b698', beardLen: 4, shirt: '#1d1d24', badge: '#c2202f', bare: true, bass: true, axe: ['explorer', '#8a7a5a'] },
   // Avenged Sevenfold
   shadows: { hair: '#17110f', cut: 'short', cap: '#1d1d26', shades: true, shirt: '#3a3f5c', check: '#5a6290', ink: true, mic: true },
-  syn: { hair: '#17100e', cut: 'spikes', shirt: '#5a2a2c', axe: ['bat', '#1d1a1c', '#c9a24a'] },
-  zacky: { lefty: true, hair: '#17110f', cut: 'slick', shirt: '#22242c', ink: true, axe: ['single', '#26364a'] },
-  johnny: { hair: '#17110f', cut: 'mohawk', shirt: '#2a2a32', badge: '#c9ced8', ink: true, bass: true, axe: ['super', '#d98a2a'] },
+  syn: { hair: '#17100e', cut: 'spikes', shirt: '#5a2a2c', axe: ['gates', '#1a171c', '#d9a533', 'pin'] },
+  zacky: { lefty: true, hair: '#17110f', cut: 'slick', shirt: '#22242c', ink: true, axe: ['sg', '#26364a'] },
+  johnny: { hair: '#17110f', cut: 'mohawk', shirt: '#2a2a32', badge: '#c9ced8', ink: true, bass: true, axe: ['super', '#24222a'] },
   // Iron Maiden
   bruce: { hair: '#b4aca2', cut: 'slick', shirt: '#23242e', mic: true },
-  steve: { hair: '#7a5236', cut: 'long', puff: true, shirt: '#1d1d24', bare: true, bass: true, axe: ['super', '#f2f0ea'] },
-  murray: { hair: '#c9b48c', cut: 'long', puff: true, shirt: '#3a3560', bare: true, axe: ['super', '#a4b0e0'] },
-  adrian: { hair: '#4a3428', cut: 'long', beard: '#6a5444', beardLen: 1, band: '#3f3f4c', shirt: '#1d1d24', bare: true, axe: ['super', '#4a7ab8'] },
-  janick: { hair: '#efe4c6', cut: 'long', puff: true, shirt: '#1d1d24', badge: '#3a8ac0', bare: true, axe: ['super', '#3a5a8a'] },
+  steve: { hair: '#7a5236', cut: 'long', puff: true, shirt: '#1d1d24', bare: true, bass: true, axe: ['strat', '#f2f0ea', '#7a1f3a'] },
+  murray: { hair: '#c9b48c', cut: 'long', puff: true, shirt: '#3a3560', bare: true, axe: ['strat', '#9a4a1c', '#f4f1ea'] },
+  adrian: { hair: '#4a3428', cut: 'long', beard: '#6a5444', beardLen: 1, band: '#3f3f4c', shirt: '#1d1d24', bare: true, axe: ['strat', '#f4f2ee', '#17151b'] },
+  janick: { hair: '#efe4c6', cut: 'long', puff: true, shirt: '#1d1d24', badge: '#3a8ac0', bare: true, axe: ['strat', '#3a5a8a'] },
   // Black Sabbath, as they started
   ozzy: { hair: '#2f201a', cut: 'long', shirt: '#33243a', cross: true, mic: true },
-  tony: { lefty: true, hair: '#15110f', cut: 'long', puff: true, beard: '#15110f', cutBeard: 'tache', shirt: '#17151c', cross: true, axe: ['sg', '#7a1420'] },
-  geezer: { hair: '#3a261c', cut: 'long', puff: true, beard: '#3a261c', cutBeard: 'handle', shirt: '#5a3a24', bass: true, axe: ['super', '#d29a34'] },
+  tony: { lefty: true, hair: '#15110f', cut: 'long', puff: true, beard: '#15110f', cutBeard: 'tache', shirt: '#17151c', cross: true, axe: ['sg', '#a01a28'] },
+  geezer: { hair: '#3a261c', cut: 'long', puff: true, beard: '#3a261c', cutBeard: 'handle', shirt: '#5a3a24', bass: true, axe: ['strat', '#b06a2a', '#17151b'] },
   // Metallica
   james: { hair: '#a8a296', cut: 'slick', beard: '#a8a296', cutBeard: 'handle', shirt: '#17171c', vest: '#2f4668', axe: ['explorer', '#f2efe6'], ink: true },
-  kirk: { hair: '#3a3032', cut: 'curly', grey: '#8a8284', shirt: '#23222c', axe: ['single', '#e0a52a'], skin: '#d9a273' },
-  rob: { hair: '#17110f', cut: 'tied', beard: '#2a2220', beardLen: 1, shirt: '#1d1d24', badge: '#eceae4', bare: true, bass: true, axe: ['super', '#3a9a5a'], skin: '#c98f64' },
+  kirk: { hair: '#3a3032', cut: 'curly', grey: '#8a8284', shirt: '#23222c', axe: ['super', '#1b1a20'], skin: '#d9a273' },
+  rob: { hair: '#17110f', cut: 'tied', beard: '#2a2220', beardLen: 1, shirt: '#1d1d24', badge: '#eceae4', bare: true, bass: true, axe: ['super', '#c4ccd8'], skin: '#c98f64' },
 };
 
 function headOf(g, x, y, k, { face, t = 0 }) {
@@ -257,6 +187,7 @@ export const strumsAt = (id) => (LOOKS[id].lefty ? 1 : -1); // the side the stru
 // crowd, a lefty's neck points left. Right-handers are the mirror image.
 export function hero(g, id, x, y, pose = {}) {
   x = Math.round(x);
+  if (LOOKS[id].kit) { behindKit(g, id, x, y, pose); return; }
   if (LOOKS[id].lefty) { figure(g, id, x, y, pose); return; }
   g.save(); g.translate(x * 2, 0); g.scale(-1, 1); figure(g, id, x, y, pose); g.restore();
 }
@@ -301,14 +232,13 @@ function figure(g, id, x, y, { strum = 0, nod = 0, face = false, t = 0, step = 0
     line(g, sleeve, x + 9, top + 4, x + 11, top + 1, 3); rect(g, skin, x + 6, top - 1, 5, 4); rect(g, dark, x + 2, top - 4, 5, 5); rect(g, '#c9ced8', x + 3, top - 3, 3, 3);
     line(g, sleeve, x - 9, top + 3, x - 15, top - 1 + fist, 3); rect(g, skin, x - 18, top - 4 + fist, 4, 4); return;
   }
-  if (k.lantern) { rect(g, '#9aa0ac', x + 15, y - 31, 1, 31); rect(g, '#9aa0ac', x + 11, y - 1, 9, 1); line(g, '#9aa0ac', x + 15, y - 30, x + 8, y - 31); rect(g, dark, x + 4, y - 33, 5, 4); rect(g, '#c9ced8', x + 5, y - 32, 3, 2); } // his microphone
-  // Guitar and arms
-  const [shape, colour, stripe] = k.axe; const gy = y - 15;
-  const nx = x - (k.bass ? 21 : 15); const ny = gy - (k.bass ? 13 : 10); // a bass has a longer neck
-  line(g, dark, x + 5, gy, nx, ny, 3); line(g, '#5a3a26', x + 5, gy, nx, ny, 2); rect(g, colour, nx - 3, ny - 3, 4, 4);
-  if (shape === 'v' || shape === 'bat') { poly(g, dark, [[x - 1, gy - 4], [x + 15, gy - 8], [x + 8, gy + 1], [x + 14, gy + 9], [x - 1, gy + 4]]); poly(g, colour, [[x, gy - 3], [x + 13, gy - 6], [x + 7, gy + 1], [x + 12, gy + 7], [x, gy + 3]]); } else if (shape === 'explorer') { poly(g, dark, [[x - 4, gy - 8], [x + 4, gy - 4], [x + 15, gy - 5], [x + 9, gy + 9], [x - 2, gy + 5]]); poly(g, colour, [[x - 3, gy - 6], [x + 4, gy - 3], [x + 13, gy - 4], [x + 8, gy + 7], [x - 1, gy + 4]]); } else { oval(g, dark, x + 5, gy + 1, 8, 6); oval(g, colour, x + 5, gy + 1, 7, 5); rect(g, dark, x + 3, gy - 6, 3, 2); }
-  if (stripe) { rect(g, stripe, x + 1, gy - 2, 10, 1); rect(g, stripe, x + 1, gy + 2, 10, 1); }
-  rect(g, '#c9ced8', x + 3, gy - 1, 1, 4); rect(g, '#c9ced8', x + 6, gy - 1, 1, 4);
+  if (k.lantern || k.voice) { rect(g, '#9aa0ac', x + 15, y - 31, 1, 31); rect(g, '#9aa0ac', x + 11, y - 1, 9, 1); line(g, '#9aa0ac', x + 15, y - 30, x + 8, y - 31); rect(g, dark, x + 4, y - 33, 5, 4); rect(g, '#c9ced8', x + 5, y - 32, 3, 2); } // his microphone
+  // Guitar and arms. The guitar has the outline of the real one, a quarter of the size.
+  const [shape, colour, trim, kind] = k.axe; const gy = y - 15; const nx = x - (k.bass ? 21 : 15); const ny = gy - (k.bass ? 13 : 10); // a bass has a longer neck
+  const turn = Math.atan2(gy - ny, x + 5 - nx); const at = (pts) => pts.map(([a, b]) => { const u = a * 0.25; const v = b * 0.29; return [x + 6 + u * Math.cos(turn) - v * Math.sin(turn), gy + 1 + u * Math.sin(turn) + v * Math.cos(turn)]; });
+  const o = BODIES[shape]; poly(g, dark, at(inset(o, -4.5))); poly(g, colour, at(o)); if (trim) { if (kind === 'pin') { poly(g, trim, at(inset(o, 4))); poly(g, colour, at(inset(o, 8))); } else if (kind === 'stripes') for (const q of [-8, 8]) { const [[a, b], [c, e]] = at([[-24, q * 1.3], [30, q * 1.5]]); line(g, trim, a, b, c, e); } else poly(g, trim, at([[-32, 4], [-14, -8], [4, -9], [4, 9], [24, 13], [12, 20], [-8, 14], [-34, 17]])); }
+  line(g, dark, x + 3, gy, nx, ny, 3); line(g, '#5a3a26', x + 3, gy, nx, ny, 2); rect(g, dark, nx - 4, ny - 4, 6, 6); rect(g, shape === 'strat' || shape === 'tele' ? '#dcb878' : colour, nx - 3, ny - 3, 4, 4);
+  for (const q of [-17, -2]) { const [[a, b], [c, e]] = at([[q, -7], [q, 7]]); line(g, '#17151b', a, b, c, e, 2); } { const [[a, b], [c, e]] = at([[11, -7], [11, 7]]); line(g, '#d9dde4', a, b, c, e); }
   const hand = Math.round(Math.sin(strum) * 3);
   line(g, k.vest || sleeve, x + 9 + wide, top + 3, x + 6, gy + hand, 3); rect(g, skin, x + 4, gy + hand - 1, 4, 3);
   line(g, sleeve, x - 9 - wide, top + 3, x - 11, gy - 7, 3); rect(g, skin, x - 13 + (Math.round(Math.sin(strum * 1.7)) || 0), gy - 11, 4, 4);
@@ -319,6 +249,21 @@ function figure(g, id, x, y, { strum = 0, nod = 0, face = false, t = 0, step = 0
   }
   if (k.ink) { rect(g, '#4a6a8a', x - 10, top + 6, 2, 3); }
   if (k.coffee) { rect(g, dark, x - 16, y - 7, 6, 7); rect(g, '#fff', x - 15, y - 6, 4, 5); rect(g, '#5a3420', x - 15, y - 6, 4, 1); }
+}
+
+// A drummer out front, behind a kit small enough for one spotlight.
+function behindKit(g, id, x, y, { strum = 0, nod = 0, face = false }) {
+  const k = LOOKS[id]; const dark = '#0b0910'; const up = Math.round(nod); y = Math.round(y); const hit = [Math.sin(strum), -Math.sin(strum)];
+  const drum = (cx, cy, rx, h, shell) => { rect(g, dark, cx - rx - 1, cy, rx * 2 + 3, h + 2); rect(g, shell, cx - rx, cy, rx * 2 + 1, h); rect(g, '#ffffff33', cx - rx + 1, cy, 2, h); oval(g, dark, cx, cy, rx + 1, 3); oval(g, '#f2efe6', cx, cy, rx, 2); };
+  for (const [i, d] of [[0, -1], [1, 1]]) { const tilt = hit[i] < -0.7 ? 1 : 0; line(g, '#8a8f9a', x + d * 24, y - 32, x + d * 23, y); line(g, '#8a8f9a', x + d * 23, y - 4, x + d * 27, y); oval(g, dark, x + d * 24, y - 32 + tilt, 8, 2); oval(g, '#ffd23f', x + d * 24, y - 33 + tilt, 7, 1); rect(g, '#fff4c0', x + d * 24 - 3, y - 34 + tilt, 4, 1); }
+  rect(g, dark, x - 10, y - 29, 20, 22); rect(g, k.shirt, x - 9, y - 28, 18, 20); rect(g, '#34343f', x - 9, y - 28, 18, 1); sign(g, x, y - 22, 3, '#d8d9dc');
+  headOf(g, x, y - 44 + up, k, { face });
+  drum(x - 20, y - 14, 7, 6, '#8a2a2f'); drum(x + 20, y - 15, 7, 11, '#8a2a2f'); for (const q of [-25, -15, 15, 25]) rect(g, '#8a8f9a', x + q, y - 5, 1, 5);
+  oval(g, dark, x, y - 9, 10); oval(g, '#8a2a2f', x, y - 9, 9); oval(g, '#f2efe6', x, y - 9, 8); sign(g, x, y - 9, 5, dark);
+  for (const [i, d] of [[0, -1], [1, 1]]) { // one hand up at the cymbal while the other one is down on a drum
+    const high = hit[i] > 0; const hx = x + d * (high ? 15 : 14); const hy = y - (high ? 31 : 20); line(g, dark, x + d * 9, y - 25, hx, hy + 1, 4); line(g, k.shirt === '#1b1b22' ? '#3a3a48' : k.shirt, x + d * 9, y - 26, x + d * 12, (y - 26 + hy) / 2, 3); line(g, k.skin, x + d * 12, (y - 26 + hy) / 2, hx, hy, 2); rect(g, k.skin, hx - 1, hy - 1, 3, 3);
+    const tx = x + d * 22; const ty = high ? y - 38 : y - 16; line(g, dark, hx, hy + 1, tx, ty + 1, 1); line(g, '#ffe0a8', hx, hy, tx, ty, 1); if (!high && hit[i] < -0.6) for (const q of [-4, 0, 4]) rect(g, '#fff', tx + q, ty - 4 - (q ? 0 : 2), 1, 2);
+  }
 }
 
 // Head and shoulders on a 28 × 28 canvas, for the shop and the solo bar.
@@ -356,6 +301,7 @@ const ICONS = {
   // Lucky things
   clover(g) { line(g, D, 12, 12, 16, 23, 4); line(g, '#2f8f3a', 12, 12, 16, 22, 2); for (const [x, y] of [[12, 6], [6, 12], [18, 12], [12, 17]]) { oval(g, D, x, y, 5); } for (const [x, y, c] of [[12, 17, '#3fae4a'], [6, 12, '#5fd06a'], [18, 12, '#5fd06a'], [12, 6, '#7dff6a']]) { oval(g, c, x, y, 4); rect(g, '#2f8f3a', x, y); } rect(g, '#eaffe0', 10, 4, 2, 2); },
   sock(g) { poly(g, D, [[6, 0], [17, 0], [17, 11], [23, 16], [21, 23], [11, 23], [6, 17]]); poly(g, '#e8e4da', [[7, 1], [16, 1], [16, 12], [22, 17], [20, 22], [12, 22], [7, 16]]); for (const y of [3, 6, 9]) rect(g, y === 6 ? '#3f9a5a' : '#c2202f', 7, y, 9, 2); rect(g, '#c2202f', 18, 17, 4, 4); oval(g, D, 11, 17, 2); rect(g, '#f0c8a4', 10, 16, 2, 2); for (const [x, y] of [[1, 5], [2, 10], [1, 15]]) { rect(g, '#8fae4a', x, y, 2, 1); rect(g, '#8fae4a', x + 1, y - 1, 2, 1); } },
+  wood(g) { oval(g, D, 13, 16, 10, 7); oval(g, '#7a4a26', 13, 16, 9, 6); oval(g, D, 13, 13, 10, 7); oval(g, '#d9a066', 13, 13, 9, 6); oval(g, '#a8703c', 13, 13, 6, 4); oval(g, '#d9a066', 13, 13, 5, 3); oval(g, '#a8703c', 13, 13, 2, 1); line(g, D, 1, 1, 11, 11, 4); line(g, '#fff0c8', 1, 1, 10, 10, 2); oval(g, D, 11, 11, 3); oval(g, '#ffd23f', 11, 11, 2); for (const [x, y] of [[17, 6], [20, 9], [13, 4]]) rect(g, '#fff', x, y, 2, 1); },
   cat(g) { poly(g, D, [[2, 0], [9, 5], [15, 5], [22, 0], [23, 13], [18, 21], [6, 21], [1, 13]]); poly(g, '#2b2735', [[3, 3], [8, 7], [16, 7], [21, 3], [22, 13], [17, 20], [7, 20], [2, 13]]); for (const x of [6, 14]) { rect(g, '#c8ff5a', x, 10, 4, 3); rect(g, D, x + 2, 10, 1, 3); } rect(g, '#ff8aa8', 11, 14, 2, 1); poly(g, D, [[7, 15], [17, 15], [12, 24]]); poly(g, '#ffd23f', [[8, 16], [16, 16], [12, 23]]); rect(g, '#fff4c0', 10, 17, 2, 1); for (const y of [13, 16]) { rect(g, '#8a8496', 0, y, 4, 1); rect(g, '#8a8496', 20, y, 4, 1); } },
   foot(g) { rect(g, D, 3, 9, 18, 15); rect(g, '#3f7ab0', 4, 10, 16, 13); rect(g, '#ff4d6d', 11, 12, 2, 2); for (const x of [6, 16]) { rect(g, D, x, 12, 3, 3); rect(g, '#c9ced8', x + 1, 12, 1, 2); } oval(g, D, 12, 12, 5, 8); oval(g, '#cdb79c', 12, 12, 4, 7); rect(g, '#f2e6d4', 10, 14, 5, 4); rect(g, '#a08a70', 10, 16, 1, 3); rect(g, '#a08a70', 13, 16, 1, 3); rect(g, D, 9, 2, 7, 4); rect(g, '#ffd23f', 10, 3, 5, 2); oval(g, '#c9ced8', 12, 1, 2, 1); },
   friday(g) { rect(g, D, 1, 2, 22, 21); rect(g, '#f2ead6', 2, 3, 20, 19); rect(g, '#c2202f', 2, 3, 20, 5); for (const x of [6, 17]) { rect(g, D, x, 0, 2, 5); rect(g, '#c9ced8', x, 1, 1, 3); } for (const [n, x] of [[1, 5], [3, 13]]) [...{ 1: '26227', 3: '71317' }[n]].forEach((row, j) => { for (let q = 0; q < 3; q += 1) if (Number(row) & (4 >> q)) rect(g, '#17111a', x + q * 2, 10 + j * 2, 2, 2); }); },
@@ -392,6 +338,7 @@ const ICONS = {
   fire(g) { poly(g, D, [[12, 0], [18, 8], [21, 7], [22, 16], [17, 23], [7, 23], [2, 16], [4, 9], [8, 11]]); poly(g, '#ff5a1f', [[12, 3], [17, 10], [20, 10], [20, 16], [16, 22], [8, 22], [4, 16], [5, 12], [9, 14]]); poly(g, '#ffd23f', [[12, 11], [16, 17], [13, 22], [10, 22], [8, 17]]); },
   pick(g) { poly(g, D, smooth([[2, 4], [12, 0], [22, 4], [19, 15], [12, 24], [5, 15]], 4)); poly(g, '#ffd23f', smooth([[4, 5], [12, 2], [20, 5], [17, 14], [12, 21], [7, 14]], 4)); rect(g, '#fff4c0', 8, 5, 4, 2); mark(g, 12, 10, 0.4, '#7a4a00'); },
   stick(g) { line(g, D, 3, 21, 19, 5, 5); oval(g, D, 19, 5, 4); line(g, '#ffd23f', 3, 21, 18, 6, 3); line(g, '#fff4c0', 5, 18, 16, 7, 1); oval(g, '#ffe98a', 19, 5, 3); rect(g, '#fff', 18, 3, 2, 2); line(g, '#c98a1c', 5, 21, 8, 18, 1); },
+  diamond(g) { line(g, D, 2, 22, 15, 9, 5); line(g, '#5fc4f4', 2, 22, 14, 10, 3); line(g, '#eafcff', 4, 19, 12, 11, 1); poly(g, D, [[16, 0], [22, 0], [24, 6], [17, 15], [9, 7], [11, 1]]); poly(g, '#8fe8ff', [[13, 2], [21, 2], [23, 6], [17, 13], [11, 7]]); poly(g, '#eafcff', [[13, 2], [17, 2], [15, 6], [11, 6]]); poly(g, '#3f9ad8', [[19, 7], [23, 7], [17, 13]]); rect(g, '#fff', 3, 3, 1, 5); rect(g, '#fff', 1, 5, 5, 1); rect(g, '#fff', 20, 18, 1, 3); rect(g, '#fff', 19, 19, 3, 1); },
   pit(g) { oval(g, D, 12, 12, 11); oval(g, '#2f7a3a', 12, 12, 10); oval(g, D, 12, 12, 6); oval(g, '#7dff6a', 12, 12, 2); for (const [x, y, u, v] of [[12, 1, 18, 4], [23, 12, 20, 18], [12, 23, 6, 20], [1, 12, 4, 6]]) { line(g, '#b8ff9a', x, y, u, v, 2); } rect(g, '#b8ff9a', 17, 5, 3, 3); rect(g, '#b8ff9a', 17, 17, 3, 3); rect(g, '#b8ff9a', 4, 17, 3, 3); rect(g, '#b8ff9a', 4, 4, 3, 3); },
   star(g) { poly(g, D, [[12, 0], [16, 7], [24, 9], [18, 15], [20, 23], [12, 19], [4, 23], [6, 15], [0, 9], [8, 7]]); poly(g, '#ffd23f', [[12, 3], [15, 9], [21, 10], [16, 14], [18, 20], [12, 17], [6, 20], [8, 14], [3, 10], [9, 9]]); rect(g, '#fff4c0', 10, 8, 3, 2); },
   ear(g) { poly(g, D, smooth([[7, 3], [16, 1], [21, 8], [17, 16], [13, 23], [7, 21], [8, 14], [4, 10]], 4)); poly(g, '#f0c8a4', smooth([[8, 5], [15, 3], [19, 8], [15, 15], [12, 21], [9, 19], [10, 13], [6, 10]], 4)); oval(g, '#c98a6a', 13, 8, 3); oval(g, D, 12, 11, 3); oval(g, '#ffb02a', 12, 11, 2); },
@@ -400,6 +347,14 @@ const ICONS = {
   cup(g) { rect(g, D, 5, 1, 14, 12); rect(g, D, 1, 3, 22, 7); rect(g, '#ffd23f', 6, 2, 12, 10); rect(g, '#ffd23f', 2, 4, 3, 4); rect(g, '#ffd23f', 19, 4, 3, 4); rect(g, '#fff4c0', 7, 3, 2, 7); rect(g, D, 9, 12, 6, 7); rect(g, '#c98a1c', 10, 12, 4, 6); rect(g, D, 5, 18, 14, 5); rect(g, '#c98a1c', 6, 19, 12, 3); },
   horns(g) { rect(g, D, 4, 1, 5, 14); rect(g, D, 16, 1, 5, 14); rect(g, D, 4, 10, 17, 13); rect(g, '#f0c8a4', 5, 2, 3, 13); rect(g, '#f0c8a4', 17, 2, 3, 13); rect(g, '#f0c8a4', 5, 11, 15, 11); rect(g, D, 9, 10, 1, 6); rect(g, D, 12, 10, 1, 6); rect(g, D, 16, 10, 1, 6); rect(g, D, 7, 17, 9, 1); rect(g, '#17171c', 5, 20, 15, 3); rect(g, '#c9ced8', 7, 21, 1, 1); rect(g, '#c9ced8', 12, 21, 1, 1); rect(g, '#c9ced8', 17, 21, 1, 1); },
 };
+// The mouse on the stage: a big plectrum that points like an arrow, with a white rim so that it
+// stands out on every backdrop. `k` is how many real dots there are to a dot of the page.
+export const TIP = 4; // where in the picture it points, in page dots
+export function plectrum(tint, k) {
+  const [c, g] = sheet(26, 26); const o = [12.5, 12.5]; const shape = (s, at = 0) => smooth([[1, 1], [11, 2.6], [20, 6], [23.4, 10.6], [20.4, 20.4], [10.6, 23.4], [6, 20], [2.6, 11]].map(([x, y]) => [o[0] + (x - o[0]) * s + at, o[1] + (y - o[1]) * s + at]), 5);
+  poly(g, D, shape(1.09)); poly(g, '#fff', shape(0.98)); poly(g, D, shape(0.74, 0.6)); poly(g, tint, shape(0.66, 0.7)); rect(g, D, 0, 0, 4, 4); rect(g, '#fff', 1, 1, 4, 4); mark(g, 14, 14, 0.5, D);
+  const [big, b] = sheet(56 * k, 56 * k); b.imageSmoothingEnabled = false; b.shadowColor = '#000'; b.shadowBlur = 6 * k; b.drawImage(c, 0, 0, 52 * k, 52 * k); return big.toDataURL();
+}
 // A black cat on its way across the stage with a golden pick in its mouth. f is the step.
 export function prowl(g, f) {
   const fur = '#3a3448'; g.clearRect(0, 0, 24, 24);

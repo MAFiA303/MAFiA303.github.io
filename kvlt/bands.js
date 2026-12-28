@@ -1,6 +1,7 @@
 // One world per band: colours, backdrop, guitar, drum pattern and a melody written for this game.
 
-import { rect, line, oval, poly, mark, sign } from './draw.js?v=25';
+import { rect, line, oval, poly, mark, sign } from './draw.js?v=26';
+import { rider } from './riders.js?v=26';
 
 const IMPACT = "Impact, 'Haettenschweiler', 'HelveticaNeue-CondensedBlack', 'AvenirNextCondensed-Heavy', 'Roboto Condensed', 'Arial Narrow', sans-serif";
 const SERIF = "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif";
@@ -29,10 +30,35 @@ export const NAMES = {
   bruce: 'Bruce Dickinson', steve: 'Steve Harris', murray: 'Dave Murray', adrian: 'Adrian Smith', janick: 'Janick Gers', ozzy: 'Ozzy', tony: 'Tony Iommi', geezer: 'Geezer Butler', kirk: 'Kirk Hammett', rob: 'Robert Trujillo',
 };
 export const WORLDS = {
+  // Not a band: what every stage turns into while all five things run at once. Whoever was playing plays on.
+  doomsday: {
+    name: 'The Apocalypse', head: IMPACT, ui: { bg: '#0e0302', panel: '#210806', raise: '#38110b', line: '#8f2c1b', ink: '#fff3e6', dim: '#e2a792', acc: '#ff5232', on: '#1d0400' },
+    lights: ['#ff5232', '#ffb02a', '#fff1c0'], fire: ['#4a0600', '#d1240a', '#ff8a1f', '#fff6c4'], floor: ['#2a100c', '#1b0906', '#ff6a1f'],
+    guitar: { shape: 'vee', head: 'vee', body: '#1b0906', edge: '#ff5232', shine: '#ffb02a', pin: '#ff8a1f', board: '#120605', dots: '#ffd23f', pickups: ['emg', 'emg'], bridge: 'floyd', knobs: [[22, 17], [28, 21]] },
+    tune: { root: 40, notes: [0, 1, 6, 7, 6, 1] }, bpm: 176, beat: 'kskskskskskskskc', blast: true,
+    back(g, w, h, r) {
+      sky(g, w, h, ['#0c0204', '#2a0507', '#5c0c0b', '#a5230e', '#ff6a1a']); const c = w / 2; const y = Math.max(h * 0.42, drop(h) + 44); const big = Math.min(46, h * 0.36);
+      // A black sun, right behind the drummer
+      glow(g, '#ffb02a', c, y, big * 1.7, 0.13); oval(g, '#fff1c0', c, y, big + 3); oval(g, '#ffb02a', c, y, big + 1); oval(g, '#0c0204', c, y, big - 1);
+      for (let i = 0; i < 26; i += 1) { const a = (i / 26) * Math.PI * 2; const l = big + 6 + r() * 12; line(g, i % 3 ? '#ffb02a' : '#fff1c0', c + Math.cos(a) * (big + 3), y + Math.sin(a) * (big + 3), c + Math.cos(a) * l, y + Math.sin(a) * l); }
+      ridge(g, '#4a0d0a', w, h, h - 20, 22, r, 12);
+      // What is left of the last town that asked for an encore
+      for (let i = 0; i < 16; i += 1) { const x = (i / 15) * w; if (Math.abs(x - c) < 50) continue; const tall = 18 + r() * 38; const wide = 7 + r() * 9; poly(g, '#170504', [[x, h], [x, h - tall], [x + wide * 0.4, h - tall * (0.75 + r() * 0.35)], [x + wide * 0.6, h - tall * 0.8], [x + wide, h - tall * (0.6 + r() * 0.5)], [x + wide, h]]); if (r() > 0.4) rect(g, '#ff8a1f', x + wide * 0.4, h - tall * 0.5, 2, 3); }
+      rect(g, '#170504', 0, h - 5, w, 5);
+    },
+    // The stage floor has come apart, and it glows underneath.
+    ground(g, w, y0, h, r) { for (let i = 0; i < 9; i += 1) { let x = r() * w; let y = y0 + 6 + r() * (h - y0) * 0.6; for (let j = 0; j < 7; j += 1) { const x2 = x + (r() - 0.5) * 34; const y2 = y + 3 + r() * 9; line(g, '#7a1606', x, y, x2, y2, 3); line(g, j % 2 ? '#ff6a1f' : '#ffb02a', x, y, x2, y2); x = x2; y = y2; } } },
+    live(g, w, h, t) {
+      // They ride round and round for as long as it lasts, the van at the back.
+      const long = w + 420; for (let n = 0; n < 5; n += 1) { const x = ((t * 74 - n * 62 - (n > 3 ? 26 : 0)) % long + long) % long - 70; if (x < w + 50) rider(g, n, x, h - 14 - (n % 2) * 5, 0.52, t); }
+      for (let i = 0; i < 3; i += 1) { const k = (t * 0.55 + i * 0.37) % 1; const s = Math.floor(t * 0.55 + i * 0.37) * 7 + i * 3; const x0 = (s * 61) % w; if (k < 0.4) { const q = k / 0.4; const x = x0 + q * 46; const y = q * (h - 12); line(g, '#ff8a1f', x - 14, y - 26, x, y, 3); line(g, '#fff1c0', x - 7, y - 13, x, y, 2); oval(g, '#fff1c0', x, y, 2); } else if (k < 0.6) { g.globalAlpha = (0.6 - k) * 4; oval(g, '#ffb02a', x0 + 46, h - 12, (k - 0.4) * 90, (k - 0.4) * 40); g.globalAlpha = 1; } }
+      for (let i = 0; i < 40; i += 1) { const k = (t * (0.12 + (i % 5) * 0.04) + i * 0.137) % 1; g.globalAlpha = Math.sin(k * Math.PI); rect(g, ['#ff5232', '#ffb02a', '#fff1c0'][i % 3], (i * 71.3 + Math.sin(t * 2 + i) * 9) % w, h - k * h, i % 4 ? 1 : 2, i % 4 ? 1 : 2); } g.globalAlpha = 1;
+    },
+  },
   garage: {
     head: IMPACT, ui: { bg: '#0d0b0c', panel: '#1b1718', raise: '#2a2324', line: '#4a3d3a', ink: '#f2e9dc', dim: '#b3a493', acc: '#ffb02a', on: '#1a1008' },
     lights: ['#ffc56a'], fire: ['#5a1a08', '#d9480f', '#ffb02a', '#fff1c0'], floor: ['#2a2422', '#1c1817', '#3a302b'],
-    guitar: { shape: 'super', head: 'inline', body: '#a8562a', edge: '#4a1f10', shine: '#e08a4a', burst: '#d9862f', plate: '#e8dcc0' },
+    guitar: { shape: 'strat', head: 'fender', wood: '#d8b06c', body: '#7a3216', edge: '#2a1109', shine: '#e8a05a', burst: ['#b8602a', '#e2a44c'], guard: '#e8dcc0', pickups: ['single', 'single', 'single'], bridge: 'hard', knobs: [[13, 15], [20, 16]], knob: '#efe6d2' },
     tune: { root: 45, notes: [0, 3, 5, 7, 5, 3] }, bpm: 112, beat: 'k.h.s.h.k.k.s.h.',
     back(g, w, h, r) {
       rect(g, '#241d1c', 0, 0, w, h);
@@ -53,7 +79,7 @@ export const WORLDS = {
     cast: ['saad', 'clem', 'sharkas', 'bursheh'], drummer: 'qais', spots: { saad: [-98, 14], clem: [-62, 27], sharkas: [0, 27], bursheh: [98, 14] },
     head: SERIF, weight: 700, ui: { bg: '#080b0a', panel: '#121715', raise: '#1f2724', line: '#46544d', ink: '#f3f5ef', dim: '#a9b5ac', acc: '#f3cf7c', on: '#191205' },
     lights: ['#f3cf7c', '#9fb0a6'], fire: ['#3a1d06', '#a85a12', '#f0b23c', '#fff3cf'], floor: ['#181d1b', '#0f1312', '#28312d'],
-    guitar: { shape: 'headless', head: 'none', body: '#7a4a16', edge: '#17110a', shine: '#d9a04a', burst: '#e8a93a', dots: '#fff0c0' },
+    guitar: { shape: 'headless', head: 'none', body: '#7a4a16', edge: '#17110a', shine: '#f0c070', burst: ['#b87422', '#e8a93a'], board: '#241710', dots: '#fff0c0', pickups: ['hum', 'hum'], bridge: 'hard', knobs: [[18, 12]] },
     tune: { root: 40, notes: [0, 7, 3, 8, 7, 2, 3, 0] }, bpm: 58, slow: true, beat: 'c.k.s...k.k.s...',
     back(g, w, h, r) {
       sky(g, w, h, ['#070a09', '#0d1312', '#18211e', '#2a3732', '#44534b']); const c = w / 2;
@@ -85,7 +111,7 @@ export const WORLDS = {
     cast: ['tommy', 'paul', 'dan'],
     head: WIDE, weight: 800, ui: { bg: '#050a1a', panel: '#0c1433', raise: '#14204c', line: '#33498f', ink: '#eef3ff', dim: '#9fb0dd', acc: '#ff6fae', on: '#22061a' },
     lights: ['#4c8dff', '#ff6fae', '#7dffcf'], fire: ['#0b1d6a', '#2f63ff', '#ff6fae', '#fff'], floor: ['#101a44', '#0a1130', '#1b2a66'],
-    guitar: { shape: 'super', head: 'inline', body: '#2f9ae0', edge: '#0b2a5a', shine: '#a8e4ff', burst: '#62c4f5', dots: '#ff6fae' },
+    guitar: { shape: 'super', head: 'point', body: '#e6e2da', edge: '#7d7a78', wood: '#e6e2da', shine: '#fff', grain: '#b3aca2', board: '#4a2e22', pickups: ['hum', 'hum'], bridge: 'floyd', knobs: [[20, 15], [26, 11]] },
     tune: { root: 47, notes: [0, 7, 14, 15, 12, 10, 7, 3, 5, 12, 14, 10] }, bpm: 138, beat: 'k.kss.k.hk.s.h',
     back(g, w, h, r) {
       rect(g, '#0b1440', 0, 0, w, h);
@@ -107,7 +133,7 @@ export const WORLDS = {
     cast: ['abbath', 'apollyon'],
     head: IMPACT, ui: { bg: '#06080d', panel: '#0f141d', raise: '#192130', line: '#3b4a63', ink: '#f4f8ff', dim: '#a3b2c9', acc: '#9fd0ff', on: '#071019' },
     lights: ['#cfe6ff', '#6aa8ff'], fire: ['#12305a', '#3f86d9', '#bfe4ff', '#fff'], floor: ['#c9d6e6', '#a9bace', '#e8f1fb'],
-    guitar: { shape: 'axe', head: 'none', body: '#7fa8c8', edge: '#1a2a3d', shine: '#f4fbff', burst: '#b5d4ea', neck: '#171a22', dots: '#fff' },
+    guitar: { shape: 'vee', head: 'vee', body: '#15161d', edge: '#3b3f4c', shine: '#aeb8c8', pin: '#c3ccd8', board: '#14141a', dots: '#e6edf5', pickups: ['emg', 'emg'], bridge: 'floyd', knobs: [[22, 17], [28, 21]] },
     tune: { root: 45, notes: [0, 7, 8, 7, 3, 7, 2, 7] }, bpm: 176, beat: 'kskskskskskskskc', blast: true,
     back(g, w, h, r) {
       sky(g, w, h, ['#04060b', '#070c16', '#0c1524', '#142238', '#1f3350']); stars(g, w, h * 0.5, r, 60);
@@ -122,7 +148,7 @@ export const WORLDS = {
     cast: ['devin', 'devin2', 'devin3', 'devin4'],
     head: WIDE, weight: 800, ui: { bg: '#0d0618', panel: '#1a0d30', raise: '#28154a', line: '#5a3796', ink: '#fbf3ff', dim: '#bfa6e0', acc: '#ff8ae0', on: '#2a0a28' },
     lights: ['#ff8ae0', '#8a5cff', '#5ce1ff', '#ffd23f'], fire: ['#3a0f7a', '#a03cff', '#ff8ae0', '#fff'], floor: ['#22103f', '#170a2c', '#371c62'],
-    guitar: { shape: 'v', head: 'vee', body: '#ff7ad9', edge: '#4a1580', shine: '#ffe0fa', burst: '#ffa8ea', dots: '#5ce1ff' },
+    guitar: { shape: 'storm', head: 'bird', body: '#262230', edge: '#6c6480', shine: '#b9aede', flame: '#453e58', board: '#17131c', dots: '#ff8ae0', inlay: 'circle', pickups: ['emg', 'emg'], bridge: 'hard', knobs: [[20, 15], [27, 10]] },
     tune: { root: 48, notes: [0, 7, 12, 16, 14, 12, 7, 11] }, bpm: 124, beat: 'k.k.s...k.kks...',
     back(g, w, h, r) {
       sky(g, w, h, ['#0a0418', '#160830', '#2a0f52', '#4a1a7a', '#7a2f9a']); stars(g, w, h * 0.8, r, 120);
@@ -138,7 +164,7 @@ export const WORLDS = {
     cast: ['fredrik', 'marten', 'dick', 'jens'],
     head: MONO, weight: 800, ui: { bg: '#0a0c08', panel: '#151a10', raise: '#20281a', line: '#48573a', ink: '#eef3e2', dim: '#a9b792', acc: '#c6f24e', on: '#10160a' },
     lights: ['#c6f24e', '#ff8a2a'], fire: ['#1c2a08', '#5f8a1a', '#c6f24e', '#fbffe0'], floor: ['#1b2116', '#11160d', '#2c3622'],
-    guitar: { shape: 'explorer', head: 'none', body: '#4a5a3a', edge: '#10160a', shine: '#a9c07a', burst: '#5f7348', neck: '#14140f', dots: '#c6f24e' },
+    guitar: { shape: 'iceman', head: 'point', body: '#33312f', edge: '#7d786f', shine: '#8d877e', grain: '#4d4945', board: '#33211a', dots: '#d9d2c4', pickups: ['hum', 'hum'], bridge: 'hard', knobs: [[22, 15]] },
     tune: { root: 41, notes: [0, 0, 7, 0, 0, 3, 0, 5, 0, 0, 7, 3] }, bpm: 116, beat: 'kk.kk.s.kk.kk.k.s.kk.k.',
     back(g, w, h, r) {
       rect(g, '#10140c', 0, 0, w, h); for (let y = 0; y < h; y += 12) for (let x = 0; x < w; x += 12) { rect(g, r() > 0.86 ? '#26301b' : '#171d11', x, y, 11, 11); if (r() > 0.9) rect(g, '#5a4a22', x + 3, y + 3, 5, 5); }
@@ -157,7 +183,7 @@ export const WORLDS = {
     cast: ['mikael', 'akesson', 'svalberg', 'mendez'],
     head: SERIF, weight: 800, ui: { bg: '#0f0a07', panel: '#1d1410', raise: '#2c1f17', line: '#5f4230', ink: '#f8ecdb', dim: '#c0a487', acc: '#e8893a', on: '#1c0e05' },
     lights: ['#ffb366', '#c94a2a'], fire: ['#4a1408', '#b83a12', '#f0a03a', '#ffeebf'], floor: ['#2a1c12', '#1b120c', '#45301f'],
-    guitar: { shape: 'single', head: 'three', body: '#a8421f', edge: '#3a1208', shine: '#ffb066', burst: '#e07a2c', dots: '#f4e4c0' },
+    guitar: { shape: 'prs', head: 'bird', body: '#f1ede3', edge: '#a39a8a', wood: '#f1ede3', shine: '#fff', board: '#3f271b', dots: '#f4ead2', inlay: 'birds', pickups: ['hum', 'hum'], bridge: 'hard', knobs: [[18, 14], [25, 10]] },
     tune: { root: 50, notes: [0, 3, 7, 14, 12, 7, 3, 7, -2, 5, 10, 12, 10, 5] }, bpm: 92, beat: 'k..h..s..h..k.kh..s..h.k',
     back(g, w, h, r) {
       sky(g, w, h, ['#160b10', '#2c1218', '#5a1f1c', '#94391e', '#c9632a']); const y = drop(h); oval(g, '#ffe2ae', w / 2 - 64, y + 52, 20); oval(g, '#ffcf8a', w / 2 - 69, y + 48, 5); oval(g, '#ffcf8a', w / 2 - 57, y + 60, 4);
@@ -173,7 +199,7 @@ export const WORLDS = {
     cast: ['joe', 'christian', 'jeanmi'],
     head: IMPACT, ui: { bg: '#04100f', panel: '#0a1f22', raise: '#113036', line: '#2c6168', ink: '#eafcf8', dim: '#94c0bf', acc: '#5ff0c8', on: '#04201a' },
     lights: ['#5ff0c8', '#4aa8ff'], fire: ['#053a4a', '#0f9aa0', '#5ff0c8', '#f0fff8'], floor: ['#123038', '#0b2026', '#1e4a52'],
-    guitar: { shape: 'tele', head: 'inline', body: '#cfe0dc', edge: '#1f3a40', shine: '#fff', burst: '#e6f2ee', plate: '#17303a', dots: '#17303a' },
+    guitar: { shape: 'tele', head: 'fender', wood: '#d8b06c', body: '#8f5430', edge: '#4c2814', shine: '#d9976a', grain: '#74401f', board: '#1a161a', pickups: ['hum', 'hum'], bridge: 'hard', knobs: [[20, 14]] },
     tune: { root: 43, notes: [0, 0, 7, 12, 0, 0, 10, 7] }, bpm: 108, beat: 'k.kkk.s.kkk.k.s.',
     back(g, w, h, r) {
       sky(g, w, h, ['#031018', '#062634', '#0a4350', '#1a6a6c', '#4a9a86']); stars(g, w, 50, r, 40); const y = Math.max(92, drop(h) + 56); oval(g, '#ffe9b0', w / 2, y, 26); oval(g, '#fff6d8', w / 2, y, 20);
@@ -189,7 +215,7 @@ export const WORLDS = {
     cast: ['john', 'myung', 'labrie', 'rudess'],
     head: SERIF, weight: 800, ui: { bg: '#0b0714', panel: '#181027', raise: '#261a3d', line: '#54407f', ink: '#f8f2ff', dim: '#b9a8d8', acc: '#b98cff', on: '#160a2a' },
     lights: ['#b98cff', '#ff5a7a', '#ffd98a'], fire: ['#2a0f5a', '#7a3cff', '#d9b8ff', '#fff'], floor: ['#3a2030', '#271422', '#583048'],
-    guitar: { shape: 'super', head: 'three', body: '#4a24b0', edge: '#150830', shine: '#d0b0ff', burst: '#7a4ae8', dots: '#e8dcff' },
+    guitar: { shape: 'majesty', head: 'four', body: '#6a5fae', edge: '#2c2650', wood: '#2f2b46', shine: '#d6ccff', shield: '#3a3560', board: '#15121c', dots: '#d9d2f0', pickups: ['hum', 'hum'], bridge: 'floyd', knobs: [[19, 13], [26, 10]] },
     tune: { root: 47, notes: [0, 3, 7, 10, 14, 15, 14, 10, 7, 5, 8, 12, 15, 12, 8, 5] }, bpm: 132, beat: 'k.hks.kh.ks.hk.sc',
     back(g, w, h, r) {
       rect(g, '#160b1c', 0, 0, w, h);
@@ -206,7 +232,7 @@ export const WORLDS = {
     cast: ['dave', 'teemu', 'lomenzo'],
     head: IMPACT, ui: { bg: '#0b0d06', panel: '#191d0c', raise: '#272d12', line: '#5b6a22', ink: '#f7f9e2', dim: '#b8bf86', acc: '#f2d024', on: '#1a1604' },
     lights: ['#f2d024', '#7dff3a'], fire: ['#3a2a04', '#c96a0a', '#f2d024', '#ffffdc'], floor: ['#33301a', '#232110', '#4a4626'],
-    guitar: { shape: 'v', head: 'vee', body: '#b9c0ca', edge: '#22262d', shine: '#fff', burst: '#dfe4ea', dots: '#f2d024' },
+    guitar: { shape: 'vee', head: 'hockey', body: '#b4bac4', edge: '#666c78', wood: '#1b1c22', shine: '#fff', board: '#17151a', dots: '#eef0f4', inlay: 'teeth', pickups: ['hum', 'hum'], bridge: 'tom', knobs: [[20, 16], [26, 19], [32, 22]] },
     tune: { root: 45, notes: [0, 3, 5, 7, 10, 7, 5, 3] }, bpm: 168, beat: 'k.s.k.s.kks.k.sc',
     back(g, w, h, r) {
       sky(g, w, h, ['#121804', '#26300a', '#4a5210', '#8a7a18', '#d99a2a']); oval(g, '#fff0a0', w / 2 + 6, Math.max(96, drop(h) + 50), 18); 
@@ -219,7 +245,7 @@ export const WORLDS = {
     cast: ['syn', 'zacky', 'johnny', 'shadows'],
     head: IMPACT, ui: { bg: '#0b0507', panel: '#1a0c10', raise: '#2a141a', line: '#66303a', ink: '#fdf1ea', dim: '#c9a29c', acc: '#e0a52e', on: '#1c1004' },
     lights: ['#ff3b3b', '#e0a52e'], fire: ['#3a0508', '#b01620', '#e0a52e', '#fff2c8'], floor: ['#2b1519', '#1c0d10', '#46232a'],
-    guitar: { shape: 'bat', head: 'three', body: '#c98a1c', edge: '#120a04', shine: '#ffe08a', burst: '#e0a835', stripes: '#17100a', dots: '#e0a52e' },
+    guitar: { shape: 'gates', head: 'book', body: '#141116', edge: '#4a3f36', shine: '#8d8294', pin: '#d9a533', board: '#151216', dots: '#e0a52e', pickups: ['hum', 'hum'], bridge: 'floyd', knobs: [[20, 15], [26, 11]] },
     tune: { root: 50, notes: [0, 7, 12, 15, 14, 12, 11, 7, 8, 12, 15, 12] }, bpm: 128, beat: 'kkk.s.kkkkk.s.c.',
     back(g, w, h, r) {
       sky(g, w, h, ['#0a0306', '#1c060b', '#380a12', '#5c1018', '#7a1a1e']); const m = drop(h); glow(g, '#ff3b3b', w / 2 + 70, m + 48, 38, 0.08); oval(g, '#e03a34', w / 2 + 70, m + 48, 21); oval(g, '#c22a28', w / 2 + 63, m + 43, 5); oval(g, '#c22a28', w / 2 + 77, m + 56, 4);
@@ -233,7 +259,7 @@ export const WORLDS = {
     cast: ['steve', 'murray', 'adrian', 'janick', 'bruce'],
     head: IMPACT, ui: { bg: '#080b1a', panel: '#121834', raise: '#1d264e', line: '#45558f', ink: '#fdf6e3', dim: '#b9b8c4', acc: '#ffb938', on: '#211404' },
     lights: ['#ffb938', '#5aa0ff'], fire: ['#4a1a04', '#d95a0a', '#ffb938', '#fff4d0'], floor: ['#7a5a2e', '#5a4020', '#9a7640'],
-    guitar: { shape: 'super', head: 'inline', body: '#e9e6dc', edge: '#2a2430', shine: '#fff', burst: '#f6f3ea', plate: '#17171c', dots: '#17171c' },
+    guitar: { shape: 'strat', head: 'fender', wood: '#dcb878', body: '#4a200e', edge: '#140a06', shine: '#c9804a', burst: ['#a8581c', '#e0963a'], guard: '#f4f1ea', board: '#3a241c', pickups: ['rail', 'rail', 'rail'], bridge: 'floyd', knobs: [[17, 15], [23, 15]], knob: '#f4f1ea' },
     tune: { root: 45, notes: [0, 3, 7, 3, -2, 2, 5, 2, -4, 0, 3, 7, 5, 3] }, bpm: 160, beat: 'k.kks.kkk.kks.kc',
     back(g, w, h, r) {
       sky(g, w, h, ['#050a22', '#0c1640', '#1f2a62', '#5a4460', '#c97a3a']); stars(g, w, 70, r, 70);
@@ -250,7 +276,7 @@ export const WORLDS = {
     cast: ['tony', 'geezer', 'ozzy'],
     head: SERIF, weight: 800, ui: { bg: '#09060d', panel: '#150f1c', raise: '#221a2d', line: '#4d3c61', ink: '#f2edf7', dim: '#b0a3bf', acc: '#a67bd6', on: '#12081c' },
     lights: ['#a67bd6', '#7f9a7a'], fire: ['#24103a', '#6a3a9a', '#c0a0e0', '#fff'], floor: ['#1f1a24', '#15111a', '#332b3b'],
-    guitar: { shape: 'sg', head: 'three', body: '#5a101a', edge: '#1a0508', shine: '#c94a52', burst: '#7a1822', dots: '#e8e4da' },
+    guitar: { shape: 'sg', head: 'book', body: '#8d1522', edge: '#430810', wood: '#17131a', shine: '#e06a72', grain: '#74101b', board: '#3a231c', pickups: ['chrome', 'chrome'], bridge: 'tom', knobs: [[16, 13], [22, 15], [23, 9], [29, 11]], sticker: true },
     tune: { root: 42, notes: [0, 3, 5, 3, 0, -2, 0, 5] }, bpm: 66, slow: true, beat: 'k...s..kk.k.s...',
     back(g, w, h, r) {
       sky(g, w, h, ['#09070d', '#120e18', '#1f1928', '#322a3c', '#4a4050']); 
@@ -271,7 +297,7 @@ export const WORLDS = {
     cast: ['james', 'kirk', 'rob'],
     head: IMPACT, ui: { bg: '#05070b', panel: '#0f131b', raise: '#1a202c', line: '#465266', ink: '#ffffff', dim: '#aab4c4', acc: '#4fc3ff', on: '#03131d' },
     lights: ['#ffffff', '#4fc3ff', '#ff5a2a'], fire: ['#4a0f04', '#e0480a', '#ffb02a', '#ffffff'], floor: ['#1a1d25', '#101218', '#2c313c'],
-    guitar: { shape: 'explorer', head: 'point', body: '#f2efe6', edge: '#17171c', shine: '#fff', burst: '#ffffff', dots: '#17171c' },
+    guitar: { shape: 'explorer', head: 'hockey', body: '#f3f0e8', edge: '#8b8880', wood: '#17161b', shine: '#fff', board: '#2c1b15', pickups: ['emg', 'emg'], bridge: 'tom', knobs: [[24, 14], [30, 18], [36, 22]] },
     tune: { root: 45, notes: [0, 7, 10, 12, 15, 12, 10, 7] }, bpm: 144, beat: 'kk.ks.kkkk.ks.c.',
     back(g, w, h, r) {
       sky(g, w, h, ['#030408', '#070a12', '#0c1220']);
@@ -288,7 +314,7 @@ export const WORLDS = {
   mafium: {
     head: IMPACT, ui: { bg: '#0a0610', panel: '#170c24', raise: '#25133a', line: '#5c2f7d', ink: '#fff2fa', dim: '#c7a3d4', acc: '#ff549c', on: '#25041a' },
     lights: ['#ff549c', '#8222c4', '#ffe4f6'], fire: ['#3e1068', '#b01872', '#ff549c', '#ffe4f6'], floor: ['#241236', '#180b26', '#3e1f5a'],
-    guitar: { shape: 'octopus', head: 'three', body: '#e61c5d', edge: '#3e1068', shine: '#ff549c', neck: '#160a20', dots: '#ff549c' },
+    guitar: { shape: 'octopus', head: 'book', body: '#e61c5d', edge: '#6420d8', wood: '#6420d8', shine: '#ff549c', board: '#160a20', dots: '#ff549c', pickups: ['hum', 'hum'], bridge: 'tom' },
     tune: { root: 50, notes: [0, 7, 12, 14, 15, 19, 15, 14, 12, 7, 8, 12] }, bpm: 140, beat: 'kkk.s.kk.kkks.kk.sc',
     back(g, w, h, r) {
       sky(g, w, h, ['#07030f', '#140722', '#2a0d44', '#4a1560', '#7a1c6a']); stars(g, w, h, r, 150, '#ffe4f6'); for (let i = 0; i < 12; i += 1) { g.globalAlpha = 0.07; oval(g, i % 2 ? '#ff549c' : '#6420d8', r() * w, 30 + r() * 80, 26 + r() * 40, 8 + r() * 14); } g.globalAlpha = 1;

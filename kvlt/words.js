@@ -1,6 +1,6 @@
 // Headlines, interruptions and things people shout.
 
-import { short, owned, strings, lineup, rankOf } from './economy.js?v=25';
+import { short, owned, strings, lineup, rankOf } from './economy.js?v=26';
 
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -54,6 +54,7 @@ const BY_BAND = {
   maiden: [['bass', 'Bassist *gallops* past *a horse*'], ['tour', '*Pilot* asks passengers to *scream for him*'], ['fest', '*Pyramid* added to stage. *Egypt* asks for it back']],
   sabbath: [['cloud', 'Crowd cheers as *rain* starts and *a bell* rings'], ['string', '*Three notes* still *enough*'], ['smoke', '*Fog* cancelled due to *heavier fog*']],
   metallica: [['chat', 'Everybody’s *uncle* knows *this one*'], ['drums', '*Snare drum* discussed *again*'], ['fest', 'Stadium full. *Second stadium* full of people *listening to the first*']],
+  doomsday: [['fire', 'The *apocalypse* is *sold out*. There is a *waiting list*'], ['skull', '*World ends*, comes back for *one encore*'], ['viking', '*Horsemen* complain about *parking*. The van took *all five spaces*']],
   mafium: [['horns', '*Metallica* asks for a photo. *Octopus* blinks first'], ['ufo', 'mafium sells out *the sky*'], ['coin', 'mafium returns to first venue, pays *museum entry*']],
 };
 export function headline(s, band) {
@@ -103,11 +104,14 @@ export const HIRED = {
 };
 // Said when a guitarist walks on for a solo.
 export const WALKS_ON = {
-  saad: ['Saad plays *left-handed*, so the neck comes from *the other side*. Duck!', 'The *green half* of Saad’s hair is already *four bars ahead*.', 'The band asked for *one slow note*. Saad heard *96*.'],
+  saad: ['Saad plays *left-handed*, so the neck comes from *the other side*. Duck!', 'The *green half* of Saad’s hair is already *four bars ahead*.', 'The band asked for *one slow note*. Saad heard *96*.', 'Every *goth* in town felt that, and *none of them* were invited.', '*Eyeliner* is running in the first *four rows*. Saad has started.'],
   sharkas: ['First the *sharkas* walks on, then you notice *Adam* under it.', 'Lantern on. Somewhere a graveyard is looking for *its shoes*.', 'The *hat* takes a bow, so Adam has to *follow it*.'],
   james: ['James is only going *down*. The next *upstroke* is due in *2041*.', '“*YEAH!*” says James, and the speakers *need a minute*.', 'James’s right arm arrived in *its own van*.'],
   john: ['John’s *beard* has already played *the first solo*.', 'Your speakers *counted the notes* and *handed in their notice*.', 'John is still *warm* from the warm-up. It was *in March*.'],
   devin: ['One man, *340 guitars* and one very tired *coffee machine*.', 'Devin is about to *hug* 5,000 people with *one chord*.', 'The *wall of sound* would like *a window*.'],
+  clem: ['Clem takes *one breath*, and the front row *runs out of air*.', 'Clem holds a note so long that it gets *its own birthday*.', 'Every *dog* in town just asked for *the setlist*.'],
+  bursheh: ['You can *hear the bassist*. Doctors are *on their way*.', 'Bursheh plays bass *and* sings, so the van has *one more seat*.', 'First the *beard* walks on. *Bursheh* is right behind it.'],
+  qais: ['They let *the drummer* out front. Somebody *hold the stool*.', 'Qais counts to *four*. The building counts *its walls*.', 'All the *clocks* have stopped. They want to *see this*.'],
   mikael: ['Mikael whispers *a joke*. The back row laughs *on Tuesday*.', 'Sssh. *The bear* is *tuning*.', 'The *candles* know what’s coming and are *holding hands*.'],
 };
 

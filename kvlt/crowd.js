@@ -1,8 +1,9 @@
 // The audience. Everyone you hire sends their own people, from mums to aliens,
 // and now and then they all do something together.
 
-import { rect, line, oval, poly, sheet, mark } from './draw.js?v=25';
-import { CREW } from './economy.js?v=25';
+import { rect, line, oval, poly, sheet, mark } from './draw.js?v=26';
+import { CREW } from './economy.js?v=26';
+import { picture as gothGirl, LOOKS as GOTHS } from './goths.js?v=26';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
@@ -133,7 +134,7 @@ function plain(g, tone, f, how, acc) {
 
 /* ---------- The van ---------- */
 
-function drawVan(g, paint, turn) {
+export function drawVan(g, paint, turn) {
   g.globalAlpha = 0.16; poly(g, '#ffe9a8', [[45, -17], [104, -30], [104, 2]]); g.globalAlpha = 1;
   rect(g, D, -40, -57, 21, 15); rect(g, '#34343e', -39, -56, 19, 13); for (const x of [-34, -25]) { oval(g, D, x, -50, 4); oval(g, '#5a5a66', x, -50, 2); } // an amp, a coffin case and a drum on the roof
   poly(g, D, [[-16, -42], [-14, -51], [10, -51], [14, -46], [12, -42]]); poly(g, '#7a4a2a', [[-14, -43], [-12, -50], [9, -50], [12, -46], [11, -43]]); oval(g, D, 22, -48, 7); oval(g, '#c9ced8', 22, -48, 6); oval(g, '#f2efe6', 22, -48, 4);
@@ -176,7 +177,7 @@ const PER = { mum: 1, tape: 1, list: 2, merch: 2, van: 1, qc: 3, studio: 1, labe
 
 export function createCrowd({ still, say, burst, shake }) {
   let VW = 280; let VH = 240; let rows = 3; let acc = '#ffb02a'; let t = 0; let pace = 0; let heat = 0; let hop = 0;
-  let people = []; let mixed = ''; let crew = {}; let acts = []; let bits = []; let wait = 7; let lastId = ''; let calledIn = 0; let calm = 0; let dead = []; let risen = 0;
+  let people = []; let mixed = ''; let crew = {}; let acts = []; let bits = []; let wait = 7; let lastId = ''; let calledIn = 0; let calm = 0; let dead = []; let risen = 0; let gothic = 0; // while Saad plays, plain fans turn out to be goths
   const deep = () => rows > 8; const depth = () => Math.min(1, Math.max(0, (rows - 3) / 12)); const between = (a, b) => a + (b - a) * depth();
 
   const pictures = new Map();
@@ -315,7 +316,7 @@ export function createCrowd({ still, say, burst, shake }) {
 
   function step(dt, env) {
     if (still()) { acts = []; bits = []; for (const c of people) { c.born = 1; c.air = null; } wakeDead(9); return; } wakeDead(dt);
-    t += dt; heat = env.heat; hop = Math.max(0, hop - dt * 2); calm = Math.max(0, calm - dt * 3); pace += dt * (5 + heat * 5); calledIn -= dt;
+    t += dt; heat = env.heat; gothic = Math.max(0, Math.min(1, gothic + (env.goths ? dt * 0.5 : -dt * 0.8))); hop = Math.max(0, hop - dt * 2); calm = Math.max(0, calm - dt * 3); pace += dt * (5 + heat * 5); calledIn -= dt;
     const circle = acts.find((a) => a.hold); if (env.pit && !circle) begin('', true); else if (!env.pit && circle) { circle.hold = false; circle.t = 1; circle.full = 1.9; }
     for (const a of acts) { a.t += dt; a.step?.(dt); } acts = acts.filter((a) => a.hold || a.t < a.full); if (!acts.length) for (const c of people) c.eaten = false;
     if (!env.busy && !acts.length && (wait -= dt) < 0) { const open = CREW.map((c) => c.id).filter((id) => crew[id] && (id !== lastId || Object.keys(crew).length < 3)); wait = open.length && begin(pickOne(open)) ? rand(7, 13) : 1.5; }
@@ -338,7 +339,9 @@ export function createCrowd({ still, say, burst, shake }) {
       const jump = quiet ? 0 : Math.max(0, Math.sin(pace + p)) * (1 + heat * 6 + hop * 3 + wild * 4) * (JUMP[kind] ?? 1) * (1 - calm); let { py } = c; const z = c.air ? VH + 50 : py;
       if (c.born < 1) py += (1 - ease(c.born)) * 34; else if (c.air) { const k = c.air.t / c.air.full; py -= 4 * c.air.high * k * (1 - k); c.px += c.air.dx * Math.sin(k * Math.PI); c.tilt += c.air.spin * k * Math.PI * 2; }
       const poses = kind === 'fan' ? PLAIN[c.howNow] : LOOK[kind].poses || 2; const beat = quiet || calm > 0.6 ? 0.5 : Math.sin(pace * (TEMPO[kind] || 0.6) + p * 2); const f = poses === 1 ? 0 : poses === 5 ? (quiet || calm > 0.6 ? 2 : Math.round(2 + Math.sin(pace * 1.1 + p) * (0.6 + heat * 1.6))) : poses === 3 ? Math.round(1 + beat) : beat > 0 ? 1 : 0;
-      list.push({ kind, how: c.howNow, v: kind === 'qc' ? 0 : c.v, f: Math.min(poses - 1, Math.max(0, f)), tone: Math.min(2, Math.round((r / back) * 2)), px: c.px, py: py - jump - c.lift, z, tilt: c.tilt, size: c.size });
+      const tone = Math.min(2, Math.round((r / back) * 2));
+      if (kind === 'fan' && (i * 7) % 12 < gothic * 8) { const pose = ['up', 'bang', 'scream', 'up'][(i + Math.floor(t * 0.5 + p)) % 4]; const img = gothGirl(i % GOTHS, pose, beat > 0 ? 1 : 0, null, tone); const y = Math.round(py - jump - c.lift); list.push({ z, draw: (g2) => g2.drawImage(img, Math.round(c.px) - 32, y - 40) }); return; }
+      list.push({ kind, how: c.howNow, v: kind === 'qc' ? 0 : c.v, f: Math.min(poses - 1, Math.max(0, f)), tone, px: c.px, py: py - jump - c.lift, z, tilt: c.tilt, size: c.size });
     });
     const slow = Math.sin(t * 2.6); dead.forEach((c, i) => { const z = VH - 4 - c.deep * Math.max(10, (rows - 1) * 11); c.at = [Math.round(c.x * (VW - 24) + 12), Math.round(z + (1 - ease(c.up)) * 48 - (quiet ? 0 : Math.max(0, slow) * 4)), slow > 0 ? 1 : 0]; if (c.up > 0) list.push({ kind: 'dead', how: '', v: 0, f: (c.at[2] + i) % 2, tone: 0, px: c.at[0], py: c.at[1], z, tilt: 0, size: 1 }); });
     for (const a of acts) a.under?.(g);
@@ -358,7 +361,9 @@ export function createCrowd({ still, say, burst, shake }) {
     hire(next, guests) { crew = { ...next }; if (guests) crew.guests = guests; },
     // Someone new was hired, so they show what they bring.
     arrive(id) { if (calledIn > 0) return; if (begin(id)) { calledIn = 5; wait = rand(8, 13); } },
-    begin, clear() { acts = []; bits = []; wait = 7; dead = []; risen = 0; }, hop(n) { hop = Math.max(hop, n); },
+    begin, clear() { acts = []; bits = []; wait = 7; dead = []; risen = 0; gothic = 0; },
+    // Some of them leave the ground, all at the same moment.
+    toss(share) { if (still()) return; hop = 1; for (const c of people) if (Math.random() < share) throwUp(c, rand(14, 34)); }, hop(n) { hop = Math.max(hop, n); },
     get busy() { return acts.map((a) => a.id); }, get people() { return people; },
   };
 }

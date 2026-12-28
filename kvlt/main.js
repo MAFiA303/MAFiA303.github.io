@@ -1,10 +1,10 @@
-import * as E from './economy.js?v=25';
-import { icon, portrait, prowl, rect, line, poly, smooth, heavy } from './draw.js?v=25';
-import { NAMES, WORLDS } from './bands.js?v=25';
-import { createStage } from './stage.js?v=25';
-import { setBeat, groove } from './beat.js?v=25';
-import { play, wake, setSound, setTune } from './sound.js?v=25';
-import { headline, plain, HIRED, WALKS_ON, OFFERS, YELLS, CLASSICS, idOf } from './words.js?v=25';
+import * as E from './economy.js?v=26';
+import { icon, portrait, prowl, rect, line, poly, smooth, heavy, plectrum, TIP } from './draw.js?v=26';
+import { NAMES, WORLDS } from './bands.js?v=26';
+import { createStage } from './stage.js?v=26';
+import { setBeat, groove } from './beat.js?v=26';
+import { play, wake, setSound, setTune } from './sound.js?v=26';
+import { headline, plain, HIRED, WALKS_ON, OFFERS, YELLS, CLASSICS, idOf } from './words.js?v=26';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -17,7 +17,7 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 const fans = (n) => `${E.short(n)} fan${n === 1 ? '' : 's'}`;
 const art = (name) => (name in E.HERO || name in NAMES ? portrait(name) : icon(name));
-const nameOf = (id) => E.HERO[id]?.name || NAMES[id];
+const nameOf = (id) => E.HERO[id]?.name || NAMES[id]; const solist = (id) => E.HERO[id] || E.GUEST[id];
 
 /* ---------- Saving ---------- */
 
@@ -54,6 +54,7 @@ const change = () => { rates = null; dirty = true; };
 // Everything running at this moment. The more at once, the bigger the combo.
 const things = () => [...(act ? ['solo'] : []), ...(act && E.atHome(act.id, band()) ? ['home'] : []), ...boosts.map((b) => b.id)];
 const frozen = () => boosts.some((b) => b.hold); // no clock runs out during a drum solo
+const stopped = () => frozen() || act?.id === 'qais'; // nor while Qais plays, except his own
 function now() {
   if (!rates) {
     const b = { ups: act?.ups || 1, click: act?.click || 1, lucky: luck?.x || 1 };
@@ -66,6 +67,10 @@ const heatX = () => 1 + (now().heatMax - 1) * heat;
 // The whole multiplier on a pick: heaviness, solo, golden things, combo and luck.
 const total = () => now().pickX * heatX();
 const band = () => s.theme || E.BANDS[rank].id;
+// Whose stage it is, and what it looks like. A guest from Orphic brings the forest along, and all
+// five things at once bring the apocalypse, whoever is playing.
+const place = () => (act?.guest ? 'orphic' : band()); const look = () => (things().length > 4 ? 'doomsday' : place());
+let worn = 'garage'; const skin = () => WORLDS[worn].ui;
 
 /* ---------- Page pieces ---------- */
 
@@ -75,31 +80,39 @@ const text = new WeakMap();
 const put = (node, value) => { if (text.get(node) !== value) { text.set(node, value); node.textContent = value; } };
 const flag = (node, name, on) => { if (node.classList.contains(name) !== on) node.classList.toggle(name, on); };
 // Big words over the stage. A computer has room for several at once. On a phone they wait for the
-// banner to go and take turns right above the soloist's head, where they cover nobody's face.
+// banner to go and take turns right above the soloist's head, where they cover nobody's face. On a computer it returns the
+// words, in case they have to make way for better ones.
 const big = () => Math.min(44, show.size.W / 11);
 const turns = []; let cried = { at: -9e9, on: [] }; let yelled = 0;
 function cry(words, { sub, y, dy = 0, size = big(), color = '#fff', life = 2.2, rise = 26 } = {}) {
   const { W, H } = show.size; const line = (what, at, px, tint, up) => show.float(W / 2, at, what, { size: px, color: tint, life, rise: up, room: show.lane && W * 0.72 });
-  if (!show.lane) { const at = y || H * 0.42 + dy; line(words, at, size, color, rise); if (sub) line(sub, at + size * 0.9, size * 0.55, '#fff', rise); return; }
+  if (!show.lane) { const at = y || H * 0.42 + dy; const q = [line(words, at, size, color, rise)]; if (sub) q.push(line(sub, at + size * 0.9, size * 0.55, '#fff', rise)); return q; }
   turns.push(() => (sub ? [line(words, show.head - size * 0.62, size, color, 0), line(sub, show.head, size * 0.55, '#fff', 0)] : [line(words, show.head, size, color, 0)])); if (turns.length > 3) turns.shift(); nextCry();
 }
 function nextCry() {
   const t = performance.now(); if (!turns.length || t - cried.at < 900 || !$('cutin').hidden) return;
   for (const q of cried.on) q.life = Math.min(q.life, 0.1); cried = { at: t, on: turns.shift()() };
 }
-const shout = (words, sub, life) => cry(words, { sub, life, color: WORLDS[band()].ui.acc });
+const shout = (words, sub, life) => cry(words, { sub, life, color: skin().acc });
 // Numbers fly next to a soloist, never over the face.
 const beside = (x) => { const away = show.aside; return away ? show.size.W / 2 + pickOne([-1, 1]) * (away + rand(0, 70)) : x; };
 
+// The mouse has the colour of the stage. A browser draws it itself, so it never lags behind.
+const aims = {};
+function aim(tint) {
+  if (!aims[tint]) { const [one, two] = [1, 2].map((k) => `url(${plectrum(tint, k)})`); const sharp = `image-set(${one} 1x, ${two} 2x) ${TIP} ${TIP}, auto`; aims[tint] = CSS.supports('cursor', sharp) ? sharp : `${one} ${TIP} ${TIP}, auto`; }
+  box.style.cursor = aims[tint];
+}
 function dress() {
-  const id = band(); const w = WORLDS[id];
+  const id = look(); const w = WORLDS[id]; worn = id;
   root.dataset.band = id;
   for (const [k, v] of Object.entries(w.ui)) root.style.setProperty(`--${k}`, v);
   document.querySelector('meta[name=theme-color]').content = w.ui.bg;
-  put($('onstage'), E.BAND[id].name); show.setWorld(id); setBeat(w); setTune(w.tune); change();
+  aim(w.ui.acc); put($('onstage'), w.name || E.BAND[id].name); show.setWorld(id, place()); setBeat(w); setTune(w.tune); change();
 }
+const redress = () => { if (look() === worn) return; const over = worn === 'doomsday'; dress(); if (over) tell('skull', 'The *apocalypse* is over. Somebody left *a horse* in the *car park*.'); };
 // Orphic brings its own drummer; every other stage needs the one from Gear.
-const hasDrummer = () => s.gear.includes('drum1') || !!WORLDS[band()].drummer;
+const hasDrummer = () => s.gear.includes('drum1') || !!WORLDS[place()].drummer;
 function lineUp() {
   const all = E.lineup(s);
   show.setBand({ drummer: s.gear.includes('drum1'), heroes: all, amps: Math.min(5, Math.floor(Object.keys(s.crew).length / 2)), mum: !!s.crew.mum });
@@ -115,12 +128,12 @@ const crowdIn = () => show.setCrowd(s.run < 1 ? 0 : 2 + 6.2 * Math.log10(s.run +
 const freeAt = [0, 0]; const climbing = [[], []];
 function climb(y, words, look) {
   const t = performance.now(); const side = freeAt[0] <= freeAt[1] ? 0 : 1; if (freeAt[side] > t) return; freeAt[side] = t + look.size * 17;
-  const { from, to } = show.lane; const out = show.aside ? 0.12 : 0.26; let at = Math.max(y, show.head + 58);
+  const { from, to } = show.lane; const out = show.aside ? 0.12 : 0.26; let at = Math.max(y, show.head + (show.goth ? 34 : 58)); // over the goths' heads, if there are any
   const up = (q) => q.y - q.rise * (1 - q.life / q.full); const others = climbing[side].filter((q) => q.life > 0).sort((a, b) => up(a) - up(b));
   for (const q of others) { const line = (q.size + look.size) / 2; if (Math.abs(at - up(q)) < line) at = up(q) + line; }
   climbing[side] = [...others, show.float(from + (to - from) * (side ? 1 - out : out), at, words, { life: 0.75, rise: 48, even: true, ...look })];
 }
-function strike({ x, y, auto, quiet, worth = 1 } = {}) {
+function strike({ x, y, auto, quiet, finger, worth = 1 } = {}) {
   const r = now(); const squeal = Math.random() < r.crit; const friday = !auto && !quiet && s.luck.includes('friday') && (s.clicks + 1) % 13 === 0;
   const gain = r.click * worth * (auto ? 1 : heatX()) * (squeal ? r.critMult : 1) * (friday ? 13 : 1);
   E.earn(s, gain);
@@ -128,7 +141,7 @@ function strike({ x, y, auto, quiet, worth = 1 } = {}) {
   if (quiet) return gain;
   if (raid?.fight) raid.hurt(auto ? 0.3 : squeal ? 3 : 1);
   if (auto) {
-    if (squeal) { const { W, H } = show.size; const look = { size: 17, color: WORLDS[band()].ui.acc }; if (show.lane) climb(0, `+${E.short(gain)}`, look); else show.float(beside(W / 2 + rand(-90, 90)), H * 0.42 + 40, `+${E.short(gain)}`, look); }
+    if (squeal) { const { W, H } = show.size; const how = { size: 17, color: skin().acc }; if (show.lane) climb(0, `+${E.short(gain)}`, how); else show.float(beside(W / 2 + rand(-90, 90)), H * 0.42 + 40, `+${E.short(gain)}`, how); }
     return gain;
   }
   s.clicks += 1; sinceTap = 0;
@@ -136,26 +149,24 @@ function strike({ x, y, auto, quiet, worth = 1 } = {}) {
   if (heat === 1 && before < 1) { s.fullHeat += 1; checkTrophies(); }
   if (act) play('hand', { id: act.id, loud: act.ups > 1 }); else play('tap', squeal);
   POWERS[act?.id]?.pick?.(act);
-  const [px, py] = show.pluck(x, y, heat, squeal, !!luck); const loud = squeal || friday; const tint = luck ? '#7dff6a' : loud || heat > 0.95 ? WORLDS[band()].ui.acc : '#fff';
+  const [px, py] = show.pluck(x, y, heat, squeal, !!luck, finger); const loud = squeal || friday; const tint = luck ? '#7dff6a' : loud || heat > 0.95 ? skin().acc : '#fff';
   const size = (18 + heat * 9) * Math.min(1, 0.45 + show.size.W / 1100);
   if (show.lane) climb(py - 20, `${friday ? '13! ' : ''}+${E.short(gain)}`, { size: size * (loud ? 1.15 : 1), color: tint });
-  else show.float(beside(px + rand(-58, 58)), py - rand(14, 40), `${squeal ? 'SQUEEEAL ' : friday ? '13! ' : ''}+${E.short(gain)}`, loud ? { size: Math.min(32, show.size.W / 18), color: tint, life: 1.6, rise: 100 } : { size, color: tint });
+  else show.float(beside(px + rand(-58, 58)), (show.goth ? Math.min(py, show.head + 70) : py) - rand(14, 40), `${squeal ? 'SQUEEEAL ' : friday ? '13! ' : ''}+${E.short(gain)}`, loud ? { size: Math.min(32, show.size.W / 18), color: tint, life: 1.6, rise: 100 } : { size, color: tint });
   if (s.clicks === 1) { flag(document.body, 'cold', false); $('hint').hidden = true; }
   if (s.clicks === 1 || squeal) checkTrophies();
   if (Math.random() < 0.012 * (0.4 + heat) && s.run > 200) yell();
   return gain;
 }
-function yell() { if (show.lane && performance.now() < yelled) return; yelled = performance.now() + 1800; const { W, H } = show.size; show.shout(rand(W * 0.15, W * 0.85), H - 40, WORLDS[band()].cast?.includes('saad') && Math.random() < 0.5 ? pickOne(['ORPHIC!', 'ORPHIC!', 'SLOWER!', 'NICE HAT!']) : pickOne(YELLS)); }
+function yell() { if (show.lane && performance.now() < yelled) return; yelled = performance.now() + 1800; const { W, H } = show.size; show.shout(rand(W * 0.15, W * 0.85), H - 40, WORLDS[place()].cast?.includes('saad') && Math.random() < 0.5 ? pickOne(['ORPHIC!', 'ORPHIC!', 'SLOWER!', 'NICE HAT!']) : pickOne(YELLS)); }
 
 let pointed = false; const spot = (e) => { const r = box.getBoundingClientRect(); return { x: (e.clientX - r.left) / win.k, y: (e.clientY - r.top) / win.k }; };
 guitar.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 && e.button !== 2) return; // two fingers on a trackpad count as button 2
   pointed = true; held = 0.0001; wake();
-  strike(spot(e));
+  strike({ ...spot(e), finger: e.pointerType !== 'mouse' });
 });
 for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => { wake(); held = 0; setTimeout(() => { pointed = false; }, 60); });
-guitar.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { const { x, y } = spot(e); show.point(x, y); } });
-guitar.addEventListener('pointerleave', () => show.point(null));
 // Only screen readers and other tools get here without a pointer or a key.
 guitar.addEventListener('click', (e) => { if (!pointed && e.detail === 0) strike(); });
 box.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -228,10 +239,10 @@ function checkClimb() {
   if (v !== venue) { const up = v > venue; venue = v; change(); crowdIn(); if (up && v > 0) { toast(`Now playing: ${E.VENUES[v].name}`, 'Everything +3%', 'tour'); show.effect('pyro', 2); } }
   const r = E.rankOf(s);
   if (r === rank) return;
-  const up = r > rank; rank = r; change();
+  const up = r > rank; rank = r; s.top = Math.max(s.top, r); change();
   if (!up) { dress(); return; }
   const b = E.BANDS[r]; s.theme = ''; s.low = 0; dress(); lineUp(); save(); checkTrophies();
-  play('chord'); show.flash(); show.shake(14); show.effect('pyro', 5);
+  play('riff', b.id); show.flash(); show.shake(14); show.effect('pyro', 5);
   // Only the poster wears the band's own lettering, so nothing else changes size.
   const card = el('div', 'poster'); card.style.setProperty('--head', WORLDS[b.id].head); card.style.setProperty('--heavy', WORLDS[b.id].weight || 400); card.append(el('small', '', { orphic: 'The Lantern found you. You are now', mafium: 'Tonight. Everywhere.' }[b.id] || 'You now share a stage with'), el('strong', '', b.name), el('span', '', plain(b.say)));
   const who = el('div', 'joins'); const w = WORLDS[b.id]; for (const id of [...(w.cast || []), w.drummer]) if (id) who.append(portrait(id)); card.append(who, el('span', 'joined', `+${E.HORNS.band} horns`));
@@ -248,13 +259,13 @@ const POWERS = {
   // The band hits one slow note; then a run of 5, 7, 9… notes has to fit before the next.
   // The multiplier is the number of notes in the run. The run itself counts like one pick.
   saad: {
-    start(a) { a.beat = 0; a.run = 0; a.done = 0; a.count = 0; a.from = s.all; },
+    start(a) { a.beat = 0; a.run = 0; a.done = 0; a.count = 0; a.from = s.all; show.goths(2); },
     step(a) {
       show.effect('notes', a.left);
       const beat = Math.floor(a.t / 2) + 1;
-      if (beat !== a.beat) { a.beat = beat; a.run = Math.round(3 + (Math.min(beat, 8) * (a.power - 3)) / 8); a.done = 0; a.ups = a.run; change(); show.shake(8); if (beat === 8) { show.flash(); show.shake(16); show.effect('pyro', 6); shout('THE DOOM CAN’T COPE', `Everything ×${a.ups}`); } else cry('DOOOM', { dy: -24, size: Math.min(30, show.size.W / 16), life: 1.9, rise: 30 }); }
+      if (beat !== a.beat) { a.beat = beat; a.run = Math.round(3 + (Math.min(beat, 8) * (a.power - 3)) / 8); a.done = 0; a.ups = a.run; change(); show.shake(8); show.goths(2 + beat); if (beat === 8) { show.flash(); show.shake(16); show.effect('pyro', 6); shout('THE DOOM CAN’T COPE', `Everything ×${a.ups}`); } else cry('DOOOM', { dy: -24, size: Math.min(30, show.size.W / 16), life: 1.9, rise: 30 }); }
       const due = Math.min(a.run, Math.floor(((a.t % 2) - 0.25) / (1.6 / a.run)) + 1);
-      while (a.done < due) { a.done += 1; a.count += 1; strike({ auto: true, worth: heatX() / a.run }); play('note'); if (a.done === a.run) { const { W, H } = show.size; const look = { size: 18 + a.beat * 2, color: WORLDS[band()].ui.acc }; if (show.lane) climb(0, `${a.run}/8!`, look); else show.float(beside(W / 2 + rand(-60, 60)), H * 0.42 + 34, `${a.run}/8!`, { ...look, life: 1.3, rise: 36 }); } }
+      while (a.done < due) { a.done += 1; a.count += 1; strike({ auto: true, worth: heatX() / a.run }); play('note'); if (a.done === a.run) { const { W, H } = show.size; const how = { size: 18 + a.beat * 2, color: skin().acc }; if (show.lane) climb(0, `${a.run}/8!`, how); else show.float(beside(W / 2 + rand(-60, 60)), H * 0.42 + 34, `${a.run}/8!`, { ...how, life: 1.3, rise: 36 }); } }
     },
     end(a) { shout(`${a.count} NOTES. THE BAND PLAYED ${a.beat}`, `+${fans(s.all - a.from)}`, 3); },
   },
@@ -267,36 +278,67 @@ const POWERS = {
     end(a) { show.crowd.raise(0); shout(`${a.dead} WOKEN UP`, 'They want to see the merch', 3); },
   },
   james: { start(a) { a.click = a.power; }, step(a, dt) { if (held) { a.g = (a.g || 0) + dt * 8; while (a.g >= 1) { a.g -= 1; strike(); } } } },
-  john: { start(a) { a.count = 0; a.total = 0; }, pick(a) { a.g = (a.g || 0) + 2; }, step(a, dt) { show.effect('notes', a.left); a.g = (a.g || 0) + dt * a.power; while (a.g >= 1) { a.g -= 1; a.count += 1; a.total += strike({ auto: true, worth: 1 + Math.min(1, a.t / a.full) * 30 }); if (a.count % 40 === 0) cry(`${a.count} NOTES`, { size: 20 + Math.min(1, a.t / a.full) * 20, life: 1.2, rise: 60 }); } heat = Math.max(heat, 0.8); }, end(a) { shout(`${a.count} NOTES, 0 MISTAKES`, `+${fans(a.total)}`, 3); } },
+  // He warmed up at home: the whole multiplier from the first note, and twenty notes a second on top.
+  john: { start(a) { a.count = 0; a.from = s.all; a.ups = a.power; }, pick(a) { a.g = (a.g || 0) + 2; }, step(a, dt) { show.effect('notes', a.left); a.g = (a.g || 0) + dt * 20; while (a.g >= 1) { a.g -= 1; a.count += 1; strike({ auto: true, worth: 0.4 }); if (a.count % 50 === 0) cry(`${a.count} NOTES`, { size: 20 + Math.min(1, a.t / a.full) * 20, life: 1.2, rise: 60 }); } heat = Math.max(heat, 0.8); }, end(a) { shout(`${a.count} NOTES, 0 MISTAKES`, `+${fans(s.all - a.from)}`, 3); } },
   devin: { step(a) { show.effect('wall', a.left, { full: a.full }); const n = 1 + Math.floor(Math.min(1, a.t / a.full) * (a.power - 0.01)); if (n !== a.ups) { a.ups = n; change(); } } },
   mikael: { start(a) { show.effect('hush', 6); a.ups = 0.5; }, step(a) { if (a.t > 6 && a.ups < 1) { a.ups = a.power; change(); show.flash(); show.shake(16); show.effect('pyro', 6); play('chord'); shout('ROOOAAAR', `Everything ×${a.power}`); } } },
+  // The guests. All three build up over the first two thirds of their time.
+  // Clem holds one note, and it climbs until the glass gives up.
+  clem: {
+    start(a) { a.from = s.all; a.said = 0; },
+    step(a) {
+      show.effect('voice', 1); const k = Math.min(1, a.t / (a.full * 0.66)); const n = Math.max(1, Math.round(a.power * k)); if (n !== a.ups) { a.ups = n; change(); }
+      const said = Math.floor(k * 5); if (said === a.said) return; a.said = said;
+      if (said < 5) cry(`${'A'.repeat(said * 3)}H`, { size: big() * (0.5 + said * 0.1), life: 1.5, rise: 24 }); else { show.flash(); show.shake(12); show.effect('glass', 1.6); play('glass'); shout('THE GLASS GAVE UP', `Everything ×${a.power}`); }
+    },
+    end(a) { shout(`ONE NOTE, ${Math.round(a.full)} SECONDS`, `+${fans(s.all - a.from)}`, 3); },
+  },
+  // Bursheh goes down four floors. At every one, and then again and again at the bottom, the crowd leaves the ground.
+  bursheh: {
+    start(a) { a.from = s.all; a.low = 0; a.next = 0.2; },
+    step(a) {
+      if (a.t < a.next) return; a.low += 1; const low = Math.min(4, a.low); a.next += low < 4 ? a.full * 0.23 : 1.6; play('drop'); show.shake(6 + low * 2); show.effect('drop', 0.9); show.crowd.toss(0.2 + low * 0.12);
+      if (a.low > 4) return; a.ups = Math.round((a.power * low) / 4); change(); if (low < 4) cry(['LOW', 'LOWER', 'LOWEST'][low - 1], { size: big() * (0.6 + low * 0.12), life: 1.7, rise: 24 }); else { show.flash(); shout('THE BASEMENT', `Everything ×${a.power}`); }
+    },
+    end(a) { shout('SOMEBODY HEARD THE BASS', `+${fans(s.all - a.from)}`, 3); },
+  },
+  // Qais takes his time to count in. Meanwhile, and until he is done, every other clock waits for him.
+  qais: {
+    start(a) { a.from = s.all; a.count = 0; a.in = 0; },
+    pick(a) { a.count += 1; },
+    step(a) {
+      const n = Math.min(4, 1 + Math.floor((a.t - 0.3) / (a.full * 0.18))); if (n <= a.in) return; a.in = n; a.ups = Math.round((a.power * n) / 4); change(); show.shake(4 + n * 2);
+      if (n < 4) cry(['ONE', 'TWO', 'THREE'][n - 1], { size: big() * (0.7 + n * 0.1), life: 1.5, rise: 24 }); else { show.flash(); show.effect('pyro', 4); shout('ALL CLOCKS STOP', `Everything ×${a.power}`); }
+    },
+    end(a) { shout(`${a.count} HITS, 1 STOOL LEFT`, `+${fans(s.all - a.from)}`, 3); },
+  },
 };
 
 function cutin(id, guest) {
-  const c = $('cutin'); const h = E.HERO[id]; c.textContent = '';
+  const c = $('cutin'); const h = solist(id); c.textContent = '';
   // The first few times it says what to do.
-  const words = el('div'); words.append(el('small', '', s.solos < 5 ? `Tap ${h.name.split(' ')[0]} for more fans!` : `${guest ? 'Guest solo' : 'Solo'}${E.atHome(id, band()) ? ` on the home stage${guest || boosts.length ? '' : '. Catch gold!'}` : ''}`), el('strong', '', h.name), el('span', '', h.power));
+  const words = el('div'); words.append(el('small', '', s.solos < 5 ? `Tap ${h.name.split(' ')[0]} for more fans!` : guest ? 'Guest star from Orphic' : `Solo${E.atHome(id, band()) ? ` on the home stage${boosts.length ? '' : '. Catch gold!'}` : ''}`), el('strong', '', h.name), el('span', '', h.power));
   c.append(portrait(id), words); c.hidden = true; void c.offsetWidth; c.hidden = false;
   clearTimeout(cutin.timer); cutin.timer = setTimeout(() => { c.hidden = true; }, BANNER * 1000);
 }
-const offStage = () => { show.setSolo(null); guitar.setAttribute('aria-label', 'Pick the guitar'); };
+const offStage = () => { show.setSolo(null); show.goths(0); guitar.setAttribute('aria-label', 'Pick the guitar'); };
 const walked = {}; const walkOn = (id) => { const all = WALKS_ON[id]; walked[id] = (walked[id] ?? Math.floor(rand(0, all.length))) + 1; tell(id, all[walked[id] % all.length]); };
 function callSolo(id, guest = false) {
   if (!id || (!guest && !E.lineup(s).includes(id)) || raid?.gone === id) return;
   if (!guest && rest[id] > 0) { say(`*${E.HERO[id].name}* is ready in *${Math.ceil(rest[id])} s*.`, id); return; }
   if (act) { const i = queue.findIndex((q) => q.id === id); if (i >= 0) { if (!guest) queue.splice(i, 1); } else if (act.id !== id || guest) queue.push({ id, guest }); drawSolos(); return; }
   if (raid?.victim === id) return;
-  const h = E.HERO[id]; const r = now(); const full = h.last * r.last;
+  const h = solist(id); const r = now(); const full = h.last * r.last;
   act = { id, guest, power: E.powerOf(s, id), t: 0, left: full, full, ups: 1, click: 1 };
   if (!guest) { rest[id] = h.wait * r.wait + full; s.solos += 1; }
-  wake(); cutin(id, guest); play('solo', E.HEROES.indexOf(h)); show.setSolo(id); show.shake(6); guitar.setAttribute('aria-label', `Pick along with ${h.name}`); walkOn(id);
+  redress(); wake(); cutin(id, guest); play('solo', id); show.setSolo(id); show.shake(6); guitar.setAttribute('aria-label', `Pick along with ${h.name}`); walkOn(id);
   POWERS[id].start?.(act); change(); drawSolos(); if (guest || boosts.length) tryLuck(1.1); drawCombo(); checkTrophies();
 }
 function stepSolo(dt) {
   for (const id in rest) { rest[id] -= dt; if (rest[id] <= 0) delete rest[id]; }
   if (act) {
     act.t += dt; if (!frozen()) act.left -= dt; POWERS[act.id].step?.(act, dt);
-    if (act.t > 3 && !act.cat && !raid && s.luck.includes('cat') && E.atHome(act.id, band())) { act.cat = true; fly('pick', { cat: true }); }
+    if (act.t > 3 && !act.cat && !act.guest && !raid && s.luck.includes('cat') && E.atHome(act.id, band())) { act.cat = true; fly('pick', { cat: true }); }
     if (act.left <= 0) { const a = act; act = null; offStage(); change(); POWERS[a.id].end?.(a); drawSolos(); drawCombo(); save(); }
   }
   if (!act && queue.length && !raid) { const q = queue.shift(); callSolo(q.id, q.guest); }
@@ -326,9 +368,9 @@ const BOOSTS = {
   pit: { name: 'Circle pit', short: '×6', sec: 30, ups: 6 },
   drums: { name: 'Drum solo', short: '×3', sec: 12, ups: 3, hold: true },
 };
-function boost(id) {
-  const { sec, ups, click, hold } = BOOSTS[id]; const full = sec * now().last; const same = boosts.find((b) => b.id === id);
-  if (same) { same.left = Math.max(same.left, full); same.full = same.left; } else boosts.push({ id, ups, click, hold, left: full, full });
+function boost(id, twice = 1) {
+  const { sec, click, hold } = BOOSTS[id]; const ups = (BOOSTS[id].ups || 1) * twice; const full = sec * twice * now().last; const same = boosts.find((b) => b.id === id);
+  if (same) { same.left = Math.max(same.left, full); same.full = same.left; same.ups = Math.max(same.ups, ups); } else boosts.push({ id, ups, click, hold, left: full, full });
   change(); drawCombo();
 }
 // A ★ solo and something golden at the same time make you lucky, once per solo.
@@ -351,14 +393,15 @@ const inCell = (x) => (x === 1 ? '' : x === 0.5 ? '×½' : `×${E.short(show.lan
 const times = (x) => `×${x < 10 ? x.toFixed(1) : E.short(x)}`;
 const drawTotal = () => { const x = total(); put($('total'), times(x)); flag($('total'), 'big', x >= 50); put($('heavy'), `Heavy ${times(heatX())}`); };
 function drawCombo() {
-  const on = things(); const n = on.length; const node = $('combo'); const open = n > 0 || !!luck || sinceTap < 4 || total() > 1.1; if (node.hidden === open) node.hidden = !open;
+  redress(); const on = things(); const n = on.length; const node = $('combo'); const open = n > 0 || !!luck || sinceTap < 4 || total() > 1.1; if (node.hidden === open) node.hidden = !open;
   if (open) {
     drawTotal(); const lights = !!(s.picks || s.heroes.length); if ($('slots').hidden === lights) $('slots').hidden = !lights;
     put($('stack'), n > 1 ? `Combo ×${E.comboOf(n)}` : ''); flag(node, 'stacked', n > 1);
-    const label = `Every pick times ${E.short(total())}. ${[act && `${E.HERO[act.id].name}, solo`, on.includes('home') && 'home stage', ...boosts.map((b) => BOOSTS[b.id].name), luck && `lucky times ${luck.x}`].filter(Boolean).join(', ')}`; if (node.getAttribute('aria-label') !== label) node.setAttribute('aria-label', label);
+    const label = `Every pick times ${E.short(total())}. ${[act && `${solist(act.id).name}, solo`, on.includes('home') && 'home stage', ...boosts.map((b) => BOOSTS[b.id].name), luck && `lucky times ${luck.x}`].filter(Boolean).join(', ')}`; if (node.getAttribute('aria-label') !== label) node.setAttribute('aria-label', label);
     for (const { id, n: slot, pic, face, em } of SLOTS) {
       const b = id === 'lucky' ? luck : id === 'solo' || id === 'home' ? act : boosts.find((x) => x.id === id); const lit = id === 'lucky' ? !!luck : on.includes(id);
       flag(slot, 'lit', lit); slot.children[2].style.transform = `scaleY(${lit ? Math.max(0, 1 - b.left / b.full).toFixed(3) : 0})`;
+      if (id === 'drums') { put(em, `×${b?.ups || 3}`); flag(slot, 'ice', b?.ups > 3); }
       if (id === 'lucky') { put(em, luck ? `×${luck.x}` : ''); flag(slot, 'near', !luck && on.includes('home') && !act.lucky); }
       if (id === 'solo') { const x = act ? act.ups * act.click : 1; put(em, inCell(x)); pic.hidden = !!act; face.hidden = !act; if (act && shownFace !== act.id) { shownFace = act.id; const g = face.getContext('2d'); g.clearRect(0, 0, 28, 28); g.drawImage(portrait(act.id), 0, 0); } }
     }
@@ -366,35 +409,41 @@ function drawCombo() {
   if (n > s.most) { s.most = n; dirty = true; }
   if (n > stacked && n > 2) cheer(n); stacked = n;
 }
+let cheered = [];
 function cheer(n) {
-  cry(`COMBO ×${E.comboOf(n)}`, { y: show.feet, size: big() * (0.7 + n * 0.12), color: '#ffd23f', life: 2.6, rise: 18 });
+  for (const q of cheered) q.life = 0; cheered = [];
+  if (n > 4) { show.flash(); show.effect('riders', 4); cheered = cry('THE FIVE HORSEMEN', { sub: `All five at once: ×${E.comboOf(n)}`, y: show.feet - big() * 0.5, life: 3.4, color: '#ffe14a', rise: 14 }) || []; tell('skull', 'The *five horsemen* are here. The fifth one is *the drummer*, in *the van*.'); play('riff', 'doomsday'); show.shake(20); show.effect('pyro', 6); return; }
+  cheered = cry(`COMBO ×${E.comboOf(n)}`, { y: show.feet, size: big() * (0.7 + n * 0.12), color: '#ffd23f', life: 2.6, rise: 18 }) || [];
   play('combo', n); show.shake(n * 3); show.effect('pyro', n); if (n > 3) { const { W, H } = show.size; for (let i = 0; i < n; i += 1) show.burstAt(rand(W * 0.1, W * 0.9), H * rand(0.15, 0.4), 30, true); }
 }
 function prize(kind) {
   const r = now(); s.picks += 1;
-  if (s.picks === 1) { shout('GUEST SOLO'); callSolo('john', true); return; }
+  if (s.picks === 1) { shout('GUEST SOLO'); callSolo(nextGuest(), true); return; }
   if (kind === 'break') { boost('break'); shout('BREAKDOWN', 'Picks ×12. Go go go'); }
   if (kind === 'pit') { boost('pit'); shout('CIRCLE PIT', 'Everything ×6'); }
   if (kind === 'viral') { const n = E.earn(s, (r.plain * 300 + r.plainClick * 40) * E.comboOf(things().length)); shout('VIRAL CLIP', `+${fans(n)}`); }
-  tryLuck(); // Someone you haven't got yet, or whoever is at home here:
-  if (kind === 'guest') { const mine = E.lineup(s); const free = E.HEROES.filter((h) => !mine.includes(h.id)); const local = E.HEROES.filter((h) => E.atHome(h.id, band()) && h.id !== act?.id); callSolo((pickOne(free) || pickOne(local) || E.HERO.john).id, true); }
+  tryLuck();
+  if (kind === 'guest') callSolo(nextGuest(), true);
 }
+// Clem, Bursheh and Qais take turns, whoever comes first.
+let guestNo = Math.floor(rand(0, 3)); const nextGuest = () => { guestNo += 1; return E.GUESTS[guestNo % E.GUESTS.length].id; };
 
 /* ---------- Golden things that fly past: picks, posers and a drumstick ---------- */
 
 let flying = []; let goldIn = 35; let stickIn = 140; let nagIn = 70; let raidIn = 150; let whaleIn = 12;
 const pickInAir = () => flying.some((f) => f.kind !== 'stick' && !f.cat); const often = () => (s.patches.includes('magnet') ? 2 : 1);
-const FACES = { break: ['Breakdown', '#ff6a5a'], pit: ['Circle pit', '#7dff6a'], viral: ['Viral clip', '#5ce1ff'], guest: ['Guest solo', '#ff8ae0'], drums: ['Drum solo', '#ffd23f'], poser: ['Poser', '#fff'] };
+const FACES = { break: ['Breakdown', '#ff6a5a'], pit: ['Circle pit', '#7dff6a'], viral: ['Viral clip', '#5ce1ff'], guest: ['Guest solo', '#ff8ae0'], drums: ['Drum solo', '#ffd23f'], diamond: ['Diamond drum solo', '#8fe8ff'], poser: ['Poser', '#fff'] };
 const TURN = 1.5; // seconds a pick shows one face
+const RARE = 1 / 3; // how many drumsticks are diamond: twice as strong, and it lasts twice as long
 
 // Whatever flies in second comes from the other side.
 const side = () => (flying.length ? -flying[0].dir : pickOne([-1, 1]));
 // A pick keeps turning over in the air. The face it shows is the one you catch.
 function fly(kind, { dir = side(), duo = null, low = 0, cat = false } = {}) {
-  const stick = kind === 'stick'; const fake = kind === 'fake'; const b = btn(`gold ${kind}`); let paw = -1; const pic = icon(stick ? 'stick' : 'pick'); const tag = el('b');
+  const stick = kind === 'stick'; const rare = stick && s.sticks > 0 && Math.random() < RARE; const fake = kind === 'fake'; const b = btn(`gold ${kind}`); let paw = -1; const pic = icon(rare ? 'diamond' : stick ? 'stick' : 'pick'); const tag = el('b');
   if (fake) { const g = pic.getContext('2d'); rect(g, '#0b0910', 5, 8, 6, 4); rect(g, '#0b0910', 13, 8, 6, 4); rect(g, '#0b0910', 5, 8, 14, 1); rect(g, '#0b0910', 9, 15, 6, 1); }
   b.append(pic, tag); $('visitors').prepend(b);
-  const faces = stick ? ['drums'] : fake && now().detect ? ['poser'] : !s.picks ? ['guest'] : ['break', 'viral', 'guest', ...(now().plain > 1 ? ['pit'] : [])].map((x) => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]); let up = -1;
+  const faces = stick ? [rare ? 'diamond' : 'drums'] : fake && now().detect ? ['poser'] : !s.picks ? ['guest'] : ['break', 'viral', 'guest', ...(now().plain > 1 ? ['pit'] : [])].map((x) => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]); let up = -1;
   const me = {
     kind, dir, cat, x: 0, y: 0, t: 0, life: (cat ? 8 : stick ? 9 : 11) * now().stay,
     move(dt) {
@@ -408,16 +457,16 @@ function fly(kind, { dir = side(), duo = null, low = 0, cat = false } = {}) {
       b.style.transform = `translate(${this.x}px, ${this.y}px)`; if (!still()) pic.style.rotate = `${stick ? this.t * 420 * dir : Math.sin(this.t * 3) * 40}deg`;
       }
       const at = Math.floor(this.t / TURN) % faces.length;
-      if (at !== up) { up = at; const [name, tint] = FACES[faces[up]]; put(tag, name); b.style.setProperty('--g', tint); b.setAttribute('aria-label', `${stick ? 'Golden drumstick' : cat ? 'Black cat with a golden pick' : 'Golden pick'}${fake ? ', with sunglasses' : ''}: ${name}`); if (faces.length > 1 && !cat && !still()) pic.animate([{ scale: '1 1' }, { scale: '0.05 1' }, { scale: '1 1' }], 240); }
+      if (at !== up) { up = at; const [name, tint] = FACES[faces[up]]; put(tag, name); b.style.setProperty('--g', tint); b.setAttribute('aria-label', `${rare ? 'Diamond drumstick' : stick ? 'Golden drumstick' : cat ? 'Black cat with a golden pick' : 'Golden pick'}${fake ? ', with sunglasses' : ''}: ${name}`); if (faces.length > 1 && !cat && !still()) pic.animate([{ scale: '1 1' }, { scale: '0.05 1' }, { scale: '1 1' }], 240); }
       if (this.t > this.life) this.gone();
     },
     gone() { if (fake) { const n = E.earn(s, now().plain * 60 + now().plainClick * 10); toast('That was a poser', `Well spotted. +${fans(n)}`, 'pick'); } this.end(); },
-    end() { b.remove(); flying = flying.filter((f) => f !== me); if (stick) stickIn = rand(230, 330) / often(); else if (!cat && !pickInAir()) goldIn = (fake ? rand(12, 25) : rand(55, 110)) / often(); },
+    end() { b.remove(); flying = flying.filter((f) => f !== me); if (stick) stickIn = rand(230, 330) / often() / (s.luck.includes('wood') ? 2 : 1); else if (!cat && !pickInAir()) goldIn = (fake ? rand(12, 25) : rand(55, 110)) / often(); },
     hit() {
       const { x, y } = this; const got = faces[up]; this.end();
       if (fake) { s.fooled += 1; const n = Math.floor(s.fans * 0.04); s.fans -= n; play('poser'); shout('POSER', n ? `Left with ${fans(n)} and a hoodie` : 'Named zero songs'); checkTrophies(); save(); return; }
-      play('gold'); show.burstAt(x, y, 50, true);
-      if (stick) { s.picks += 1; s.sticks += 1; boost('drums'); shout('DRUM SOLO', 'Everything ×3. All clocks stop'); tryLuck(); } else { prize(got); if (duo && (duo.caught += 1) > 1) s.pairs += 1; }
+      play('gold'); show.burstAt(x, y, rare ? 90 : 50, true, rare && 'ice');
+      if (stick) { s.picks += 1; s.sticks += 1; boost('drums', rare ? 2 : 1); shout(rare ? 'DIAMOND DRUM SOLO' : 'DRUM SOLO', rare ? 'Everything ×6, twice as long' : 'Everything ×3. All clocks stop'); tryLuck(); } else { prize(got); if (duo && (duo.caught += 1) > 1) s.pairs += 1; }
       checkTrophies(); save();
     },
   };
@@ -642,7 +691,7 @@ $('buy-all').addEventListener('click', () => { let n = 0; for (const r of [...ge
 
 const heroRows = E.HEROES.map((h) => {
   const r = row(h.name, h.id); r.b.classList.add('tall'); const next = () => { const u = E.lineup(s).includes(h.id) && E.nextUp(s, h.id); return `*${h.name}.* ${u ? u.does : E.doesOf(s, h.id)}.`; };
-  tip(r.b, () => { if (boards()) return next(); if (!E.lineup(s).includes(h.id)) return h.say; const homes = E.BANDS.filter((b, i) => i <= rank && E.atHome(h.id, b.id)); return homes.length ? `At home: ${homes.map((b) => b.name).join(', ')}.` : 'No home stage yet.'; }, h.id);
+  tip(r.b, () => { if (boards()) return next(); if (!E.lineup(s).includes(h.id)) return h.say; const homes = E.BANDS.filter((b, i) => E.metBand(s, i) && E.atHome(h.id, b.id)); return homes.length ? `At home: ${homes.map((b) => b.name).join(', ')}.` : 'No home stage yet.'; }, h.id);
   r.b.addEventListener('click', () => {
     if (E.lineup(s).includes(h.id)) { if (!boards()) callSolo(h.id); else if (E.nextUp(s, h.id)) improve(r.b); return; }
     if (h.horns <= E.horns(s) && !sure(r.b, next(), h.id)) return;
@@ -697,7 +746,7 @@ function drawLuck() {
 // Everything you can pay for right now gets a number on its tab, and one message per tour.
 let told = null; let hornsSeen = 0;
 function news() {
-  const won = E.hornsWon(s); if (told && won - hornsSeen > 1) { const { W, H } = show.size; const words = `+${won - hornsSeen} horns`; const look = { size: 20, color: WORLDS[band()].ui.acc, life: 1.8 }; if (show.lane) climb(show.head + 80, words, { ...look, life: 1.1, rise: 70 }); else show.float(beside(W / 2 + rand(-90, 90)), H * 0.42 + big() * 3.6, words, { ...look, rise: 40 }); } hornsSeen = won;
+  const won = E.hornsWon(s); if (told && won - hornsSeen > 1) { const { W, H } = show.size; const words = `+${won - hornsSeen} horns`; const how = { size: 20, color: skin().acc, life: 1.8 }; if (show.lane) climb(show.head + 80, words, { ...how, life: 1.1, rise: 70 }); else show.float(beside(W / 2 + rand(-90, 90)), H * 0.42 + big() * 3.6, words, { ...how, rise: 40 }); } hornsSeen = won;
   const all = E.lineup(s); const have = E.horns(s); const ready = { crew: [], heroes: [], luck: [], vest: [] };
   for (const h of E.HEROES) {
     if (!all.includes(h.id)) { if (h.horns <= have) ready.heroes.push({ key: h.id, pic: h.id, title: `You can unlock ${h.name}`, words: `Heroes tab · ${h.horns} horns` }); continue; }
@@ -718,15 +767,15 @@ function news() {
 $('home-lead').prepend(icon('star'));
 const bandRows = E.BANDS.map((b, i) => {
   const n = btn('band'); const who = el('i', 'who'); const locals = E.HEROES.filter((h) => E.atHome(h.id, b.id)); who.append(...(locals.length > 2 ? ['horns'] : locals.map((h) => h.id)).map(art)); n.append(el('b', '', b.name), el('span'), who); n.style.setProperty('--c', WORLDS[b.id].ui.acc); n.style.setProperty('--b', WORLDS[b.id].ui.panel); n.style.setProperty('--f', WORLDS[b.id].head); n.style.setProperty('--w', WORLDS[b.id].weight || 400);
-  tip(n, () => (!boards() ? '' : i > rank ? `${i > rank + 1 ? '*Who* could it be? ' : ''}Needs *${E.short(b.at)} fans* ever.` : `${b.say}${locals.length ? ` ★ *${locals.length > 2 ? 'Everyone' : locals.map((h) => h.name).join(', ')}*` : ''}`), locals.length > 2 ? 'horns' : locals[0].id);
-  n.addEventListener('click', () => { if (i > rank) { refuse(n); return; } s.theme = i === rank ? '' : b.id; dress(); drawSolos(); drawCombo(); drawBands(); save(); }); $('band-list').append(n); return { n, b, i };
+  tip(n, () => (!boards() ? '' : !E.metBand(s, i) ? `${i > rank + 1 ? '*Who* could it be? ' : ''}Needs *${E.short(b.at)} fans* ever.` : `${b.say}${locals.length ? ` ★ *${locals.length > 2 ? 'Everyone' : locals.map((h) => h.name).join(', ')}*` : ''}`), locals.length > 2 ? 'horns' : locals[0].id);
+  n.addEventListener('click', () => { if (!E.metBand(s, i)) { refuse(n); return; } s.theme = i === rank ? '' : b.id; dress(); play('riff', b.id); drawSolos(); drawCombo(); drawBands(); save(); }); $('band-list').append(n); return { n, b, i };
 });
 const trophyTiles = E.TROPHIES.map((t) => { const b = btn(''); b.append(art(t.icon || 'cup')); const words = () => (s.trophies.includes(t.id) ? `*${t.name}:* ${t.how}` : `*Not yet:* ${t.how}`); tip(b, words, t.icon || 'cup'); b.addEventListener('click', () => say(words(), t.icon || 'cup')); $('trophy-list').append(b); return { t, b, words }; });
 $('cups').append(icon('cup'), ''); const turnCase = (on) => { flag($('bands'), 'cased', on); $('cups').setAttribute('aria-pressed', String(on)); };
 $('cups').addEventListener('click', () => { turnCase($('cups').getAttribute('aria-pressed') !== 'true'); say(); });
 function drawBands() {
   board('bands', bandRows.length);
-  for (const { n, b, i } of bandRows) { n.hidden = !boards() && i > rank + 2; flag(n, 'dark', i > rank); n.lastChild.hidden = i > rank; n.setAttribute('aria-pressed', String(band() === b.id)); put(n.firstChild, i > rank + 1 ? '???' : b.name); put(n.children[1], i <= rank ? plain(b.say) : `${E.short(b.at)} fans ever`);
+  for (const { n, b, i } of bandRows) { const met = E.metBand(s, i); n.hidden = !boards() && !met && i > rank + 2; flag(n, 'dark', !met); n.lastChild.hidden = !met; n.setAttribute('aria-pressed', String(band() === b.id)); put(n.firstChild, !met && i > rank + 1 ? '???' : b.name); put(n.children[1], met ? plain(b.say) : `${E.short(b.at)} fans ever`);
     // Every band has its own lettering, and a phone may not have the same fonts: the name shrinks until it fits.
     const { style } = n.firstChild; style.fontSize = ''; if (boards() && n.clientHeight) for (let px = 16; px > 8; px -= 0.5) { style.fontSize = `${px}px`; if (n.firstChild.scrollWidth <= n.firstChild.clientWidth && n.firstChild.offsetHeight <= n.clientHeight - 6) break; }
   }
@@ -839,8 +888,8 @@ function live(dt) {
   sinceTap += dt; if (held) held += dt;
   if (sinceTap > 0.12) heat = Math.max(0, heat - dt * (sinceTap > 0.7 ? 0.24 : 0.09));
   if (heat > 0.9) { holding += dt; if (holding > s.heatHold) s.heatHold = holding; } else holding = 0;
-  if (boosts.length) { const n = boosts.length; const hold = frozen(); for (const b of boosts) if (!hold || b.hold) b.left -= dt; boosts = boosts.filter((b) => b.left > 0); if (boosts.length !== n) { change(); drawCombo(); } }
-  if (luck && !frozen() && (luck.left -= dt) <= 0) { luck = null; change(); drawCombo(); }
+  if (boosts.length) { const n = boosts.length; const hold = stopped(); for (const b of boosts) if (!hold || b.hold) b.left -= dt; boosts = boosts.filter((b) => b.left > 0); if (boosts.length !== n) { change(); drawCombo(); } }
+  if (luck && !stopped() && (luck.left -= dt) <= 0) { luck = null; change(); drawCombo(); }
 }
 // Pay for the time since the last call, however long that was.
 function catchUp() {
@@ -871,7 +920,7 @@ function fitTitle() {
   const had = name.textContent; const count = $('digits').parentNode; let most = 0; drawDigits('888.888');
   for (let i = 0; i < 22; i += 1) { put($('unit'), unitOf(E.longNumber(10 ** (i * 3 + 1)).word)); most = Math.max(most, count.offsetWidth); }
   const { width } = getComputedStyle(name.parentNode); style.width = `${parseFloat(width) - 16 - most - 10}px`; // its padding and the gap
-  for (let px = 19; px >= 12; px -= 0.5) { style.setProperty('--title', `${px}px`); if (E.BANDS.every((b) => { put(name, b.name); return name.scrollWidth <= name.clientWidth && name.offsetHeight <= 31; })) break; }
+  for (let px = 19; px >= 12; px -= 0.5) { style.setProperty('--title', `${px}px`); if ([...E.BANDS, WORLDS.doomsday].every((b) => { put(name, b.name); return name.scrollWidth <= name.clientWidth && name.offsetHeight <= 31; })) break; }
   put(name, had);
 }
 function frame(t) {
@@ -884,15 +933,15 @@ function frame(t) {
   if (raid && calmNow) raid.step(dt);
   if (calmNow) {
     // On Gojira's stage a whale swims over now and then and drops a few fans.
-    if (band() === 'gojira' && !raid && (whaleIn -= dt) < 0) { whaleIn = rand(60, 90); show.effect('whale', 11); const n = E.earn(s, now().plain * 10); if (n) setTimeout(() => { const { W, H } = show.size; show.float(W * 0.5, H * 0.4, `+${E.short(n)}`, { size: 24, color: WORLDS.gojira.ui.acc, life: 1.8, rise: -50 }); show.burstAt(W * 0.5, H * 0.38, 20, true); }, 5500); }
+    if (look() === 'gojira' && !raid && (whaleIn -= dt) < 0) { whaleIn = rand(60, 90); show.effect('whale', 11); const n = E.earn(s, now().plain * 10); if (n) setTimeout(() => { const { W, H } = show.size; show.float(W * 0.5, H * 0.4, `+${E.short(n)}`, { size: 24, color: WORLDS.gojira.ui.acc, life: 1.8, rise: -50 }); show.burstAt(W * 0.5, H * 0.38, 20, true); }, 5500); }
     if (!pickInAir() && !raid && s.run >= 60 && (goldIn -= dt) < 0) sendGold();
     // The drumstick likes company: it waits a little for something to be running.
     if (!raid && hasDrummer() && s.picks >= 2 && !flying.some((f) => f.kind === 'stick') && (stickIn -= dt) < 0 && (things().length || stickIn < -30)) fly('stick');
     if (!nag && !raid && s.run >= 2000 && (nagIn -= dt) < 0) sendNag();
-    if (!raid && !flying.length && !nag && !document.querySelector('.poster') && s.run >= 20e3 && sinceTap < 20 && (raidIn -= dt) < 0) sendRaid();
+    if (!raid && !act?.guest && !flying.length && !nag && !document.querySelector('.poster') && s.run >= 20e3 && sinceTap < 20 && (raidIn -= dt) < 0) sendRaid();
   }
   const drummer = hasDrummer() && raid?.victim !== 'drummer';
-  const drumming = drummer && frozen(); groove(drummer && (heat > 0.22 || !!act || drumming), (name) => { show.beat(name); if (drumming) play('drum', name); }, drumming);
+  const drumming = drummer && stopped(); groove(drummer && (heat > 0.22 || !!act || drumming), (name) => { show.beat(name); if (drumming) play('drum', name); if (act?.id === 'qais') act.count += 1; }, drumming);
   const h = Math.round(heat * 110) / 10; if (h !== shownHeat) { shownHeat = h; const d = $('dial'); d.firstElementChild.style.rotate = `${-135 + heat * 270}deg`; put($('dial-x'), heat > 0.12 ? `×${heatX().toFixed(1)}` : ''); flag(d, 'eleven', h >= 11); }
   if (!$('combo').hidden) drawTotal();
   const on = things(); show.frame(dt, { heat, boost: on.length > 0, combo: on.length, pit: on.includes('pit'), wild: (on.includes('break') ? 1 : 0) + Math.max(0, on.length - 2) * 0.6 });
@@ -900,7 +949,7 @@ function frame(t) {
     newsIn -= slow; saidFor -= slow; slow = 0; const r = now(); put($('rate'), r.ups > 0 ? `${E.short(r.ups)} per second` : ''); put($('venue'), r.ups > 0 ? (r.crewX > 1 ? `×${E.short(r.crewX)} now` : E.VENUES[venue].name) : ''); drawShop(); drawSolos(); drawCombo(); crowdIn();
     const nextBand = E.BANDS[rank + 1]; $('next').hidden = !nextBand || s.run < 8;
     if (nextBand) { put($('next-name'), nextBand.name); const k = E.bandProgress(s); $('next-bar').firstElementChild.style.width = `${(k * 100).toFixed(1)}%`; $('next-bar').setAttribute('aria-valuenow', Math.round(k * 100)); }
-    if (dirty) { dirty = false; checkTrophies(); } if (newsIn < 0) { newsIn = rand(8, 12); facts = !facts; paper = headline(s, band()); drawLine(); }
+    if (dirty) { dirty = false; checkTrophies(); } if (newsIn < 0) { newsIn = rand(8, 12); facts = !facts; paper = headline(s, look()); drawLine(); }
   }
 }
 // Screen readers get the count now and then, not sixty times a second.
@@ -932,7 +981,7 @@ function drawLogo() {
 function begin() {
   told = null; boosts = []; luck = null; act = null; queue.length = 0; for (const id in rest) delete rest[id]; heat = 0; holding = 0; goldIn = 35; stickIn = 140; nagIn = 70; raidIn = 150; gearKey = null; raid = null; flying = []; nag = null; stacked = 0; turns.length = 0;
   box.classList.remove('raided'); $('visitors').replaceChildren(); $('popups').replaceChildren(); $('owned').replaceChildren(); document.querySelectorAll('.poster, .raid').forEach((n) => n.remove()); show.clear();
-  rank = Math.max(0, ...E.BANDS.map((b, i) => (s.trophies.includes(`band-${b.id}`) ? i : 0))); venue = E.venueOf(s); change(); dress(); lineUp(); // a band without its trophy is still to be celebrated
+  rank = s.top; venue = E.venueOf(s); change(); dress(); lineUp(); // bands reached while nobody was here are still to be celebrated
   drawCombo(); drawAmount(); drawSound(); say();
   const cold = s.all < 1; flag(document.body, 'cold', cold); $('hint').hidden = !cold; if (cold) drawLogo(); paper = headline(s, band()); saidFor = 0; if (tab !== 'crew') openTab('crew'); else drawShop();
 }
