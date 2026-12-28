@@ -59,4 +59,3 @@ const HOW = {
 // The picked parts are softer by nature, so they get a little more.
 export const step = (r, riff, notes, at) => { for (const [how, n] of notes) HOW[how](r, riff.root + n, at, how === 'o' && riff.loud ? riff.vol * riff.loud : riff.vol, n, riff); };
 export const riffOf = (id) => RIFFS[id];
-export const RIFF_NAMES = Object.keys(RIFFS);

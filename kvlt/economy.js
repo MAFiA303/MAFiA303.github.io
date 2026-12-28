@@ -313,7 +313,6 @@ export function afterBreakUp(s) {
   return { gain, stronger: (1 + (s.threadEver + gain) * each) / (1 + s.threadEver * each), pays };
 }
 export const threadGain = (run) => (run < BREAKUP ? 0 : Math.floor(10 * (run / BREAKUP) ** 0.17));
-export const nextThreadAt = (run) => BREAKUP * ((threadGain(run) + 1) / 10) ** (1 / 0.17);
 
 /* ---------- Trophies ---------- */
 

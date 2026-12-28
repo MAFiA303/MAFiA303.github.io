@@ -1,7 +1,8 @@
 // Goths. When Saad plays they climb onto the stage, one more with every slow note from the band,
 // and lose their minds. Everything they throw at him stays on the floor until he is done.
 
-import { rect, line, oval, sheet, sign } from './draw.js?v=26';
+import { rect, line, oval, sheet, sign } from './draw.js?v=27';
+import { album } from './album.js?v=27';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
@@ -63,18 +64,15 @@ function girl(g, k, pose, f, words) {
 }
 
 const W = 64; const H = 80; const FOOT = 76;
-const pictures = new Map();
+const pictures = album(280);
 export const LOOKS = GIRLS.length;
 // Each picture is drawn once, with a thin line of light around it. Further back in the crowd they are darker.
-export function picture(look, pose, f, words, dark = 0) {
-  const key = `${look} ${pose} ${f} ${words || ''} ${dark}`; let c = pictures.get(key); if (c) return c;
+export const picture = (look, pose, f, words, dark = 0) => pictures(`${look} ${pose} ${f} ${words || ''} ${dark}`, W, H, (g) => {
   const [body, b] = sheet(W, H); b.translate(W / 2, FOOT); girl(b, GIRLS[look], pose, f, words);
   const [shade, k] = sheet(W, H); k.drawImage(body, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = RIM; k.fillRect(0, 0, W, H);
-  let g; [c, g] = sheet(W, H); for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(shade, x, y); g.drawImage(body, 0, 0);
+  for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(shade, x, y); g.drawImage(body, 0, 0);
   if (dark) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = dark * 0.28; g.fillStyle = '#1a1526'; g.fillRect(0, 0, W, H); }
-  pictures.set(key, c); return c;
-}
-
+});
 
 /* ---------- On stage ---------- */
 
@@ -94,7 +92,7 @@ export function createGoths({ say, still }) {
     bring(n) { if (n && !want && !girls.length) { first = Math.floor(rand(0, GIRLS.length)); throwIn = 1.5; cryIn = 1; heartIn = 0.5; } want = n; },
     stand(spots, x, y) { place = (i) => spots[i] || null; centre = x; ground = y; for (const c of girls) if (spots[c.i]) [c.x, c.y] = spots[c.i]; else c.down = Math.max(c.down, 0.01); },
     clear() { girls = []; things = []; want = 0; },
-    get on() { return girls.length; },
+    get on() { return girls.length; }, get busy() { return want > 0 || girls.length > 0 || things.length > 0; },
     step(dt) {
       t += dt; const quiet = still();
       if (want && girls.length < want && (!girls.length || girls.at(-1).up > 0.35)) arrive();

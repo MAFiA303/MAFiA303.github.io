@@ -2,8 +2,8 @@
 // The bridge is near 0,0, the neck runs off to the left, and the low strings are on top: a lefty's
 // guitar as the crowd sees it.
 
-import { rect, poly, line, sheet, KICK_LOGO_ART, KICK_LOGO_PALETTE } from './draw.js?v=26';
-import { BODIES, HEADS, inset, mirror, curve } from './bodies.js?v=26';
+import { poly, line, sheet, KICK_LOGO_ART, KICK_LOGO_PALETTE } from './draw.js?v=27';
+import { BODIES, HEADS, inset, mirror, curve } from './bodies.js?v=27';
 
 const D = '#07060a';
 const FRETS = [3, 5, 7, 9, 12, 15, 17, 19, 21];

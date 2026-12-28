@@ -1,9 +1,10 @@
 // The audience. Everyone you hire sends their own people, from mums to aliens,
 // and now and then they all do something together.
 
-import { rect, line, oval, poly, sheet, mark } from './draw.js?v=26';
-import { CREW } from './economy.js?v=26';
-import { picture as gothGirl, LOOKS as GOTHS } from './goths.js?v=26';
+import { rect, line, oval, poly, sheet, mark } from './draw.js?v=27';
+import { CREW } from './economy.js?v=27';
+import { album } from './album.js?v=27';
+import { picture as gothGirl, LOOKS as GOTHS } from './goths.js?v=27';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
@@ -180,19 +181,16 @@ export function createCrowd({ still, say, burst, shake }) {
   let people = []; let mixed = ''; let crew = {}; let acts = []; let bits = []; let wait = 7; let lastId = ''; let calledIn = 0; let calm = 0; let dead = []; let risen = 0; let gothic = 0; // while Saad plays, plain fans turn out to be goths
   const deep = () => rows > 8; const depth = () => Math.min(1, Math.max(0, (rows - 3) / 12)); const between = (a, b) => a + (b - a) * depth();
 
-  const pictures = new Map();
-  function picture(kind, how, v, f, tone) {
-    const key = `${kind} ${how} ${v} ${f} ${tone}`; let c = pictures.get(key); if (c) return c;
-    let g; [c, g] = sheet(WIDE, TALL); const [body, b] = sheet(WIDE, TALL); b.translate(WIDE / 2, FOOT); g.translate(WIDE / 2, FOOT);
-    if (kind === 'fan') plain(g, ['#0c0a11', '#1c1826', '#2b2538'][tone], f, how, acc); else {
-      const look = LOOK[kind]; look.body(b, f, v, acc);
-      const [shade, k] = sheet(WIDE, TALL); k.drawImage(body, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = D; k.fillRect(0, 0, WIDE, TALL);
-      g.setTransform(1, 0, 0, 1, 0, 0); for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(shade, x, y);
-      b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = 'source-atop'; b.globalAlpha = [0.18, 0.42, 0.58][tone]; b.fillStyle = '#1a1526'; b.fillRect(0, 0, WIDE, TALL); g.drawImage(body, 0, 0);
-      g.translate(WIDE / 2, FOOT); look.glow?.(g, f, v, acc);
-    }
-    pictures.set(key, c); return c;
-  }
+  // Only these wear the colour of the stage; everybody else looks the same on all of them.
+  const pictures = album(520); const TINTED = ['fan', 'merch', 'fest'];
+  const picture = (kind, how, v, f, tone) => pictures(`${kind} ${how} ${v} ${f} ${tone} ${TINTED.includes(kind) ? acc : ''}`, WIDE, TALL, (g) => {
+    if (kind === 'fan') { g.translate(WIDE / 2, FOOT); plain(g, ['#0c0a11', '#1c1826', '#2b2538'][tone], f, how, acc); return; }
+    const [body, b] = sheet(WIDE, TALL); b.translate(WIDE / 2, FOOT); const look = LOOK[kind]; look.body(b, f, v, acc);
+    const [shade, k] = sheet(WIDE, TALL); k.drawImage(body, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = D; k.fillRect(0, 0, WIDE, TALL);
+    for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(shade, x, y);
+    b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = 'source-atop'; b.globalAlpha = [0.18, 0.42, 0.58][tone]; b.fillStyle = '#1a1526'; b.fillRect(0, 0, WIDE, TALL); g.drawImage(body, 0, 0);
+    g.translate(WIDE / 2, FOOT); look.glow?.(g, f, v, acc);
+  });
 
   function fill(n) {
     n = Math.min(70, Math.max(0, Math.round(n))); n = rows > 3 ? (n > 45 ? n + Math.round(((n - 45) / 25) * 15 * (rows - 3)) : n) : Math.min(45, n); const early = !people.length;
@@ -356,7 +354,7 @@ export function createCrowd({ still, say, burst, shake }) {
     // In the dark, their eyes are all you see of them.
     eyes(g) { for (const c of dead) if (c.up > 0.4) for (const x of [-3, 3]) { rect(g, '#ff9a3a', c.at[0] + x - 1, c.at[1] - 8, 3, 3); rect(g, '#fff0b8', c.at[0] + x, c.at[1] - 7); } },
     size(w, h, deepRows) { if (deepRows !== rows) { people = []; mixed = ''; } VW = w; VH = h; rows = deepRows; acts = []; bits = []; },
-    dress(accent) { if (accent !== acc) { acc = accent; pictures.clear(); } },
+    dress(accent) { acc = accent; },
     // Who works for the band now; guests are the aliens who stayed after a raid.
     hire(next, guests) { crew = { ...next }; if (guests) crew.guests = guests; },
     // Someone new was hired, so they show what they bring.
@@ -367,5 +365,3 @@ export function createCrowd({ still, say, burst, shake }) {
     get busy() { return acts.map((a) => a.id); }, get people() { return people; },
   };
 }
-export const KINDS = Object.keys(LOOK); // for the drawing check
-export const drawKind = (g, kind, f, v, acc) => { LOOK[kind].body(g, f, v, acc); LOOK[kind].glow?.(g, f, v, acc); };

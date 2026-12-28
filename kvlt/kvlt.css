@@ -163,7 +163,7 @@ canvas { image-rendering: pixelated; }
 .row.up { grid-template-columns: 44px minmax(0, 1fr); min-height: 51px; margin: -10px 0 9px; }
 .row.up .name { font-size: 15px; }
 .row.up .own { order: -1; min-width: 0; font-size: 16px; text-align: center; }
-.row.nudge { animation: nudge .9s steps(2) infinite; }
+.row.nudge { animation: nudge .9s steps(1) infinite; } /* one or the other: halfway, nobody can read it */
 @keyframes nudge { 50% { background: var(--acc); color: var(--on); } }
 .row.nudge * { color: inherit !important; }
 .row.no, .band.no { animation: no .2s; }

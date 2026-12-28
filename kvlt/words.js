@@ -1,6 +1,6 @@
 // Headlines, interruptions and things people shout.
 
-import { short, owned, strings, lineup, rankOf } from './economy.js?v=26';
+import { short, owned, strings, lineup, rankOf } from './economy.js?v=27';
 
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 

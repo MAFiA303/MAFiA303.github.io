@@ -1,7 +1,8 @@
 // Pixel drawing: shapes with hard edges, shop icons and guitar heroes. The big guitars are in guitars.js.
 
-import { drawLine, KICK_LOGO_ART, KICK_LOGO_PALETTE } from './drummer.js?v=26';
-import { BODIES, inset, smooth } from './bodies.js?v=26';
+import { drawLine, KICK_LOGO_ART, KICK_LOGO_PALETTE } from './drummer.js?v=27';
+import { BODIES, inset, smooth } from './bodies.js?v=27';
+import { sheet, album } from './album.js?v=27';
 
 export { KICK_LOGO_ART, KICK_LOGO_PALETTE, smooth };
 
@@ -29,7 +30,7 @@ export function poly(g, c, pts) {
     for (let i = 0; i + 1 < xs.length; i += 2) { const x = Math.round(xs[i]); const w = Math.round(xs[i + 1]) - x; if (w > 0) g.fillRect(x, y, w, 1); }
   }
 }
-export function sheet(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return [c, c.getContext('2d')]; }
+export { sheet };
 
 /* ---------- The mafium skull-octopus ---------- */
 
@@ -114,7 +115,7 @@ const LOOKS = {
   rob: { hair: '#17110f', cut: 'tied', beard: '#2a2220', beardLen: 1, shirt: '#1d1d24', badge: '#eceae4', bare: true, bass: true, axe: ['super', '#c4ccd8'], skin: '#c98f64' },
 };
 
-function headOf(g, x, y, k, { face, t = 0 }) {
+function headOf(g, x, y, k, { face }) {
   const skin = k.skin || '#f0c8a4'; const dark = '#0b0910'; const hair = k.hair;
   const long = k.cut === 'long' || k.cut === 'curly';
   // Hair can be two colours, split down the middle: `half` is the left side as the crowd sees it.
@@ -185,19 +186,24 @@ export const strumsAt = (id) => (LOOKS[id].lefty ? 1 : -1); // the side the stru
 
 // Full figure; x is the middle, y is the floor. Drawn left-handed: seen from the
 // crowd, a lefty's neck points left. Right-handers are the mirror image.
-export function hero(g, id, x, y, pose = {}) {
-  x = Math.round(x);
-  if (LOOKS[id].kit) { behindKit(g, id, x, y, pose); return; }
-  if (LOOKS[id].lefty) { figure(g, id, x, y, pose); return; }
-  g.save(); g.translate(x * 2, 0); g.scale(-1, 1); figure(g, id, x, y, pose); g.restore();
+export function hero(g, id, x, y, pose) { const c = portrayed(id, pose); g.drawImage(c, Math.round(x) - c.width / 2, Math.round(y) - FEET); }
+// The same as a picture, painted once for each way somebody can stand there. Every movement is a
+// whole number of dots, so there are only so many of them. The feet are FEET dots from the top.
+export const FEET = 58; const people = album(420);
+export function portrayed(id, { strum = 0, nod = 0, face = false, t = 0, step = 0 } = {}) {
+  const k = LOOKS[id]; const wave = (at, far) => Math.round(Math.sin(at) * far) || 0; const hit = Math.sin(strum);
+  const p = { up: Math.round(nod) || 0, face, step, a: 0, b: 0 };
+  if (k.kit) p.a = Math.sign(hit || 1) * (1 + (Math.abs(hit) > 0.6) + (Math.abs(hit) > 0.7)); else if (k.keys) { p.a = wave(strum, 4); p.b = wave(strum * 1.3 + 2, 4); } else if (k.mic) p.a = wave(strum * 0.5, 3); else { p.a = wave(strum, 3); p.b = wave(strum * 1.7, 1); }
+  p.sway = k.lantern ? wave(t * 2, 1.5) : 0;
+  const mid = k.lantern ? 44 : 34; // a lantern shines further than anybody reaches
+  return people(`${id} ${Object.values(p)}`, mid * 2, FEET + 10, (g) => { if (!k.lefty && !k.kit) { g.translate(mid * 2, 0); g.scale(-1, 1); } (k.kit ? behindKit : figure)(g, id, mid, FEET, p); });
 }
-function figure(g, id, x, y, { strum = 0, nod = 0, face = false, t = 0, step = 0 }) {
+function figure(g, id, x, y, { up, face, step, a, b, sway }) {
   const k = LOOKS[id]; const dark = '#0b0910'; const skin = k.skin || '#f0c8a4';
-  y = Math.round(y); const up = Math.round(nod);
   const wide = k.buff ? 2 : 0;
   rect(g, dark, x - 8 - step, y - 14, 7, 14); rect(g, dark, x + 1 + step, y - 14, 7, 14);
   rect(g, '#1d1f2c', x - 7 - step, y - 14, 5, 11); rect(g, '#1d1f2c', x + 2 + step, y - 14, 5, 11); rect(g, '#e8e4da', x - 8 - step, y - 2, 6, 1); rect(g, '#e8e4da', x + 2 + step, y - 2, 6, 1);
-  headOf(g, x, y - 43 + up, k, { face, t });
+  headOf(g, x, y - 43 + up, k, { face });
   const top = y - 28 + Math.min(1, up);
   rect(g, dark, x - 9 - wide, top, 18 + wide * 2, 15); rect(g, k.shirt, x - 8 - wide, top + 1, 16 + wide * 2, 13);
   if (k.dress) {
@@ -221,29 +227,29 @@ function figure(g, id, x, y, { strum = 0, nod = 0, face = false, t = 0, step = 0
   if (k.check) for (let i = 0; i < 3; i += 1) { rect(g, k.check, x - 7 + i * 6, top + 1, 1, 13); rect(g, k.check, x - 8, top + 3 + i * 4, 16, 1); }
   const sleeve = k.buff || k.ink || k.bare ? skin : k.shirt;
   if (k.keys) {
-    const ky = y - 18; const play = Math.round(Math.sin(strum) * 4); const other = Math.round(Math.sin(strum * 1.3 + 2) * 4);
+    const ky = y - 18; const play = a; const other = b;
     line(g, dark, x - 11, ky + 5, x + 9, y - 1, 2); line(g, dark, x + 11, ky + 5, x - 9, y - 1, 2);
     line(g, sleeve, x - 9, top + 3, x - 9 + other, ky - 2, 3); line(g, sleeve, x + 9, top + 3, x + 7 + play, ky - 2, 3);
     rect(g, dark, x - 18, ky - 1, 36, 8); rect(g, k.keys, x - 17, ky, 34, 6); rect(g, '#f4f2ea', x - 15, ky + 1, 30, 3); for (let i = 0; i < 10; i += 1) if (i % 7 !== 2 && i % 7 !== 6) rect(g, dark, x - 13 + i * 3, ky + 1, 1, 2);
     rect(g, skin, x - 11 + other, ky - 2, 4, 3); rect(g, skin, x + 6 + play, ky - 2, 4, 3); return;
   }
   if (k.mic) {
-    const fist = Math.round(Math.sin(strum * 0.5) * 3);
+    const fist = a;
     line(g, sleeve, x + 9, top + 4, x + 11, top + 1, 3); rect(g, skin, x + 6, top - 1, 5, 4); rect(g, dark, x + 2, top - 4, 5, 5); rect(g, '#c9ced8', x + 3, top - 3, 3, 3);
     line(g, sleeve, x - 9, top + 3, x - 15, top - 1 + fist, 3); rect(g, skin, x - 18, top - 4 + fist, 4, 4); return;
   }
   if (k.lantern || k.voice) { rect(g, '#9aa0ac', x + 15, y - 31, 1, 31); rect(g, '#9aa0ac', x + 11, y - 1, 9, 1); line(g, '#9aa0ac', x + 15, y - 30, x + 8, y - 31); rect(g, dark, x + 4, y - 33, 5, 4); rect(g, '#c9ced8', x + 5, y - 32, 3, 2); } // his microphone
   // Guitar and arms. The guitar has the outline of the real one, a quarter of the size.
   const [shape, colour, trim, kind] = k.axe; const gy = y - 15; const nx = x - (k.bass ? 21 : 15); const ny = gy - (k.bass ? 13 : 10); // a bass has a longer neck
-  const turn = Math.atan2(gy - ny, x + 5 - nx); const at = (pts) => pts.map(([a, b]) => { const u = a * 0.25; const v = b * 0.29; return [x + 6 + u * Math.cos(turn) - v * Math.sin(turn), gy + 1 + u * Math.sin(turn) + v * Math.cos(turn)]; });
-  const o = BODIES[shape]; poly(g, dark, at(inset(o, -4.5))); poly(g, colour, at(o)); if (trim) { if (kind === 'pin') { poly(g, trim, at(inset(o, 4))); poly(g, colour, at(inset(o, 8))); } else if (kind === 'stripes') for (const q of [-8, 8]) { const [[a, b], [c, e]] = at([[-24, q * 1.3], [30, q * 1.5]]); line(g, trim, a, b, c, e); } else poly(g, trim, at([[-32, 4], [-14, -8], [4, -9], [4, 9], [24, 13], [12, 20], [-8, 14], [-34, 17]])); }
+  const turn = Math.atan2(gy - ny, x + 5 - nx); const at = (pts) => pts.map(([q, r]) => { const u = q * 0.25; const v = r * 0.29; return [x + 6 + u * Math.cos(turn) - v * Math.sin(turn), gy + 1 + u * Math.sin(turn) + v * Math.cos(turn)]; });
+  const o = BODIES[shape]; poly(g, dark, at(inset(o, -4.5))); poly(g, colour, at(o)); if (trim) { if (kind === 'pin') { poly(g, trim, at(inset(o, 4))); poly(g, colour, at(inset(o, 8))); } else if (kind === 'stripes') for (const q of [-8, 8]) { const [from, to] = at([[-24, q * 1.3], [30, q * 1.5]]); line(g, trim, ...from, ...to); } else poly(g, trim, at([[-32, 4], [-14, -8], [4, -9], [4, 9], [24, 13], [12, 20], [-8, 14], [-34, 17]])); }
   line(g, dark, x + 3, gy, nx, ny, 3); line(g, '#5a3a26', x + 3, gy, nx, ny, 2); rect(g, dark, nx - 4, ny - 4, 6, 6); rect(g, shape === 'strat' || shape === 'tele' ? '#dcb878' : colour, nx - 3, ny - 3, 4, 4);
-  for (const q of [-17, -2]) { const [[a, b], [c, e]] = at([[q, -7], [q, 7]]); line(g, '#17151b', a, b, c, e, 2); } { const [[a, b], [c, e]] = at([[11, -7], [11, 7]]); line(g, '#d9dde4', a, b, c, e); }
-  const hand = Math.round(Math.sin(strum) * 3);
+  for (const [q, metal, thick] of [[-17, '#17151b', 2], [-2, '#17151b', 2], [11, '#d9dde4', 1]]) { const [from, to] = at([[q, -7], [q, 7]]); line(g, metal, ...from, ...to, thick); }
+  const hand = a;
   line(g, k.vest || sleeve, x + 9 + wide, top + 3, x + 6, gy + hand, 3); rect(g, skin, x + 4, gy + hand - 1, 4, 3);
-  line(g, sleeve, x - 9 - wide, top + 3, x - 11, gy - 7, 3); rect(g, skin, x - 13 + (Math.round(Math.sin(strum * 1.7)) || 0), gy - 11, 4, 4);
+  line(g, sleeve, x - 9 - wide, top + 3, x - 11, gy - 7, 3); rect(g, skin, x - 13 + b, gy - 11, 4, 4);
   if (k.lantern) {
-    const lx = nx - 2 + Math.round(Math.sin(t * 2) * 1.5); const ly = ny + 11; line(g, '#c9ced8', nx - 2, ny, lx, ly - 5);
+    const lx = nx - 2 + sway; const ly = ny + 11; line(g, '#c9ced8', nx - 2, ny, lx, ly - 5);
     for (let i = 3; i; i -= 1) { g.globalAlpha = 0.13; oval(g, '#ffce6a', lx, ly, i * 7); } g.globalAlpha = 1;
     rect(g, dark, lx - 4, ly - 5, 9, 12); rect(g, '#8d8672', lx - 3, ly - 4, 7, 2); rect(g, '#ffce6a', lx - 3, ly - 2, 7, 6); rect(g, '#fff6d8', lx - 1, ly - 1, 3, 4); rect(g, '#8d8672', lx - 3, ly + 4, 7, 2);
   }
@@ -252,17 +258,17 @@ function figure(g, id, x, y, { strum = 0, nod = 0, face = false, t = 0, step = 0
 }
 
 // A drummer out front, behind a kit small enough for one spotlight.
-function behindKit(g, id, x, y, { strum = 0, nod = 0, face = false }) {
-  const k = LOOKS[id]; const dark = '#0b0910'; const up = Math.round(nod); y = Math.round(y); const hit = [Math.sin(strum), -Math.sin(strum)];
+function behindKit(g, id, x, y, { up, face, a }) { // a is how high the right hand is, from -3 to 3; the left one does the opposite
+  const k = LOOKS[id]; const dark = '#0b0910'; const hit = [a, -a];
   const drum = (cx, cy, rx, h, shell) => { rect(g, dark, cx - rx - 1, cy, rx * 2 + 3, h + 2); rect(g, shell, cx - rx, cy, rx * 2 + 1, h); rect(g, '#ffffff33', cx - rx + 1, cy, 2, h); oval(g, dark, cx, cy, rx + 1, 3); oval(g, '#f2efe6', cx, cy, rx, 2); };
-  for (const [i, d] of [[0, -1], [1, 1]]) { const tilt = hit[i] < -0.7 ? 1 : 0; line(g, '#8a8f9a', x + d * 24, y - 32, x + d * 23, y); line(g, '#8a8f9a', x + d * 23, y - 4, x + d * 27, y); oval(g, dark, x + d * 24, y - 32 + tilt, 8, 2); oval(g, '#ffd23f', x + d * 24, y - 33 + tilt, 7, 1); rect(g, '#fff4c0', x + d * 24 - 3, y - 34 + tilt, 4, 1); }
+  for (const [i, d] of [[0, -1], [1, 1]]) { const tilt = hit[i] < -2 ? 1 : 0; line(g, '#8a8f9a', x + d * 24, y - 32, x + d * 23, y); line(g, '#8a8f9a', x + d * 23, y - 4, x + d * 27, y); oval(g, dark, x + d * 24, y - 32 + tilt, 8, 2); oval(g, '#ffd23f', x + d * 24, y - 33 + tilt, 7, 1); rect(g, '#fff4c0', x + d * 24 - 3, y - 34 + tilt, 4, 1); }
   rect(g, dark, x - 10, y - 29, 20, 22); rect(g, k.shirt, x - 9, y - 28, 18, 20); rect(g, '#34343f', x - 9, y - 28, 18, 1); sign(g, x, y - 22, 3, '#d8d9dc');
   headOf(g, x, y - 44 + up, k, { face });
   drum(x - 20, y - 14, 7, 6, '#8a2a2f'); drum(x + 20, y - 15, 7, 11, '#8a2a2f'); for (const q of [-25, -15, 15, 25]) rect(g, '#8a8f9a', x + q, y - 5, 1, 5);
   oval(g, dark, x, y - 9, 10); oval(g, '#8a2a2f', x, y - 9, 9); oval(g, '#f2efe6', x, y - 9, 8); sign(g, x, y - 9, 5, dark);
   for (const [i, d] of [[0, -1], [1, 1]]) { // one hand up at the cymbal while the other one is down on a drum
     const high = hit[i] > 0; const hx = x + d * (high ? 15 : 14); const hy = y - (high ? 31 : 20); line(g, dark, x + d * 9, y - 25, hx, hy + 1, 4); line(g, k.shirt === '#1b1b22' ? '#3a3a48' : k.shirt, x + d * 9, y - 26, x + d * 12, (y - 26 + hy) / 2, 3); line(g, k.skin, x + d * 12, (y - 26 + hy) / 2, hx, hy, 2); rect(g, k.skin, hx - 1, hy - 1, 3, 3);
-    const tx = x + d * 22; const ty = high ? y - 38 : y - 16; line(g, dark, hx, hy + 1, tx, ty + 1, 1); line(g, '#ffe0a8', hx, hy, tx, ty, 1); if (!high && hit[i] < -0.6) for (const q of [-4, 0, 4]) rect(g, '#fff', tx + q, ty - 4 - (q ? 0 : 2), 1, 2);
+    const tx = x + d * 22; const ty = high ? y - 38 : y - 16; line(g, dark, hx, hy + 1, tx, ty + 1, 1); line(g, '#ffe0a8', hx, hy, tx, ty, 1); if (hit[i] < -1) for (const q of [-4, 0, 4]) rect(g, '#fff', tx + q, ty - 4 - (q ? 0 : 2), 1, 2);
   }
 }
 
@@ -369,4 +375,3 @@ export function icon(name) {
   ICONS[name](g);
   return c;
 }
-export const ICON_NAMES = Object.keys(ICONS);

@@ -2,32 +2,39 @@
 // soft knock on the guitar, and while somebody solos it sounds like them. The
 // loud amp is kept for big moments.
 
-import { riffOf, step as playStep } from './riffs.js?v=26';
+import { riffOf, step as playStep } from './riffs.js?v=27';
 
 let ctx = null; let rig = null; let out = null; let loud = 0.8;
-let tune = { root: 45, notes: [0] }; let step = 0; let last = 0; let lastTap = 0;
+let tune = { root: 45, notes: [0] }; let step = 0; let last = -1; let lastTap = -1;
 
 // 0 is silent, 1 is full volume. Ears hear the square as an even slope.
 export const setSound = (v) => { loud = v * v * 0.8; if (out) out.gain.setTargetAtTime(loud, ctx.currentTime, 0.03); };
 export const setTune = (v) => { tune = v; step = 0; };
 
+const RATE = 48000; // everything is worked out at this rate, whatever the speakers run at
+
 // One plucked string. The loop filter's delay is set exactly, so every note is in tune.
-function string(rate, midi, ring, soft) {
+// It is worked out in full detail and handed over with every two dots made one: no speaker in here
+// lets anything through that would need more.
+let desk = new Float32Array(0); // where all strings are worked out, so that none leaves half a megabyte behind
+function string(midi, ring, soft, rate = RATE) {
   const P = rate / (440 * 2 ** ((midi - 69) / 12)); const M = Math.floor(P - 0.5); const m = P - M;
   const h2 = (0.25 + m * m - m) / 2; const h1 = m - 2 * h2; const h0 = 1 - h1 - h2;
-  const keep = 10 ** ((-3 * P) / (rate * ring)); const n = Math.floor(rate * Math.min(2.6, ring * 0.9)); const d = new Float32Array(n);
+  const keep = 10 ** ((-3 * P) / (rate * ring)); const n = Math.floor((rate * Math.min(2.6, ring * 0.9)) / 2) * 2; if (desk.length < n) desk = new Float32Array(n); const d = desk;
   // The pick: a rounded push a fifth of the way along the string, with a little grit.
-  const wide = P * soft; const back = Math.round(P * 0.2); let low = 0;
-  const push = (k) => (k >= 0 && k < wide ? 0.5 - 0.5 * Math.cos((k / wide) * Math.PI * 2) : 0);
-  for (let k = 0; k < n; k += 1) {
+  const wide = P * soft; const back = Math.round(P * 0.2); let low = 0; let top = 0; const a = keep * h0; const b = keep * h1; const c = keep * h2;
+  const push = (k) => (k >= 0 && k < wide ? 0.5 - 0.5 * Math.cos((k / wide) * Math.PI * 2) : 0); const picked = Math.min(n, Math.max(M + 3, Math.ceil(P * 1.3)));
+  for (let k = 0; k < picked; k += 1) {
     let v = 0;
     if (k < P * 1.3) { low += ((Math.random() * 2 - 1) - low) * 0.25; v = push(k) - push(k - back) + (k < P ? low * 0.16 : 0); }
-    if (k > M + 2) v += keep * (h0 * d[k - M] + h1 * d[k - M - 1] + h2 * d[k - M - 2]);
-    d[k] = v;
+    if (k > M + 2) v += a * d[k - M] + b * d[k - M - 1] + c * d[k - M - 2];
+    d[k] = v; top = Math.max(top, Math.abs(v));
   }
-  let top = 0; for (const v of d) top = Math.max(top, Math.abs(v));
-  const fade = Math.min(n, Math.floor(rate * 0.08)); for (let k = 0; k < n; k += 1) d[k] = (d[k] / top) * (k > n - fade ? (n - k) / fade : 1);
-  return d;
+  // From here on the string only feeds itself, so it can only get quieter.
+  for (let k = picked, q = picked - M; k < n; k += 1, q += 1) d[k] = a * d[q] + b * d[q - 1] + c * d[q - 2];
+  const out = new Float32Array(n / 2); const fade = Math.min(n, Math.floor(rate * 0.08)) / 2; const level = 0.5 / top;
+  for (let k = 0, q = 0; k < out.length; k += 1, q += 2) out[k] = (d[q] + d[q + 1]) * level; for (let k = 1; k <= fade; k += 1) out[out.length - k] *= k / fade;
+  return out;
 }
 
 export function buildRig(c, to) {
@@ -38,7 +45,7 @@ export function buildRig(c, to) {
   const speaker = (v, wet = 1) => { const g = level(v); g.connect(to); if (wet) g.connect(level(wet)).connect(room); return g; };
   // The room: a short, dark echo.
   const length = Math.floor(c.sampleRate * 1.5); const air = c.createBuffer(2, length, c.sampleRate);
-  for (let ch = 0; ch < 2; ch += 1) { const d = air.getChannelData(ch); let low = 0; for (let i = 0; i < length; i += 1) { const t = i / length; low += ((Math.random() * 2 - 1) - low) * (0.32 - 0.24 * t); d[i] = low * (1 - t) ** 3 * Math.min(1, i / 300); } }
+  for (let ch = 0; ch < 2; ch += 1) { const d = air.getChannelData(ch); let low = 0; for (let i = 0; i < length; i += 1) { const t = i / length; low += ((Math.random() * 2 - 1) - low) * (0.32 - 0.24 * t); const left = 1 - t; d[i] = low * left * left * left * (i < 300 ? i / 300 : 1); } }
   const room = c.createConvolver(); room.buffer = air; const wet = level(0.34); room.connect(wet).connect(to);
   const clean = chain(filter('highpass', 75), filter('peaking', 1500, 0.6, 5), filter('lowpass', 3600, 0.6), speaker(0.42));
   // The amp: pushed gently, with the fizz cut off steeply as a real speaker does.
@@ -50,13 +57,14 @@ export function buildRig(c, to) {
   const lead = chain(filter('highpass', 150), level(3), push(2), filter('peaking', 900, 0.7, 4), filter('lowpass', 2600, 0.6), leadOut);
   // Everything open, and as wide as the hall.
   const wide = chain(filter('highpass', 110), filter('peaking', 2200, 0.7, 3), filter('lowpass', 3600, 0.6), speaker(0.26, 2.2));
-  const cache = new Map(); const ringing = []; const layers = [];
+  const cache = new Map(); let held = 0; const MOST = 20e6; // bytes of finished notes; past that the oldest go
+  const ringing = []; const layers = [];
 
   function pluck(midi, { at = c.currentTime, gain = 0.5, ring = 2.4, soft = 0.18, pan = 0, cents = 0, slide = 0, glide = 0.09, into = clean } = {}) {
     midi = Math.round(midi) || 45; // one bad number would silence everything after it
     // Three takes of each note, so repeats never sound copied.
     const key = `${midi} ${ring} ${soft} ${Math.floor(Math.random() * 3)}`; let b = cache.get(key);
-    if (!b) { const d = string(c.sampleRate, midi, ring, soft); b = c.createBuffer(1, d.length, c.sampleRate); b.copyToChannel(d, 0); if (cache.size > 140) cache.clear(); cache.set(key, b); }
+    if (!b) { const d = string(midi, ring, soft); b = c.createBuffer(1, d.length, RATE / 2); b.copyToChannel(d, 0); cache.set(key, b); held += b.length * 4; for (const [old, x] of cache) { if (held < MOST) break; cache.delete(old); held -= x.length * 4; } }
     const src = c.createBufferSource(); src.buffer = b; src.detune.value = cents; if (slide) { src.detune.setValueAtTime(cents - slide * 100, at); src.detune.linearRampToValueAtTime(cents, at + glide); } const g = c.createGain(); g.gain.setValueAtTime(gain, at);
     if (c.createStereoPanner && pan) { const p = c.createStereoPanner(); p.pan.value = pan; src.connect(g).connect(p).connect(into); } else src.connect(g).connect(into);
     src.start(at); return g;
@@ -67,10 +75,12 @@ export function buildRig(c, to) {
   // A palm on the guitar: the few low tones of its body, and strings too damped
   // to ring. Ten takes, none quite alike, so a thousand picks don't wear out.
   let lastTake = 0; const takes = Array.from({ length: 10 }, (_, take) => {
-    const n = Math.floor(c.sampleRate * 0.2); const b = c.createBuffer(1, n, c.sampleRate); const d = b.getChannelData(0); const vary = (a, z) => a + Math.random() * (z - a);
-    const damped = string(c.sampleRate, [40, 45, 50, 55, 59][take % 5], 0.14, 0.32); const body = [[112, 0.028, 0.45], [207, 0.024, 1], [301, 0.019, 0.8], [446, 0.014, 0.5], [688, 0.009, 0.28]].map(([f, sec, k]) => [f * vary(0.96, 1.04) * Math.PI * 2, sec * vary(0.9, 1.15), k * vary(0.75, 1.25)]);
-    let low = 0; let top = 0;
-    for (let i = 0; i < n; i += 1) { const t = i / c.sampleRate; let v = 0; for (const [w, sec, k] of body) v += k * Math.sin(w * t) * Math.exp(-t / sec); low += ((Math.random() * 2 - 1) - low) * 0.2; d[i] = (v * (1 - Math.exp(-t / 0.001)) + low * 0.5 * Math.exp(-t / 0.004) + (damped[i] || 0) * 0.65) * Math.min(1, (n - i) / 900); top = Math.max(top, Math.abs(d[i])); }
+    const n = Math.floor(RATE * 0.2); const b = c.createBuffer(1, n, RATE); const d = b.getChannelData(0); const vary = (a, z) => a + Math.random() * (z - a);
+    const damped = string([40, 45, 50, 55, 59][take % 5], 0.14, 0.32); const body = [[112, 0.028, 0.45], [207, 0.024, 1], [301, 0.019, 0.8], [446, 0.014, 0.5], [688, 0.009, 0.28]].map(([f, sec, k]) => [f * vary(0.96, 1.04) * Math.PI * 2, sec * vary(0.9, 1.15), k * vary(0.75, 1.25)]);
+    // Every tone of the body is a wheel that turns and shrinks a little with each step, which saves working out sines.
+    for (const [w, sec, k] of body) { const shrink = Math.exp(-1 / (sec * RATE)); const turn = 2 * shrink * Math.cos(w / RATE); const loss = shrink * shrink; let y0 = 0; let y1 = k * shrink * Math.sin(w / RATE); for (let i = 0; i < n; i += 1) { d[i] += y0; const y2 = turn * y1 - loss * y0; y0 = y1; y1 = y2; } }
+    const grow = Math.exp(-1 / (0.001 * RATE)); const die = Math.exp(-1 / (0.004 * RATE)); let soft = 1; let hiss = 0.5; let low = 0; let top = 0;
+    for (let i = 0; i < n; i += 1) { low += ((Math.random() * 2 - 1) - low) * 0.2; const v = (d[i] * (1 - soft) + low * hiss + (damped[i >> 1] || 0) * 0.65) * Math.min(1, (n - i) / 900); d[i] = v; soft *= grow; hiss *= die; if (v > top) top = v; else if (-v > top) top = -v; }
     for (let i = 0; i < n; i += 1) d[i] /= top; return b;
   });
   function knock({ at = c.currentTime, gain = 0.3, pitch = 1 } = {}) {
@@ -80,7 +90,7 @@ export function buildRig(c, to) {
   function skin(f, { at = c.currentTime, gain = 0.3, sec = 0.2 } = {}) {
     for (const [m, k, long] of [[1, 1, sec], [1.6, 0.4, sec * 0.55]]) { const o = c.createOscillator(); const g = c.createGain(); o.frequency.setValueAtTime(f * m * 1.35, at); o.frequency.exponentialRampToValueAtTime(f * m, at + 0.05); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(gain * k, at + 0.004); g.gain.exponentialRampToValueAtTime((gain * k) / 1000, at + long); o.connect(g).connect(to); g.connect(room); o.start(at); o.stop(at + long); }
   }
-  const hiss = c.createBuffer(1, Math.floor(c.sampleRate * 0.5), c.sampleRate); { const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i += 1) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3 * Math.min(1, i / 200); }
+  const hiss = c.createBuffer(1, RATE / 2, RATE); { const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i += 1) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3 * Math.min(1, i / 200); }
   const brushed = chain(filter('highpass', 1800), filter('lowpass', 5200, 0.5), to);
   function brush({ at = c.currentTime, gain = 0.05 } = {}) { const src = c.createBufferSource(); src.buffer = hiss; src.connect(level(gain)).connect(brushed); src.start(at); }
 
@@ -103,14 +113,32 @@ export function buildRig(c, to) {
   };
 }
 
-// Browsers only allow audio after a tap or key press, so this runs on the first one.
-export function wake() {
-  if (!ctx) {
-    const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
-    try { ctx = new Ctx(); out = ctx.createGain(); out.gain.value = loud; const soft = ctx.createDynamicsCompressor(); soft.threshold.value = -16; soft.ratio.value = 3; out.connect(soft).connect(ctx.destination); rig = buildRig(ctx, out); } catch { ctx = null; return; }
-  }
-  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+// Browsers allow no sound before the first tap or key press, and opening the speakers takes them a moment.
+// So the first tap is drawn first, the engine is built right behind it in two steps, and then plays what was asked for.
+let tries = 3; let coming = 0; const asked = [];
+function build() {
+  try {
+    if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume().catch(() => {}); coming = setTimeout(build, 20); return; }
+    out = ctx.createGain(); out.gain.value = loud;
+    const soft = ctx.createDynamicsCompressor(); soft.threshold.value = -16; soft.ratio.value = 3; out.connect(soft).connect(ctx.destination); rig = buildRig(ctx, out);
+  } catch { tries -= 1; coming = 0; ctx?.close?.().catch(() => {}); ctx = null; out = null; return; }
+  wake(); for (const [name, arg, at] of asked.splice(0)) if (performance.now() - at < 1000) play(name, arg);
 }
+export function wake() {
+  if (!loud) return;
+  if (!rig) { if (tries && navigator.userActivation?.hasBeenActive !== false) coming ||= setTimeout(build, 40); return; }
+  if (ctx.state !== 'running') { wokeAt ||= performance.now(); ctx.resume().catch(() => {}); } heard();
+}
+// The engine takes power even in silence. It rests when nothing has played for a while, and at once when
+// the page is out of sight. The next sound wakes it.
+const REST = 8000; let wokeAt = 0; let heardAt = 0; let resting = 0;
+function heard() { heardAt = performance.now(); resting ||= setTimeout(rest, REST); }
+function rest() {
+  resting = 0; if (!rig) return; const left = REST - (performance.now() - heardAt);
+  if (left > 50 || playing) { resting = setTimeout(rest, Math.max(500, left)); return; }
+  wokeAt = 0; if (ctx.state === 'running') ctx.suspend().catch(() => {});
+}
+export function hush() { playing = null; heardAt = -9e9; clearTimeout(resting); rest(); }
 
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 const low = () => (tune.root > 44 ? tune.root - 12 : tune.root); // the band's lowest string
@@ -153,7 +181,7 @@ const HANDS = {
   qais(r) { finger = (finger + 1) % 16; SOUNDS.drum(r, ['kick', 'hat', 'snare', 'hat', 'kick', 'kick', 'snare', 'hat', 'kick', 'snare', 'kick', 'hat', 'snare', 'snare', 'kick', 'crash'][finger]); },
 };
 const SKINS = { kick: [62, 0.4, 0.24], snare: [186, 0.2, 0.15], hat: [252, 0.16, 0.12], crash: [118, 0.26, 0.26] };
-let lastHand = 0;
+let lastHand = -1;
 const SOUNDS = {
   // Picking and buying: soft knocks, a little quieter the faster they come.
   tap(r, squeal) {
@@ -201,4 +229,9 @@ const SOUNDS = {
   split(r) { const t = r.c.currentTime; [12, 10, 7, 3, 0].forEach((n, i) => r.pluck(tune.root + n, { at: t + i * 0.24, gain: 0.36, ring: 2 })); r.chord(tune.root > 44 ? tune.root - 12 : tune.root, { at: t + 1.25, gain: 0.8 }); },
 };
 export const perform = (r, name, arg) => SOUNDS[name](r, arg);
-export function play(name, arg) { if (loud && ctx && ctx.state === 'running') perform(rig, name, arg); }
+export function play(name, arg) {
+  if (!loud || document.hidden) return; if (!rig) { if (asked.length < 4) asked.push([name, arg, performance.now()]); wake(); return; }
+  // While it is still waking up, notes may line up for a moment, but not for longer.
+  if (ctx.state === 'running') wokeAt = 0; else { wake(); if (performance.now() - wokeAt > 400) return; }
+  heard(); perform(rig, name, arg);
+}

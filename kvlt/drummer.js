@@ -1,6 +1,8 @@
 // The Oddmeter drummer (../oddmeter/drummer.js), hired for the metal band:
 // same pixel body, kit and arms, without the studio around him.
 
+import { album } from './album.js?v=27';
+
 const KICK_LOGO_INK = '#111111';
 export const KICK_LOGO_PALETTE = {
   W: '#ffe4f6', // top-left glossy specular
@@ -52,46 +54,35 @@ function drawKickLogo(ctx, cx, kickY, lit) {
   }
 }
 
+// A line of square dots. Dots next to each other go down as one rectangle, which is far less work.
 export function drawLine(ctx, x0, y0, x1, y1, color, size = 1) {
-  x0 = Math.round(x0);
-  y0 = Math.round(y0);
-  x1 = Math.round(x1);
-  y1 = Math.round(y1);
-  const dx = Math.abs(x1 - x0);
-  const dy = Math.abs(y1 - y0);
-  const sx = x0 < x1 ? 1 : -1;
-  const sy = y0 < y1 ? 1 : -1;
-  let err = dx - dy;
+  x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+  const dx = Math.abs(x1 - x0); const dy = Math.abs(y1 - y0); const sx = x0 < x1 ? 1 : -1; const sy = y0 < y1 ? 1 : -1; const flat = dx >= dy;
+  let err = dx - dy; let fromX = x0; let fromY = y0;
   ctx.fillStyle = color;
-  for (let steps = 0; steps < 160; steps++) {
-    ctx.fillRect(x0, y0, size, size);
+  const put = (toX, toY) => ctx.fillRect(Math.min(fromX, toX), Math.min(fromY, toY), Math.abs(toX - fromX) + size, Math.abs(toY - fromY) + size);
+  for (let steps = 0; steps < 160; steps += 1) {
     if (x0 === x1 && y0 === y1) break;
-    const e2 = 2 * err;
+    const lastX = x0; const lastY = y0; const e2 = 2 * err;
     if (e2 > -dy) { err -= dy; x0 += sx; }
-    if (e2 < dx)  { err += dx; y0 += sy; }
+    if (e2 < dx) { err += dx; y0 += sy; }
+    if (flat ? y0 !== lastY : x0 !== lastX) { put(lastX, lastY); fromX = x0; fromY = y0; }
   }
+  put(x0, y0);
 }
 
+// A filled ellipse with an edge, row by row.
 export function drawEllipse(ctx, cx, cy, rx, ry, fill, stroke = null) {
-  cx = Math.round(cx);
-  cy = Math.round(cy);
-  const irx = Math.max(1, Math.round(rx));
-  const iry = Math.max(1, Math.round(ry));
-  const rx2 = irx * irx;
-  const ry2 = iry * iry;
-  const inRx = Math.max(0.5, irx - 1.15);
-  const inRy = Math.max(0.5, iry - 1.15);
-  const inRx2 = inRx * inRx;
-  const inRy2 = inRy * inRy;
-
-  for (let y = -iry; y <= iry; y++) {
-    for (let x = -irx; x <= irx; x++) {
-      const d = (x * x) / rx2 + (y * y) / ry2;
-      if (d <= 1.02) {
-        const isEdge = stroke && ((x * x) / inRx2 + (y * y) / inRy2 > 1.0);
-        ctx.fillStyle = isEdge ? stroke : fill;
-        ctx.fillRect(cx + x, cy + y, 1, 1);
-      }
+  cx = Math.round(cx); cy = Math.round(cy);
+  const irx = Math.max(1, Math.round(rx)); const iry = Math.max(1, Math.round(ry)); const inRx = Math.max(0.5, irx - 1.15); const inRy = Math.max(0.5, iry - 1.15);
+  for (let y = -iry; y <= iry; y += 1) {
+    let from = 0; let last = 0; // 0 is outside, 1 the edge, 2 the filling
+    for (let x = -irx; x <= irx + 1; x += 1) {
+      const inside = x <= irx && (x * x) / (irx * irx) + (y * y) / (iry * iry) <= 1.02;
+      const now = !inside ? 0 : stroke && (x * x) / (inRx * inRx) + (y * y) / (inRy * inRy) > 1 ? 1 : 2;
+      if (now === last) continue;
+      if (last) { ctx.fillStyle = last === 1 ? stroke : fill; ctx.fillRect(cx + from, cy + y, x - from, 1); }
+      from = x; last = now;
     }
   }
 }
@@ -170,7 +161,6 @@ export function createDrummer() {
   };
 
   let downbeatFlash = 0;
-  const countInFlash = 0;
   let headNod = 0;
   let tick = 0;
   let playing = false;
@@ -199,10 +189,8 @@ export function createDrummer() {
     for (const p of Object.values(KIT)) p.flash = Math.max(0, p.flash - dt * 4.8);
   }
 
-  // `guest` is another drummer on the same stool: { body(g, x, y), shirt, skin }.
-  // `cx` is the middle of the kit and `y0` the top of its 80 pixel tall box.
-  function draw(g, cx, y0, reduce, guest) {
-    const allMuted = false;
+  // The riser with its rug. `lit` is on the beat.
+  function riser(g, cx, y0, lit) {
     // 6. Raised 2.5D Wooden Drum Riser + Patterned Studio Drum Rug
     const riserW = 166;
     const riserX = cx - Math.floor(riserW / 2);
@@ -214,7 +202,7 @@ export function createDrummer() {
     g.fillRect(riserX, y0 + 50, riserW, 21);
     g.fillStyle = '#3c2142';
     g.fillRect(cx - 75, y0 + 52, 150, 17);
-    g.fillStyle = downbeatFlash > 0.25 ? '#ff5d4f' : '#5e315d';
+    g.fillStyle = lit ? '#ff5d4f' : '#5e315d';
     g.fillRect(cx - 73, y0 + 53, 146, 1);
     g.fillRect(cx - 73, y0 + 67, 146, 1);
     g.fillRect(cx - 73, y0 + 53, 1, 15);
@@ -231,19 +219,13 @@ export function createDrummer() {
     g.fillRect(riserX, y0 + 71, riserW, 1);
     g.fillStyle = '#14101d';
     g.fillRect(riserX, y0 + 72, riserW, 6);
-
-
-    // 7. HERO PIXEL DRUMMER (bigger, expressive close-up behind the kit at `cx`)
-    const nodY = reduce ? 0 : Math.round(headNod * 2.2);
-    const breathY = (!playing || allMuted) && !reduce ? Math.round(Math.sin(tick * 0.08) * 0.6) : 0;
-    const dy = y0 + nodY + breathY;
-    const blink = (Math.floor(tick) % 160) > 154;
-
     // Drum throne stem
     g.fillStyle = '#475569';
     g.fillRect(cx - 1, y0 + 50, 3, 14);
+  }
 
-    if (guest) guest.body(g, cx, dy); else {
+  // The Oddmeter drummer. `beat` says how fresh the last crash is, from 0 to 3.
+  function drummer(g, cx, dy, beat, blink) {
     // Shaded Studio Hoodie Torso
     g.fillStyle = '#0b0e17';
     g.fillRect(cx - 14, 31 + dy, 28, 22);
@@ -259,7 +241,7 @@ export function createDrummer() {
     g.fillStyle = '#cbd5e1';
     g.fillRect(cx - 3, 35 + dy, 1, 5);
     g.fillRect(cx + 2, 35 + dy, 1, 5);
-    g.fillStyle = downbeatFlash > 0.2 ? '#fde047' : '#ff5d4f';
+    g.fillStyle = beat > 0 ? '#fde047' : '#ff5d4f';
     g.fillRect(cx - 4, 41 + dy, 2, 4);
     g.fillStyle = '#38bdf8';
     g.fillRect(cx - 1, 39 + dy, 2, 6);
@@ -298,7 +280,7 @@ export function createDrummer() {
     g.fillRect(cx + 6, 24 + dy, 2, 1);
 
     // Over-Ear Headphone Cups
-    const cupLed = countInFlash > 0.2 ? '#ffb04f' : (downbeatFlash > 0.25 ? '#fde047' : '#ff5d4f');
+    const cupLed = beat > 1 ? '#fde047' : '#ff5d4f';
     g.fillStyle = '#0b0e17';
     g.fillRect(cx - 13, 17 + dy, 4, 8);
     g.fillRect(cx + 9, 17 + dy, 4, 8);
@@ -310,18 +292,7 @@ export function createDrummer() {
     g.fillRect(cx + 10, 20 + dy, 2, 2);
 
     // Expressive Eyes & Mouth
-    if (allMuted) {
-      g.fillStyle = '#1e293b';
-      g.fillRect(cx - 6, 21 + dy, 3, 1);
-      g.fillRect(cx + 3, 21 + dy, 3, 1);
-      g.fillStyle = '#9a5b42';
-      g.fillRect(cx - 2, 25 + dy, 4, 1);
-      const zb = reduce ? 0 : Math.round(Math.sin(tick * 0.1) * 2);
-      g.fillStyle = '#94a3b8';
-      g.fillRect(cx + 14, y0 + 11 + zb, 4, 1);
-      g.fillRect(cx + 16, y0 + 12 + zb, 1, 1);
-      g.fillRect(cx + 14, y0 + 13 + zb, 4, 1);
-    } else if (downbeatFlash > 0.35) {
+    if (beat > 2) {
       g.fillStyle = '#0b0e17';
       g.fillRect(cx - 6, 21 + dy, 1, 1); g.fillRect(cx - 5, 20 + dy, 1, 1); g.fillRect(cx - 4, 21 + dy, 1, 1);
       g.fillRect(cx + 3, 21 + dy, 1, 1); g.fillRect(cx + 4, 20 + dy, 1, 1); g.fillRect(cx + 5, 21 + dy, 1, 1);
@@ -345,9 +316,10 @@ export function createDrummer() {
       g.fillStyle = '#9a5b42';
       g.fillRect(cx - 2, 25 + dy, 4, 1);
     }
+  }
 
-    }
-
+  // The drums themselves. `now` holds everything about them that can look different.
+  function kit(g, cx, y0, now) {
     // 8. FULL 2.5D PIXEL DRUM KIT (layered cleanly back-to-front!)
     const drawStand = (sx, topY, bottomY) => {
       g.fillStyle = '#475569';
@@ -363,18 +335,15 @@ export function createDrummer() {
     drawStand(cx + KIT.woodblock.dx + 8, y0 + KIT.clave.y + 2, y0 + 64);
 
     // Crash Cymbal (left) & Ride Cymbal (right)
-    const crashTilt = reduce ? 0 : Math.sin(KIT.crash.flash * 12) * KIT.crash.flash * 3;
-    drawCymbal(g, cx + KIT.crash.dx, y0 + KIT.crash.y, 14, 4, crashTilt, KIT.crash.flash, '#eab308', '#fef08a', '#92400e');
-    const rideTilt = reduce ? 0 : Math.sin(KIT.ride.flash * 12) * KIT.ride.flash * 2.5;
-    drawCymbal(g, cx + KIT.ride.dx, y0 + KIT.ride.y, 14, 4, rideTilt, KIT.ride.flash, '#d97706', '#fde68a', '#78350f');
+    drawCymbal(g, cx + KIT.crash.dx, y0 + KIT.crash.y, 14, 4, now.crash, now.crashLit, '#eab308', '#fef08a', '#92400e');
+    drawCymbal(g, cx + KIT.ride.dx, y0 + KIT.ride.y, 14, 4, now.ride, now.rideLit, '#d97706', '#fde68a', '#78350f');
 
     // Hi-Hat (dual silver ellipses)
-    const hatOpen = !reduce && KIT.hat.flash > 0.22 ? 2 : 0;
-    drawCymbal(g, cx + KIT.hat.dx, y0 + KIT.hat.y + 2, 10, 3, 0, KIT.hat.flash * 0.5, '#94a3b8', '#cbd5e1', '#475569');
-    drawCymbal(g, cx + KIT.hat.dx, y0 + KIT.hat.y - hatOpen, 11, 3, reduce ? 0 : (KIT.hat.flash > 0.2 ? 1 : 0), KIT.hat.flash, '#cbd5e1', '#ffffff', '#64748b');
+    drawCymbal(g, cx + KIT.hat.dx, y0 + KIT.hat.y + 2, 10, 3, 0, now.hatLow, '#94a3b8', '#cbd5e1', '#475569');
+    drawCymbal(g, cx + KIT.hat.dx, y0 + KIT.hat.y - now.hatOpen, 11, 3, now.hatTilt, now.hatLit, '#cbd5e1', '#ffffff', '#64748b');
 
     // High Tom / Click Drum (coral shell)
-    const tomBounce = !reduce && KIT.tom.flash > 0.22 ? 1 : 0;
+    const tomBounce = now.tom;
     drawDrumShell(
       g,
       cx + KIT.tom.dx,
@@ -382,24 +351,24 @@ export function createDrummer() {
       10,
       4,
       9,
-      KIT.tom.flash > 0.22 ? '#ffffff' : '#f1f5f9',
-      KIT.tom.flash > 0.22 ? '#ff857a' : '#ff5d4f',
+      now.tomLit ? '#ffffff' : '#f1f5f9',
+      now.tomLit ? '#ff857a' : '#ff5d4f',
       '#b83227',
       '#e2e6f0',
     );
-    if (KIT.tom.flash > 0.22) {
+    if (now.tomLit) {
       drawEllipse(g, cx + KIT.tom.dx, y0 + KIT.tom.y + tomBounce, 7, 2, '#ff5d4f');
     }
 
     // Mounted Cowbell (blue steel bell)
-    const cbShift = !reduce && KIT.cowbell.flash > 0.2 ? (KIT.cowbell.tilt > 0 ? 1 : -1) : 0;
+    const cbShift = now.bell;
     const cbx = cx + KIT.cowbell.dx + cbShift;
     const cby = y0 + KIT.cowbell.y;
     g.fillStyle = '#64748b';
     g.fillRect(cbx - 1, cby + 5, 2, 12);
     g.fillStyle = '#0b0e17';
     g.fillRect(cbx - 6, cby - 5, 12, 12);
-    g.fillStyle = KIT.cowbell.flash > 0.22 ? '#ffffff' : '#6cb4ff';
+    g.fillStyle = now.bellLit ? '#ffffff' : '#6cb4ff';
     g.fillRect(cbx - 4, cby - 4, 8, 3);
     g.fillRect(cbx - 5, cby - 1, 10, 6);
     g.fillStyle = '#93c5fd';
@@ -408,10 +377,10 @@ export function createDrummer() {
     g.fillRect(cbx - 4, cby + 3, 8, 2);
 
     // Woodblock (warm walnut block on right rack)
-    const wbY = y0 + KIT.woodblock.y + (!reduce && KIT.woodblock.flash > 0.22 ? 1 : 0);
+    const wbY = y0 + KIT.woodblock.y + now.wood;
     g.fillStyle = '#0b0e17';
     g.fillRect(cx + KIT.woodblock.dx - 7, wbY - 4, 14, 9);
-    g.fillStyle = KIT.woodblock.flash > 0.22 ? '#fde68a' : '#c98a5b';
+    g.fillStyle = now.woodLit ? '#fde68a' : '#c98a5b';
     g.fillRect(cx + KIT.woodblock.dx - 6, wbY - 3, 12, 7);
     g.fillStyle = '#e6b087';
     g.fillRect(cx + KIT.woodblock.dx - 6, wbY - 3, 12, 2);
@@ -419,10 +388,10 @@ export function createDrummer() {
     g.fillRect(cx + KIT.woodblock.dx - 5, wbY, 10, 2);
 
     // Clave / Jam Block (electric cyan)
-    const clY = y0 + KIT.clave.y + (!reduce && KIT.clave.flash > 0.22 ? 1 : 0);
+    const clY = y0 + KIT.clave.y + now.clave;
     g.fillStyle = '#0b0e17';
     g.fillRect(cx + KIT.clave.dx - 6, clY - 3, 13, 7);
-    g.fillStyle = KIT.clave.flash > 0.22 ? '#ffffff' : '#4fdce3';
+    g.fillStyle = now.claveLit ? '#ffffff' : '#4fdce3';
     g.fillRect(cx + KIT.clave.dx - 5, clY - 2, 11, 5);
     g.fillStyle = '#a5f3fc';
     g.fillRect(cx + KIT.clave.dx - 5, clY - 2, 11, 1);
@@ -445,9 +414,9 @@ export function createDrummer() {
     g.fillRect(cx + 45, y0 + 64, 1, 6);
 
     // Snare Drum (front-left)
-    const snY = y0 + KIT.snare.y + (!reduce && KIT.snare.flash > 0.22 ? 1 : 0);
+    const snY = y0 + KIT.snare.y + now.snare;
     drawStand(cx + KIT.snare.dx, snY + 9, y0 + 69);
-    const snRimFlash = KIT.snare.flash > 0.22;
+    const snRimFlash = !!now.snareLit;
     drawDrumShell(
       g,
       cx + KIT.snare.dx,
@@ -466,8 +435,8 @@ export function createDrummer() {
     }
 
     // Center bass drum with pixel-art Mafium skull-octopus printed on the head.
-    const kickLit = KIT.kick.flash > 0.3;
-    const kickPunch = !reduce && kickLit;
+    const kickLit = !!now.kick;
+    const kickPunch = kickLit && !now.calm;
     const kickR = kickPunch ? 16 : 15;
     const kickY = y0 + KIT.kick.y;
     drawLine(g, cx - 14, kickY + 6, cx - 19, kickY + 13, '#94a3b8', 1);
@@ -482,8 +451,25 @@ export function createDrummer() {
       g.fillRect(cx + lx, kickY + ly, 2, 2);
     }
     drawKickLogo(g, cx, kickY, kickLit);
+  }
 
-    // 9. ARTICULATED PIXEL ARMS + OUTLINED DRUMSTICKS + MOTION SMEAR ARCS
+  // Everything but the arms is painted once for each way it can look, and then only put in place.
+  const pictures = album(120); const MID = 90;
+  // `guest` is another drummer on the same stool: { id, body(g, x, y), shirt, skin }.
+  // `cx` is the middle of the kit and `y0` the top of its 80 pixel tall box.
+  function draw(g, cx, y0, reduce, guest) {
+    cx = Math.round(cx); y0 = Math.round(y0); const lit = downbeatFlash > 0.25;
+    g.drawImage(pictures(`riser ${lit}`, MID * 2, 90, (p) => riser(p, MID, 4, lit)), cx - MID, y0 - 4);
+    const nodY = reduce ? 0 : Math.round(headNod * 2.2); const breathY = !playing && !reduce ? Math.round(Math.sin(tick * 0.08) * 0.6) : 0; const dy = y0 + nodY + breathY;
+    const beat = downbeatFlash > 0.35 ? 3 : lit ? 2 : downbeatFlash > 0.2 ? 1 : 0; const blink = (Math.floor(tick) % 160) > 154;
+    g.drawImage(guest ? pictures(`guest ${guest.id}`, 64, 64, (p) => guest.body(p, 32, 4)) : pictures(`me ${beat} ${blink}`, 64, 64, (p) => drummer(p, 32, 4, beat, blink)), cx - 32, dy - 4);
+    // A cymbal swings in quarters of a dot, which is as fine as anybody can see.
+    const on = (id, from = 0.22) => (KIT[id].flash > from ? 1 : 0); const moved = (id) => (reduce ? 0 : on(id)); const swing = (id, far) => (reduce ? 0 : Math.round(Math.sin(KIT[id].flash * 12) * KIT[id].flash * far * 4) / 4);
+    const now = { crash: swing('crash', 3), crashLit: on('crash'), ride: swing('ride', 2.5), rideLit: on('ride'), hatLow: on('hat', 0.44), hatOpen: moved('hat') * 2, hatTilt: reduce ? 0 : on('hat', 0.2), hatLit: on('hat'), tom: moved('tom'), tomLit: on('tom'),
+      bell: reduce ? 0 : on('cowbell', 0.2) * Math.sign(KIT.cowbell.tilt), bellLit: on('cowbell'), wood: moved('woodblock'), woodLit: on('woodblock'), clave: moved('clave'), claveLit: on('clave'), snare: moved('snare'), snareLit: on('snare'), kick: on('kick', 0.3), calm: reduce ? 1 : 0 };
+    g.drawImage(pictures(`kit ${Object.values(now)}`, MID * 2, 90, (p) => kit(p, MID, 4, now)), cx - MID, y0 - 4);
+
+    // Arms with sticks, and a smear where they were
     const drawArm = (side, shoulderX, shoulderY) => {
       const h = hands[side];
       const s = h.strike;
@@ -520,15 +506,8 @@ export function createDrummer() {
       g.fillStyle = s > 0.42 ? h.color : '#fde68a';
       g.fillRect(Math.round(tipX) - 1, Math.round(tipY) - 1, 2, 2);
     };
-
-    if (!allMuted) {
-      drawArm('left', cx - 13, 35 + dy);
-      drawArm('right', cx + 13, 35 + dy);
-    } else {
-      drawLine(g, cx - 13, 35 + dy, cx - 18, 44 + dy, '#2f3fa8', 2);
-      drawLine(g, cx + 13, 35 + dy, cx + 18, 44 + dy, '#2f3fa8', 2);
-    }
-
+    drawArm('left', cx - 13, 35 + dy);
+    drawArm('right', cx + 13, 35 + dy);
   }
 
   return { hit, step, draw };

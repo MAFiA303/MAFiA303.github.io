@@ -1,10 +1,10 @@
-import * as E from './economy.js?v=26';
-import { icon, portrait, prowl, rect, line, poly, smooth, heavy, plectrum, TIP } from './draw.js?v=26';
-import { NAMES, WORLDS } from './bands.js?v=26';
-import { createStage } from './stage.js?v=26';
-import { setBeat, groove } from './beat.js?v=26';
-import { play, wake, setSound, setTune } from './sound.js?v=26';
-import { headline, plain, HIRED, WALKS_ON, OFFERS, YELLS, CLASSICS, idOf } from './words.js?v=26';
+import * as E from './economy.js?v=27';
+import { icon, portrait, prowl, rect, line, poly, smooth, heavy, plectrum, TIP } from './draw.js?v=27';
+import { NAMES, WORLDS } from './bands.js?v=27';
+import { createStage } from './stage.js?v=27';
+import { setBeat, groove } from './beat.js?v=27';
+import { play, wake, hush, setSound, setTune } from './sound.js?v=27';
+import { headline, plain, HIRED, WALKS_ON, OFFERS, YELLS, CLASSICS, idOf } from './words.js?v=27';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -166,6 +166,7 @@ guitar.addEventListener('pointerdown', (e) => {
   pointed = true; held = 0.0001; wake();
   strike({ ...spot(e), finger: e.pointerType !== 'mouse' });
 });
+for (const type of ['touchend', 'click']) window.addEventListener(type, wake, { capture: true, passive: true }); // what an iPhone takes for a tap
 for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => { wake(); held = 0; setTimeout(() => { pointed = false; }, 60); });
 // Only screen readers and other tools get here without a pointer or a key.
 guitar.addEventListener('click', (e) => { if (!pointed && e.detail === 0) strike(); });
@@ -195,11 +196,11 @@ guitar.addEventListener('keyup', (e) => { if (e.key === ' ') e.preventDefault();
 
 /* ---------- Toasts and dialogs ---------- */
 
-const waiting = [];
+const waiting = []; let poster = null; // toasts wait for the big poster of a new band
 function toast(...what) { waiting.push(what); if (waiting.length > 5) waiting.shift(); nextToast(); }
 function nextToast() {
   const shelf = $('toasts');
-  if (!waiting.length || document.querySelector('.poster') || shelf.children.length >= (box.clientHeight < 420 ? 1 : 3)) return;
+  if (!waiting.length || poster || shelf.children.length >= (box.clientHeight < 420 ? 1 : 3)) return;
   const [title, words, pic] = waiting.shift(); const t = el('div', 'toast');
   t.append(art(pic || 'horns'), el('b', '', title)); if (words) t.append(el('span', '', plain(words)));
   shelf.append(t);
@@ -246,7 +247,7 @@ function checkClimb() {
   // Only the poster wears the band's own lettering, so nothing else changes size.
   const card = el('div', 'poster'); card.style.setProperty('--head', WORLDS[b.id].head); card.style.setProperty('--heavy', WORLDS[b.id].weight || 400); card.append(el('small', '', { orphic: 'The Lantern found you. You are now', mafium: 'Tonight. Everywhere.' }[b.id] || 'You now share a stage with'), el('strong', '', b.name), el('span', '', plain(b.say)));
   const who = el('div', 'joins'); const w = WORLDS[b.id]; for (const id of [...(w.cast || []), w.drummer]) if (id) who.append(portrait(id)); card.append(who, el('span', 'joined', `+${E.HORNS.band} horns`));
-  document.querySelectorAll('.poster').forEach((n) => n.remove()); box.append(card); clearTimeout(raising); $('toasts').replaceChildren(); raising = setTimeout(() => { card.classList.add('out'); setTimeout(() => { card.remove(); nextToast(); }, 400); }, 5200);
+  poster?.remove(); poster = card; box.append(card); clearTimeout(raising); $('toasts').replaceChildren(); raising = setTimeout(() => { card.classList.add('out'); setTimeout(() => { card.remove(); if (poster === card) poster = null; nextToast(); }, 400); }, 5200);
 }
 
 /* ---------- Solos ---------- */
@@ -599,7 +600,7 @@ function board(id, n) {
 }
 // Phones do not have the same fonts, so a name gets the biggest size that fits its tile, and keeps
 // it whatever else comes onto the page. The crew stands in neat rows, so all of it shares one.
-const fitted = new Map(); const edge = (node) => node.getBoundingClientRect();
+const fitted = new WeakMap(); const edge = (node) => node.getBoundingClientRect();
 const inside = (b, n, px) => n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight + px / 2 && edge(n).top >= edge(b).top && [...b.querySelectorAll('.cost, .own')].every((x) => edge(x).bottom <= edge(b).bottom);
 function fitNames(id) {
   const page = $(id); const { key, size, cells, brief } = laid[id] || {}; if (!boards() || page.hidden || !key) return;
@@ -672,7 +673,7 @@ function getGear(a, b) {
   checkTrophies(); drawShop(); if (focused) (next?.isConnected ? next : $('tab-gear')).focus();
 }
 function drawGear() {
-  const open = E.GEAR.filter((a) => a.show(s) && !s.gear.includes(a.id)).sort((a, b) => a.cost - b.cost); const key = `${open.map((a) => a.id)}|${s.gear.length}`;
+  const open = E.GEAR.filter((a) => a.show(s) && !s.gear.includes(a.id)).sort((a, b) => a.cost - b.cost); const key = `${open.map((a) => a.id)}|${s.gear.length}|${boards()}`;
   if (key !== gearKey) {
     gearKey = key; const old = new Map(gearRows.map((r) => [r.a.id, r]));
     gearRows = open.map((a) => { if (old.has(a.id)) return old.get(a.id); const r = row(a.name, a.icon); put(r.fact, `· ${a.does}`); r.b.addEventListener('click', () => getGear(a, r.b)); tip(r.b, () => `*${a.name}.* ${a.does}.`, a.icon); return { ...r, a }; });
@@ -681,7 +682,7 @@ function drawGear() {
     gearRows.forEach((r, i) => { if (shelf.children[i] !== r.b) shelf.insertBefore(r.b, shelf.children[i] || null); });
     $('gear-empty').hidden = open.length > 0; const got = $('owned');
     if (got.children.length > s.gear.length) got.textContent = '';
-    for (const id of s.gear.slice(got.children.length)) { const a = E.ITEM[id]; const c = art(a.icon); c.title = `${a.name}: ${a.does}`; got.append(c); }
+    if (!boards()) for (const id of s.gear.slice(got.children.length)) { const a = E.ITEM[id]; const c = art(a.icon); c.title = `${a.name}: ${a.does}`; got.append(c); }
   }
   let can = 0; for (const r of gearRows) { put(r.cost, `${E.short(r.a.cost, true)}${boards() ? '' : ' fans'}`); afford(r.b, r.a.cost, s.fans); if (r.a.cost <= s.fans) can += 1; }
   if (tab === 'gear') { const { cells } = board('gear'); gearRows.forEach((r, i) => flag(r.b, 'over', i >= cells - 1)); fitNames('gear'); put($('buy-all'), boards() ? 'Buy all' : 'Buy everything I can afford'); }
@@ -923,8 +924,11 @@ function fitTitle() {
   for (let px = 19; px >= 12; px -= 0.5) { style.setProperty('--title', `${px}px`); if ([...E.BANDS, WORLDS.doomsday].every((b) => { put(name, b.name); return name.scrollWidth <= name.clientWidth && name.offsetHeight <= 31; })) break; }
   put(name, had);
 }
+// Sixty pictures a second are plenty, also on screens that could do 120. While nobody has touched
+// anything for a while and nothing is going on, half of that will do and saves a lot of battery.
+const least = () => (sinceTap > 30 && !act && !raid && !nag && !flying.length && !boosts.length && !poster ? 30 : 9.5);
 function frame(t) {
-  requestAnimationFrame(frame); if (elsewhere) return;
+  requestAnimationFrame(frame); if (elsewhere || t - prev < least()) return;
   const dt = Math.min(0.1, Math.max(0, (t - prev) / 1000)); prev = t; tick();
   const { digits, word } = E.longNumber(s.fans); drawDigits(digits); put($('unit'), unitOf(word));
   if (digits.length !== shownSize) { shownSize = digits.length; $('digits').style.setProperty('--n', Math.max(5, shownSize)); }
@@ -938,7 +942,7 @@ function frame(t) {
     // The drumstick likes company: it waits a little for something to be running.
     if (!raid && hasDrummer() && s.picks >= 2 && !flying.some((f) => f.kind === 'stick') && (stickIn -= dt) < 0 && (things().length || stickIn < -30)) fly('stick');
     if (!nag && !raid && s.run >= 2000 && (nagIn -= dt) < 0) sendNag();
-    if (!raid && !act?.guest && !flying.length && !nag && !document.querySelector('.poster') && s.run >= 20e3 && sinceTap < 20 && (raidIn -= dt) < 0) sendRaid();
+    if (!raid && !act?.guest && !flying.length && !nag && !poster && s.run >= 20e3 && sinceTap < 20 && (raidIn -= dt) < 0) sendRaid();
   }
   const drummer = hasDrummer() && raid?.victim !== 'drummer';
   const drumming = drummer && stopped(); groove(drummer && (heat > 0.22 || !!act || drumming), (name) => { show.beat(name); if (drumming) play('drum', name); if (act?.id === 'qais') act.count += 1; }, drumming);
@@ -957,7 +961,7 @@ setInterval(() => { put($('spoken'), fans(s.fans)); if (s.heatHold >= 30 || s.cr
 // Browsers stop drawing tabs nobody can see; keep the crew paid anyway.
 setInterval(() => { if (!elsewhere && performance.now() - prev > 900) tick(); }, 1000);
 const catchUpQuietly = () => { if (Date.now() - paidUntil < 120e3) catchUp(); };
-document.addEventListener('visibilitychange', () => { catchUpQuietly(); save(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); catchUpQuietly(); save(); });
 window.addEventListener('pagehide', () => { catchUpQuietly(); save(); });
 // Two open tabs would overwrite each other, so the older one steps aside.
 window.addEventListener('storage', (e) => {
@@ -980,7 +984,7 @@ function drawLogo() {
 
 function begin() {
   told = null; boosts = []; luck = null; act = null; queue.length = 0; for (const id in rest) delete rest[id]; heat = 0; holding = 0; goldIn = 35; stickIn = 140; nagIn = 70; raidIn = 150; gearKey = null; raid = null; flying = []; nag = null; stacked = 0; turns.length = 0;
-  box.classList.remove('raided'); $('visitors').replaceChildren(); $('popups').replaceChildren(); $('owned').replaceChildren(); document.querySelectorAll('.poster, .raid').forEach((n) => n.remove()); show.clear();
+  box.classList.remove('raided'); $('visitors').replaceChildren(); $('popups').replaceChildren(); $('owned').replaceChildren(); poster?.remove(); poster = null; clearTimeout(raising); document.querySelectorAll('.raid').forEach((n) => n.remove()); show.clear();
   rank = s.top; venue = E.venueOf(s); change(); dress(); lineUp(); // bands reached while nobody was here are still to be celebrated
   drawCombo(); drawAmount(); drawSound(); say();
   const cold = s.all < 1; flag(document.body, 'cold', cold); $('hint').hidden = !cold; if (cold) drawLogo(); paper = headline(s, band()); saidFor = 0; if (tab !== 'crew') openTab('crew'); else drawShop();
