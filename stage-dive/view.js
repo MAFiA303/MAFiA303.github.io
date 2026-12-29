@@ -1,115 +1,84 @@
-// Draws the fight: Orphic's forest, a stage that comes apart, two fighters and a crowd that takes sides.
-// The band, the drummer and the forest are the ones from Kvlt Following.
+// Draws the fight: Orphic's forest, a big stage that comes apart, the crowd, and a camera that follows it all.
 
-import { rect, line, oval, poly, sheet, portrayed, portrait, icon, seated, shirtOf, skinOf, FEET } from '../kvlt/draw.js?v=29';
+import { rect, line, oval, poly, sheet, icon } from '../kvlt/draw.js?v=29';
 import { WORLDS } from '../kvlt/bands.js?v=29';
-import { createDrummer } from '../kvlt/drummer.js?v=29';
-import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, FULL, CAST, edges, fallen } from './sim.js?v=1';
+import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, GEAR, edges, fallen, floors } from './sim.js?v=2';
+import { createFighters, TINT } from './fighters.js?v=2';
+import { fan, FAN } from './fans.js?v=2';
 
-const D = '#07060a'; const rand = (a, b) => a + Math.random() * (b - a);
-const seeded = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-// Blue-green and orange stay apart for people who see few colours, and the two crowds also hold up different things.
-export const TINT = { saad: '#35e0c0', sharkas: '#ff9234' }; const DEEP = { saad: '#0f6a5c', sharkas: '#8a4310' };
-const LETTERS = { Y: '101101010010010', O: '111101101101111', U: '101101101101111', E: '111100110100111', X: '101101010101101', I: '111010010010111', T: '111010010010010' };
-const print = (g, c, words, x, y, k = 1) => [...words].forEach((l, i) => [...LETTERS[l]].forEach((on, q) => { if (on === '1') rect(g, c, x + (i * 4 + (q % 3)) * k, y + Math.floor(q / 3) * k, k, k); }));
-
-// Somebody in the crowd, from behind. Saad's people throw horns, Adam's hold up a lantern.
-function paintFan(g, who, pose, row) {
-  const up = pose ? 0 : 2; const c = TINT[who]; const hair = ['#2b2226', '#1d1a22', '#3a2a20'][row]; const skin = '#d9a883';
-  rect(g, D, 5, 17, 12, 19); rect(g, row ? DEEP[who] : c, 6, 18, 10, 18); rect(g, c, 6, 18, 10, 3);
-  oval(g, D, 11, 12, 5, 6); oval(g, hair, 11, 12, 4, 5); rect(g, hair, 8, 13, 7, 6);
-  line(g, D, 6, 20, 3, 8 + up, 5); line(g, c, 6, 20, 3, 10 + up, 3); line(g, D, 16, 20, 19, 8 + up, 5); line(g, c, 16, 20, 19, 10 + up, 3);
-  for (const x of [2, 18]) { rect(g, D, x - 1, 4 + up, 5, 6); rect(g, skin, x, 5 + up, 3, 4); }
-  if (who === 'saad') for (const x of [2, 18]) { rect(g, skin, x, 2 + up, 1, 3); rect(g, skin, x + 2, 2 + up, 1, 3); }
-  else { g.globalAlpha = 0.35; oval(g, c, 19, 3 + up, 5); g.globalAlpha = 1; rect(g, D, 17, up, 5, 6); rect(g, '#ffe9b0', 18, 1 + up, 3, 4); }
-  if (row) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = row * 0.24; rect(g, '#060807', 0, 0, 24, 40); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-}
+export { TINT }; const D = '#07060a'; const SKY = 90; const LOW = 20; const ALL = H + SKY + LOW; // some more sky and some more crowd than the rules need
+const rand = (a, b) => a + Math.random() * (b - a); const seeded = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const LETTERS = { E: '111100110100111', X: '101101010101101', I: '111010010010111', T: '111010010010010' }; const print = (g, c, words, x, y, k) => [...words].forEach((l, i) => [...LETTERS[l]].forEach((on, q) => { if (on === '1') rect(g, c, x + (i * 4 + (q % 3)) * k, y + Math.floor(q / 3) * k, k, k); }));
 
 export function createView(canvas, still = () => false) {
-  canvas.width = W; canvas.height = H; const g = canvas.getContext('2d'); const w = WORLDS.orphic; const drums = createDrummer();
-  let t = 0; let shake = 0; let flash = 0; let sparks = []; let falling = []; let pops = new Float32Array(COLS); let hops = new Float32Array(COLS); const spin = [0, 0]; let small = false; let drummerY = 0; let drummerV = 0; let dark = 0; const [night, n] = sheet(W, H);
-  const [back, b] = sheet(W, H); w.back(b, W, FLOOR + 24, seeded(4711)); rect(b, '#080b0a', 0, FLOOR + 20, W, H); b.globalAlpha = 0.42; rect(b, '#050706', 0, 0, W, H); b.globalAlpha = 1;
-  const fans = {}; for (const who of Object.keys(CAST)) for (const pose of [0, 1]) for (const row of [0, 1, 2]) { const [c, f] = sheet(24, 40); paintFan(f, who, pose, row); fans[`${who} ${pose} ${row}`] = c; }
-  const burst = (x, y, many, tints, speed = 90, life = 0.6) => { if (still()) many = Math.min(many, 4); for (let i = 0; i < many && sparks.length < 240; i += 1) { const a = rand(0, 6.3); const v = rand(0.2, 1) * speed; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, life: rand(0.3, 1) * life, c: tints[Math.floor(Math.random() * tints.length)], z: Math.random() > 0.6 ? 2 : 1 }); } };
-  // What never changes is painted once.
-  const once = (w2, h2, paint) => { const [c, q] = sheet(w2, h2); paint(q); return c; };
-  const faces = Object.fromEntries(Object.keys(CAST).map((id) => [id, once(26, 26, (q) => q.drawImage(portrait(id), 0, 0, 26, 26))])); const pick = once(17, 17, (q) => q.drawImage(icon('pick'), 0, 0, 17, 17));
-  const amp = (g, x, y) => { rect(g, D, x, y, 24, 25); rect(g, '#1b1a1f', x + 1, y + 1, 22, 23); for (const [a, q] of [[7, 7], [17, 7], [7, 18], [17, 18]]) { oval(g, D, x + a, y + q, 4); oval(g, '#2d2b33', x + a, y + q, 3); oval(g, D, x + a, y + q, 1); } };
-  const board = (g, x, y) => { const [top, low, edge] = ['#3a332a', '#231f1b', w.ui.acc]; rect(g, D, x, y, 36, H - y); rect(g, top, x, y, 36, 5); rect(g, edge, x, y, 36, 1); rect(g, low, x + 1, y + 6, 34, 13); for (let i = 0; i < 3; i += 1) rect(g, D, x + 3 + i * 11, y + 8, 8, 9); rect(g, '#141210', x + 1, y + 20, 34, H - y - 20); line(g, '#2c2620', x + 3, y + 24, x + 32, H - 4, 2); line(g, '#2c2620', x + 32, y + 24, x + 3, H - 4, 2); };
-  const amps = once(48, 50, (q) => { for (const x of [0, 24]) for (const y of [0, 25]) amp(q, x, y); rect(q, w.ui.acc, 0, 0, 48, 1); }); const boards = once(36, H - FLOOR, (q) => { q.translate(0, -FLOOR); board(q, 0, FLOOR); }); const piece = (x, y) => g.drawImage(boards, x, y);
-  const truss = once(74, 9, (q) => { rect(q, D, 0, 0, 74, 9); rect(q, '#5a605c', 1, 1, 72, 2); rect(q, '#3b403d', 1, 6, 72, 2); for (let x = 3; x < 71; x += 8) line(q, '#4a504c', x, 3, x + 5, 6); rect(q, w.ui.acc, 1, 1, 72, 1); });
+  const screen = canvas.getContext('2d'); const [world, g] = sheet(W, ALL); const w = WORLDS.orphic; const men = createFighters(); const [night, n] = sheet(W, ALL);
+  let t = 0; let shake = 0; let flash = 0; let sparks = []; let falling = []; let words = []; let rings = []; const pops = new Float32Array(COLS); const hops = new Float32Array(COLS); let dark = 0; const cam = { x: W / 2, y: 200, wide: 520 }; let slow = 0; let dots = 1;
+  const once = (a, b, paint) => { const [c, q] = sheet(a, b); paint(q); return c; };
+  const back = once(W, ALL, (b) => { const [c, q] = sheet(W, FLOOR + SKY + 34); w.back(q, W, FLOOR + SKY + 34, seeded(4711)); b.drawImage(c, 0, 0); rect(b, '#080b0a', 0, FLOOR + SKY + 30, W, ALL); b.globalAlpha = 0.18; rect(b, '#050706', 0, 0, W, ALL); });
+  const board = once(PIECE, ALL - SKY - FLOOR, (q) => { const h = ALL - SKY - FLOOR; rect(q, D, 0, 0, PIECE, h); rect(q, '#4a4136', 0, 0, PIECE, 7); for (let x = 0; x < PIECE; x += 9) rect(q, '#383027', x, 2, 1, 5); rect(q, w.ui.acc, 0, 0, PIECE, 2); rect(q, '#3a3228', 1, 8, PIECE - 2, 15); for (const x of [4, 15, 26]) { rect(q, D, x, 10, 9, 11); rect(q, '#8a6a34', x + 1, 11, 7, 9); rect(q, '#f0c46a', x + 3, 13, 3, 5); } rect(q, '#1f1b17', 1, 24, PIECE - 2, h); line(q, '#40372d', 3, 27, PIECE - 4, h - 2, 3); line(q, '#40372d', PIECE - 4, 27, 3, h - 2, 3); });
+  const amps = once(70, 56, (q) => { for (const y of [0, 28]) for (const x of [0, 23, 46]) { rect(q, D, x, y, 24, 28); rect(q, '#1f1d23', x + 1, y + 1, 22, 26); for (const [a, b] of [[7, 8], [17, 8], [7, 20], [17, 20]]) { oval(q, D, x + a, y + b, 4); oval(q, '#35323c', x + a, y + b, 3); oval(q, D, x + a, y + b, 1); } } rect(q, w.ui.acc, 0, 0, 70, 2); });
+  const rig = once(104, 13, (q) => { rect(q, D, 0, 0, 104, 11); rect(q, '#6b716d', 1, 1, 102, 2); rect(q, '#454b47', 1, 8, 102, 2); for (let x = 3; x < 100; x += 9) { line(q, '#555b57', x, 3, x + 4, 7); line(q, '#555b57', x + 4, 7, x + 9, 3); } rect(q, w.ui.acc, 0, 0, 104, 2); for (const x of [14, 50, 86]) { rect(q, D, x - 4, 9, 9, 4); rect(q, '#fff3cf', x - 3, 10, 7, 2); } });
+  const things = Object.fromEntries(GEAR.map((k) => [k, once(24, 24, (q) => { if (k !== 'coffee') { q.drawImage(icon(k), 0, 0, 24, 24); return; } rect(q, D, 4, 7, 15, 15); rect(q, '#f2ead6', 5, 8, 11, 13); rect(q, D, 16, 10, 5, 8); rect(q, '#f2ead6', 17, 11, 3, 6); rect(q, D, 16, 12, 2, 4); rect(q, '#5a3420', 6, 9, 9, 3); for (const x of [7, 11]) { rect(q, '#fff', x, 1, 1, 3); rect(q, '#fff', x + 1, 3, 1, 3); } })]));
+  const chute = once(40, 24, (q) => { oval(q, D, 20, 14, 19, 13); oval(q, '#e8e4da', 20, 14, 18, 12); for (const [x, c] of [[8, '#c2202f'], [32, '#c2202f'], [20, '#c2202f']]) oval(q, c, x, 14, 3, 11); q.clearRect(0, 15, 40, 10); });
+  const burst = (x, y, many, tints, speed = 90, life = 0.6, big = 0) => { if (still()) many = Math.min(many, 4); for (let i = 0; i < many && sparks.length < 260; i += 1) { const a = rand(0, 6.3); const v = rand(0.2, 1) * speed; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, life: rand(0.3, 1) * life, c: tints[Math.floor(Math.random() * tints.length)], z: 1 + big + (Math.random() > 0.6 ? 1 : 0) }); } };
+  const word = (x, y, text, c, size = 15, life = 1) => { words.push({ x, y, text, c, size, life, full: life }); if (words.length > 8) words.shift(); };
+  const LASTING = { pedal: 'Heavy hits', string: 'Triple shots', coffee: 'Double coffee', merch: 'New fans', star: 'Solo ready' };
 
   function crowd(s, dt) {
-    const [a, z] = edges(s); for (let c = 0; c < COLS; c += 1) { pops[c] = Math.max(0, pops[c] - dt * 3); hops[c] = Math.max(0, hops[c] - dt * 2.6); }
+    const [a, z] = edges(s); for (let c = 0; c < COLS; c += 1) { pops[c] = Math.max(0, pops[c] - dt * 3); hops[c] = Math.max(0, hops[c] - dt * 2.4); }
     for (let row = 0; row < 3; row += 1) for (let c = 0; c < COLS; c += 1) {
-      const x = c * COL + COL / 2 + (row % 2 ? 4 : -1) + ((c * 7 + row * 5) % 3) - 1; if (x > a - 4 && x < z + 4) continue;
-      const who = s.who[s.fans[c]]; const p = c * 1.7 + row * 2.1; const jump = still() ? 0 : Math.max(0, Math.sin(t * 7 + p)) * 3 + Math.sin(hops[c] * Math.PI) * 11; const pose = Math.sin(t * 5 + p) > 0 || hops[c] > 0.3 ? 1 : 0; const y = PIT - 3 + row * 15 - jump;
-      g.drawImage(fans[`${who} ${pose} ${row}`], Math.round(x) - 11, Math.round(y)); if (pops[c] > 0.4) { g.globalAlpha = (pops[c] - 0.4) * 1.4; g.globalCompositeOperation = 'lighter'; g.drawImage(fans[`${who} ${pose} ${row}`], Math.round(x) - 11, Math.round(y)); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+      const x = c * COL + (row === 1 ? COL : COL / 2) + ((c * 7 + row * 5) % 5) - 2; if (x > a - 6 && x < z + 6) continue; const who = s.who[s.fans[Math.min(COLS - 1, Math.floor(x / COL))]]; const p = c * 1.7 + row * 2.1; const jump = still() ? 0 : Math.max(0, Math.sin(t * 6 + p)) * 3 + Math.sin(Math.min(1, hops[c]) * Math.PI) * 13; const f = Math.sin(t * 4.6 + p) > 0 ? 1 : 0;
+      const pic = fan(who, c * 5 + row * 7, hops[c] > 0.2 ? 1 : 0, f, row); const y = PIT + 51 + row * 19 - jump; g.drawImage(pic, Math.round(x) - FAN.x, Math.round(y) - FAN.y); if (pops[c] > 0.3) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = pops[c] - 0.3; g.drawImage(pic, Math.round(x) - FAN.x, Math.round(y) - FAN.y); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
     }
   }
-  // They lean, stretch and tumble, but are never mirrored: Saad is left-handed whichever way he runs.
-  function fighter(s, i, dt, me) {
-    const p = s.p[i]; const id = s.who[i]; const c = CAST[id]; let turn = 0; let sx = 1; let sy = 1; let lift = 0; let reach = 0; const going = Math.abs(p.vx) > 0.4; spin[i] = Math.max(0, spin[i] - dt * 3.2);
-    if (p.carried) { turn = (p.x < W / 2 ? -1 : 1) * (1.45 + Math.sin(t * 9) * 0.08); lift = 9 + Math.sin(t * 12) * 2; } else if (p.stun) turn = Math.sign(p.vx || 1) * (0.35 + (30 - Math.min(30, p.stun)) * 0.09); else if (p.swing) {
-      const k = p.swing - c.wind; if (k <= 0) { turn = -0.38 * p.face * (p.swing / c.wind); reach = -3 * p.face; } else if (k <= c.open + 2) { turn = 0.5 * p.face; reach = 8 * p.face; } else { const q = 1 - (k - c.open - 2) / c.rest; turn = 0.5 * p.face * q; reach = 8 * p.face * q; }
-    } else if (!p.ground) { sy = 1 + Math.max(-0.06, Math.min(0.09, -p.vy * 0.014)); sx = 2 - sy; turn = p.vx * 0.05 + (spin[i] > 0 ? spin[i] * Math.PI * 2 * -p.face : 0); } else if (going) { turn = Math.sign(p.vx) * 0.11; lift = Math.abs(Math.sin(t * 17)) * 2.5; } else lift = 0;
-    if (p.root) reach += Math.sin(t * 50) * 1.5;
-    const pic = portrayed(id, { t, face: !!(p.stun || p.solo || p.carried), strum: p.solo ? t * 30 : t * 6, nod: p.ground && !going ? Math.sin(t * 7) * 1.2 : 0, step: going && p.ground ? Math.floor(t * 12) % 3 : p.ground ? 0 : 2 });
-    if (p.ground) { g.globalAlpha = 0.4; oval(g, '#000', p.x, p.y, 15, 2); g.globalAlpha = 1; }
-    if (p.solo) { g.globalAlpha = 0.18 + Math.sin(t * 20) * 0.06; oval(g, TINT[id], p.x, p.y - 26, 26, 34); g.globalAlpha = 1; }
-    g.save(); g.translate(Math.round(p.x + reach), Math.round(p.y - lift - 24)); g.rotate(turn); g.scale(sx, sy); g.imageSmoothingEnabled = false; if (p.safe && !p.stun && Math.floor(t * 20) % 2) g.globalAlpha = 0.6; g.drawImage(pic, -pic.width / 2, 24 - FEET); g.restore();
-    if (p.swing > c.wind && p.swing <= c.wind + c.open + 3) { // the sweep of the guitar
-      const k = (p.swing - c.wind) / (c.open + 3); const r = c.reach + 4; g.save(); g.translate(p.x, p.y - 25); g.scale(p.face, 1); g.beginPath(); g.ellipse(0, 0, r, r * 0.95, 0, -1.5 + k * 0.9, 0.2 + k * 1.1); g.ellipse(-4, 2, r * 0.62, r * 0.6, 0, 0.2 + k * 1.1, -1.5 + k * 0.9, true); g.closePath(); g.globalAlpha = 0.9 - k * 0.6; g.fillStyle = TINT[id]; g.fill(); g.restore(); g.globalAlpha = 1;
-    }
-    if (me === i) { const y = p.y - (p.carried ? 34 : 68); if (small) { poly(g, D, [[p.x - 9, y - 2], [p.x + 9, y - 2], [p.x, y + 10]]); poly(g, TINT[id], [[p.x - 7, y - 1], [p.x + 7, y - 1], [p.x, y + 8]]); } else { rect(g, D, p.x - 7, y - 1, 13, 7); print(g, '#fff', 'YOU', Math.round(p.x) - 6, Math.round(y)); poly(g, TINT[id], [[p.x - 4, y + 7], [p.x + 4, y + 7], [p.x, y + 11]]); } }
+  function stage(s) {
+    const lost = fallen(s); const [a, z] = edges(s); const next = FALLS[lost]; const loose = next && s.round > next - WARN && s.phase === 'fight'; const wob = () => (loose && !still() ? Math.round(rand(-1, 1)) : 0);
+    if (lost < 2) for (const x of [210, 440]) g.drawImage(amps, x + (lost === 1 ? wob() : 0), 180);
+    if (lost < 3) { const [l, , y] = floors(s).find((f) => f[2] === 126); const x = Math.round(l) + (lost === 2 ? wob() : 0); for (const d of [10, 94]) line(g, '#4a504c', 308 + d + (x - 308) * 0.2, -SKY, x + d, y); for (const d of [14, 50, 86]) { g.globalAlpha = 0.07; poly(g, '#fff3cf', [[x + d - 3, y + 12], [x + d + 3, y + 12], [x + d + 26, FLOOR], [x + d - 26, FLOOR]]); g.globalAlpha = 1; } g.drawImage(rig, x, y); }
+    for (let x = a; x < z; x += PIECE) { const edge = loose && (lost > 2 || x === a || x === z - PIECE); g.drawImage(board, x + (edge ? wob() : 0), FLOOR + (edge ? Math.abs(wob()) : 0)); }
   }
-  function head(s, i) { // who they are, how many rounds they have, and how much of a solo
-    const id = s.who[i]; const x = i ? W - 36 : 8; const p = s.p[i]; const full = p.charge >= FULL; rect(g, D, x - 1, 7, 30, 30); rect(g, full && Math.floor(t * 6) % 2 ? '#fff' : TINT[id], x, 8, 28, 28); rect(g, '#10140f', x + 1, 9, 26, 26); g.drawImage(faces[id], x + 1, 9);
-    for (let k = 0; k < 3; k += 1) { const px = i ? x - 20 - k * 17 : x + 32 + k * 17; g.globalAlpha = s.score[i] > k ? 1 : 0.25; g.drawImage(pick, px, 9); g.globalAlpha = 1; }
-    const len = 50; const bx = i ? x - 5 - len : x + 33; rect(g, D, bx - 1, 29, len + 2, 6); rect(g, '#2a2f2b', bx, 30, len, 4); const q = Math.round(len * (p.solo ? p.solo / CAST[id].solo : p.charge / FULL)); rect(g, full ? '#fff' : TINT[id], i ? bx + len - q : bx, 30, q, 4);
+  function flying(s) {
+    for (const o of s.notes) { const y = o.y + Math.sin(t * 8 + o.x) * 2; g.globalAlpha = Math.min(1, o.left / 20); const c = TINT.saad; oval(g, D, o.x - 1, y + 2, 5, 4); oval(g, c, o.x - 1, y + 2, 4, 3); rect(g, D, o.x + 2, y - 11, 3, 14); rect(g, c, o.x + 3, y - 10, 1, 12); rect(g, c, o.x + 3, y - 10, 5, 2); g.globalAlpha = 1; }
+    for (const q of s.shots) { const c = q.back ? '#fff' : TINT[s.who[q.of]]; if (q.fire) { for (const [r, k] of [[8, '#7a1f0a'], [6, '#ff5a1f'], [4, '#ffb02a'], [2, '#fff3cf']]) oval(g, k, q.x + rand(-1, 1), q.y + rand(-1, 1), r); if (Math.random() < 0.7) burst(q.x, q.y, 1, ['#ff5a1f', '#ffb02a'], 20, 0.4); } else { g.save(); g.translate(q.x, q.y); g.globalAlpha = 0.4; rect(g, c, -q.vx * 2.4, -1, Math.abs(q.vx * 2.4), 2); g.globalAlpha = 1; g.rotate(t * 30); poly(g, D, [[-7, -6], [7, -6], [0, 9]]); poly(g, c, [[-5, -4], [5, -4], [0, 6]]); g.restore(); } }
+    for (const f of s.fires) if (f.left > 1) for (let i = 0; i < 5; i += 1) { const h = (9 + Math.sin(t * 19 + i * 2) * 5) * Math.min(1, f.left / 20); const x = f.x - 16 + i * 8; for (const [k, m] of [['#c2330a', 1], ['#ff8a1f', 0.7], ['#ffe08a', 0.38]]) poly(g, k, [[x - 6 * m, f.y], [x + 6 * m, f.y], [x + Math.sin(t * 11 + i) * 3, f.y - h * m * 2]]); }
+    for (const o of s.gear) { const kind = GEAR[o.kind]; const sway = o.down ? 0 : Math.sin(t * 2.6 + o.x) * 4; const x = Math.round(o.x + sway); const y = Math.round(o.y - 13 - (o.down ? Math.abs(Math.sin(t * 4)) * 3 : 0)); if (o.left < 120 && o.left % 16 < 7) continue; if (!o.down) { for (const d of [-16, 16]) line(g, '#c9c4b8', x + d, y - 27, x, y - 10); g.drawImage(chute, x - 20, y - 42); } g.globalAlpha = 0.25; oval(g, '#ffe9a8', x, y, 17); g.globalAlpha = 1; oval(g, D, x, y, 14); oval(g, '#ffd86a', x, y, 13); oval(g, '#2b2417', x, y, 12); g.drawImage(things[kind], x - 10, y - 10, 20, 20); }
+    for (const h of s.hands) { const k = h.k < 22 ? 0 : Math.min(1, (h.k - 22) / 5) * (h.k > 76 ? (84 - h.k) / 8 : 1); if (h.k < 22) { for (let i = 0; i < 6; i += 1) rect(g, '#a49a86', h.x + rand(-15, 15), h.y - rand(0, 7), 2, 2); } else for (const d of [-9, 9]) { const y = h.y - 22 * k; line(g, D, h.x + d, h.y, h.x + d * 0.6, y, 6); line(g, '#a9b894', h.x + d, h.y, h.x + d * 0.6, y, 4); rect(g, D, h.x + d * 0.6 - 5, y - 6, 10, 8); rect(g, '#c3d1ad', h.x + d * 0.6 - 4, y - 5, 8, 5); } }
   }
 
   return {
-    set small(v) { small = v; }, // where letters would be too small, an arrow says who you are
-    beat(name) { drums.hit(name); },
+    size(cw, ch, k) { canvas.width = Math.max(1, Math.round(cw * k)); canvas.height = Math.max(1, Math.round(ch * k)); dots = k; }, get cam() { return cam; },
     // What the rules say has just happened.
     event(what, who, x, y, s, k = 0) {
-      const tint = who >= 0 ? TINT[s.who[who]] : w.ui.acc; const c = Math.floor(x / COL); const near = (far, n) => { for (let q = Math.max(0, c - far); q <= Math.min(COLS - 1, c + far); q += 1) hops[q] = Math.max(hops[q], n - Math.abs(q - c) * 0.06); };
-      if (what === 'jump' || what === 'land') burst(x, y, 5, ['#6b6458', '#4a443c'], 40, 0.4);
-      if (what === 'flip') { spin[who] = 1; burst(x, y, 6, [tint, '#fff'], 50, 0.35); }
-      if (what === 'hurt') { burst(x, y, 14 + k * 5, ['#fff', TINT[s.who[1 - who]], '#ffe9b0'], 130 + k * 16, 0.6); shake = Math.max(shake, 2 + k); }
-      if (what === 'fan') pops[Math.max(0, Math.min(COLS - 1, c))] = 1; if (what === 'throw') { near(5, 1); burst(x, y, 16, [tint, '#fff'], 110, 0.5); } if (what === 'caught' || what === 'tug') near(3, 0.6);
-      if (what === 'solo') { flash = 0.5; shake = 6; burst(x, y - 26, 40, [tint, '#fff'], 170, 0.9); } if (what === 'grab') { shake = 4; burst(x, y, 14, ['#b8c9a0', '#6b7a58'], 70); } if (what === 'hand') burst(x, y, 10, ['#6b6458', '#3a332a'], 80, 0.5);
-      if (what === 'crack') shake = 3; if (what === 'fall') { shake = 9; const from = 132 + who * 36; for (const px of [from, 348 - 36 - who * 36]) { falling.push({ x: px, y: FLOOR, v: 0, a: 0, r: rand(-0.6, 0.6) }); burst(px + 18, FLOOR + 8, 26, ['#6b6458', '#3a332a', w.ui.acc], 120, 0.9); } near(COLS, 1); if (who === 2) drummerV = 0.01; }
-      if (what === 'point') { flash = 0.8; shake = 10; burst(x, y - 10, 70, [TINT[s.who[who]], '#fff', w.ui.acc], 210, 1.2); near(COLS, 1); } if (what === 'over') near(COLS, 1);
+      men.event(what, who, k); const tint = who >= 0 ? TINT[s.who[who]] : w.ui.acc; const foe = who >= 0 ? TINT[s.who[1 - who]] : '#fff'; const c = Math.floor(x / COL); const near = (far, h) => { for (let q = Math.max(0, c - far); q <= Math.min(COLS - 1, c + far); q += 1) hops[q] = Math.max(hops[q], h - Math.abs(q - c) * 0.08); }; const dust = ['#8a8070', '#5a5247'];
+      if (what === 'jump') burst(x, y, 7, dust, 50, 0.4); if (what === 'land') { burst(x - 6, y, 3 + k * 2, dust, 50 + k * 14, 0.4); burst(x + 6, y, 3 + k * 2, dust, 50 + k * 14, 0.4); } if (what === 'flip') { rings.push({ x, y: y - 4, r: 6, c: tint, left: 0.3 }); burst(x, y, 6, [tint, '#fff'], 60, 0.35); } if (what === 'dash') { burst(x, y - 8, 9, [...dust, '#fff'], 80, 0.4); rings.push({ x, y: y - 24, r: 8, c: tint, left: 0.22 }); }
+      if (what === 'hurt') { burst(x, y, 8 + k * 2, ['#fff', foe, '#ffe9b0'], 120 + k * 16, 0.55, k > 8 ? 1 : 0); rings.push({ x, y, r: 6 + k, c: '#fff', left: 0.16 }); shake = Math.max(shake, 1 + k * 0.75); } if (what === 'combo') word(x, y, `${k} hits`, tint, 14 + Math.min(10, k), 0.8); if (what === 'clash') { burst(x, y, 34, ['#fff', '#ffe08a'], 220, 0.6, 1); rings.push({ x, y, r: 10, c: '#fff', left: 0.3 }); shake = 7; word(x, y - 34, 'Clang', '#fff', 20, 0.8); }
+      if (what === 'bat') { burst(x, y, 20, ['#fff', tint], 170, 0.5); word(x, y - 26, 'Returned', tint, 16, 0.9); shake = 4; } if (what === 'burn') burst(x, y - 4, 14, ['#ff5a1f', '#ffb02a'], 90, 0.5, 1); if (what === 'quake') { burst(x - 20, y, 16, dust, 130, 0.6, 1); burst(x + 20, y, 16, dust, 130, 0.6, 1); rings.push({ x, y: y - 2, r: 16, c: tint, left: 0.35, flat: 1 }); shake = 8; }
+      if (what === 'shoot') burst(x, y, 5, [tint, '#fff'], 70, 0.25); if (what === 'take') { burst(x, y + 30, 26, ['#ffd86a', '#fff'], 130, 0.7); word(x, y, LASTING[GEAR[k]], '#ffd86a', 18, 1.3); }
+      if (what === 'fan') pops[Math.max(0, Math.min(COLS - 1, c))] = 1.3; if (what === 'throw') { near(3, 1); burst(x, y, 18, [tint, '#fff'], 120, 0.5); } if (what === 'caught' || what === 'tug') near(2, 0.7);
+      if (what === 'solo') { flash = 0.5; shake = 8; burst(x, y - 26, 44, [tint, '#fff'], 200, 0.9, 1); rings.push({ x, y: y - 26, r: 20, c: tint, left: 0.5 }); word(x, y - 74, 'Solo', tint, 26, 1.2); } if (what === 'grab') { shake = 4; burst(x, y, 16, ['#b8c9a0', '#6b7a58'], 80); } if (what === 'hand') burst(x, y, 10, dust, 80, 0.5);
+      if (what === 'crack') shake = 4; if (what === 'fall') { shake = 12; near(COLS, 1); const list = who > 2 ? Array.from({ length: 4 }, (_, i) => FROM + (3 + i) * PIECE) : [FROM + who * PIECE, TO - PIECE - who * PIECE]; for (const px of list) { falling.push({ x: px, y: FLOOR, v: 0, a: 0, r: rand(-0.7, 0.7) }); burst(px + PIECE / 2, FLOOR + 8, 26, [...dust, w.ui.acc], 130, 0.9, 1); } }
+      if (what === 'point') { flash = 0.9; shake = 14; slow = 0.8; burst(x, y - 10, 80, [tint, '#fff', w.ui.acc], 260, 1.3, 1); near(COLS, 1); } if (what === 'over') near(COLS, 1);
     },
     // `me` is who sits at this device, or -1 when both do.
     draw(s, dt, me = -1) {
-      t += dt; shake = Math.max(0, shake - dt * 22); flash = Math.max(0, flash - dt * 2.4); drums.step(dt); const lost = fallen(s); const [a, z] = edges(s); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
-      if (shake > 0.5 && !still()) g.setTransform(1, 0, 0, 1, Math.round(rand(-shake, shake) / 2), Math.round(rand(-shake, shake) / 2));
-      g.drawImage(back, 0, 0); g.save(); g.globalAlpha = 0.6; g.beginPath(); g.rect(0, 0, W, FLOOR + 20); g.clip(); w.live(g, W, FLOOR + 24, still() ? 0 : t, {}); g.restore(); g.globalAlpha = 1;
-      if (s.round === 0) { drummerY = 0; drummerV = 0; } if (drummerV) { drummerV += dt * 500; drummerY += drummerV * dt; }
-      if (drummerY < 160) { drums.draw(g, W / 2, FLOOR - 62 + drummerY, still(), { id: 'qais', body: (c, x, y) => seated(c, 'qais', x, y), shirt: shirtOf('qais'), skin: skinOf('qais') }); g.globalAlpha = 0.3; rect(g, '#060807', W / 2 - 92, FLOOR - 70 + drummerY, 184, 90); g.globalAlpha = 1; }
-      const next = FALLS[lost]; const loose = next && s.round > next - WARN && s.phase === 'fight'; const wob = () => (loose && !still() ? Math.round(rand(-1, 1)) : 0);
-      if (lost < 1) for (const x of [138, 294]) g.drawImage(amps, x + wob(), 126);
-      if (lost < 2) { const q = lost === 1 ? wob() : 0; line(g, '#3b403d', 212, 0, 212 + q, 84); line(g, '#3b403d', 268, 0, 268 + q, 84); g.drawImage(truss, 203 + q, 83); }
-      for (let x = a, k = 0; x < z; x += 36, k += 1) piece(x + (loose && (x === a || x === z - 36) ? wob() : 0), FLOOR + (loose && (x === a || x === z - 36) ? Math.abs(wob()) : 0));
-      falling = falling.filter((f) => { f.v += dt * 420; f.y += f.v * dt; f.a += f.r * dt; g.save(); g.translate(f.x + 18, f.y); g.rotate(f.a); rect(g, D, -18, 0, 36, 24); rect(g, '#3a332a', -18, 0, 36, 5); rect(g, w.ui.acc, -18, 0, 36, 1); rect(g, '#231f1b', -17, 6, 34, 16); g.restore(); return f.y < H + 40; });
-      for (const x of [2, W - 26]) { rect(g, D, x - 1, 186, 26, 13); rect(g, '#1f8f4a', x, 187, 24, 11); print(g, '#eafff0', 'EXIT', x + 4, 190); }
-      for (const h of s.hands) { const k = h.k < 24 ? 0 : Math.min(1, (h.k - 24) / 5) * (h.k > 78 ? (86 - h.k) / 8 : 1); if (h.k < 24) { for (let i = 0; i < 4; i += 1) rect(g, '#8a8270', h.x + rand(-11, 11), h.y - rand(0, 5), 2, 2); } else for (const d of [-7, 7]) { const y = h.y - 17 * k; line(g, D, h.x + d, h.y, h.x + d * 0.6, y, 5); line(g, '#a9b894', h.x + d, h.y, h.x + d * 0.6, y, 3); rect(g, D, h.x + d * 0.6 - 4, y - 5, 8, 6); rect(g, '#c3d1ad', h.x + d * 0.6 - 3, y - 4, 6, 4); } }
-      const order = s.p[0].carried ? [0, 1] : [1, 0]; const mine = me < 0 ? order : [1 - me, me]; // your own is drawn on top
-      for (const i of mine) fighter(s, i, dt, me);
-      for (const o of s.notes) { const y = o.y + Math.sin(t * 8 + o.x) * 2; g.globalAlpha = Math.min(1, o.left / 20); const c = TINT.saad; oval(g, D, o.x - 1, y + 2, 4, 3); oval(g, c, o.x - 1, y + 2, 3, 2); rect(g, D, o.x + 1, y - 9, 3, 12); rect(g, c, o.x + 2, y - 8, 1, 10); rect(g, c, o.x + 2, y - 8, 4, 2); g.globalAlpha = 1; }
-      crowd(s, dt);
+      if (slow > 0) { slow -= dt; dt *= 0.35; } t += dt; shake = Math.max(0, shake - dt * 26); flash = Math.max(0, flash - dt * 2.4); const [a, z] = edges(s); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = false; g.drawImage(back, 0, 0); g.save(); g.globalAlpha = 0.75; g.beginPath(); g.rect(0, 0, W, FLOOR + SKY + 26); g.clip(); w.live(g, W, FLOOR + SKY + 34, still() ? 0 : t, {}); g.restore(); g.globalAlpha = 1; g.translate(0, SKY);
+      for (const x of [4, W - 46]) { rect(g, D, x - 1, PIT - 44, 44, 21); rect(g, '#1f8f4a', x, PIT - 43, 42, 19); print(g, '#eafff0', 'EXIT', x + 6, PIT - 38, 2); }
+      stage(s); falling = falling.filter((f) => { f.v += dt * 520; f.y += f.v * dt; f.a += f.r * dt; g.save(); g.translate(f.x + PIECE / 2, f.y); g.rotate(f.a); g.drawImage(board, 0, 0, PIECE, 40, -PIECE / 2, 0, PIECE, 40); g.restore(); return f.y < H + 60; });
+      for (const i of me < 0 ? [1, 0] : [1 - me, me]) { const p = s.p[i]; if (p.ground) { g.globalAlpha = 0.45; oval(g, '#000', p.x, p.y, 17, 2); g.globalAlpha = 1; } if (p.solo) { g.globalAlpha = 0.16 + Math.sin(t * 20) * 0.05; oval(g, TINT[s.who[i]], p.x, p.y - 28, 34, 42); g.globalAlpha = 1; } men.draw(g, s, i, dt, still()); } flying(s);
+      rings = rings.filter((r) => { r.left -= dt; r.r += dt * (r.flat ? 260 : 150); if (r.left <= 0) return false; g.globalAlpha = Math.min(1, r.left * 5); g.strokeStyle = r.c; g.lineWidth = 2; g.beginPath(); g.ellipse(r.x, r.y, r.r, r.flat ? r.r * 0.22 : r.r, 0, 0, 6.3); g.stroke(); g.globalAlpha = 1; return true; }); crowd(s, dt);
       const lamp = s.p.findIndex((p, i) => p.solo && s.who[i] === 'sharkas'); dark += ((lamp >= 0 ? 1 : 0) - dark) * Math.min(1, dt * 6);
-      if (dark > 0.02) { // the lights are out, less so for whoever put them out
-        const A = s.p[lamp >= 0 ? lamp : s.who.indexOf('sharkas')]; n.globalCompositeOperation = 'source-over'; n.globalAlpha = 1; n.clearRect(0, 0, W, H); rect(n, '#030405', 0, 0, W, H); n.globalCompositeOperation = 'destination-out'; n.globalAlpha = 0.34; for (let k = 4; k; k -= 1) { oval(n, '#000', A.x - 14, A.y - 20, 14 + k * 13); for (const p of s.p) oval(n, '#000', p.x, p.y - 24, 6 + k * 8); }
-        g.globalAlpha = dark * (me < 0 ? 0.8 : s.who[me] === 'sharkas' ? 0.55 : 0.93); g.drawImage(night, 0, 0); g.globalAlpha = dark; for (let c = 0; c < COLS; c += 1) { const x = c * COL + COL / 2; if (s.who[s.fans[c]] === 'sharkas' && (x < a || x > z)) rect(g, '#ffd98a', x + 6, PIT + Math.round(Math.sin(t * 5 + c * 1.7)), 2, 3); } g.globalAlpha = 1;
-      }
-      sparks = sparks.filter((p) => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 240 * dt; if (p.life > 0) rect(g, p.c, p.x, p.y, p.z, p.z); return p.life > 0; });
-      if (flash > 0 && !still()) { g.globalAlpha = flash * 0.35; rect(g, '#fff', 0, 0, W, H); g.globalAlpha = 1; }
-      g.setTransform(1, 0, 0, 1, 0, 0); head(s, 0); head(s, 1);
+      if (dark > 0.02) { const A = s.p[lamp >= 0 ? lamp : Math.max(0, s.who.indexOf('sharkas'))]; n.setTransform(1, 0, 0, 1, 0, SKY); n.globalCompositeOperation = 'source-over'; n.globalAlpha = 1; n.clearRect(0, -SKY, W, ALL); rect(n, '#030405', 0, -SKY, W, ALL); n.globalCompositeOperation = 'destination-out'; n.globalAlpha = 0.34; for (let k = 4; k; k -= 1) { oval(n, '#000', A.x, A.y - 24, 18 + k * 16); for (const p of s.p) oval(n, '#000', p.x, p.y - 26, 10 + k * 10); } g.globalAlpha = dark * (me < 0 ? 0.62 : s.who[me] === 'sharkas' ? 0.4 : 0.84); g.drawImage(night, 0, -SKY); g.globalAlpha = 1; }
+      sparks = sparks.filter((p) => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; if (p.life > 0) rect(g, p.c, p.x, p.y, p.z, p.z); return p.life > 0; });
+      // The camera keeps both in the picture, comes closer when they do, and looks at whoever just went out.
+      const [p, q] = s.p; const cw = canvas.width; const ch = canvas.height; const shape = cw / ch; const most = Math.min(W, Math.max(ALL * shape, 560)); const seen = (m) => Math.max(-20, Math.min(W + 20, m.x)); const apart = Math.abs(seen(p) - seen(q)); const tall = Math.abs(p.y - q.y); let wide = Math.max(shape > 1.2 ? 400 : 300, apart + 200, (tall + 190) * shape); let x = (seen(p) + seen(q)) / 2; let y = (Math.min(p.y, q.y) + Math.max(p.y, q.y)) / 2 - 46; if (s.phase === 'ready') { wide = 640 - s.wait * 1.5; x = W / 2; y = 190; } if (s.phase === 'point' && s.won >= 0 && s.wait > 45) { x = s.p[s.won].x; y = s.p[s.won].y - 40; wide = shape > 1.2 ? 330 : 260; }
+      wide = Math.min(wide, most); const quick = 1 - Math.exp(-dt * 5); cam.wide += (wide - cam.wide) * quick; cam.x += (x - cam.x) * quick; cam.y += (y - cam.y) * quick; const vw = Math.min(cam.wide, most); const vh = vw / shape; const jolt = still() ? 0 : shake; let left = vw >= W ? (W - vw) / 2 : Math.max(0, Math.min(W - vw, cam.x - vw / 2)); let top = vh >= ALL ? ALL - vh : Math.max(0, Math.min(ALL - vh, cam.y + SKY - vh / 2)); left += rand(-jolt, jolt) / 2; top += rand(-jolt, jolt) / 2;
+      screen.setTransform(1, 0, 0, 1, 0, 0); screen.imageSmoothingEnabled = false; screen.fillStyle = '#070a09'; screen.fillRect(0, 0, cw, ch); const z2 = cw / vw; screen.drawImage(world, -left * z2, -top * z2, W * z2, ALL * z2); const at = (wx, wy) => [(wx - left) * z2, (wy + SKY - top) * z2];
+      if (flash > 0 && !still()) { screen.globalAlpha = flash * 0.3; screen.fillStyle = '#fff'; screen.fillRect(0, 0, cw, ch); screen.globalAlpha = 1; }
+      // Sharp words on top
+      const write = (text, wx, wy, size, c, alpha = 1) => { const [sx, sy] = at(wx, wy); screen.globalAlpha = alpha; screen.font = `800 ${Math.round(size * dots)}px Impact, 'Roboto Condensed', 'Arial Narrow', sans-serif`; screen.textAlign = 'center'; screen.lineJoin = 'round'; screen.lineWidth = Math.max(3, size * 0.24) * dots; screen.strokeStyle = D; const px = Math.max(40 * dots, Math.min(cw - 40 * dots, sx)); screen.strokeText(text, px, sy); screen.fillStyle = c; screen.fillText(text, px, sy); screen.globalAlpha = 1; };
+      if (me >= 0 && s.phase !== 'point') { const m = s.p[me]; const [sx, sy] = at(m.x, m.y - (m.carried ? 44 : 76)); const u = 7 * dots; screen.fillStyle = D; screen.beginPath(); screen.moveTo(sx - u * 1.5, sy - u * 0.4); screen.lineTo(sx + u * 1.5, sy - u * 0.4); screen.lineTo(sx, sy + u * 1.5); screen.fill(); screen.fillStyle = TINT[s.who[me]]; screen.beginPath(); screen.moveTo(sx - u, sy); screen.lineTo(sx + u, sy); screen.lineTo(sx, sy + u); screen.fill(); if (s.phase === 'ready' || s.round < 150) write('You', m.x, m.y - 86, 17, '#fff'); }
+      words = words.filter((o) => { o.life -= dt; const k = 1 - o.life / o.full; if (o.life > 0) write(o.text, o.x, o.y - k * 16, o.size * (k < 0.12 ? 0.6 + k * 4 : 1.08), o.c, Math.min(1, o.life * 4)); return o.life > 0; });
     },
-    clear() { sparks = []; falling = []; pops = new Float32Array(COLS); hops = new Float32Array(COLS); dark = 0; drummerY = 0; drummerV = 0; },
+    clear() { sparks = []; falling = []; words = []; rings = []; pops.fill(0); hops.fill(0); dark = 0; slow = 0; men.clear(); Object.assign(cam, { x: W / 2, y: 190, wide: 640 }); },
   };
 }

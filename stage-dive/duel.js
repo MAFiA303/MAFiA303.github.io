@@ -1,7 +1,7 @@
 // Keeps two devices in the same fight. Each one plays on at once with a guess about the other's buttons (the
 // ones that were down last) and, when the real ones arrive and were different, goes back and plays it again.
 
-import { step, copy, sum } from './sim.js?v=1';
+import { step, copy, sum } from './sim.js?v=2';
 
 const LATE = 2; // own buttons count two steps later, which hides most of the way there
 const AHEAD = 9; // how many steps to play on guesses before waiting
@@ -9,7 +9,7 @@ const KEEP = 256;
 
 export function createDuel({ state, me, send, say = () => {} }) {
   let s = state; let t = 0; let have = LATE - 1; let theirs = LATE - 1; let back = -1; let gap = 0; let hold = 0; let theirLead = 0; let off = 0; let told = 0;
-  const buttons = [new Uint8Array(KEEP), new Uint8Array(KEEP)]; const guess = new Uint8Array(KEEP); const past = new Array(KEEP); const heard = new Map(); const sums = new Map(); const sent = [];
+  const buttons = [new Uint16Array(KEEP), new Uint16Array(KEEP)]; const guess = new Uint16Array(KEEP); const past = new Array(KEEP); const heard = new Map(); const sums = new Map(); const sent = [];
   const you = 1 - me; const real = (i, at) => buttons[i][at % KEEP];
   // Sounds and sparks of a step are given out once, however often the step is played.
   const tell = (at) => (what, who, x, y, n) => { const key = `${at} ${what} ${who}`; if (heard.has(key) && what !== 'fan') return; heard.set(key, at); say(what, who, x, y, n); };

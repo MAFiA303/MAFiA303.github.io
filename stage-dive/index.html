@@ -9,7 +9,7 @@
   <meta property="og:title" content="Stage Dive">
   <meta property="og:description" content="Fight me. Your fans throw you back up, mine carry you out.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://mafium.com/stage-dive/share.jpg?v=1">
+  <meta property="og:image" content="https://mafium.com/stage-dive/share.jpg?v=2">
   <meta name="twitter:card" content="summary_large_image">
   <title>Stage Dive</title>
   <link rel="icon" href="../images/brand/favicon-32.png?v=8" type="image/png" sizes="32x32">
@@ -24,8 +24,8 @@
     }
     fitPage();
   </script>
-  <link rel="stylesheet" href="./stage-dive.css?v=1">
-  <script type="module" src="./main.js?v=1"></script>
+  <link rel="stylesheet" href="./stage-dive.css?v=2">
+  <script type="module" src="./main.js?v=2"></script>
   <script src="../js/analytics.js?v=1" defer fetchpriority="low"></script>
 </head>
 <body>
@@ -33,12 +33,14 @@
   <main id="room">
     <div id="screen">
       <canvas id="view" aria-hidden="true"></canvas>
+      <div id="hud" aria-hidden="true" hidden><div class="side"><canvas width="28" height="28"></canvas><b></b><span class="won"><i></i><i></i><i></i></span><span class="hurt"><i></i></span><span class="solo"><i></i></span><span class="shots"><i></i><i></i><i></i></span><span class="got"></span></div><div class="side"><canvas width="28" height="28"></canvas><b></b><span class="won"><i></i><i></i><i></i></span><span class="hurt"><i></i></span><span class="solo"><i></i></span><span class="shots"><i></i><i></i><i></i></span><span class="got"></span></div></div>
       <div id="call" aria-live="polite"><b id="big"></b><span id="small"></span></div>
+      <p id="keys" hidden></p>
       <button type="button" class="go" id="again" hidden>Play again</button>
     </div>
     <section id="home">
       <h1>Stage Dive</h1>
-      <p>Knock your friend off the stage. Your own fans throw you back up. Theirs carry you out.</p>
+      <p>Knock your friend off the stage. Your own fans throw you back up, theirs carry you out. Catch the gear that falls.</p>
       <div id="who" role="group" aria-label="Who are you?"><button type="button" data-who="saad"><span>Saad</span><small>Fast and light</small></button><button type="button" data-who="sharkas"><span>Adam</span><small>Slow and heavy</small></button></div>
       <button type="button" class="go" id="online">Play a friend online</button>
       <button type="button" id="pair">Two of us on this keyboard</button>
@@ -46,8 +48,9 @@
     <section id="note" hidden><b id="note-title"></b><p id="note-text"></p><output id="address" hidden></output><button type="button" class="go" id="note-go"></button></section>
   </main>
   <div id="pad" hidden>
-    <div id="walk" aria-label="Left and right"><i class="left"></i><i class="right"></i></div>
-    <button type="button" id="jump">Jump</button><button type="button" id="hit">Hit</button>
+    <button type="button" id="solo">Solo</button>
+    <div id="walk" aria-label="Left, right and down"><i class="left"></i><i class="right"></i><i class="down"></i></div>
+    <button type="button" id="shoot">Shoot</button><button type="button" id="dash">Dash</button><button type="button" id="hit">Hit</button><button type="button" id="jump">Jump</button>
   </div>
 </body>
 </html>

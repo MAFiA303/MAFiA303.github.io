@@ -1,12 +1,10 @@
-import * as R from './sim.js?v=1';
-import { createView } from './view.js?v=1';
-import { createDuel } from './duel.js?v=1';
-import { connect, newCode, isCode } from './link.js?v=1';
-import { portrait } from '../kvlt/draw.js?v=29';
+import * as R from './sim.js?v=2';
+import { createView } from './view.js?v=2';
+import { createDuel } from './duel.js?v=2';
+import { connect, newCode, isCode } from './link.js?v=2';
+import { portrait, icon } from '../kvlt/draw.js?v=29';
 import { WORLDS } from '../kvlt/bands.js?v=29';
 import { play, wake, hush, setSound, setTune } from '../kvlt/sound.js?v=29';
-import { riffOf } from '../kvlt/riffs.js?v=29';
-import { setBeat, groove } from '../kvlt/beat.js?v=29';
 
 const $ = (id) => document.getElementById(id); const root = document.documentElement; const touch = matchMedia('(pointer: coarse)'); const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const view = createView($('view'), () => calm.matches); const NAME = { saad: 'Saad', sharkas: 'Adam' }; const other = (who) => (who === 'saad' ? 'sharkas' : 'saad'); const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
@@ -17,16 +15,19 @@ let mode = 'home'; let me = -1; let s = R.create(1); let duel = null; let line =
 
 /* ---------- Buttons ---------- */
 
-const KEYS = { ArrowLeft: [1, R.LEFT], ArrowRight: [1, R.RIGHT], ArrowUp: [1, R.JUMP], Enter: [1, R.HIT], KeyA: [0, R.LEFT], KeyD: [0, R.RIGHT], KeyW: [0, R.JUMP], Space: [0, R.HIT] };
-const down = new Set(); const fingers = new Map();
-const keysOf = (side) => { let b = 0; for (const k of down) if (side < 0 || KEYS[k][0] === side) b |= KEYS[k][1]; return b; };
-const own = () => { let b = keysOf(-1); for (const f of fingers.values()) b |= f; return b | (wantsMore ? R.AGAIN : 0); };
-addEventListener('keydown', (e) => { if (!KEYS[e.code] || mode === 'home' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button, a')) return; e.preventDefault(); wake(); down.add(e.code); });
+const L = R.LEFT; const Q = R.RIGHT; const J = R.JUMP; const B = R.DOWN; const [X, F, G, Z] = [R.HIT, R.SHOOT, R.DASH, R.SOLO];
+// Alone at a keyboard: either hand may do the walking. Two at one keyboard: one sits left, one right.
+const ALONE = { ArrowLeft: L, ArrowRight: Q, ArrowUp: J, ArrowDown: B, KeyA: L, KeyD: Q, KeyW: J, KeyS: B, Space: J, KeyJ: X, KeyK: F, KeyL: G, KeyI: Z, KeyZ: X, KeyX: F, KeyC: G, KeyV: Z, ShiftLeft: G, ShiftRight: G };
+const PAIR = [{ KeyA: L, KeyD: Q, KeyW: J, KeyS: B, KeyF: X, KeyG: F, KeyH: G, KeyT: Z }, { ArrowLeft: L, ArrowRight: Q, ArrowUp: J, ArrowDown: B, KeyK: X, KeyL: F, Semicolon: G, KeyO: Z }];
+const down = new Set(); const fingers = new Map(); const press = (map) => { let b = 0; for (const k of down) b |= map[k] || 0; return b; };
+const own = () => { let b = press(ALONE); for (const f of fingers.values()) b |= f; return b | (wantsMore ? R.AGAIN : 0); };
+addEventListener('keydown', (e) => { const known = mode === 'pair' ? PAIR[0][e.code] || PAIR[1][e.code] : ALONE[e.code]; if (!known || mode === 'home' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button, a')) return; e.preventDefault(); wake(); down.add(e.code); });
 addEventListener('keyup', (e) => { down.delete(e.code); }); addEventListener('blur', () => { down.clear(); fingers.clear(); });
 addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat) $('sound').click(); });
-const light = () => { let b = 0; for (const f of fingers.values()) b |= f; for (const [n, bit] of [[$('walk').children[0], R.LEFT], [$('walk').children[1], R.RIGHT], [$('jump'), R.JUMP], [$('hit'), R.HIT]]) n.classList.toggle('on', !!(b & bit)); };
+const PADS = { hit: X, jump: J, shoot: F, dash: G, solo: Z };
+const light = () => { let b = 0; for (const f of fingers.values()) b |= f; for (const [n, bit] of [[$('walk').children[0], L], [$('walk').children[1], Q], [$('walk').children[2], B], ...Object.entries(PADS).map(([id, bit]) => [$(id), bit])]) n.classList.toggle('on', !!(b & bit)); };
 const touched = (e) => { // a thumb may slide from one button to the next
-  const at = document.elementFromPoint(e.clientX, e.clientY)?.closest('#walk, #jump, #hit'); let bit = 0; if (at?.id === 'walk') { const r = at.getBoundingClientRect(); bit = e.clientX < r.left + r.width / 2 ? R.LEFT : R.RIGHT; } else if (at) bit = at.id === 'jump' ? R.JUMP : R.HIT; fingers.set(e.pointerId, bit); light();
+  const at = document.elementFromPoint(e.clientX, e.clientY)?.closest('#walk, #pad button'); let bit = 0; if (at?.id === 'walk') { const r = at.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5; const y = (e.clientY - r.top) / r.height - 0.5; bit = (Math.abs(x) > 0.12 ? (x < 0 ? L : Q) : 0) | (y > 0.18 ? B : 0); } else if (at) bit = PADS[at.id]; fingers.set(e.pointerId, bit); light();
 };
 $('pad').addEventListener('pointerdown', (e) => { e.preventDefault(); wake(); try { e.target.releasePointerCapture(e.pointerId); } catch { /* it had none */ } touched(e); });
 addEventListener('pointermove', (e) => { if (fingers.has(e.pointerId)) touched(e); }); for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { if (fingers.delete(e.pointerId)) light(); });
@@ -34,40 +35,47 @@ for (const type of ['contextmenu', 'gesturestart', 'dblclick']) addEventListener
 
 /* ---------- Sound ---------- */
 
-let loud = store('stage-dive-mute') !== '1'; const drawSound = () => { setSound(loud ? 0.75 : 0); put($('sound'), loud ? 'Mute' : 'Unmute'); }; drawSound(); setTune(WORLDS.orphic.tune);
+let loud = store('stage-dive-mute') !== '1'; const drawSound = () => { setSound(loud ? 0.7 : 0); put($('sound'), loud ? 'Mute' : 'Unmute'); }; drawSound(); setTune(WORLDS.orphic.tune);
 $('sound').addEventListener('click', () => { loud = !loud; store('stage-dive-mute', loud ? '0' : '1'); drawSound(); wake(); });
-const SONGS = ['mafium', 'maiden', 'megadeth', 'a7x']; let song = 0; let songEnds = 0;
-function music() { // one riff after the other, and the end of the world once the stage is gone
-  if (s.phase !== 'fight' || mode === 'home') { songEnds = 0; return; } const now = performance.now(); if (now < songEnds) return; const id = R.fallen(s) > 2 ? 'doomsday' : SONGS[Math.floor(song / 2) % SONGS.length]; song += 1; const r = riffOf(id); songEnds = now + r.loop.length * r.sec * 1000; setBeat(WORLDS[id]); play('riff', id);
-}
+// Only what happens is heard. There is no music.
 const NOISE = {
-  swing: () => play('tap'), tug: () => play('tap'), hurt: (who, k) => { play('drum', k > 4 ? 'crash' : 'snare'); play('chord', Math.min(0.9, k * 0.13)); }, throw: () => play('drum', 'crash'), caught: () => play('poser'),
-  solo: (who) => { if (s.who[who] === 'saad') play('solo', 'saad'); else play('drop'); }, grab: () => play('drop'), crack: () => play('drop'), fall: () => play('glass'), point: () => play('gold'), over: () => play('trophy'),
+  swing: (who, k) => { if (k !== R.JAB2) play('tap'); }, shoot: () => play('tap'), tug: () => play('tap'), hurt: (who, k) => play(k > 7 ? 'drop' : 'buy'), bat: () => play('tap', true), clash: () => { play('tap', true); play('buy'); }, throw: () => play('tap', true), caught: () => play('buy'), quake: () => play('drop'), take: () => play('gear'),
+  solo: (who) => { if (s.who[who] === 'saad') play('solo', 'saad'); else play('drop'); }, grab: () => play('drop'), crack: () => play('buy'), fall: () => play('drop'), point: () => play('drop'), over: () => play('trophy'),
 };
 const GONE = { saad: ['Saad is outside, tuning', 'Saad left through the crowd', 'Security walked Saad out'], sharkas: ['Adam is outside with the lantern', 'Adam left through the crowd', 'Security walked Adam out'] }; let joke = '';
 function happened(what, who, x, y, k) { view.event(what, who, x, y, s, k); if (mode !== 'home') NOISE[what]?.(who, k); if (what === 'point') joke = pickOne(GONE[s.who[1 - who]]); if (what === 'solo' && who === me) solos += 1; }
 
 /* ---------- Words over the fight ---------- */
 
+const CROWD = { saad: 'The goths are yours', sharkas: 'The mums and the dead are yours' }; const KEYNAMES = { warm: [[['W A S D', 'move'], ['J', 'hit'], ['K', 'shoot'], ['L', 'dash'], ['I', 'solo']]], pair: [[['W A S D', 'move'], ['F', 'hit'], ['G', 'shoot'], ['H', 'dash'], ['T', 'solo']], [['Arrows', 'move'], ['K', 'hit'], ['L', 'shoot'], [';', 'dash'], ['O', 'solo']]] };
 function words() {
-  const [L, Q] = [s.who[0], s.who[1]].map((w) => NAME[w]); let big = ''; let small = ''; const you = me >= 0 ? s.who[me] : null; const win = s.won >= 0 ? NAME[s.who[s.won]] : '';
+  const [A, C] = [s.who[0], s.who[1]].map((w) => NAME[w]); let big = ''; let small = ''; const you = me >= 0 ? s.who[me] : null; const win = s.won >= 0 ? NAME[s.who[s.won]] : ''; const first = !(s.score[0] + s.score[1]);
   if (mode !== 'home') {
-    if (s.phase === 'ready') { big = s.wait < 62 ? (s.score[0] + s.score[1] ? 'Next round' : `${L} against ${Q}`) : ''; small = you && !(s.score[0] + s.score[1]) && s.wait < 90 ? `You are ${NAME[you]}. Your fans are ${you === 'saad' ? 'green' : 'orange'}.` : ''; }
-    if (s.phase === 'fight' && s.round < 40 && !s.score[0] && !s.score[1]) big = 'Fight'; if (s.phase === 'point') { big = `${win} wins the round`; small = joke; }
-    if (s.phase === 'fight' && s.p.some((p, i) => p.carried && (i === me || me < 0))) small = `${touch.matches ? 'Tap' : 'Press'} jump to get free`;
-    else if (s.phase === 'fight' && you && s.p[me].charge >= R.FULL && solos < 3) small = touch.matches ? 'Hold Hit for your solo' : 'Hold Space for your solo';
+    if (s.phase === 'ready') { big = s.wait < 64 ? (first ? `${A} against ${C}` : 'Next round') : ''; small = you && first ? `You are ${NAME[you]}. ${CROWD[you]}.` : ''; }
+    if (s.phase === 'fight' && s.round < 40) big = 'Fight'; if (s.phase === 'point') { big = `${win} wins the round`; small = joke; }
+    if (s.phase === 'fight' && s.p.some((p, i) => p.carried && (i === me || me < 0))) small = `${touch.matches ? 'Tap' : 'Press'} jump to get free`; else if (s.phase === 'fight' && you && s.p[me].charge >= R.FULL && solos < 2 && !s.p[me].solo) small = touch.matches ? 'Solo is ready' : 'Press I for your solo';
     if (s.phase === 'over') { big = `${win} wins`; small = wantsMore ? 'Waiting for your friend' : mode === 'online' && s.again[1 - me] ? 'Your friend wants to play again' : ''; }
     if (mode === 'online' && stuck > 50) small = 'Waiting for your friend’s device';
   }
   put($('big'), big); put($('small'), small); $('big').style.color = win && (s.phase === 'point' || s.phase === 'over') ? `var(--${s.who[s.won] === 'saad' ? 'saad' : 'adam'})` : '';
-  const again = s.phase === 'over' && mode !== 'home' && !wantsMore; if ($('again').hidden === again) $('again').hidden = !again; $('hit').classList.toggle('full', me >= 0 && s.p[me].charge >= R.FULL);
+  const again = s.phase === 'over' && mode !== 'home' && !wantsMore; if ($('again').hidden === again) $('again').hidden = !again;
+  const keys = !touch.matches && mode !== 'home' && (mode === 'warm' || first); if ($('keys').hidden === keys) $('keys').hidden = !keys; bars();
+}
+// At the top: who they are, rounds won, how battered, how much of a solo, what is left to shoot and what they picked up.
+const sides = [0, 1].map((i) => { const n = $('hud').children[i]; const c = n.querySelector('canvas'); return { n, c, id: '', picks: [...n.querySelectorAll('.won i')], hurt: n.querySelector('.hurt i'), solo: n.querySelector('.solo i'), row: n.querySelector('.solo'), shots: [...n.querySelectorAll('.shots i')], got: n.querySelector('.got'), had: '' }; });
+function bars() {
+  if ($('hud').hidden === (mode !== 'home')) $('hud').hidden = mode === 'home'; if (mode === 'home') return;
+  sides.forEach((q, i) => {
+    const p = s.p[i]; const id = s.who[i]; if (q.id !== id) { q.id = id; const g = q.c.getContext('2d'); g.clearRect(0, 0, 28, 28); g.drawImage(portrait(id), 0, 0); q.n.dataset.who = id; put(q.n.querySelector('b'), NAME[id]); } q.picks.forEach((n, k) => n.classList.toggle('on', s.score[i] > k)); q.hurt.style.width = `${Math.min(100, p.wear / 1.4)}%`; q.solo.style.width = `${p.solo ? (p.solo / R.CAST[id].solo) * 100 : p.charge / 10}%`; q.row.classList.toggle('full', p.charge >= R.FULL || p.solo > 0); q.shots.forEach((n, k) => n.classList.toggle('on', p.ammo > k));
+    const has = [['pedal', p.heavy], ['string', p.triple], ['coffee', p.quick]].filter((x) => x[1] > 0 && (x[1] > 90 || x[1] % 20 < 12)).map((x) => x[0]).join(' '); if (has !== q.had) { q.had = has; q.got.replaceChildren(...has.split(' ').filter(Boolean).map((k) => { const c = document.createElement('canvas'); c.width = 24; c.height = 24; if (k === 'coffee') { const g = c.getContext('2d'); g.fillStyle = '#f2ead6'; g.fillRect(5, 8, 12, 13); g.fillRect(17, 11, 3, 6); g.fillStyle = '#5a3420'; g.fillRect(6, 9, 10, 3); } else c.getContext('2d').drawImage(icon(k), 0, 0, 24, 24); return c; })); }
+  }); $('solo').classList.toggle('full', me >= 0 && s.p[me].charge >= R.FULL);
 }
 $('again').addEventListener('click', () => { wantsMore = true; wake(); $('again').blur(); });
 
 /* ---------- From one screen to the next ---------- */
 
 function show({ home = false, note = null }) {
-  $('home').hidden = !home; $('leave').hidden = home; $('pad').hidden = home || !touch.matches || !!note?.middle; $('note').hidden = !note; if (note) { put($('note-title'), note.title); put($('note-text'), note.text || ''); $('address').hidden = !note.address; put($('address'), note.address || ''); $('note-go').hidden = !note.go; put($('note-go'), note.go || ''); $('note-go').onclick = note.act || null; $('note').classList.toggle('middle', !!note.middle); $('note').classList.toggle('line', !!note.line); } fit();
+  $('home').hidden = !home; $('leave').hidden = home; $('pad').hidden = home || !touch.matches || !!note?.middle; $('note').hidden = !note; if (note) { put($('note-title'), note.title); put($('note-text'), note.text || ''); $('address').hidden = !note.address; put($('address'), note.address || ''); $('note-go').hidden = !note.go; put($('note-go'), note.go || ''); $('note-go').onclick = note.act || null; $('note').classList.toggle('middle', !!note.middle); $('note').classList.toggle('line', !!note.line); } $('keys').replaceChildren(...KEYNAMES[mode === 'pair' ? 'pair' : 'warm'].map((list) => { const row = document.createElement('span'); row.append(...list.flatMap(([k, what]) => { const n = document.createElement('kbd'); n.textContent = k; return [n, ` ${what} `]; })); return row; })); $('hud').classList.toggle('off', !!note && touch.matches); fit();
 }
 function begin(next, who, seat, seed = Math.random() * 2 ** 31) { mode = next; me = seat; duel = null; s = R.create(seed, who); wantsMore = false; stuck = 0; solos = 0; joke = ''; view.clear(); minds = [{ r: 5 + (seed | 0) }, { r: 9 + (seed | 0) }]; }
 function home() { line?.close(); line = null; code = ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search); begin('home', ['saad', 'sharkas'], -1); hush(); show({ home: true }); }
@@ -76,8 +84,7 @@ const fill = () => { if (touch.matches && Math.min(screen.width, screen.height) 
 
 for (const b of $('who').children) { const c = document.createElement('canvas'); c.width = 28; c.height = 28; c.getContext('2d').drawImage(portrait(b.dataset.who), 0, 0); b.prepend(c); b.addEventListener('click', () => { mine = b.dataset.who; store('stage-dive-who', mine); chosen(); }); }
 const chosen = () => { for (const b of $('who').children) b.setAttribute('aria-pressed', String(b.dataset.who === mine)); }; chosen();
-$('pair').addEventListener('click', () => { wake(); $('pair').blur(); begin('pair', [mine, other(mine)], -1); show({ note: null }); put($('small'), ''); hint = 420; });
-let hint = 0;
+$('pair').addEventListener('click', () => { wake(); $('pair').blur(); begin('pair', [mine, other(mine)], -1); show({ note: null }); });
 
 const address = () => `${location.origin}${location.pathname}${location.search}#${code}`;
 async function send() {
@@ -93,7 +100,7 @@ function start(seed, who, seat) { begin('online', who, seat, seed); duel = creat
 $('online').addEventListener('click', () => {
   wake(); $('online').blur(); code = newCode(); invite();
   line = connect({ code, host: true, on: {
-    open() { const seed = Math.floor(Math.random() * 2 ** 31); const who = [mine, other(mine)]; start(seed, who, 0); line.send({ go: seed, who }, true); },
+    open() { const seed = Math.floor(Math.random() * 2 ** 31); const who = [mine, other(mine)]; start(seed, who, 0); line.send({ go: seed, who, v: R.VERSION }, true); },
     hear(m, sure) { if (!sure) duel?.hear(m); }, gone() { begin('warm', [mine, other(mine)], 0); waitFor('Your friend is gone. The same link still works'); }, stuck() {}, busy() {},
   } });
 });
@@ -101,7 +108,7 @@ function join() {
   wake(); fill(); const waiting = (text) => show({ note: { title: 'Looking for your friend', text, middle: true } }); waiting('They need to have the game open.');
   if (line) { line.retry(); return; }
   line = connect({ code, host: false, on: {
-    open() { waiting('Found them.'); }, hear(m, sure) { if (sure && m.go) start(m.go, m.who, 1); else if (!sure) duel?.hear(m); },
+    open() { waiting('Found them.'); }, hear(m, sure) { if (sure && m.go && m.v !== R.VERSION) { line?.close(); line = null; show({ note: { title: 'One of you has an older version', text: 'Both reload the page and send a new link.', go: 'Reload', act: () => location.reload(), middle: true } }); } else if (sure && m.go) start(m.go, m.who, 1); else if (!sure) duel?.hear(m); },
     gone() { begin('home', ['saad', 'sharkas'], -1); hush(); show({ note: { title: 'Your friend is gone', text: '', go: 'Look for them again', act: join, middle: true } }); },
     stuck() { show({ note: { title: 'You cannot reach each other', text: 'Some mobile networks block this. It usually works when one of you is on Wi-Fi.', go: 'Try again', act: join, middle: true } }); },
     busy() { line?.close(); line = null; show({ note: { title: 'Two people are already playing here', text: '', go: 'Start my own', act: home, middle: true } }); },
@@ -112,24 +119,20 @@ function join() {
 
 function advance() {
   if (mode === 'home') R.step(s, [R.computer(s, 0, minds[0], 0.7), R.computer(s, 1, minds[1], 0.7)], happened);
-  else if (mode === 'warm') { R.step(s, [own(), sent ? R.computer(s, 1, minds[1], 0.4) : 0], happened); if (s.phase === 'ready') wantsMore = false; }
-  else if (mode === 'pair') { const more = wantsMore ? R.AGAIN : 0; R.step(s, [keysOf(0) | more, keysOf(1) | more], happened); if (s.phase === 'ready') wantsMore = false; }
+  else if (mode === 'warm') { R.step(s, [own(), sent ? R.computer(s, 1, minds[1], 0.45) : 0], happened); if (s.phase === 'ready') wantsMore = false; }
+  else if (mode === 'pair') { const more = wantsMore ? R.AGAIN : 0; R.step(s, [press(PAIR[0]) | more, press(PAIR[1]) | more], happened); if (s.phase === 'ready') wantsMore = false; }
   else if (duel) { stuck = duel.tick(own()) ? 0 : stuck + 1; s = duel.state; if (s.phase === 'ready') wantsMore = false; }
 }
 let before = 0; let owed = 0; const STEP = 1 / 60;
 function frame(now) {
   requestAnimationFrame(frame); let dt = Math.min(0.1, Math.max(0, (now - before) / 1000)); before = now; if (Math.abs(dt - STEP) < 0.0025) dt = STEP; // a screen's sixtieth is never quite one
   owed = Math.min(owed + dt, STEP * 6); while (owed > STEP - 1e-6) { owed -= STEP; advance(); }
-  groove(s.phase === 'fight', (name) => { view.beat(name); if (mode !== 'home' && name !== 'hat') play('drum', name); }); music(); view.draw(s, dt, me); words();
-  if (hint > 0 && mode === 'pair') { hint -= dt * 60; put($('small'), `${NAME[s.who[0]]}: A, D, W and Space. ${NAME[s.who[1]]}: arrows and Enter.`); }
+  view.draw(s, dt, me); words();
 }
 // A page nobody sees gets no pictures. Its friend is told that it is still there.
 setInterval(() => { if (document.hidden && duel) duel.again(); }, 400); document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); down.clear(); fingers.clear(); } });
 
-function fit() {
-  const { k, w } = fitPage(); const r = $('room').getBoundingClientRect(); const [rw, rh] = [r.width / k, r.height / k]; const dots = (devicePixelRatio || 1) * k; let z = Math.min(rw / R.W, rh / R.H); if (!touch.matches && z > 1) z = Math.max(1, Math.floor(z * dots * 2) / dots / 2); // half dots at worst, which keeps the pixels even enough
-  $('screen').style.width = `${R.W * z}px`; $('screen').style.height = `${R.H * z}px`; view.small = z < 1.3; return w;
-}
+function fit() { const { k } = fitPage(); const r = $('room').getBoundingClientRect(); view.size(r.width, r.height, Math.min(2, (devicePixelRatio || 1) * (k > 1 ? 1 : 1))); }
 new ResizeObserver(fit).observe($('room')); for (const on of [window, window.visualViewport]) on?.addEventListener('resize', fit);
 
 if (isCode(location.hash.slice(1))) { code = location.hash.slice(1); show({ note: { title: 'Your friend wants to fight', text: 'Your own fans throw you back up. Theirs carry you out.', go: 'Fight', act: join, middle: true } }); } else show({ home: true });
