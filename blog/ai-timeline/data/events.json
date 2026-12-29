@@ -15986,6 +15986,75 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-4366badecf792280",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "PaperCut patches seven flaws exploited in zero-day attacks",
+      "shortTitle": "PaperCut patches seven…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "PaperCut has released emergency security updates for its NG and MF print management software, addressing seven flaws, some of them exploited in attacks against internet-exposed servers.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/papercut-patches-seven-flaws-exploited-in-zero-day-attacks/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-eaf74871c5d0baa0",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Hackers exploit critical RCE flaw in ByteDance AI agent",
+      "shortTitle": "Hackers exploit critical…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "A critical vulnerability (CVE-2026-81735) in UI-TARS, ByteDance's open-source AI agent project, is being exploited in attacks to execute commands without authentication.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-c31ad91e91a56981",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Google Confirms Hackers Stole Gemini 4 AI Model Code in Christmas Cyberattack",
+      "shortTitle": "Google Confirms Hackers…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Google on Tuesday disclosed that an unknown attacker exploited a flaw involving an employee credential to breach a testing environment and steal copies of Gemini 4 Hydrogen and Carbon code.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/google-confirms-hackers-stole-gemini-4.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
