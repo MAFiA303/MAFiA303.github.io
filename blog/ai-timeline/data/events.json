@@ -15200,7 +15200,7 @@
       "org": "The Hacker News",
       "significance": 2,
       "highlight": false,
-      "tldr": "Cybersecurity researchers have disclosed details of a cybersecurity campaign in which an unknown threat actor has been observed attempting to target artificial intelligence (AI) infrastructure with an aim to steal credentials and compromise cloud accounts.",
+      "tldr": "Cybersecurity researchers have disclosed details of two campaigns that compromise LiteLLM deployments via different routes to target artificial intelligence (AI) provider credentials stored in the gateways.",
       "details": [],
       "related": [],
       "sources": [
@@ -15537,6 +15537,455 @@
       "automated": true,
       "verified": false,
       "edited": true
+    },
+    {
+      "id": "feed-6d25cca139ff4e92",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Hundreds of Times the Energy for Fewer Theorems: LLM Provers vs. Automated Theorem Provers in Computational Metaphysics",
+      "shortTitle": "Theorem Provers…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.LO (Logic / Lean 4)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Large language models now prove competition mathematics in Lean 4 and have settled open problems with machine-checked proofs, in the vocabulary of Mathlib and at a cost reported in dollars, if at all.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.LO (Logic / Lean 4)",
+          "url": "https://arxiv.org/abs/2612.42654"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-a830460ab6afda3a",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "An Exact Positivstellensatz Certificate, Equality Characterization, and Lean 4 Formal Proof of a Cyclic Inequality: A Case Study of…",
+      "shortTitle": "Lean 4 Formal Proof of…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "We present a rigorous proof of the cyclic inequality (x+y)/(4+yz) + (y+z)/(4+xz) + (x+z)/(4+xy) >= 3/2 for nonnegative reals x, y, z satisfying x^2+y^2+z^2=12.",
+      "details": [
+        "The proof uses a constrained Positivstellensatz certificate after normalizing to the first octant of the sphere."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.41536"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-dc6c7af1d21c1313",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Kanon: Infrastructure-Level Recursive Self-Improvement for LLM Accelerator Kernels",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Vendor kernel libraries for emerging AI accelerators struggle to keep pace with evolving LLM architectures.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.41831"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-27ac84fdcf090df1",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "EvoPMG-Nav: Recursive Self-Improvement for Navigation over Physical Memory Graphs",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Deploying generalist robots across hospitals, offices, campuses, and warehouses from natural language demands vision-language-action (VLA) policies that operate without facility retraining.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.42242"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-2cda43911ecf2275",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Do Better Answers Make Better Learners? Testing a Path to Recursive Self-Improvement in Language Models",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "When a language model studies its own answers, which gains carry forward?",
+      "details": [
+        "We tested a path to recursive self-improvement in synthetic worlds where we could check every premise."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.42271"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-97325dbe72ff7e14",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Constant Share: Compute-Optimal Recursive Self-Improvement",
+      "shortTitle": "Recursive Self-Improvement",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Self-improving AI systems rewrite their own prompts, code and agents, yet there is no principled answer to when to stop improving and start deployment.",
+      "details": [
+        "Both draw on one total budget of model calls."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.45343"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-e6d23bfc9ccbf524",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Do Frontier Models Seek Safety Evidence Before Acting?",
+      "shortTitle": "Do Frontier Models Seek…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Frontier models are often evaluated on how they respond to safety information once it is already in context.",
+      "details": [
+        "We study an earlier decision point: whether models choose to acquire safety-relevant evidence before acting."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2609.17865"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-4deb772bb9aa4a46",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "How to Learn from Videos through Recursive Self-Improvement for Socially Proactive Intelligence?",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Social proactive intelligence (SPI) requires models to understand visual contexts and infer socially appropriate next actions.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2611.38691"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-517465f55295b2b8",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Polyphony: Recursive Self-Improvement for Agent Red-Teaming",
+      "shortTitle": "Polyphony: Recursive Self-…",
+      "category": "security",
+      "region": "Global",
+      "org": "arXiv cs.CR (Crypto/Security)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "An automated red team can build a library of successful tests without ever producing one program that reproduces them together.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.CR (Crypto/Security)",
+          "url": "https://arxiv.org/abs/2612.44660"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-61e898a4bad8cab8",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Google confirms hackers stole Gemini 4 AI model code in breach",
+      "shortTitle": "Google confirms hackers…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Google has disclosed a cybersecurity incident where a threat actor breached a cloud testing environment and stole code from two of its Gemini artificial intelligence models.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/google-confirms-hackers-stole-gemini-4-ai-model-code-in-breach/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-384c237ec4143596",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Red Hat takes Ansible Galaxy offline following security breach",
+      "shortTitle": "Red Hat takes Ansible…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Red Hat has taken its Ansible Galaxy community hub offline while it investigates a security breach that cybersecurity firm Lava reported over the weekend.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/red-hat-takes-ansible-galaxy-offline-following-security-breach/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-e19ccfcf9c60494b",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Citrix discloses breach, urges customers to rotate credentials",
+      "shortTitle": "Citrix discloses breach,…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Citrix warned customers that attackers who breached its Endpoint Management cloud service on Christmas Eve stole sensitive data, including credentials and API keys.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/citrix-urges-customers-to-rotate-api-keys-access-tokens-after-cloud-breach/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-a867c9b175e64475",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Citrix says breach exposed customers’ device management credentials",
+      "shortTitle": "Citrix says breach exposed…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Record (Recorded Future)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Citrix said an attacker broke into one of its cloud services on Christmas Eve and stole customer data, potentially exposing the passwords and keys organizations use to manage their employees’ phones and laptops.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Record (Recorded Future)",
+          "url": "https://therecord.media/citrix-cyberattack-breach-cloud"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-6728a53f02e685c1",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Yale New Haven Health to pay $7 million for cybersecurity failings leading to 2025 breach",
+      "shortTitle": "Yale New Haven Health…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Record (Recorded Future)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The attorneys general of New York, Connecticut and Massachusetts alleged that a hacker gained access to the academic health system — and data for about 5.83 million patients — after a firewall engineer temporarily turned off multifactor identification protocols that protected…",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Record (Recorded Future)",
+          "url": "https://therecord.media/yale-new-haven-health-to-pay-7-million-for-breach"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-9b064897a592f374",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Laravel Livewire Patches Critical Flaw That Could Let Unauthenticated Attackers Execute PHP Code",
+      "shortTitle": "Laravel Livewire Patches…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Livewire, a full-stack framework for Laravel, has released patches for a critical security flaw that, if successfully exploited, could result in remote code execution.",
+      "details": [
+        "The vulnerability, which does not have a CVE identifier, is tracked by the GitHub Security Advisories (GHSA) identifier GHSA-cj62-77f8-5j8p."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/laravel-livewire-patches-critical-flaw.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-342f77946780c1c8",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Hackers Exploit CVSS 10.0 ByteDance UI-TARS Flaw Still Unpatched in 3 npm Packages",
+      "shortTitle": "Hackers Exploit CVSS 10.0…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "A maximum-severity security flaw impacting ByteDance UI-TARS, an open-source artificial intelligence (AI) agent, has come under active exploitation in the wild.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-3bc5bd7cdf774012",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Lantern VPN Breach Exposed Android and Linux Signing Keys, Direct APK Downloads Still Use One",
+      "shortTitle": "Lantern VPN Breach Exposed…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Lantern, a nonprofit VPN built to get around internet censorship, kept signing the Android app on its own download channel with a key exposed in its December breach.",
+      "details": [
+        "A test build released on Sunday still carries that signature, a check by The Hacker News confirmed today."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/lantern-vpn-breach-exposed-android-and.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-25292a9e203e600b",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Citrix Says Hacker Stole Customer Data in Endpoint Management Cloud Breach, Urges Credential Rotation",
+      "shortTitle": "Citrix Says Hacker Stole…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "An attacker broke into Citrix Endpoint Management (CEM), a cloud service that companies use to manage employee devices, and copied customer data last Thursday, Citrix said on Monday.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/citrix-says-hacker-stole-customer-data.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-5157e059c190eb51",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "PaperCut Rolls Out Patches for Exploited Zero-Days",
+      "shortTitle": "PaperCut Rolls Out Patches…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "PaperCut has fixed 7 flaws, warning that attackers have been chaining up to 4 to achieve remote code execution.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/papercut-rolls-out-patches-for-exploited-zero-days/"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
