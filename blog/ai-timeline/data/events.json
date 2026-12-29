@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "updated_at": "2026-12-28",
+  "updated_at": "2026-12-29",
   "categories": {
     "math-rsi": {
       "label": "Math, Science & RSI",
@@ -15250,6 +15250,75 @@
         {
           "label": "SecurityWeek",
           "url": "https://www.securityweek.com/canadian-telecom-giant-rogers-discloses-second-data-breach-of-2026/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-60cc62fe113ab322",
+      "date": "2026-12-28",
+      "dateLabel": "Dec 28, 2026",
+      "title": "Japan suspends some online services after My Number Portal breach",
+      "shortTitle": "Japan suspends some online…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Japan's Digital Agency has disclosed a cybersecurity incident involving unauthorized access to government application systems that has potentially exposed the data of 300,000 people.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/japan-suspends-some-online-services-after-my-number-portal-breach/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-fe0500f066b85751",
+      "date": "2026-12-28",
+      "dateLabel": "Dec 28, 2026",
+      "title": "Blackboard confirms security breach behind global LMS outage",
+      "shortTitle": "Blackboard confirms…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Blackboard has confirmed that it took its Learning Management System (LMS) service offline after a security breach that impacted some customer environments.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/blackboard-confirms-security-breach-behind-global-lms-outage/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-88d1867898fb0b68",
+      "date": "2026-12-28",
+      "dateLabel": "Dec 28, 2026",
+      "title": "HaloPSA urges self-hosted users to go offline amid zero-day attacks",
+      "shortTitle": "HaloPSA urges self-hosted…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Hackers are exploiting a critical vulnerability in unpatched, self-hosted HaloPSA platforms used by IT service providers, after the exploit code became publicly available.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/halopsa-urges-self-hosted-users-to-go-offline-amid-zero-day-attacks/"
         }
       ],
       "automated": true,
