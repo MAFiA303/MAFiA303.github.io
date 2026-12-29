@@ -1,14 +1,14 @@
 // The live show. One low-resolution canvas holds the backdrop, band, guitar,
 // crowd and mothership; a second, sharp one holds the flying numbers.
 
-import { rect, line, oval, poly, sheet, mark, hero, portrayed, FEET, seated, shirtOf, skinOf, strumsAt, heavy } from './draw.js?v=28';
-import { album } from './album.js?v=28';
-import { WORLDS } from './bands.js?v=28';
-import { makeGuitar } from './guitars.js?v=28';
-import { createDrummer } from './drummer.js?v=28';
-import { createCrowd } from './crowd.js?v=28';
-import { createGoths } from './goths.js?v=28';
-import { rider } from './riders.js?v=28';
+import { rect, line, oval, poly, sheet, mark, hero, portrayed, FEET, seated, shirtOf, skinOf, strumsAt, heavy } from './draw.js?v=29';
+import { album } from './album.js?v=29';
+import { WORLDS } from './bands.js?v=29';
+import { makeGuitar } from './guitars.js?v=29';
+import { createDrummer } from './drummer.js?v=29';
+import { createCrowd } from './crowd.js?v=29';
+import { createGoths } from './goths.js?v=29';
+import { rider } from './riders.js?v=29';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];

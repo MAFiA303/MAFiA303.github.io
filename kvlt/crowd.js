@@ -1,10 +1,10 @@
 // The audience. Everyone you hire sends their own people, from mums to aliens,
 // and now and then they all do something together.
 
-import { rect, line, oval, poly, sheet, mark } from './draw.js?v=28';
-import { CREW } from './economy.js?v=28';
-import { album } from './album.js?v=28';
-import { picture as gothGirl, LOOKS as GOTHS } from './goths.js?v=28';
+import { rect, line, oval, poly, sheet, mark } from './draw.js?v=29';
+import { CREW } from './economy.js?v=29';
+import { album } from './album.js?v=29';
+import { picture as gothGirl, LOOKS as GOTHS } from './goths.js?v=29';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];

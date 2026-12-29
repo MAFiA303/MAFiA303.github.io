@@ -1,7 +1,7 @@
 // The Oddmeter drummer (../oddmeter/drummer.js), hired for the metal band:
 // same pixel body, kit and arms, without the studio around him.
 
-import { album } from './album.js?v=28';
+import { album } from './album.js?v=29';
 
 const KICK_LOGO_INK = '#111111';
 export const KICK_LOGO_PALETTE = {

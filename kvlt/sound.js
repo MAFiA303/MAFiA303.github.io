@@ -2,7 +2,7 @@
 // soft knock on the guitar, and while somebody solos it sounds like them. The
 // loud amp is kept for big moments.
 
-import { riffOf, step as playStep } from './riffs.js?v=28';
+import { riffOf, step as playStep } from './riffs.js?v=29';
 
 let ctx = null; let rig = null; let out = null; let loud = 0.8;
 let tune = { root: 45, notes: [0] }; let step = 0; let last = -1; let lastTap = -1;

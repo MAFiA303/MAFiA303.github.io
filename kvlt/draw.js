@@ -1,8 +1,8 @@
 // Pixel drawing: shapes with hard edges, shop icons and guitar heroes. The big guitars are in guitars.js.
 
-import { drawLine, KICK_LOGO_ART, KICK_LOGO_PALETTE } from './drummer.js?v=28';
-import { BODIES, inset, smooth } from './bodies.js?v=28';
-import { sheet, album } from './album.js?v=28';
+import { drawLine, KICK_LOGO_ART, KICK_LOGO_PALETTE } from './drummer.js?v=29';
+import { BODIES, inset, smooth } from './bodies.js?v=29';
+import { sheet, album } from './album.js?v=29';
 
 export { KICK_LOGO_ART, KICK_LOGO_PALETTE, smooth };
 
@@ -313,6 +313,7 @@ const ICONS = {
   friday(g) { rect(g, D, 1, 2, 22, 21); rect(g, '#f2ead6', 2, 3, 20, 19); rect(g, '#c2202f', 2, 3, 20, 5); for (const x of [6, 17]) { rect(g, D, x, 0, 2, 5); rect(g, '#c9ced8', x, 1, 1, 3); } for (const [n, x] of [[1, 5], [3, 13]]) [...{ 1: '26227', 3: '71317' }[n]].forEach((row, j) => { for (let q = 0; q < 3; q += 1) if (Number(row) & (4 >> q)) rect(g, '#17111a', x + q * 2, 10 + j * 2, 2, 2); }); },
   dice(g) { poly(g, D, [[0, 8], [9, 3], [14, 13], [5, 18]]); poly(g, '#c2202f', [[1, 8], [9, 4], [13, 13], [5, 17]]); for (const [x, y] of [[4, 9], [8, 7], [5, 12], [9, 10], [7, 15], [10, 13]]) rect(g, '#fff', x, y); rect(g, D, 10, 10, 14, 14); rect(g, '#f2efe6', 11, 11, 12, 12); for (const x of [13, 19]) for (const y of [12, 16, 20]) rect(g, D, x, y, 2, 2); },
   mirror(g) { rect(g, D, 9, 15, 6, 9); rect(g, '#c98a1c', 10, 16, 4, 7); oval(g, D, 12, 8, 9, 8); oval(g, '#ffd23f', 12, 8, 8, 7); oval(g, '#a8d8ea', 12, 8, 6, 5); line(g, D, 8, 4, 12, 8); line(g, D, 12, 8, 10, 13); line(g, D, 12, 8, 17, 6); line(g, D, 12, 8, 16, 11); rect(g, '#fff', 8, 6, 2, 1); rect(g, '#fff', 13, 4, 2, 1); },
+  fingers(g) { line(g, D, 7, 15, 17, 2, 5); line(g, '#cf9468', 7, 15, 17, 2, 3); line(g, D, 16, 15, 6, 2, 5); line(g, '#f0c8a4', 16, 15, 6, 2, 3); rect(g, '#fff4ea', 5, 1, 2, 2); rect(g, '#fff4ea', 17, 1, 2, 2); rect(g, D, 4, 14, 16, 8); rect(g, '#f0c8a4', 5, 15, 14, 6); rect(g, '#cf9468', 9, 16, 1, 3); rect(g, '#cf9468', 14, 16, 1, 3); rect(g, D, 5, 20, 14, 4); rect(g, '#c2202f', 6, 21, 12, 2); },
   beast(g) { rect(g, D, 3, 0, 18, 24); rect(g, '#7a1420', 4, 1, 16, 23); rect(g, '#5a0c16', 6, 14, 12, 8); rect(g, D, 5, 4, 14, 8); rect(g, '#ffd23f', 6, 5, 12, 6); for (let i = 0; i < 3; i += 1) digit(g, '#5a0c16', 6, 6 + i * 4, 5); oval(g, '#ffd23f', 17, 17, 1); rect(g, '#ff8a2a', 4, 23, 16, 1); },
   // People with offers
   ink(g) { rect(g, D, 1, 9, 13, 7); rect(g, '#c9ced8', 2, 10, 11, 5); oval(g, D, 6, 7, 4); oval(g, '#ff4d6d', 6, 7, 3); oval(g, D, 6, 17, 4); oval(g, '#ff4d6d', 6, 17, 3); poly(g, D, [[13, 9], [19, 11], [19, 14], [13, 16]]); rect(g, '#8a8f9a', 14, 11, 4, 3); line(g, '#c9ced8', 19, 12, 23, 12); rect(g, '#17111a', 21, 14, 3, 3); rect(g, '#17111a', 19, 18, 2, 2); rect(g, '#17111a', 22, 20, 2, 3); },

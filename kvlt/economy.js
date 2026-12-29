@@ -146,6 +146,7 @@ export const CHARMS = [
   { id: 'dice', name: 'Loaded dice', horns: 400, does: 'Lucky sometimes rolls a 6', say: 'The bassist lost *the van* with these.' },
   { id: 'mirror', name: 'Broken mirror', horns: 500, does: 'Twice as many double picks', say: '*Seven years* of bad luck, sold to *another band*.' },
   { id: 'beast', name: 'Room 666', horns: 666, does: 'Lucky works on the crew too', say: 'Checkout is in about *a thousand years*.' },
+  { id: 'fingers', name: 'Crossed fingers', horns: 777, does: 'Point at a soloist: 20 picks a second', say: 'Like that since *the audition*. Now they pick *on their own*.' },
 ];
 export const CHARM = table(CHARMS);
 export function getCharm(s, id) {

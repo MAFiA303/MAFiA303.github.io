@@ -1,8 +1,8 @@
 // The five horsemen. Four of them have horses.
 
-import { rect, line, oval, poly } from './draw.js?v=28';
-import { album } from './album.js?v=28';
-import { drawVan } from './crowd.js?v=28';
+import { rect, line, oval, poly } from './draw.js?v=29';
+import { album } from './album.js?v=29';
+import { drawVan } from './crowd.js?v=29';
 
 const D = '#120405';
 // White, red, black and pale, as it is written. What each of them carries is one of the five things.
