@@ -1,10 +1,10 @@
-import * as E from './economy.js?v=27';
-import { icon, portrait, prowl, rect, line, poly, smooth, heavy, plectrum, TIP } from './draw.js?v=27';
-import { NAMES, WORLDS } from './bands.js?v=27';
-import { createStage } from './stage.js?v=27';
-import { setBeat, groove } from './beat.js?v=27';
-import { play, wake, hush, setSound, setTune } from './sound.js?v=27';
-import { headline, plain, HIRED, WALKS_ON, OFFERS, YELLS, CLASSICS, idOf } from './words.js?v=27';
+import * as E from './economy.js?v=28';
+import { icon, portrait, prowl, rect, line, poly, smooth, heavy, plectrum, TIP } from './draw.js?v=28';
+import { NAMES, WORLDS } from './bands.js?v=28';
+import { createStage } from './stage.js?v=28';
+import { setBeat, groove } from './beat.js?v=28';
+import { play, wake, hush, setSound, setTune } from './sound.js?v=28';
+import { headline, plain, HIRED, WALKS_ON, OFFERS, YELLS, CLASSICS, idOf } from './words.js?v=28';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -177,6 +177,7 @@ box.addEventListener('contextmenu', (e) => e.preventDefault());
 for (const on of [window, root]) on.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 for (const type of ['gesturestart', 'gesturechange']) window.addEventListener(type, (e) => e.preventDefault(), { passive: false });
 
+const CODE = 'UUDDLRLRba'; let typed = ''; // up, up, down, down, left, right, left, right, B, A
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || $('box').open) return;
   const free = document.activeElement === document.body || document.activeElement === guitar;
@@ -185,6 +186,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.repeat) return;
   const key = e.key.toLowerCase();
+  typed = (typed + (key.startsWith('arrow') ? e.key[5] : { KeyA: 'a', KeyB: 'b' }[e.code] || key)).slice(-CODE.length); if (typed === CODE) endlessSticks(!endless);
   if (key === 'g') flying[0]?.hit();
   else if (key === 'y' || key === 'n') nag?.answer(key === 'y');
   else if (key === 'm') $('sound').click();
@@ -266,7 +268,7 @@ const POWERS = {
       const beat = Math.floor(a.t / 2) + 1;
       if (beat !== a.beat) { a.beat = beat; a.run = Math.round(3 + (Math.min(beat, 8) * (a.power - 3)) / 8); a.done = 0; a.ups = a.run; change(); show.shake(8); show.goths(2 + beat); if (beat === 8) { show.flash(); show.shake(16); show.effect('pyro', 6); shout('THE DOOM CAN’T COPE', `Everything ×${a.ups}`); } else cry('DOOOM', { dy: -24, size: Math.min(30, show.size.W / 16), life: 1.9, rise: 30 }); }
       const due = Math.min(a.run, Math.floor(((a.t % 2) - 0.25) / (1.6 / a.run)) + 1);
-      while (a.done < due) { a.done += 1; a.count += 1; strike({ auto: true, worth: heatX() / a.run }); play('note'); if (a.done === a.run) { const { W, H } = show.size; const how = { size: 18 + a.beat * 2, color: skin().acc }; if (show.lane) climb(0, `${a.run}/8!`, how); else show.float(beside(W / 2 + rand(-60, 60)), H * 0.42 + 34, `${a.run}/8!`, { ...how, life: 1.3, rise: 36 }); } }
+      while (a.done < due) { a.done += 1; a.count += 1; strike({ auto: true, worth: heatX() / a.run }); play('note'); if (a.done === a.run) { const { W, H } = show.size; const how = { size: 18 + Math.min(a.beat, 15) * 2, color: skin().acc }; if (show.lane) climb(0, `${a.run}/8!`, how); else show.float(beside(W / 2 + rand(-60, 60)), H * 0.42 + 34, `${a.run}/8!`, { ...how, life: 1.3, rise: 36 }); } }
     },
     end(a) { shout(`${a.count} NOTES. THE BAND PLAYED ${a.beat}`, `+${fans(s.all - a.from)}`, 3); },
   },
@@ -338,7 +340,7 @@ function callSolo(id, guest = false) {
 function stepSolo(dt) {
   for (const id in rest) { rest[id] -= dt; if (rest[id] <= 0) delete rest[id]; }
   if (act) {
-    act.t += dt; if (!frozen()) act.left -= dt; POWERS[act.id].step?.(act, dt);
+    act.t += dt; if (!frozen() || (endless && queue.length)) act.left -= dt; POWERS[act.id].step?.(act, dt);
     if (act.t > 3 && !act.cat && !act.guest && !raid && s.luck.includes('cat') && E.atHome(act.id, band())) { act.cat = true; fly('pick', { cat: true }); }
     if (act.left <= 0) { const a = act; act = null; offStage(); change(); POWERS[a.id].end?.(a); drawSolos(); drawCombo(); save(); }
   }
@@ -436,12 +438,21 @@ const pickInAir = () => flying.some((f) => f.kind !== 'stick' && !f.cat); const 
 const FACES = { break: ['Breakdown', '#ff6a5a'], pit: ['Circle pit', '#7dff6a'], viral: ['Viral clip', '#5ce1ff'], guest: ['Guest solo', '#ff8ae0'], drums: ['Drum solo', '#ffd23f'], diamond: ['Diamond drum solo', '#8fe8ff'], poser: ['Poser', '#fff'] };
 const TURN = 1.5; // seconds a pick shows one face
 const RARE = 1 / 3; // how many drumsticks are diamond: twice as strong, and it lasts twice as long
+// The old code brings diamond drumsticks without end, one after the other, until it is typed again or
+// the page is closed. It is not saved. All clocks stand still then, so a solo goes on until the next is called.
+let endless = false; const nextStick = () => (endless ? 2 : rand(230, 330) / often() / (s.luck.includes('wood') ? 2 : 1));
+function endlessSticks(on) {
+  endless = on; stickIn = nextStick(); wake(); play(on ? 'lucky' : 'poser');
+  if (!on) { cry('BACK TO WOOD', { color: '#ffd23f' }); tell('stick', 'The *diamonds* are back in the *safe*. The drummer is *counting them*.'); return; }
+  cry('DIAMOND DRUMSTICKS', { sub: 'They never run out', color: '#8fe8ff', life: 3 }); tell('diamond', '*Up, up, down, down.* The drummer has opened the *safe*.');
+  if (!raid && !flying.some((f) => f.kind === 'stick')) fly('stick');
+}
 
 // Whatever flies in second comes from the other side.
 const side = () => (flying.length ? -flying[0].dir : pickOne([-1, 1]));
 // A pick keeps turning over in the air. The face it shows is the one you catch.
 function fly(kind, { dir = side(), duo = null, low = 0, cat = false } = {}) {
-  const stick = kind === 'stick'; const rare = stick && s.sticks > 0 && Math.random() < RARE; const fake = kind === 'fake'; const b = btn(`gold ${kind}`); let paw = -1; const pic = icon(rare ? 'diamond' : stick ? 'stick' : 'pick'); const tag = el('b');
+  const stick = kind === 'stick'; const rare = stick && (endless || (s.sticks > 0 && Math.random() < RARE)); const fake = kind === 'fake'; const b = btn(`gold ${kind}`); let paw = -1; const pic = icon(rare ? 'diamond' : stick ? 'stick' : 'pick'); const tag = el('b');
   if (fake) { const g = pic.getContext('2d'); rect(g, '#0b0910', 5, 8, 6, 4); rect(g, '#0b0910', 13, 8, 6, 4); rect(g, '#0b0910', 5, 8, 14, 1); rect(g, '#0b0910', 9, 15, 6, 1); }
   b.append(pic, tag); $('visitors').prepend(b);
   const faces = stick ? [rare ? 'diamond' : 'drums'] : fake && now().detect ? ['poser'] : !s.picks ? ['guest'] : ['break', 'viral', 'guest', ...(now().plain > 1 ? ['pit'] : [])].map((x) => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]); let up = -1;
@@ -462,7 +473,7 @@ function fly(kind, { dir = side(), duo = null, low = 0, cat = false } = {}) {
       if (this.t > this.life) this.gone();
     },
     gone() { if (fake) { const n = E.earn(s, now().plain * 60 + now().plainClick * 10); toast('That was a poser', `Well spotted. +${fans(n)}`, 'pick'); } this.end(); },
-    end() { b.remove(); flying = flying.filter((f) => f !== me); if (stick) stickIn = rand(230, 330) / often() / (s.luck.includes('wood') ? 2 : 1); else if (!cat && !pickInAir()) goldIn = (fake ? rand(12, 25) : rand(55, 110)) / often(); },
+    end() { b.remove(); flying = flying.filter((f) => f !== me); if (stick) stickIn = nextStick(); else if (!cat && !pickInAir()) goldIn = (fake ? rand(12, 25) : rand(55, 110)) / often(); },
     hit() {
       const { x, y } = this; const got = faces[up]; this.end();
       if (fake) { s.fooled += 1; const n = Math.floor(s.fans * 0.04); s.fans -= n; play('poser'); shout('POSER', n ? `Left with ${fans(n)} and a hoodie` : 'Named zero songs'); checkTrophies(); save(); return; }
@@ -487,8 +498,8 @@ let nag = null; const lately = []; // who came by last
 function nextOffer() {
   if (!s.asked.length && s.louder + s.quiet > 20) s.asked = [...CLASSICS]; // somebody who has heard the old ones
   const all = OFFERS.filter((who) => who.icon !== 'ufo' || s.rescues).flatMap((who) => who.asks.map((ask) => ({ who, ask, id: idOf(ask[0]) }))); // aliens only write to bands they have met
-  let left = all.filter((x) => !s.asked.includes(x.id)); if (!left.length) { s.asked = s.asked.slice(-30); left = all.filter((x) => !s.asked.includes(x.id)); }
-  const next = pickOne(left.filter((x) => !lately.includes(x.who.name))) || pickOne(left); s.asked.push(next.id); lately.push(next.who.name); if (lately.length > 8) lately.shift(); return next;
+  const other = (x) => x.who.name !== lately.at(-1); let left = all.filter((x) => !s.asked.includes(x.id)); if (!left.some(other)) { s.asked = s.asked.slice(-30); left = all.filter((x) => !s.asked.includes(x.id)); }
+  const next = pickOne(left.filter((x) => !lately.includes(x.who.name))) || pickOne(left.filter(other)); s.asked.push(next.id); lately.push(next.who.name); if (lately.length > 8) lately.shift(); return next;
 }
 function sendNag() {
   const { who, ask: [asks, good, ifRight, ifWrong] } = nextOffer();
@@ -861,7 +872,7 @@ $('reset').addEventListener('click', async () => {
   toggleMenu(false);
   const yes = await ask({ title: 'Start over', lines: ['Delete everything?', 'Fans, bands, heroes, vest. Back to one string.'], pic: 'string', buttons: [['Delete everything', true], ['Keep playing', false, 'hot']] });
   if (!yes) return;
-  const { sound, volume: loud, framed } = s; store.del(E.SAVE_KEY); store.del(E.BACKUP_KEY); s = E.fresh(); Object.assign(s, { sound, volume: loud, framed }); begin();
+  const { sound, volume: loud, framed } = s; store.del(E.SAVE_KEY); store.del(E.BACKUP_KEY); s = E.fresh(); Object.assign(s, { sound, volume: loud, framed }); endless = false; begin();
 });
 
 let splitting = false;
@@ -940,9 +951,9 @@ function frame(t) {
     if (look() === 'gojira' && !raid && (whaleIn -= dt) < 0) { whaleIn = rand(60, 90); show.effect('whale', 11); const n = E.earn(s, now().plain * 10); if (n) setTimeout(() => { const { W, H } = show.size; show.float(W * 0.5, H * 0.4, `+${E.short(n)}`, { size: 24, color: WORLDS.gojira.ui.acc, life: 1.8, rise: -50 }); show.burstAt(W * 0.5, H * 0.38, 20, true); }, 5500); }
     if (!pickInAir() && !raid && s.run >= 60 && (goldIn -= dt) < 0) sendGold();
     // The drumstick likes company: it waits a little for something to be running.
-    if (!raid && hasDrummer() && s.picks >= 2 && !flying.some((f) => f.kind === 'stick') && (stickIn -= dt) < 0 && (things().length || stickIn < -30)) fly('stick');
+    if (!raid && (endless || (hasDrummer() && s.picks >= 2)) && !flying.some((f) => f.kind === 'stick') && (stickIn -= dt) < 0 && (things().length || stickIn < -30 || (endless && sinceTap < 30))) fly('stick');
     if (!nag && !raid && s.run >= 2000 && (nagIn -= dt) < 0) sendNag();
-    if (!raid && !act?.guest && !flying.length && !nag && !poster && s.run >= 20e3 && sinceTap < 20 && (raidIn -= dt) < 0) sendRaid();
+    if (!raid && !act?.guest && !flying.some((f) => !endless || f.kind !== 'stick') && !nag && !poster && s.run >= 20e3 && sinceTap < 20 && (raidIn -= dt) < 0) sendRaid();
   }
   const drummer = hasDrummer() && raid?.victim !== 'drummer';
   const drumming = drummer && stopped(); groove(drummer && (heat > 0.22 || !!act || drumming), (name) => { show.beat(name); if (drumming) play('drum', name); if (act?.id === 'qais') act.count += 1; }, drumming);
@@ -983,7 +994,7 @@ function drawLogo() {
 /* ---------- Start ---------- */
 
 function begin() {
-  told = null; boosts = []; luck = null; act = null; queue.length = 0; for (const id in rest) delete rest[id]; heat = 0; holding = 0; goldIn = 35; stickIn = 140; nagIn = 70; raidIn = 150; gearKey = null; raid = null; flying = []; nag = null; stacked = 0; turns.length = 0;
+  told = null; boosts = []; luck = null; act = null; queue.length = 0; for (const id in rest) delete rest[id]; heat = 0; holding = 0; goldIn = 35; stickIn = endless ? 2 : 140; nagIn = 70; raidIn = 150; gearKey = null; raid = null; flying = []; nag = null; stacked = 0; turns.length = 0;
   box.classList.remove('raided'); $('visitors').replaceChildren(); $('popups').replaceChildren(); $('owned').replaceChildren(); poster?.remove(); poster = null; clearTimeout(raising); document.querySelectorAll('.raid').forEach((n) => n.remove()); show.clear();
   rank = s.top; venue = E.venueOf(s); change(); dress(); lineUp(); // bands reached while nobody was here are still to be celebrated
   drawCombo(); drawAmount(); drawSound(); say();

@@ -1,8 +1,8 @@
 // Pixel drawing: shapes with hard edges, shop icons and guitar heroes. The big guitars are in guitars.js.
 
-import { drawLine, KICK_LOGO_ART, KICK_LOGO_PALETTE } from './drummer.js?v=27';
-import { BODIES, inset, smooth } from './bodies.js?v=27';
-import { sheet, album } from './album.js?v=27';
+import { drawLine, KICK_LOGO_ART, KICK_LOGO_PALETTE } from './drummer.js?v=28';
+import { BODIES, inset, smooth } from './bodies.js?v=28';
+import { sheet, album } from './album.js?v=28';
 
 export { KICK_LOGO_ART, KICK_LOGO_PALETTE, smooth };
 
