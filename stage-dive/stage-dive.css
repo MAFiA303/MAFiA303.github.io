@@ -17,11 +17,20 @@ header { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 
 header a, header button { padding: 8px 10px; background: none; border: 0; text-decoration: none; } header button { min-width: 78px; text-align: right; } header :is(a, button):hover { color: var(--ink); }
 
 #room { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; }
-#screen { position: relative; container-type: inline-size; overflow: hidden; }
-canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
-#call { position: absolute; inset: 15% 0 4%; display: grid; align-content: space-between; justify-items: center; text-align: center; pointer-events: none; font-family: var(--head); font-weight: 800; }
-#big { font-size: 9cqw; line-height: 1.05; min-height: 1.05em; paint-order: stroke; -webkit-text-stroke: .14em #07060a; } #small { font-size: 3.6cqw; min-height: 1.4em; color: var(--ink); paint-order: stroke; -webkit-text-stroke: .2em #07060a; }
-#again { position: absolute; left: 50%; bottom: 26%; translate: -50%; }
+#screen { position: absolute; inset: 0; container-type: inline-size; overflow: hidden; }
+#view { display: block; width: 100%; height: 100%; } canvas { image-rendering: pixelated; }
+#call { position: absolute; inset: 19% 0 9%; display: grid; align-content: space-between; justify-items: center; text-align: center; pointer-events: none; font-family: var(--head); font-weight: 800; }
+#big { font-size: clamp(34px, 7.5cqw, 92px); line-height: 1.05; min-height: 1.05em; paint-order: stroke; -webkit-text-stroke: .14em #07060a; } #small { font-size: clamp(19px, 2.7cqw, 32px); min-height: 1.4em; color: var(--ink); paint-order: stroke; -webkit-text-stroke: .2em #07060a; }
+#again { position: absolute; left: 50%; bottom: 24%; translate: -50%; }
+#keys { position: absolute; inset: auto 10px 10px; display: flex; justify-content: center; } #keys span { padding: 6px 12px 6px 6px; background: #07060ad9; color: var(--ink); font-size: 15px; } #keys span + span { margin-left: auto; } #hud.off { visibility: hidden; } kbd { margin-left: 8px; padding: 2px 7px; background: var(--raise); border: 1px solid var(--line); font: 700 14px var(--font); }
+
+#hud { position: absolute; inset: 8px 10px auto; display: flex; justify-content: space-between; pointer-events: none; }
+.side { --c: var(--saad); display: grid; grid-template: 'face name won' 22px 'face hurt hurt' 14px 'face solo solo' 10px 'got got shots' 26px / 52px 1fr auto; gap: 3px 8px; width: min(300px, 46%); } .side[data-who=sharkas] { --c: var(--adam); }
+.side > canvas { grid-area: face; width: 52px; height: 52px; background: #10140f; outline: 2px solid var(--c); } .side b { grid-area: name; font: 800 19px/22px var(--head); color: var(--c); text-shadow: 0 0 4px #000, 0 0 4px #000; } .side span { display: flex; }
+.won { grid-area: won; gap: 5px; align-items: center; } .won i { width: 15px; height: 16px; background: #0009; border: 1px solid #fff5; clip-path: polygon(0 0, 100% 0, 50% 100%); } .won .on { background: #ffd23f; }
+.hurt { grid-area: hurt; } .solo { grid-area: solo; } .hurt, .solo { background: #000b; border: 1px solid #fff4; } .hurt i { background: #ff4a3a; } .solo i { background: var(--c); } .solo.full i { background: #fff; }
+.shots { grid-area: shots; justify-content: flex-end; gap: 4px; align-items: center; } .shots i { width: 7px; height: 13px; background: #fff3; } .shots .on { background: var(--c); } .got { grid-area: got; gap: 4px; } .got canvas { width: 26px; height: 26px; background: #07060acc; }
+.side + .side { grid-template: 'won name face' 22px 'hurt hurt face' 14px 'solo solo face' 10px 'shots got got' 26px / auto 1fr 52px; } .side + .side b { text-align: right; } .side + .side :is(.hurt, .solo, .won) { flex-direction: row-reverse; } .side + .side .shots { justify-content: flex-start; } .side + .side .got { justify-content: flex-end; }
 
 .go { min-height: 52px; padding: 10px 26px; border: 0; background: var(--acc); color: var(--on); font: 800 21px/1.1 var(--head); letter-spacing: .01em; } .go:hover { background: #ffe19a; } .go:disabled { background: var(--raise); color: var(--dim); }
 
@@ -36,14 +45,14 @@ h1 { font: 800 60px/1 var(--head); color: var(--acc); } section p { color: var(-
 #note-go { min-width: 220px; }
 #note.line { top: 6px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: min(560px, 100% - 16px); padding: 6px 6px 6px 14px; text-align: left; } #note.line b { justify-self: start; font-size: 18px; } #note.line p { display: none; } #note.line #note-go { min-width: 0; min-height: 40px; padding: 6px 14px; font-size: 17px; }
 
-#pad { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 10px; height: clamp(104px, 27vh, 230px); padding: 8px 10px 14px; }
-#walk { display: grid; grid-template-columns: 1fr 1fr; background: var(--panel); border: 2px solid var(--line); } #walk i { display: grid; place-items: center; } #walk i + i { border-left: 2px solid var(--line); } #walk i::before { content: ''; border: 17px solid transparent; } #walk .left::before { border-right: 26px solid var(--ink); border-left: 0; } #walk .right::before { border-left: 26px solid var(--ink); border-right: 0; }
-#pad button { background: var(--panel); border: 2px solid var(--line); font: 800 27px/1 var(--head); } #pad .on { background: var(--raise); border-color: var(--acc); } #pad #hit.full { background: var(--acc); border-color: var(--acc); color: var(--on); }
-/* A phone held upright: the picture sits right on top of the buttons, and all words go above it. */
-.upright #room { place-items: end center; } .upright #screen { overflow: visible; } .upright #pad { height: clamp(150px, 34vh, 330px); }
-.upright #call { inset: auto 0 calc(100% + 10px); } .upright #big { font-size: 40px; } .upright #small { font-size: 19px; } .upright #again { bottom: auto; top: -150px; } .upright #home, .upright #note.middle { align-self: center; }
-/* A phone on its side: the picture takes the whole height and the buttons lie over its lower corners. */
+#pad { display: grid; grid-template: 'solo shoot dash' 1fr 'walk shoot dash' .55fr 'walk hit jump' 1.55fr / 1.3fr 1fr 1fr; gap: 8px; height: clamp(190px, 36vh, 340px); padding: 8px 10px 14px; }
+#walk { grid-area: walk; position: relative; background: var(--panel); border: 2px solid var(--line); } #walk i { position: absolute; } #walk i::before { content: ''; display: block; border: 15px solid transparent; } #walk .left { left: 12px; top: calc(50% - 21px); } #walk .right { right: 12px; top: calc(50% - 21px); } #walk .down { left: calc(50% - 15px); bottom: 8px; }
+#walk .left::before { border-right: 24px solid var(--dim); border-left: 0; } #walk .right::before { border-left: 24px solid var(--dim); border-right: 0; } #walk .down::before { border-top: 20px solid var(--dim); border-bottom: 0; } #walk .left.on::before { border-right-color: var(--acc); } #walk .right.on::before { border-left-color: var(--acc); } #walk .down.on::before { border-top-color: var(--acc); }
+#solo { grid-area: solo; } #shoot { grid-area: shoot; } #dash { grid-area: dash; } #hit { grid-area: hit; } #jump { grid-area: jump; }
+#pad button { min-width: 0; padding: 0; background: var(--panel); border: 2px solid var(--line); font: 800 23px/1 var(--head); } #pad :is(#hit, #jump) { font-size: 28px; } #pad button.on { background: var(--raise); border-color: var(--acc); } #pad #solo { color: var(--dim); } #pad #solo.full { background: var(--acc); border-color: var(--acc); color: var(--on); }
+.upright #call { inset: 24% 0 4%; } .upright .side { grid-template-columns: 44px 1fr auto; } .upright .side + .side { grid-template-columns: auto 1fr 44px; } .upright .side > canvas { width: 44px; height: 44px; }
+/* A phone on its side: the picture takes the whole screen and the buttons lie over its lower corners. */
 .sideways header { position: absolute; z-index: 3; inset: 0 0 auto; height: 34px; justify-content: center; font-size: 14px; } .sideways header span { flex: 0 0 10px; }
-.sideways body { grid-template-rows: minmax(0, 1fr); } .sideways #pad { position: absolute; z-index: 2; inset: auto 0 0; height: 96px; grid-template-columns: 190px 1fr 96px 96px; padding: 0 12px 12px; pointer-events: none; opacity: .82; } .sideways #pad > * { pointer-events: auto; } .sideways #jump { grid-column: 3; }
+.sideways body { grid-template-rows: minmax(0, 1fr); } .sideways #pad { position: absolute; z-index: 2; inset: auto 0 0; height: 176px; grid-template: 'solo . shoot dash' 50px 'walk . hit jump' 1fr / 176px 1fr 88px 88px; padding: 0 14px 12px; pointer-events: none; } .sideways #pad > * { pointer-events: auto; opacity: .74; } .sideways #solo { width: 92px; } .sideways .side { width: 32%; }
 .sideways section { gap: 8px; padding: 12px 16px; } .sideways h1 { font-size: 34px; } .sideways #who canvas { width: 48px; height: 48px; } .sideways #home > p { display: none; } .sideways #note { top: 34px; }
 @media (max-height: 640px) { h1 { font-size: 44px; } section { gap: 10px; } #who canvas { width: 60px; height: 60px; } }

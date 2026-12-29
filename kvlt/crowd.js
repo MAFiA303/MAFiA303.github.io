@@ -20,8 +20,8 @@ const up = (g, sleeve, skin, x = 5) => { rect(g, sleeve, x, -8, 3, 11); rect(g, 
 const FONT = { A: '25755', C: '34443', E: '74647', G: '34553', H: '55755', I: '72227', M: '57755', N: '65555', O: '25552', R: '65655', S: '34216', T: '72222', W: '55775', Y: '55222', 1: '26227', '[': '64446', ']': '31113' };
 const print = (g, c, words, x, y) => [...words].forEach((ch, i) => { if (FONT[ch]) [...FONT[ch]].forEach((row, j) => { for (let q = 0; q < 3; q += 1) if (Number(row) & (4 >> q)) rect(g, c, x + i * 4 + q, y + j); }); });
 
-// Each has a body, and sometimes parts that glow in the dark. f is the pose, v the variety.
-const LOOK = {
+// Each has a body, and sometimes parts that glow in the dark. f is the pose, v the variety. Stage Dive borrows them.
+export const LOOK = {
   mum: {
     body(g, f, v) {
       const c = ['#8a5ae0', '#d0587f', '#2f9a95'][v]; const hair = ['#c4bdce', '#8a5a3a', '#e6dcc4'][v];

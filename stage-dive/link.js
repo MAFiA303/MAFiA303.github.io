@@ -11,7 +11,7 @@ export const newCode = () => random(7); export const isCode = (c) => new RegExp(
 
 // on: { open(), hear(message, sure), gone(), stuck(), busy() }
 export function connect({ code, host, on }) {
-  const id = host ? `stagedive-${code}` : `stagedive-${code}-${random(8)}`; const there = `stagedive-${code}`; const token = random(12);
+  const id = host ? `stagedive2-${code}` : `stagedive2-${code}-${random(8)}`; const there = `stagedive2-${code}`; const token = random(12);
   let ws = null; let pc = null; let fast = null; let sure = null; let guest = ''; let mine = null; let over = false; let live = false; let beat = 0; let again = 0; let ask = 0; let patience = 0;
   const tell = (type, dst, payload) => { if (ws?.readyState === 1) ws.send(JSON.stringify({ type, dst, payload })); };
   function meet() {
