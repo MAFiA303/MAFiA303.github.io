@@ -14536,6 +14536,37 @@
       "edited": true
     },
     {
+      "id": "feed-e5e3257c9ff58859",
+      "date": "2026-12-24",
+      "dateLabel": "Dec 24, 2026",
+      "title": "Tencent releases open-weight Hy4.1 Flash multimodal model",
+      "shortTitle": "Tencent Hy4.1 Flash",
+      "category": "models",
+      "region": "China",
+      "org": "Tencent",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Tencent released downloadable weights for Hy4.1 Flash, a mixture-of-experts model for text and images with 220 billion total parameters, 12 billion active per token, and a one-million-token context window. Tencent targets office work, coding, and computer use.",
+      "details": [
+        "Tencent says the update outperforms Hy4 Flash on documents, spreadsheets, frontend code, and computer-use tasks, though the figures are self-reported.",
+        "Weights are on Hugging Face and ModelScope under the Tencent Hy License, which adds terms for some large-scale commercial AI providers."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "TestingCatalog: Tencent open-sources Hy4.1 Flash",
+          "url": "https://www.testingcatalog.com/tencent-releases-open-source-hy4-1-flash-ai-model/"
+        },
+        {
+          "label": "Lapaas Voice: Hy4.1 Flash release overview",
+          "url": "https://lapaasvoice.com/tencent-releases-open-source-hy4-1-flash-ai-model-with-1-million-token-context/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
       "id": "feed-9a5f53fba671dd64",
       "date": "2026-12-25",
       "dateLabel": "Dec 25, 2026",
@@ -14806,6 +14837,41 @@
       "edited": true
     },
     {
+      "id": "feed-4e7faa0f41ff2f44",
+      "date": "2026-12-25",
+      "dateLabel": "Dec 25, 2026",
+      "title": "OpenAI says its AI proved the strong Birch and Swinnerton-Dyer conjecture",
+      "shortTitle": "OpenAI Strong BSD Claim",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "OpenAI posted eight papers and Lean proofs on GitHub claiming an internal AI model proved the strong Birch and Swinnerton-Dyer conjecture, a harder form of a Millennium Prize Problem. Outside mathematicians have not yet verified the new proofs.",
+      "details": [
+        "The release followed an earlier rank-only claim six days prior. MIT mathematician Andrew Sutherland checked that earlier proof in Lean on December 20, and all checks passed.",
+        "As of December 27, outside experts had not confirmed the new proofs. Mathematicians still need to check that the formal Lean code matches the conjecture and the written papers."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "OpenAI Math on GitHub: Strong BSD formalization",
+          "url": "https://github.com/openai/math/blob/main/lean/docs/387.md"
+        },
+        {
+          "label": "The Decoder: OpenAI says AI solved strong BSD",
+          "url": "https://the-decoder.com/openai-says-its-ai-has-now-solved-the-stronger-version-of-a-millennium-prize-problem/"
+        },
+        {
+          "label": "Crypto Briefing: OpenAI strong BSD proof claim",
+          "url": "https://cryptobriefing.com/openai-ai-birch-swinnerton-dyer-stronger-proof/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
       "id": "feed-8b71480868872222",
       "date": "2026-12-26",
       "dateLabel": "Dec 26, 2026",
@@ -15047,6 +15113,33 @@
       "edited": true
     },
     {
+      "id": "feed-5f7be6b405c87c77",
+      "date": "2026-12-27",
+      "dateLabel": "Dec 27, 2026",
+      "title": "Anthropic removes undisclosed Umber Finch device-scanning module from Claude Desktop",
+      "shortTitle": "Claude Umber Finch",
+      "category": "security",
+      "region": "US",
+      "org": "The Verge",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Anthropic shut down an undisclosed fraud-prevention module called Umber Finch in Claude Desktop after a developer found it ran 153 system queries collecting hardware, security, and activity details. Anthropic says it is deleting the data.",
+      "details": [
+        "Anthropic said the test ran from December 15 to 27 on fewer than 10% of Free, Pro, Max, and Ultra accounts to curb abuse such as fake-account sales, and did not read users' chats, documents, or typed text.",
+        "The company acknowledged the code was broader than the test required and could have accessed data it did not collect. Users can remove any inactive code by updating the app."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Verge: Anthropic removes Umber Finch module",
+          "url": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
       "id": "feed-b4b1fbe27c3dc09a",
       "date": "2026-12-28",
       "dateLabel": "Dec 28, 2026",
@@ -15073,15 +15166,18 @@
       "id": "feed-253a7835f2b99045",
       "date": "2026-12-28",
       "dateLabel": "Dec 28, 2026",
-      "title": "Mistral AI discloses breach, asks users to rotate credentials",
-      "shortTitle": "Mistral AI discloses…",
+      "title": "Mistral AI discloses Vibe sandbox breach and urges credential rotation",
+      "shortTitle": "Mistral Vibe Breach",
       "category": "security",
-      "region": "Global",
+      "region": "Europe",
       "org": "BleepingComputer",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Paris-based artificial intelligence (AI) company Mistral AI notified customers of a security breach after attackers accessed their Vibe sandboxes in early November.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Mistral AI notified customers that unidentified attackers accessed temporary Vibe sandboxes created on November 3 and 4 that were active during the attack. The company urged affected users to rotate stored secrets after possible exposure of code, files, and session data.",
+      "details": [
+        "Mistral began emailing affected users on December 24. It said the intrusion was contained within hours, sandboxes were shut down, and later data was unaffected.",
+        "The company has not said how many customers were hit or who was behind the attack. It is Mistral's second disclosed breach of 2026."
+      ],
       "related": [],
       "sources": [
         {
@@ -15090,7 +15186,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-25cd586db4c24d28",
@@ -15190,15 +15287,18 @@
       "id": "feed-0dc8260047bdcaaf",
       "date": "2026-12-28",
       "dateLabel": "Dec 28, 2026",
-      "title": "Blackboard Breach Triggers Global Learning Platform Outage",
-      "shortTitle": "Blackboard Breach Triggers…",
+      "title": "Blackboard breach forces global outage across nearly 1,000 institutions",
+      "shortTitle": "Blackboard LMS Breach",
       "category": "security",
       "region": "Global",
       "org": "SecurityWeek",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "The outage hit customers in the Americas, Europe, the Middle East, Africa, and Asia Pacific, and also affected the company’s US government cloud.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Education platform Blackboard took its learning system offline worldwide on December 26 after hackers exploited a sign-in setup flaw to enter some customer accounts. Nearly 1,000 institutions in more than 70 countries use the service.",
+      "details": [
+        "Blackboard said a limited number of institutions had data compromised and were notified, though it has not disclosed how many were affected, what data was taken, or who carried out the attack.",
+        "Restoration began on December 27, with most customers expected back within 24 to 36 hours. Some customers must update sign-in settings, and Blackboard advised enforcing multi-factor authentication."
+      ],
       "related": [],
       "sources": [
         {
@@ -15207,7 +15307,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-86cb7f16f70a4580",
@@ -15259,15 +15360,18 @@
       "id": "feed-60cc62fe113ab322",
       "date": "2026-12-28",
       "dateLabel": "Dec 28, 2026",
-      "title": "Japan suspends some online services after My Number Portal breach",
-      "shortTitle": "Japan suspends some online…",
+      "title": "Japan suspends government services after My Number Portal breach",
+      "shortTitle": "Japan My Number Breach",
       "category": "security",
-      "region": "Global",
+      "region": "Asia",
       "org": "BleepingComputer",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Japan's Digital Agency has disclosed a cybersecurity incident involving unauthorized access to government application systems that has potentially exposed the data of 300,000 people.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Japan's Digital Agency disclosed unauthorized access to application systems linked to its My Number Portal, potentially exposing personal data of about 300,000 people, including around 9,000 national ID numbers. Several online public services were suspended.",
+      "details": [
+        "The potentially exposed records include names, addresses, and some bank account numbers, mostly from local government and business-setup applications. Officials found the intrusion on December 19 and aim to restore services next month.",
+        "Suspended services include online applications for passports, pensions, driver's licenses, and taxes. Officials said they found no signs of misuse so far but warned people to watch for phishing."
+      ],
       "related": [],
       "sources": [
         {
@@ -15276,7 +15380,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-fe0500f066b85751",
@@ -15305,24 +15410,133 @@
       "id": "feed-88d1867898fb0b68",
       "date": "2026-12-28",
       "dateLabel": "Dec 28, 2026",
-      "title": "HaloPSA urges self-hosted users to go offline amid zero-day attacks",
-      "shortTitle": "HaloPSA urges self-hosted…",
+      "title": "HaloPSA urges self-hosted users offline as Halo2Shell zero-day is exploited",
+      "shortTitle": "Halo2Shell Zero-Day",
       "category": "security",
       "region": "Global",
       "org": "BleepingComputer",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Hackers are exploiting a critical vulnerability in unpatched, self-hosted HaloPSA platforms used by IT service providers, after the exploit code became publicly available.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Attackers began exploiting a critical flaw called Halo2Shell in self-hosted HaloPSA IT-management servers one day after a researcher published working exploit code. Halo temporarily took its cloud platform offline to patch the bug and urged self-hosted users to disconnect and update.",
+      "details": [
+        "The flaw lets unauthenticated attackers take full control of a server, risking client passwords and cloud access at IT service providers. Halo said hosted instances showed no signs of compromise and advised self-hosted users to check for earlier intrusions.",
+        "Huntress observed 223 exploit requests from three IP addresses targeting one organization. Admin-settings requests were denied, and Huntress found no sign of executed programs or remote access."
+      ],
       "related": [],
       "sources": [
         {
           "label": "BleepingComputer",
           "url": "https://www.bleepingcomputer.com/news/security/halopsa-urges-self-hosted-users-to-go-offline-amid-zero-day-attacks/"
+        },
+        {
+          "label": "SecurityWeek: Halo2Shell exploited after release",
+          "url": "https://www.securityweek.com/halopsa-zero-day-halo2shell-exploited-one-day-after-disclosure/"
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-4030098a9b009b2d",
+      "date": "2026-12-28",
+      "dateLabel": "Dec 28, 2026",
+      "title": "Seven OpenAI and Anthropic researchers allege weakened safety reviews in court filings",
+      "shortTitle": "AI Safety Sworn Filings",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "PYMNTS",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Sworn statements from seven current and former researchers allege OpenAI and Anthropic eased safety reviews before product launches. Four US states are using the filings to ask a federal judge to require independent oversight of advanced models.",
+      "details": [
+        "Both companies disputed the claims, which Reuters said it could not independently verify. Sam Altman defended the named OpenAI executive, and Anthropic backed a legal requirement for independent evaluation of the most advanced models.",
+        "The statements answered civil investigative demands tied to a December 16 lawsuit by Rhode Island, Kentucky, New Hampshire, and New Mexico against OpenAI, Anthropic, Google, Meta, SpaceX, Alibaba, DeepSeek, Moonshot AI, and Z.ai."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "PYMNTS: Court filings on AI safety clashes",
+          "url": "https://www.pymnts.com/news/artificial-intelligence/2026/court-filings-expose-internal-clashes-over-ai-safety-at-openai-and-anthropic/"
+        },
+        {
+          "label": "Law Commentary: Researchers allege weakened reviews",
+          "url": "https://www.lawcommentary.com/articles/openai-anthropic-researchers-ai-safety-lawsuit"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-56445f7559bb37c7",
+      "date": "2026-12-28",
+      "dateLabel": "Dec 28, 2026",
+      "title": "Wyoming declares emergency and activates National Guard after AI-assisted cyberattacks",
+      "shortTitle": "Wyoming AI Cyberattacks",
+      "category": "security",
+      "region": "US",
+      "org": "Wyoming Public Media",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Wyoming Gov. Mark Gordon declared a state of emergency after a string of December cyberattacks hit state web servers and exposed personal data of employees and residents. State officials said two of the attacks were assisted by AI and tried to steal encryption keys.",
+      "details": [
+        "Five National Guard members and federal CISA specialists are helping respond. Several state websites remain offline while teams rebuild affected apps on clean systems.",
+        "Officials said Wyoming is the fourth US state to issue an emergency order over AI-assisted attacks. Gordon said payroll and retirement systems were working and uninterrupted, and officials said the unemployment system remained secure."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Wyoming Public Media: Cyberattack emergency order",
+          "url": "https://www.wyomingpublicmedia.org/politics-government/2026-12-28/gordon-declares-state-of-emergency-over-cyberattacks"
+        },
+        {
+          "label": "Protothema: Wyoming activates Guard over attacks",
+          "url": "https://en.protothema.gr/2026/12/28/wyoming-declares-state-of-emergency-after-massive-cyberattack-national-guard-placed-on-alert/"
+        },
+        {
+          "label": "The News: AI attacks expose Wyoming data",
+          "url": "https://www.thenews.com.pk/latest/1429485-ai-assisted-cyberattacks-target-wyoming-government-exposing-personal-data"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-b0752e714401c09a",
+      "date": "2026-12-28",
+      "dateLabel": "Dec 28, 2026",
+      "title": "Sand.ai releases downloadable weights for MAGI-2 audio-video model",
+      "shortTitle": "Sand.ai MAGI-2 Weights",
+      "category": "models",
+      "region": "Global",
+      "org": "Sand.ai",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Sand.ai posted downloadable weights and code for MAGI-2, a mixture-of-experts model that creates video and stereo sound together in one pass. It has 482 billion total parameters, with about 27 billion active per token, following its November hosted launch.",
+      "details": [
+        "Its documented BF16 setup needs eight 240 GB GPUs, and the download tops out at 720p compared with 1080p on the hosted service because an upscaler is omitted.",
+        "Non-commercial use is free, but for-profit firms need written permission even for internal evaluation, and outputs cannot be used to train other models without written permission."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Sand.ai on Hugging Face: MAGI-2",
+          "url": "https://huggingface.co/sand-ai/MAGI-2"
+        },
+        {
+          "label": "Sand.ai on GitHub: MAGI-2 inference code",
+          "url": "https://github.com/SandAI-org/MAGI-2"
+        },
+        {
+          "label": "Superpower Daily: MAGI-2 downloads and license",
+          "url": "https://superpowerdaily.com/posts/sand-ai-opens-magi-2-downloads-but-businesses-need-permission-even-to-evaluate-it"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
     }
   ]
 }
