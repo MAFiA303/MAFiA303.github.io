@@ -1,10 +1,10 @@
-import * as E from './economy.js?v=28';
-import { icon, portrait, prowl, rect, line, poly, smooth, heavy, plectrum, TIP } from './draw.js?v=28';
-import { NAMES, WORLDS } from './bands.js?v=28';
-import { createStage } from './stage.js?v=28';
-import { setBeat, groove } from './beat.js?v=28';
-import { play, wake, hush, setSound, setTune } from './sound.js?v=28';
-import { headline, plain, HIRED, WALKS_ON, OFFERS, YELLS, CLASSICS, idOf } from './words.js?v=28';
+import * as E from './economy.js?v=29';
+import { icon, portrait, prowl, rect, line, poly, smooth, heavy, plectrum, TIP } from './draw.js?v=29';
+import { NAMES, WORLDS } from './bands.js?v=29';
+import { createStage } from './stage.js?v=29';
+import { setBeat, groove } from './beat.js?v=29';
+import { play, wake, hush, setSound, setTune } from './sound.js?v=29';
+import { headline, plain, HIRED, WALKS_ON, OFFERS, YELLS, CLASSICS, idOf } from './words.js?v=29';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -133,7 +133,7 @@ function climb(y, words, look) {
   for (const q of others) { const line = (q.size + look.size) / 2; if (Math.abs(at - up(q)) < line) at = up(q) + line; }
   climbing[side] = [...others, show.float(from + (to - from) * (side ? 1 - out : out), at, words, { life: 0.75, rise: 48, even: true, ...look })];
 }
-function strike({ x, y, auto, quiet, finger, worth = 1 } = {}) {
+function strike({ x, y, auto, quiet, finger, low, worth = 1 } = {}) {
   const r = now(); const squeal = Math.random() < r.crit; const friday = !auto && !quiet && s.luck.includes('friday') && (s.clicks + 1) % 13 === 0;
   const gain = r.click * worth * (auto ? 1 : heatX()) * (squeal ? r.critMult : 1) * (friday ? 13 : 1);
   E.earn(s, gain);
@@ -149,8 +149,9 @@ function strike({ x, y, auto, quiet, finger, worth = 1 } = {}) {
   if (heat === 1 && before < 1) { s.fullHeat += 1; checkTrophies(); }
   if (act) play('hand', { id: act.id, loud: act.ups > 1 }); else play('tap', squeal);
   POWERS[act?.id]?.pick?.(act);
-  const [px, py] = show.pluck(x, y, heat, squeal, !!luck, finger); const loud = squeal || friday; const tint = luck ? '#7dff6a' : loud || heat > 0.95 ? skin().acc : '#fff';
+  const [px, py] = show.pluck(x, y, heat, squeal && !low, !!luck, finger); const loud = squeal || friday; const tint = luck ? '#7dff6a' : loud || heat > 0.95 ? skin().acc : '#fff';
   const size = (18 + heat * 9) * Math.min(1, 0.45 + show.size.W / 1100);
+  if (low) { if (squeal) checkTrophies(); return gain; }
   if (show.lane) climb(py - 20, `${friday ? '13! ' : ''}+${E.short(gain)}`, { size: size * (loud ? 1.15 : 1), color: tint });
   else show.float(beside(px + rand(-58, 58)), (show.goth ? Math.min(py, show.head + 70) : py) - rand(14, 40), `${squeal ? 'SQUEEEAL ' : friday ? '13! ' : ''}+${E.short(gain)}`, loud ? { size: Math.min(32, show.size.W / 18), color: tint, life: 1.6, rise: 100 } : { size, color: tint });
   if (s.clicks === 1) { flag(document.body, 'cold', false); $('hint').hidden = true; }
@@ -168,6 +169,15 @@ guitar.addEventListener('pointerdown', (e) => {
 });
 for (const type of ['touchend', 'click']) window.addEventListener(type, wake, { capture: true, passive: true }); // what an iPhone takes for a tap
 for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => { wake(); held = 0; setTimeout(() => { pointed = false; }, 60); });
+// Crossed fingers: while the mouse rests on whoever solos, or a finger does, the picks come by themselves. Only every
+// fourth shows its number and may flash: twenty a second would bury the soloist, and nobody should look at that much flashing.
+const EAGER = 20; let resting = null; let owed = 0; let nth = 0; // picks a second; where the pointer is; picks still to come
+for (const type of ['pointerenter', 'pointermove']) guitar.addEventListener(type, (e) => { resting = { clientX: e.clientX, clientY: e.clientY, finger: e.pointerType !== 'mouse' }; });
+for (const type of ['pointerleave', 'pointercancel']) guitar.addEventListener(type, () => { resting = null; });
+function pickForMe(dt) {
+  if (!resting || !s.luck.includes('fingers') || document.hidden || $('box').open) return;
+  owed += dt * EAGER; while (owed >= 1) { owed -= 1; nth = (nth + 1) % 4; strike({ ...spot(resting), finger: resting.finger, low: nth > 0 }); }
+}
 // Only screen readers and other tools get here without a pointer or a key.
 guitar.addEventListener('click', (e) => { if (!pointed && e.detail === 0) strike(); });
 box.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -340,7 +350,7 @@ function callSolo(id, guest = false) {
 function stepSolo(dt) {
   for (const id in rest) { rest[id] -= dt; if (rest[id] <= 0) delete rest[id]; }
   if (act) {
-    act.t += dt; if (!frozen() || (endless && queue.length)) act.left -= dt; POWERS[act.id].step?.(act, dt);
+    act.t += dt; if (!frozen() || (endless && queue.length)) act.left -= dt; POWERS[act.id].step?.(act, dt); pickForMe(dt);
     if (act.t > 3 && !act.cat && !act.guest && !raid && s.luck.includes('cat') && E.atHome(act.id, band())) { act.cat = true; fly('pick', { cat: true }); }
     if (act.left <= 0) { const a = act; act = null; offStage(); change(); POWERS[a.id].end?.(a); drawSolos(); drawCombo(); save(); }
   }
@@ -747,9 +757,10 @@ const charmRows = E.CHARMS.map((c) => {
 });
 // A thing you get once and keep: a price until then, a tick after.
 function drawKept(r, got, price, cost, purse) { flag(r.b, 'done', got); put(r.cost, got ? '' : boards() ? price.replace(' ·', '') : price); put(r.own, got ? '✓' : ''); if (got) { flag(r.b, 'can', false); r.b.style.setProperty('--p', 0); } else afford(r.b, cost, purse); }
+const BRIEF = { foot: 'Rabbit’s foot', clover: 'Four-leaf pick' }; // where a tile has one line for the name
 function drawLuck() {
-  const have = E.horns(s); board('luck', charmRows.length); put($('horns2'), have.toLocaleString('en-US')); put($('luck-how'), `Catch gold during a ★ solo and you’re lucky: picks ×2 for ${E.luckLasts(s)} seconds.`);
-  for (const r of charmRows) drawKept(r, s.luck.includes(r.c.id), `${r.c.horns} horns ·`, r.c.horns, have);
+  const have = E.horns(s); const { brief } = board('luck', charmRows.length); put($('horns2'), have.toLocaleString('en-US')); put($('luck-how'), `Catch gold during a ★ solo and you’re lucky: picks ×2 for ${E.luckLasts(s)} seconds.`);
+  for (const r of charmRows) put(r.title, (brief && BRIEF[r.c.id]) || r.c.name); for (const r of charmRows) drawKept(r, s.luck.includes(r.c.id), `${r.c.horns} horns ·`, r.c.horns, have);
   fitNames('luck');
 }
 

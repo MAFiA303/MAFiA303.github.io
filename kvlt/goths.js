@@ -1,8 +1,8 @@
 // Goths. When Saad plays they climb onto the stage, one more with every slow note from the band,
 // and lose their minds. Everything they throw at him stays on the floor until he is done.
 
-import { rect, line, oval, sheet, sign } from './draw.js?v=28';
-import { album } from './album.js?v=28';
+import { rect, line, oval, sheet, sign } from './draw.js?v=29';
+import { album } from './album.js?v=29';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
