@@ -3,6 +3,7 @@ import { createView, describeVenue } from './view3d.js?v=29';
 import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=27';
 import { createDuel } from './duel.js?v=14';
 import { connect, newCode, isCode } from './link.js?v=4';
+import { createButtons } from './buttons.js?v=1';
 import { icon } from '../kvlt/draw.js?v=29';
 import { WORLDS } from '../kvlt/bands.js?v=29';
 import { play, wake, hush, setSound, setTune } from '../kvlt/sound.js?v=29';
@@ -35,20 +36,20 @@ let minds = [{ r: 5 }, { r: 9 }]; let stuck = 0; let wantsMore = false; let solo
 const L = R.LEFT; const Q = R.RIGHT; const J = R.JUMP; const B = R.DOWN; const [X, F, G, Z] = [R.HIT, R.SHOOT, R.DASH, R.SOLO];
 const ALONE = { ArrowLeft: L, ArrowRight: Q, ArrowUp: J, ArrowDown: B, KeyA: L, KeyD: Q, KeyW: J, KeyS: B, Space: J, KeyJ: X, KeyK: F, KeyL: G, KeyI: Z, KeyZ: X, KeyX: F, KeyC: G, KeyV: Z, ShiftLeft: G, ShiftRight: G };
 const PAIR = [{ KeyA: L, KeyD: Q, KeyW: J, KeyS: B, KeyF: X, KeyG: F, KeyH: G, KeyT: Z }, { ArrowLeft: L, ArrowRight: Q, ArrowUp: J, ArrowDown: B, KeyK: X, KeyL: F, Semicolon: G, KeyO: Z }];
-const down = new Set(); const fingers = new Map();
-const press = (map) => { let b = 0; for (const k of down) b |= map[k] || 0; return b; };
-const own = () => { let b = press(ALONE); for (const f of fingers.values()) b |= f; return b | (wantsMore ? R.AGAIN : 0); };
+const buttons = createButtons(L | Q);
+const own = () => buttons.keys(ALONE) | buttons.glass | (wantsMore ? R.AGAIN : 0);
+const allUp = () => { buttons.clear(); letGo(); light(); };
 
 addEventListener('keydown', (e) => {
   const known = mode === 'pair' ? PAIR[0][e.code] || PAIR[1][e.code] : ALONE[e.code];
   if (!known || mode === 'home' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, output')) return;
   if (e.target.closest?.('button, a') && e.code !== 'Enter' && e.code !== 'Space') e.target.blur?.();
   else if (e.target.closest?.('button, a')) return;
-  e.preventDefault(); wake(); down.add(e.code);
+  e.preventDefault(); wake(); buttons.keyDown(e.code);
 });
 $('screen').addEventListener('pointerdown', () => { if (document.activeElement?.closest?.('button, a')) document.activeElement.blur(); });
-addEventListener('keyup', (e) => { down.delete(e.code); });
-addEventListener('blur', () => { down.clear(); fingers.clear(); letGo(); });
+addEventListener('keyup', (e) => { buttons.keyUp(e.code); });
+addEventListener('blur', allUp);
 addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat) $('sound').click(); });
 
 const PADS = { hit: X, jump: J, shoot: F, dash: G, solo: Z };
@@ -57,14 +58,14 @@ let page = fitPage();
 const spot = (x, y) => (page.turned ? [y, innerWidth - x] : [x, y]);
 const boxOf = (n) => { const r = n.getBoundingClientRect(); return page.turned ? { left: r.top, top: innerWidth - r.right, right: r.bottom, bottom: innerWidth - r.left, width: r.height, height: r.width } : r; };
 const light = () => {
-  let b = 0; for (const f of fingers.values()) b |= f;
+  const b = buttons.glass;
   for (const id in PADS) $(id).classList.toggle('on', !!(b & PADS[id]));
 };
 // The round buttons: a thumb takes the nearest one, also when it lands a little beside it.
-const touched = (e) => {
+const touched = (e, how = 'slide') => {
   const [x, y] = spot(e.clientX, e.clientY); let best = 1.35; let bit = 0;
   for (const id in PADS) { const r = boxOf($(id)); const far = Math.hypot(x - (r.left + r.right) / 2, y - (r.top + r.bottom) / 2) / (r.width / 2); if (far < best) { best = far; bit = PADS[id]; } }
-  fingers.set(e.pointerId, bit); light();
+  buttons[how](e.pointerId, bit); light();
 };
 // The stick comes to wherever the thumb goes down, and follows a thumb that goes further than its rim.
 const REACH = 46; const base = $('stick').querySelector('.base'); const knob = base.firstElementChild; let thumb = null;
@@ -76,16 +77,16 @@ const steer = (e) => {
   const zone = boxOf($('stick'));
   base.style.left = `${(thumb.x - zone.left) / k}px`; base.style.top = `${(thumb.y - zone.top) / k}px`; knob.style.transform = `translate(${dx}px, ${dy}px)`;
   const side = Math.abs(dx) > Math.max(10, Math.abs(dy) * 0.45) ? (dx < 0 ? L : Q) : 0;
-  fingers.set(e.pointerId, side | (dy > Math.max(20, Math.abs(dx) * 0.75) ? B : 0));
+  buttons.slide(e.pointerId, side | (dy > Math.max(20, Math.abs(dx) * 0.75) ? B : 0));
   $('stick').classList.add('held');
 };
 const letGo = () => { thumb = null; $('stick').classList.remove('held'); for (const n of [base, knob]) n.removeAttribute('style'); };
 $('pad').addEventListener('pointerdown', (e) => {
   e.preventDefault(); wake(); try { e.target.releasePointerCapture(e.pointerId); } catch { /* none */ }
-  if (!e.target.closest('#stick')) touched(e); else if (!thumb) steer(e);
+  if (!e.target.closest('#stick')) touched(e, 'tap'); else if (!thumb) steer(e);
 });
-addEventListener('pointermove', (e) => { if (thumb?.id === e.pointerId) steer(e); else if (fingers.has(e.pointerId)) touched(e); });
-for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { if (thumb?.id === e.pointerId) letGo(); if (fingers.delete(e.pointerId)) light(); });
+addEventListener('pointermove', (e) => { if (thumb?.id === e.pointerId) steer(e); else if (buttons.has(e.pointerId)) touched(e); });
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { if (thumb?.id === e.pointerId) letGo(); if (buttons.lift(e.pointerId)) light(); });
 // Fast clicking with two fingers must not zoom the page: a pinch arrives as a wheel turn with Ctrl held.
 for (const on of [window, root]) on.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 for (const type of ['contextmenu', 'gesturestart', 'dblclick']) addEventListener(type, (e) => { if (!e.target.closest?.('output')) e.preventDefault(); }, { passive: false });
@@ -360,7 +361,7 @@ function show({ home = false, note = null }) {
 }
 
 function begin(next, who, seat, seed = Math.random() * 2 ** 31) {
-  down.clear(); fingers.clear(); letGo(); light();
+  allUp();
   mode = next; me = seat; duel = null; s = R.create(seed, who);
   wantsMore = false; stuck = 0; solos = 0; joke = '';
   view.clear();
@@ -507,12 +508,14 @@ function join() {
 
 /* ---------- Time ---------- */
 
+// One sixtieth of a second. Says whether the fight used the buttons: online it sometimes has to wait for the friend.
 function advance() {
   if (mode === 'home') R.step(s, [R.computer(s, 0, minds[0], 0.7), R.computer(s, 1, minds[1], 0.7)], happened);
   else if (mode === 'cpu') { R.step(s, [own(), R.computer(s, 1, minds[1], 0.58)], happened); if (s.phase === 'ready') wantsMore = false; }
   else if (mode === 'warm') { R.step(s, [own(), sent ? R.computer(s, 1, minds[1], 0.45) : 0], happened); if (s.phase === 'ready') wantsMore = false; }
-  else if (mode === 'pair') { const more = wantsMore ? R.AGAIN : 0; R.step(s, [press(PAIR[0]) | more, press(PAIR[1]) | more], happened); if (s.phase === 'ready') wantsMore = false; }
-  else if (duel) { stuck = duel.tick(own()) ? 0 : stuck + 1; s = duel.state; if (s.phase === 'ready') wantsMore = false; }
+  else if (mode === 'pair') { const more = wantsMore ? R.AGAIN : 0; R.step(s, [buttons.keys(PAIR[0]) | more, buttons.keys(PAIR[1]) | more], happened); if (s.phase === 'ready') wantsMore = false; }
+  else if (duel) { const moved = duel.tick(own()); stuck = moved ? 0 : stuck + 1; s = duel.state; if (s.phase === 'ready') wantsMore = false; return moved; }
+  return true;
 }
 
 let lastLobby = 0; let before = 0; let owed = 0; const STEP = 1 / 60;
@@ -528,14 +531,15 @@ function frame(now) {
   if (mode !== 'home') view.keepUp(took);
   if (Math.abs(dt - STEP) < 0.0025) dt = STEP;
   owed = Math.min(owed + dt, STEP * 6);
-  while (owed > STEP - 1e-6) { owed -= STEP; advance(); }
+  let used = false; while (owed > STEP - 1e-6) { owed -= STEP; used = advance() || used; }
+  if (used && buttons.looked()) light();
   view.draw(s, dt, me);
   words();
 }
 
 setInterval(() => { if (document.hidden && duel) duel.again(); }, 400);
 addEventListener('pagehide', () => line?.bye());
-document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); down.clear(); fingers.clear(); letGo(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); allUp(); } });
 
 // The score boxes lie over the lower edge of the picture. The camera keeps the fighters above them.
 function clearHud() {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as R from './sim.js';
 import { createDuel } from './duel.js';
+import { createButtons } from './buttons.js';
 
 function arena(id = 'saad', boss = true, foe = null) {
   const other = foe || (id === 'saad' ? 'clem' : 'saad');
@@ -635,4 +636,55 @@ test('Jassmin stays a secret until she is unlocked', () => {
   const page = text('index.html');
   for (const tag of page.match(/<button[^>]*data-who="jassmin"[^>]*>/g)) assert.match(tag, /\bhidden\b/);
   assert.match(text('main.js'), /const ROSTER = \['saad', 'sharkas', 'clem', 'adi'\];/);
+});
+
+// A tap of 55 ms, begun at many different moments, on a phone that looks at its buttons every `look` ms. Says how often the game sees it begin.
+function tapsSeen(look, how) {
+  const seen = [];
+  for (let start = 1; start < 340; start += 13) {
+    const b = createButtons(R.LEFT | R.RIGHT); const map = { KeyK: R.SHOOT };
+    const todo = [[start, () => (how === 'key' ? b.keyDown('KeyK') : b.tap(7, R.SHOOT))], [start + 55, () => (how === 'key' ? b.keyUp('KeyK') : b.lift(7))]];
+    let count = 0; let was = 0;
+    for (let t = 0; t < 900; t += look) {
+      while (todo.length && todo[0][0] <= t) todo.shift()[1]();
+      const now = (b.keys(map) | b.glass) & R.SHOOT; if (now && !was) count += 1; was = now; b.looked();
+    }
+    seen.push(count);
+  }
+  return seen;
+}
+
+test('a short tap arrives exactly once, however slowly a phone draws', () => {
+  for (const [look, name] of [[1000 / 120, '120'], [1000 / 60, '60'], [50, '20'], [100, '10'], [170, '6']]) for (const how of ['key', 'finger']) {
+    const seen = tapsSeen(look, how);
+    assert.deepEqual([...new Set(seen)], [1], `at ${name} pictures a second, by ${how}: ${seen.filter((n) => n === 0).length} of ${seen.length} taps lost, ${seen.filter((n) => n > 1).length} seen twice`);
+  }
+});
+
+test('a tap waits until the game has used it, and no longer', () => {
+  const b = createButtons(R.LEFT | R.RIGHT);
+  b.tap(1, R.HIT); b.lift(1);
+  assert.equal(b.glass, R.HIT);
+  assert.equal(b.glass, R.HIT, 'reading alone does not use it up: online the fight may have to wait for a friend');
+  b.looked();
+  assert.equal(b.glass, 0);
+  b.keyDown('KeyJ'); b.looked();
+  assert.equal(b.keys({ KeyJ: R.HIT }), R.HIT, 'a key that is held stays down');
+  b.keyUp('KeyJ');
+  assert.equal(b.keys({ KeyJ: R.HIT }), 0, 'and is up as soon as it is let go');
+  b.tap(2, R.JUMP); b.keyDown('KeyK'); b.clear();
+  assert.equal(b.glass | b.keys({ KeyK: R.SHOOT }), 0);
+});
+
+test('a finger that slides or steers over something does not tap it', () => {
+  const b = createButtons(R.LEFT | R.RIGHT);
+  b.tap(1, R.HIT); b.looked();
+  b.slide(1, R.JUMP); b.slide(1, R.SHOOT);
+  assert.equal(b.glass, R.SHOOT);
+});
+
+test('the side still held wins over a tap to the other side', () => {
+  const b = createButtons(R.LEFT | R.RIGHT); const map = { KeyA: R.LEFT, KeyD: R.RIGHT, KeyJ: R.HIT };
+  b.keyDown('KeyA'); b.keyUp('KeyA'); b.keyDown('KeyJ'); b.keyUp('KeyJ'); b.keyDown('KeyD');
+  assert.equal(b.keys(map), R.RIGHT | R.HIT);
 });
