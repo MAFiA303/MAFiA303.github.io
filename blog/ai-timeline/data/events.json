@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "updated_at": "2026-12-29",
+  "updated_at": "2026-12-30",
   "categories": {
     "math-rsi": {
       "label": "Math, Science & RSI",
@@ -14872,6 +14872,40 @@
       "edited": true
     },
     {
+      "id": "feed-750cd354413a784b",
+      "date": "2026-12-25",
+      "dateLabel": "Dec 25, 2026",
+      "title": "South Korea says suspected AI hack may have exposed 860,000 travellers' data",
+      "shortTitle": "Korea Customs Breach",
+      "category": "security",
+      "region": "Asia",
+      "org": "Al Jazeera",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "South Korea's customs agency announced on December 25 that a suspected AI-assisted breach hit its online traveller declaration system, potentially exposing personal data of about 860,000 people. The records include names, birth dates and partial passport numbers.",
+      "details": [
+        "The agency detected abnormal access on December 22 and blocked it, but has not named suspects or explained why it believes AI was involved. The breach came amid a wave of cyberattacks hitting South Korean banks, the state utility, Yonsei University and the justice ministry, as well as systems across Asia-Pacific."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Al Jazeera: Suspected AI hack of South Korea customs",
+          "url": "https://www.aljazeera.com/news/2026/12/25/suspected-ai-hack-compromises-data-of-860000-travellers-to-south-korea"
+        },
+        {
+          "label": "TechCrunch: Asia-Pacific ends 2026 on high cyber alert",
+          "url": "https://techcrunch.com/2026/12/27/asia-pacific-ends-2026-on-high-cyber-alert/"
+        },
+        {
+          "label": "AraGeek: South Korea customs system breach",
+          "url": "https://www.arageek.com/en/suspected-ai-powered-hack-of-south-koreas-customs-system-may-expose-data-of-860000-travellers"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
       "id": "feed-8b71480868872222",
       "date": "2026-12-26",
       "dateLabel": "Dec 26, 2026",
@@ -15757,38 +15791,49 @@
       "id": "feed-61e898a4bad8cab8",
       "date": "2026-12-29",
       "dateLabel": "Dec 29, 2026",
-      "title": "Google confirms hackers stole Gemini 4 AI model code in breach",
-      "shortTitle": "Google confirms hackers…",
+      "title": "Google discloses breach that stole code for two Gemini 4 models",
+      "shortTitle": "Google Gemini 4 Breach",
       "category": "security",
-      "region": "Global",
+      "region": "US",
       "org": "BleepingComputer",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Google has disclosed a cybersecurity incident where a threat actor breached a cloud testing environment and stole code from two of its Gemini artificial intelligence models.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Google disclosed on December 29 that an attacker broke into a standalone cloud testing environment on December 24 and 25 using an employee credential flaw. The intruder stole code from versions of two public models, Gemini 4 Hydrogen and Gemini 4 Carbon.",
+      "details": [
+        "Google says it blocked access, products continue to run normally, and it saw no signs of model tampering, insider involvement, or access to user data, training data or unreleased models.",
+        "It is working with law enforcement and has not disclosed how much code was taken, the exact flaw exploited, or whether AI tools were used."
+      ],
       "related": [],
       "sources": [
         {
           "label": "BleepingComputer",
           "url": "https://www.bleepingcomputer.com/news/security/google-confirms-hackers-stole-gemini-4-ai-model-code-in-breach/"
+        },
+        {
+          "label": "Google: Unauthorized exfiltration from a testing environment",
+          "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/"
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-384c237ec4143596",
       "date": "2026-12-29",
       "dateLabel": "Dec 29, 2026",
-      "title": "Red Hat takes Ansible Galaxy offline following security breach",
-      "shortTitle": "Red Hat takes Ansible…",
+      "title": "Red Hat takes Ansible Galaxy offline after security breach",
+      "shortTitle": "Ansible Galaxy Breach",
       "category": "security",
       "region": "Global",
       "org": "BleepingComputer",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Red Hat has taken its Ansible Galaxy community hub offline while it investigates a security breach that cybersecurity firm Lava reported over the weekend.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Red Hat took Ansible Galaxy offline after security firm Lava reported a breach on December 26. Lava says attackers used a previously unknown flaw on December 7 to hit the hub, upload six collections and expose admin, cloud, database and GitHub credentials.",
+      "details": [
+        "Ansible Galaxy handles hundreds of millions of monthly downloads of server automation tools. Lava says the attack's speed makes AI use likely, though Red Hat has not confirmed the full scope.",
+        "Red Hat rotated credentials and logged out all sessions while investigating. Lava urges users to check downloads since December 7, rotate tokens and revoke Galaxy's GitHub access."
+      ],
       "related": [],
       "sources": [
         {
@@ -15797,7 +15842,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-e19ccfcf9c60494b",
@@ -15897,15 +15943,18 @@
       "id": "feed-342f77946780c1c8",
       "date": "2026-12-29",
       "dateLabel": "Dec 29, 2026",
-      "title": "Hackers Exploit CVSS 10.0 ByteDance UI-TARS Flaw Still Unpatched in 3 npm Packages",
-      "shortTitle": "Hackers Exploit CVSS 10.0…",
+      "title": "Hackers exploit unpatched flaw in ByteDance's UI-TARS AI agent packages",
+      "shortTitle": "UI-TARS Agent Flaw",
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "A maximum-severity security flaw impacting ByteDance UI-TARS, an open-source artificial intelligence (AI) agent, has come under active exploitation in the wild.",
-      "details": [],
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Attackers are exploiting a maximum-severity flaw in ByteDance's archived open-source AI agent UI-TARS, threat tracker VulnCheck detected on December 26. Its web-mode tool servers accept remote commands without login, and a GitHub fix was never published to three npm packages.",
+      "details": [
+        "Pluto Security says ByteDance never replied to its June reports. A July 1 GitHub fix never reached npm, which recorded 11,481 downloads of the command server and 12,721 of the filesystem server between August 27 and December 26.",
+        "A second flaw letting web pages on the same private network or rogue browser extensions run commands on local-only servers remains unpatched. Details on active attacks have not been shared."
+      ],
       "related": [],
       "sources": [
         {
@@ -15914,22 +15963,24 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-3bc5bd7cdf774012",
       "date": "2026-12-29",
       "dateLabel": "Dec 29, 2026",
-      "title": "Lantern VPN Breach Exposed Android and Linux Signing Keys, Direct APK Downloads Still Use One",
-      "shortTitle": "Lantern VPN Breach Exposed…",
+      "title": "Lantern VPN keeps using exposed signing key for direct Android downloads",
+      "shortTitle": "Lantern Key Exposure",
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Lantern, a nonprofit VPN built to get around internet censorship, kept signing the Android app on its own download channel with a key exposed in its December breach.",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Nonprofit censorship-bypass VPN Lantern is still signing direct-download Android apps with a key exposed in its December breach, checks by The Hacker News and Privacy Affairs confirmed. Switching keys now would block updates for users who cannot access Google Play.",
       "details": [
-        "A test build released on Sunday still carries that signature, a check by The Hacker News confirmed today."
+        "There is no public evidence the key has been used for fake updates, and Lantern rotated its Google Play upload, Linux and transport keys. The exposed key matters because anyone holding it could sign a convincing fake update.",
+        "Lantern's download storage also allowed outside writes for a time until December 19, with no confirmed link to the breach. Claims of stolen user account data rest on one unverified forum post."
       ],
       "related": [],
       "sources": [
@@ -15939,30 +15990,39 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-25292a9e203e600b",
       "date": "2026-12-29",
       "dateLabel": "Dec 29, 2026",
-      "title": "Citrix Says Hacker Stole Customer Data in Endpoint Management Cloud Breach, Urges Credential Rotation",
-      "shortTitle": "Citrix Says Hacker Stole…",
+      "title": "Citrix discloses cloud breach exposing customer device credentials",
+      "shortTitle": "Citrix Cloud Breach",
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "An attacker broke into Citrix Endpoint Management (CEM), a cloud service that companies use to manage employee devices, and copied customer data last Thursday, Citrix said on Monday.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Citrix reported on December 28 that a hacker breached its cloud device-management service on December 24 and stole customer data. It told all cloud customers to replace stored passwords, keys and certificates, treating even encrypted secrets for affected customers as exposed.",
+      "details": [
+        "The intruder used a flaw in discontinued Apache Axis software disclosed 48 days earlier and already known to be exploited. Citrix says it rebuilt the service and removed the component.",
+        "Citrix has not said how many customers were hit. It also warned that attackers separately targeted self-hosted XenMobile servers with the same flaw and urged admins to patch."
+      ],
       "related": [],
       "sources": [
         {
           "label": "The Hacker News",
           "url": "https://thehackernews.com/2026/12/citrix-says-hacker-stole-customer-data.html"
+        },
+        {
+          "label": "SecurityWeek: Citrix cloud hacked via Apache flaw",
+          "url": "https://www.securityweek.com/citrix-cloud-service-hacked-via-known-apache-vulnerability/"
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-5157e059c190eb51",
@@ -16055,6 +16115,72 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-03065ba63c12c470",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "Anonymous author posts claimed AI-assisted Lean proof of Langlands results",
+      "shortTitle": "Langlands in Lean",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "Anonymous",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "An anonymous author posted an 18-million-line Lean proof claiming Langlands reciprocity for general linear groups and related conjectures. The Langlands program links number theory with repeating forms. MIT's Andrew Sutherland is running independent checks.",
+      "details": [
+        "Sutherland's isolated audit passed 5 of 8 automated checks with none rejected; one is still running and two gave no verdict due to file size.",
+        "The checks cannot verify if the formal statements match the intended math, and online speculation tying the work to Anthropic's Levent Alpöge is unconfirmed."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "GitHub: constantterm/gln",
+          "url": "https://github.com/constantterm/gln"
+        },
+        {
+          "label": "MIT: Andrew Sutherland verification log",
+          "url": "https://math.mit.edu/~drew/gln/"
+        },
+        {
+          "label": "Scientific American: Math's 'grand unified theory' may be partly solved",
+          "url": "https://www.scientificamerican.com/article/was-maths-grand-unified-theory-just-solved-by-ai/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-6be8a9a41c493d38",
+      "date": "2026-12-30",
+      "dateLabel": "Dec 30, 2026",
+      "title": "Alibaba releases Qwen-Audio-4 voice models trained partly on in-house chips",
+      "shortTitle": "Qwen-Audio-4",
+      "category": "models",
+      "region": "China",
+      "org": "TechNode",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Alibaba launched Qwen-Audio-4, three models for live conversation, speech synthesis and speech recognition. The Live model can listen and speak simultaneously, including for voice-controlled coding. Alibaba did part of its later training on chips from its own T-Head unit.",
+      "details": [
+        "Alibaba says the synthesis model leads Artificial Analysis rankings for voice cloning, and that recognition covers 153 languages while identifying separate speakers.",
+        "Using in-house chips for part of the training reflects Alibaba's push toward computing self-sufficiency. All three models are available on its API platform."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "TechNode: Alibaba launches Qwen-Audio-4",
+          "url": "https://technode.com/2026/12/30/alibaba-launches-qwen-audio-4-models-trained-partly-on-its-own-ai-chips/"
+        },
+        {
+          "label": "BigGo Finance: Alibaba launches Qwen-Audio-4 series",
+          "url": "https://finance.biggo.com/news/844ba687-b976-4bc2-8dc5-196f64fb537c"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
     }
   ]
 }
