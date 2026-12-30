@@ -6,11 +6,12 @@
 // - High-DPI 2D overlay for floating combat callouts & Smash-style off-screen recovery badges.
 
 import * as THREE from './lib/three.module.js';
-import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, CUT, GEAR, edges, fallen, floors, walls, venueLayout, rigAt } from './sim.js?v=8';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=18';
-import { pictures, catPaw, GLOW, BEHIND } from './bosses.js?v=4';
+import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, CUT, GEAR, PAW_WARN, SLIDE, edges, fallen, floors, walls, springs, venueLayout, rigAt } from './sim.js?v=13';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=26';
+import { pictures, catPaw, GLOW, BEHIND } from './bosses.js?v=6';
+import { drawCues } from './power-cues.js?v=5';
 import { createGear } from './gear3d.js?v=1';
-import { mapleLeaf } from './moose.js?v=1';
+import { mapleLeaf } from './moose.js?v=2';
 import { createAdiFans } from './geese.js?v=1';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 
@@ -167,6 +168,79 @@ function makeGrillTex() {
   }, 3, 2, true);
 }
 
+// Procedural organic emerald hair-dye paint splatter & front-edge drip textures matching Saad's Kvlt green hair!
+function makeDyeSplatTex() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  g.translate(128, 128);
+  const drawBlob = (scale, fill) => {
+    g.fillStyle = fill;
+    g.beginPath();
+    const lobes = 14;
+    for (let i = 0; i <= lobes * 6; i += 1) {
+      const a = (i / (lobes * 6)) * Math.PI * 2;
+      const r = (66 + Math.sin(a * 5 + 0.6) * 18 + Math.cos(a * 9 - 1.1) * 12 + Math.sin(a * 13) * 7) * scale;
+      const x = Math.cos(a) * r; const y = Math.sin(a) * r;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.closePath();
+    g.fill();
+  };
+  drawBlob(1.06, 'rgba(6, 56, 36, 0.92)');
+  drawBlob(0.95, '#109c64');
+  drawBlob(0.64, '#18cf82');
+  g.fillStyle = 'rgba(145, 255, 208, 0.42)';
+  g.beginPath(); g.ellipse(-18, -22, 16, 8, -0.5, 0, Math.PI * 2); g.fill();
+  const drops = [
+    [94, -18, 11], [-88, 34, 9], [42, 96, 10], [-58, -82, 8], [86, 56, 7],
+    [-98, -28, 6], [16, -102, 7], [-22, 104, 6], [108, 14, 5], [-78, 78, 5],
+  ];
+  for (const [dx, dy, dr] of drops) {
+    g.fillStyle = '#085c3b';
+    g.beginPath(); g.arc(dx, dy, dr * 1.18, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#14ba76';
+    g.beginPath(); g.arc(dx, dy, dr, 0, Math.PI * 2); g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeDyeDripTex() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const g = c.getContext('2d');
+  // Sleek wavy paint lip + organic tapered teardrops running down the platform edge
+  const drawCurtain = (pad, fill) => {
+    g.fillStyle = fill;
+    g.beginPath();
+    g.moveTo(14 - pad, 4);
+    g.lineTo(114 + pad, 4);
+    g.quadraticCurveTo(116 + pad, 16 + pad, 104 + pad, 17 + pad);
+    const tips = [[96, 72, 6.5], [75, 48, 5.5], [56, 98, 7.5], [34, 62, 6.0]];
+    for (const [tx, ty, tr] of tips) {
+      g.lineTo(tx + tr + pad, 18);
+      g.quadraticCurveTo(tx + tr * 0.72 + pad, ty * 0.65, tx + tr * 0.92 + pad, ty - tr);
+      g.arc(tx, ty - tr, tr * 0.92 + pad, 0, Math.PI);
+      g.quadraticCurveTo(tx - tr * 0.72 - pad, ty * 0.65, tx - tr - pad, 18);
+    }
+    g.quadraticCurveTo(14 - pad, 16 + pad, 14 - pad, 4);
+    g.closePath();
+    g.fill();
+  };
+  drawCurtain(2.2, 'rgba(6, 56, 36, 0.90)');
+  drawCurtain(0, '#12ad6e');
+  // Wet glossy droplet highlights
+  g.fillStyle = 'rgba(155, 255, 212, 0.50)';
+  for (const [tx, ty, tr] of [[96, 72, 6.5], [75, 48, 5.5], [56, 98, 7.5], [34, 62, 6.0]]) {
+    g.beginPath(); g.ellipse(tx - 1.2, ty - tr - 1, tr * 0.28, tr * 0.45, 0, 0, Math.PI * 2); g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 // Soft radial glow sprite for Ori embers & sparks
 function makeGlowSprite() {
   const c = document.createElement('canvas');
@@ -210,26 +284,26 @@ function makeOrphicEmblemTex(darkBg = true) {
   }, 1, 1, true);
 }
 
-// Build a real 3D 4-rail brushed-steel concert box-truss platform with diagonal cross-struts,
-// luminous gold top landing rail flush at y=0, hanging 3D PAR spotlight cans, and volumetric light cones!
+// Build a real 3D 4-rail brushed-steel concert box-truss platform recessed cleanly behind fighters (z = -0.35),
+// with a sleek illuminated landing shelf extending forward to z = +0.58 ONLY at y = 0, and spotlight cones strictly behind!
 function buildBoxTruss(widthWorld, isRig, mats) {
   const grp = new THREE.Group();
-  const h = 0.40;
-  const d = 0.72;
-  const barR = 0.038;
+  const h = 0.38;
+  const d = 0.68;
+  const barR = 0.036;
 
-  // Illuminated beveled top landing rail flush at exact y=0.0 (clear Smash drop-through readability!)
-  const topRail = new THREE.Mesh(new THREE.BoxGeometry(widthWorld + 0.10, 0.10, d + 0.14), mats.goldRail);
-  topRail.position.set(0, -0.05, 0.05);
+  // Illuminated beveled top landing rail flush at exact y=0.0, extending cleanly under foreground fighters (z = +0.44)!
+  const topRail = new THREE.Mesh(new THREE.BoxGeometry(widthWorld + 0.12, 0.09, 1.12), mats.goldRail);
+  topRail.position.set(0, -0.045, 0.18);
   topRail.castShadow = true;
   topRail.receiveShadow = true;
   grp.add(topRail);
 
-  // 4 longitudinal brushed-steel chord tubes recessed slightly behind z=0
+  // 4 longitudinal brushed-steel chord tubes recessed strictly behind fighters
   const tubeGeo = new THREE.CylinderGeometry(barR, barR, widthWorld, 8);
   tubeGeo.rotateZ(Math.PI * 0.5);
-  for (const sy of [-0.11, -h]) {
-    for (const sz of [-d * 0.42, d * 0.42]) {
+  for (const sy of [-0.10, -h]) {
+    for (const sz of [-d * 0.42 - 0.24, d * 0.42 - 0.24]) {
       const m = new THREE.Mesh(tubeGeo, mats.steel);
       m.position.set(0, sy, sz);
       m.castShadow = true;
@@ -237,55 +311,55 @@ function buildBoxTruss(widthWorld, isRig, mats) {
     }
   }
 
-  // Diagonal zigzag steel lattice struts on front & back faces!
+  // Diagonal zigzag steel lattice struts on front & back faces of recessed truss
   const bays = Math.max(4, Math.round(widthWorld / 0.46));
   const bayW = widthWorld / bays;
-  const diagLen = Math.hypot(bayW, h - 0.11);
-  const diagAng = Math.atan2(h - 0.11, bayW);
+  const diagLen = Math.hypot(bayW, h - 0.10);
+  const diagAng = Math.atan2(h - 0.10, bayW);
   const strutGeo = new THREE.CylinderGeometry(0.022, 0.022, diagLen, 6);
   strutGeo.rotateZ(Math.PI * 0.5);
 
-  for (const sz of [-d * 0.42, d * 0.42]) {
+  for (const sz of [-d * 0.42 - 0.24, d * 0.42 - 0.24]) {
     for (let i = 0; i < bays; i += 1) {
       const x = -widthWorld * 0.5 + (i + 0.5) * bayW;
       const m = new THREE.Mesh(strutGeo, mats.steelDark);
-      m.position.set(x, -(h + 0.11) * 0.5, sz);
+      m.position.set(x, -(h + 0.10) * 0.5, sz);
       m.rotation.z = i % 2 === 0 ? diagAng : -diagAng;
       grp.add(m);
     }
   }
 
-  // Hanging 3D PAR-can stage spotlights + volumetric translucent light cones!
+  // Hanging 3D PAR-can stage spotlights & subtle volumetric cones kept strictly BEHIND fighters (z = -0.82, never washing over faces!)
   const lampXs = isRig ? [-widthWorld * 0.30, 0, widthWorld * 0.30] : [-widthWorld * 0.24, widthWorld * 0.24];
-  const coneGeo = new THREE.ConeGeometry(isRig ? 1.55 : 1.05, isRig ? 4.4 : 3.2, 16, 1, true);
-  coneGeo.translate(0, isRig ? -2.2 : -1.6, 0);
+  const coneGeo = new THREE.ConeGeometry(isRig ? 0.92 : 0.72, isRig ? 3.8 : 2.9, 14, 1, true);
+  coneGeo.translate(0, isRig ? -1.9 : -1.45, 0);
   const coneMat = new THREE.MeshBasicMaterial({
     color: 0xffe4a0,
     transparent: true,
-    opacity: isRig ? 0.075 : 0.055,
+    opacity: isRig ? 0.045 : 0.036,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
 
   for (const lx of lampXs) {
-    const can = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.14, 0.24, 10), mats.darkMetal);
-    can.position.set(lx, -h - 0.12, 0.10);
+    const can = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.22, 10), mats.darkMetal);
+    can.position.set(lx, -h - 0.11, -0.58);
     grp.add(can);
-    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 10), mats.lampEmissive);
-    lens.position.set(lx, -h - 0.24, 0.10);
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.04, 10), mats.lampEmissive);
+    lens.position.set(lx, -h - 0.22, -0.58);
     grp.add(lens);
     const cone = new THREE.Mesh(coneGeo, coneMat);
-    cone.position.set(lx, -h - 0.25, 0.10);
+    cone.position.set(lx, -h - 0.23, -0.82);
     grp.add(cone);
   }
 
-  // Suspension steel cables running straight up into ceiling
-  const cableGeo = new THREE.CylinderGeometry(0.020, 0.020, 12, 6);
+  // Suspension steel cables running straight up into ceiling (extra long so vertical elevators stay rigged cleanly!)
+  const cableGeo = new THREE.CylinderGeometry(0.020, 0.020, 16, 6);
   const cables = [];
   for (const sx of [-widthWorld * 0.42, widthWorld * 0.42]) {
     const cb = new THREE.Mesh(cableGeo, mats.steelDark);
-    cb.position.set(sx, 6.0, 0);
+    cb.position.set(sx, 8.0, -0.24);
     grp.add(cb);
     cables.push(cb);
   }
@@ -293,12 +367,39 @@ function buildBoxTruss(widthWorld, isRig, mats) {
   return grp;
 }
 
-// Build a real 3D Marshall-style dual-cab amp stack recessed CLEANLY BEHIND fighters (z = -1.25 -> front at -0.72,
-// ZERO walking-through clipping!) with a cantilevered gold-trimmed upper landing deck at exact y = hWorld!
+// Build a glowing 3D Bass-Drop Subwoofer Bounce Pad (pneumatic metallic base + glowing cyan-gold spring membrane!)
+function buildBouncePad(wWorld, mats) {
+  const grp = new THREE.Group();
+  const r = Math.max(0.55, wWorld * 0.46);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.04, r * 1.12, 0.11, 20), mats.darkMetal);
+  base.position.set(0, 0.055, 0.44);
+  base.receiveShadow = true;
+  grp.add(base);
+
+  const springGrp = new THREE.Group();
+  springGrp.position.set(0, 0.11, 0.44);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.90, 0.065, 8, 24).rotateX(Math.PI * 0.5), mats.goldRail);
+  const core = new THREE.Mesh(
+    new THREE.CylinderGeometry(r * 0.78, r * 0.78, 0.05, 18),
+    new THREE.MeshBasicMaterial({ color: 0x38f2d4, toneMapped: false }),
+  );
+  const inner = new THREE.Mesh(
+    new THREE.TorusGeometry(r * 0.45, 0.04, 6, 18).rotateX(Math.PI * 0.5),
+    new THREE.MeshBasicMaterial({ color: 0xfff5c0, toneMapped: false }),
+  );
+  inner.position.y = 0.03;
+  springGrp.add(rim, core, inner);
+  grp.add(springGrp);
+  grp.userData.springGrp = springGrp;
+  return grp;
+}
+
+// Build a real 3D Marshall-style dual-cab amp stack recessed CLEANLY BEHIND fighters (cabZ = -1.42 -> front at -0.90,
+// ZERO overlap with foreground fighters at z = +0.44!) with a sleek cantilevered gold top landing deck at y = hWorld!
 function buildAmpStack(wWorld, hWorld, mats) {
   const grp = new THREE.Group();
   const d = 1.05;
-  const cabZ = -1.25; // Front face sits at z = -0.725: fighters at z = 0 NEVER clip through the cabinet!
+  const cabZ = -1.42;
 
   // Main textured black tolex cabinet (strictly behind combat plane)
   const cab = new THREE.Mesh(new THREE.BoxGeometry(wWorld, hWorld - 0.10, d), mats.tolex);
@@ -349,9 +450,9 @@ function buildAmpStack(wWorld, hWorld, mats) {
   jewel.position.set(wWorld * 0.38, hWorld - 0.24, cabZ + d * 0.5 + 0.06);
   grp.add(jewel);
 
-  // Sleek cantilevered upper riser landing deck flush at exact y = hWorld extending over z = 0 combat lane!
-  const deckDepth = 1.98; // spans z = -1.72 to z = +0.26
-  const deckCenterZ = -0.73;
+  // Sleek cantilevered upper riser landing deck flush at exact y = hWorld extending cleanly under foreground fighters!
+  const deckDepth = 2.52; // spans z = -1.90 to z = +0.62
+  const deckCenterZ = -0.64;
   const lip = new THREE.Mesh(new THREE.BoxGeometry(wWorld + 0.10, 0.10, deckDepth), mats.goldRail);
   lip.position.set(0, hWorld - 0.05, deckCenterZ);
   lip.castShadow = true;
@@ -359,10 +460,10 @@ function buildAmpStack(wWorld, hWorld, mats) {
   grp.add(lip);
 
   // Steel underside truss brackets supporting the cantilevered lip cleanly above fighter head-height!
-  const brGeo = new THREE.BoxGeometry(0.10, 0.10, 0.88);
+  const brGeo = new THREE.BoxGeometry(0.10, 0.10, 1.05);
   for (const bx of [-wWorld * 0.42, wWorld * 0.42]) {
     const br = new THREE.Mesh(brGeo, mats.steelDark);
-    br.position.set(bx, hWorld - 0.14, -0.32);
+    br.position.set(bx, hWorld - 0.14, -0.36);
     grp.add(br);
   }
 
@@ -459,9 +560,9 @@ function buildProceduralVenue(venueSeed, glowTex) {
   skyPlane.position.set(0, 10, -48);
   env.add(skyPlane);
 
-  // Radiant Custom-GLSL Smooth Volumetric Biome Portal Archway at center background (Z = -18)!
+  // Radiant Custom-GLSL Smooth Volumetric Biome Portal Archway pushed cleanly back (Z = -24) with balanced depth glow so fighters pop!
   const gateGroup = new THREE.Group();
-  gateGroup.position.set((rng() - 0.5) * 1.6, -1.8, -18);
+  gateGroup.position.set((rng() - 0.5) * 1.6, -1.8, -24);
 
   const portalMat = new THREE.ShaderMaterial({
     transparent: true,
@@ -508,7 +609,7 @@ function buildProceduralVenue(venueSeed, glowTex) {
         float mist = exp(-d * d * 0.92) * 0.46;
 
         vec3 col = uCore * core + uWarm * warm + uMist * mist;
-        float alpha = clamp((core + warm * 0.80 + mist * 0.65) * bottomFade * pulse, 0.0, 0.86);
+        float alpha = clamp((core + warm * 0.80 + mist * 0.65) * bottomFade * pulse, 0.0, 0.56);
         alpha *= (1.0 - uDim * 0.88);
         gl_FragColor = vec4(col, alpha);
       }
@@ -520,7 +621,7 @@ function buildProceduralVenue(venueSeed, glowTex) {
 
   // Soft volumetric god-rays fanning subtly from the portal
   const rayMat = new THREE.MeshBasicMaterial({
-    map: glowTex, color: biome.gateHex, transparent: true, opacity: 0.085, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false,
+    map: glowTex, color: biome.gateHex, transparent: true, opacity: 0.045, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false,
   });
   for (let i = -2; i <= 2; i += 1) {
     const ray = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 22), rayMat);
@@ -709,6 +810,14 @@ function buildProceduralVenue(venueSeed, glowTex) {
   }));
   env.add(embers);
 
+  // Subtle dark atmospheric depth veil right behind the stage & amps (z = -6.2) so foreground fighters never blur into bright biomes!
+  const veil = new THREE.Mesh(
+    new THREE.PlaneGeometry(90, 42),
+    new THREE.MeshBasicMaterial({ color: biome.bgHex, transparent: true, opacity: 0.34, depthWrite: false, fog: false }),
+  );
+  veil.position.set(0, 6.5, -6.2);
+  env.add(veil);
+
   return {
     group: env,
     biome,
@@ -723,7 +832,7 @@ function buildProceduralVenue(venueSeed, glowTex) {
       pAttr.needsUpdate = true;
       portalMat.uniforms.uTime.value = t;
       portalMat.uniforms.uDim.value = dim;
-      rayMat.opacity = 0.085 * (1 - dim * 0.85);
+      rayMat.opacity = 0.045 * (1 - dim * 0.85);
       embers.material.opacity = 0.84 * (1 - dim * 0.75);
     },
     dispose() {
@@ -828,16 +937,18 @@ export function createView(canvas, sharp, still = () => false) {
   let oriEnv = null;
   const fighters = createFighters3D(scene);
 
-  // 14 Main Stage 3D planks (x = 200..760, PIECE = 40 -> 1.28m wide each, 2.8m deep!)
+  // 16 Main Stage 3D planks (x = 160..800, PIECE = 40 -> 1.28m wide each, shifted cleanly to z = +0.16 under foreground fighters!)
   const plankCount = Math.round((TO - FROM) / PIECE);
   const plankW = PIECE * PX;
   const stageDepth = 2.75;
+  const stageZ = 0.16;
+  const fallingDeck = new THREE.BoxGeometry(plankW, 0.75, stageDepth);
   const plankMeshes = [];
 
   for (let idx = 0; idx < plankCount; idx += 1) {
     const pGrp = new THREE.Group();
     const wx = toWorldX(FROM + (idx + 0.5) * PIECE);
-    pGrp.position.set(wx, 0, 0);
+    pGrp.position.set(wx, 0, stageZ);
 
     // Top beveled walnut timber slab (top face at EXACT y = 0.0!)
     const topDeck = new THREE.Mesh(new THREE.BoxGeometry(plankW - 0.025, 0.24, stageDepth), mats.woodDeck);
@@ -905,22 +1016,136 @@ export function createView(canvas, sharp, still = () => false) {
   const capL = makeCapMesh();
   const capR = makeCapMesh();
 
+  // Live soft ground contact shadows projected directly beneath each fighter onto the platform below them!
+  const shadowTex = makeCanvasTex(64, 64, (g) => {
+    const gr = g.createRadialGradient(32, 32, 4, 32, 32, 30);
+    gr.addColorStop(0, 'rgba(0,0,0,0.72)');
+    gr.addColorStop(0.55, 'rgba(0,0,0,0.34)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+  }, 1, 1, false);
+  const shadows = [0, 1].map(() => {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.55, 0.78).rotateX(-Math.PI * 0.5),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }),
+    );
+    m.visible = false;
+    scene.add(m);
+    return m;
+  });
+
   // Subtle integrated Orphic center relief mounted into the dark under-stage truss
   const emblemMesh = new THREE.Mesh(
     new THREE.CircleGeometry(0.84, 32),
     new THREE.MeshBasicMaterial({ map: makeOrphicEmblemTex(true), transparent: true, opacity: 0.72 }),
   );
-  emblemMesh.position.set(0, -1.72, stageDepth * 0.5 + 0.04);
+  emblemMesh.position.set(0, -1.72, stageZ + stageDepth * 0.5 + 0.04);
   scene.add(emblemMesh);
 
   // Procedural Stage Props Group (dynamic arrays of amps, balconies, moving rigs & standable towers locked 1:1 to sim.js!)
   const propsStageGrp = new THREE.Group();
   scene.add(propsStageGrp);
+  const splatGrp = new THREE.Group();
+  scene.add(splatGrp);
+  const splatGeo = new THREE.PlaneGeometry(1, 1);
+  const dyeSplatMat = new THREE.MeshBasicMaterial({ map: makeDyeSplatTex(), transparent: true, opacity: 0.94, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide });
+  const dyeDripMat = new THREE.MeshBasicMaterial({ map: makeDyeDripTex(), transparent: true, opacity: 0.94, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide });
+  let splats = [];
+  const dyedFx = [0, 0];
   let curLayout = null;
   let ampMeshes = [];
   let balMeshes = [];
   let rigMeshes = [];
   let towerMeshes = [];
+  let springMeshes = [];
+
+  function clearSplats() {
+    for (const sp of splats) splatGrp.remove(sp.m);
+    splats = [];
+  }
+
+  function pushSplat(mesh, meta = {}) {
+    splatGrp.add(mesh);
+    splats.push({ m: mesh, ...meta });
+    while (splats.length > 48) {
+      const old = splats.shift();
+      splatGrp.remove(old.m);
+    }
+  }
+
+  function addDyeSplat(simX, simY, kind, s) {
+    const wx = toWorldX(simX);
+    const wy = toWorldY(simY);
+    if (kind === 2) {
+      // Splashed into the crowd pit!
+      const col = Math.max(0, Math.min(COLS - 1, Math.floor(simX / COL)));
+      for (let q = Math.max(0, col - 2); q <= Math.min(COLS - 1, col + 2); q += 1) {
+        pops[q] = Math.max(pops[q], 1.45);
+        hops[q] = Math.max(hops[q], 0.8);
+      }
+      spawnSparks(wx, wy + 0.15, 18, 0x16f5b0, 4.4, 0.55, 1.1);
+      if (cryCD <= 0) { cryCD = 1.6; word(simX, PIT - 38, pickOne(['FRESH HAIR DYE!', 'IT’S PERMANENT!', 'GREEN NOW!']), '#48ffc2', 13, 1.3); }
+      return;
+    }
+    if (kind === 1 || kind === -1) {
+      // Vertical splatter plastered on a side speaker tower!
+      const m = new THREE.Mesh(splatGeo, dyeSplatMat);
+      m.position.set(wx + (kind > 0 ? 0.18 : -0.18), wy, 0.50);
+      m.rotation.z = rand(0, Math.PI * 2);
+      const sc = rand(0.95, 1.35);
+      m.scale.set(sc, sc, 1);
+      pushSplat(m, { isTower: true });
+      const d = new THREE.Mesh(splatGeo, dyeDripMat);
+      d.position.set(wx + (kind > 0 ? 0.18 : -0.18), wy - sc * 0.42, 0.51);
+      d.scale.set(sc * 0.72, sc * 0.65, 1);
+      pushSplat(d, { isTower: true });
+      spawnSparks(wx, wy, 16, 0x16f5b0, 4.0, 0.48, 1.05);
+      return;
+    }
+    // Horizontal splatter on stage deck, moving rig, balcony, amp top, or speaker tower top!
+    let meta = {};
+    let frontZ = stageZ + stageDepth * 0.5 + 0.04;
+    let baseZ = rand(0.15, 0.85);
+    const rigHit = rigMeshes.find((rm) => !(s.broken & (1 << (10 + rm.idx))) && Math.abs(simY - rigAt(s, rm.spec)[2]) < 7 && Math.abs(simX - rigAt(s, rm.spec)[0]) < rm.spec.w * 0.65);
+    const balHit = !rigHit && balMeshes.find((bm) => !(s.broken & (1 << (4 + bm.idx))) && Math.abs(simY - bm.spec.y) < 6 && Math.abs(simX - bm.spec.cx) < bm.spec.w * 0.65);
+    const ampHit = !rigHit && !balHit && ampMeshes.find((am) => !(s.broken & (1 << am.idx)) && Math.abs(simY - am.spec.y) < 6 && Math.abs(simX - am.spec.cx) < am.spec.w * 0.65);
+    const towHit = !rigHit && !balHit && !ampHit && towerMeshes.find((tm) => Math.abs(simY - tm.spec.top) < 6 && Math.abs(simX - tm.spec.cx) < tm.spec.w * 0.75);
+
+    if (rigHit) {
+      const [rx] = rigAt(s, rigHit.spec);
+      meta = { rig: rigHit, offX: simX - rx };
+      baseZ = 0.24; frontZ = 0.75;
+    } else if (balHit) {
+      meta = { bal: balHit };
+      baseZ = 0.24; frontZ = 0.75;
+    } else if (ampHit) {
+      meta = { amp: ampHit };
+      baseZ = 0.16; frontZ = 0.64;
+    } else if (towHit) {
+      meta = { isTower: true };
+      baseZ = 0.10; frontZ = 0.66;
+    } else {
+      meta = { stageX: simX };
+    }
+
+    const sc = rand(1.05, 1.55);
+    const top = new THREE.Mesh(splatGeo, dyeSplatMat);
+    top.position.set(wx, wy + 0.018, baseZ);
+    top.rotation.set(-Math.PI * 0.5, 0, rand(0, Math.PI * 2));
+    top.scale.set(sc, sc * rand(0.85, 1.15), 1);
+    pushSplat(top, meta);
+
+    // Subtle organic edge drips hanging neatly from the platform/stage front lip!
+    const dripW = sc * 0.56;
+    const dripH = sc * 0.42;
+    const drip = new THREE.Mesh(splatGeo, dyeDripMat);
+    drip.position.set(wx, wy - dripH * 0.48, frontZ);
+    drip.scale.set(dripW, dripH, 1);
+    pushSplat(drip, { ...meta, isDrip: true, dripOffY: -dripH * 0.48 });
+
+    spawnSparks(wx, wy + 0.08, 16, 0x14c87e, 4.2, 0.48, 1.05);
+  }
 
   function ensureVenue(s) {
     const vSeed = (s.venue >>> 0) || 1;
@@ -943,35 +1168,52 @@ export function createView(canvas, sharp, still = () => false) {
     mats.goldRail.emissive.setHex(bm.railEmis);
 
     // 2. Rebuild Dynamic Procedural Platform Meshes 1:1 with sim.js venueLayout(s)!
-    while (propsStageGrp.children.length) propsStageGrp.remove(propsStageGrp.children[0]);
+    clearSplats();
+    const owned = new Set();
+    const shared = new Set(Object.values(mats));
+    propsStageGrp.traverse((o) => {
+      if (o.geometry) owned.add(o.geometry);
+      if (o.material) {
+        const list = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of list) if (!shared.has(m)) owned.add(m);
+      }
+    });
+    propsStageGrp.clear();
+    for (const resource of owned) resource.dispose();
     const ly = venueLayout(s);
     curLayout = ly;
-    ampMeshes = []; balMeshes = []; rigMeshes = []; towerMeshes = [];
+    ampMeshes = []; balMeshes = []; rigMeshes = []; towerMeshes = []; springMeshes = [];
 
-    for (const am of ly.amps) {
+    ly.amps.forEach((am, idx) => {
       const m = buildAmpStack(am.w * PX, (FLOOR - am.y) * PX, mats);
       m.position.set(toWorldX(am.cx), 0, 0);
       propsStageGrp.add(m);
-      ampMeshes.push({ mesh: m, spec: am });
-    }
-    for (const bl of ly.balconies) {
+      ampMeshes.push({ mesh: m, spec: am, idx });
+    });
+    ly.balconies.forEach((bl, idx) => {
       const m = buildBoxTruss(bl.w * PX, false, mats);
-      m.position.set(toWorldX(bl.cx), toWorldY(bl.y), -0.14);
+      m.position.set(toWorldX(bl.cx), toWorldY(bl.y), 0);
       propsStageGrp.add(m);
-      balMeshes.push({ mesh: m, spec: bl, dip: 0 });
-    }
-    for (const r of ly.rigs) {
+      balMeshes.push({ mesh: m, spec: bl, dip: 0, idx });
+    });
+    ly.rigs.forEach((r, idx) => {
       const m = buildBoxTruss(r.w * PX, true, mats);
-      m.position.set(toWorldX(r.cx), toWorldY(r.y), -0.14);
+      m.position.set(toWorldX(r.cx), toWorldY(r.y), 0);
       propsStageGrp.add(m);
-      rigMeshes.push({ mesh: m, spec: r, dip: 0 });
-    }
+      rigMeshes.push({ mesh: m, spec: r, dip: 0, idx });
+    });
     for (let ti = 0; ti < ly.towers.length; ti += 1) {
       const tw = ly.towers[ti];
       const m = buildWallTower(ti === 0, tw.w * PX, (tw.low - tw.top) * PX, mats);
-      m.position.set(toWorldX(tw.cx), toWorldY(tw.top), 0);
+      m.position.set(toWorldX(tw.cx), toWorldY(tw.top), 0.12);
       propsStageGrp.add(m);
       towerMeshes.push({ mesh: m, spec: tw });
+    }
+    for (const sp of (ly.springs || [])) {
+      const m = buildBouncePad(sp.w * PX, mats);
+      m.position.set(toWorldX(sp.cx), toWorldY(sp.y), 0);
+      propsStageGrp.add(m);
+      springMeshes.push({ mesh: m, spec: sp, pop: 0 });
     }
   }
   ensureVenue({ venue: 1 });
@@ -1280,17 +1522,7 @@ export function createView(canvas, sharp, still = () => false) {
           rib.position.set(0, ry, 0.18);
           g.add(rib);
         }
-      } else if (kind === 'artist') {
-      // CLEM'S DARK-ART GALLERY FANS (black turtleneck, tilted crimson/plum French beret, artist palette & CLEM ♥ signs!)
-      headGrp.add(new THREE.Mesh(cHeadGeo, cMatArtistHead));
-      bodyMat = cMatBlack;
-      const cap = new THREE.Mesh(cHairCapGeo, cMatBlack); cap.position.set(0, 0.03, -0.02); headGrp.add(cap);
-      const beret = new THREE.Mesh(cBeretGeo, variant % 2 === 0 ? cMatBeretA : cMatBeretB);
-      beret.position.set(0.05, 0.28, 0.0);
-      beret.rotation.z = -0.24;
-      headGrp.add(beret);
-      holdSign = (colIdx % 4 === 1);
-    } else if (kind === 'mum') {
+      } else if (kind === 'mum') {
         const collar = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.028, 6, 12), cMatWhite);
         collar.rotation.x = Math.PI * 0.5;
         collar.position.y = 0.37;
@@ -1337,16 +1569,6 @@ export function createView(canvas, sharp, still = () => false) {
       phone.position.set(0.12, 0.34, 0.10);
       armRPivot.add(phone);
       g.userData = { headGrp, armLPivot, armRPivot };
-    } else if (kind === 'artist') {
-      // CLEM'S DARK-ART GALLERY FANS (black turtleneck, tilted crimson/plum French beret, artist palette & CLEM ♥ signs!)
-      headGrp.add(new THREE.Mesh(cHeadGeo, cMatArtistHead));
-      bodyMat = cMatBlack;
-      const cap = new THREE.Mesh(cHairCapGeo, cMatBlack); cap.position.set(0, 0.03, -0.02); headGrp.add(cap);
-      const beret = new THREE.Mesh(cBeretGeo, variant % 2 === 0 ? cMatBeretA : cMatBeretB);
-      beret.position.set(0.05, 0.28, 0.0);
-      beret.rotation.z = -0.24;
-      headGrp.add(beret);
-      holdSign = (colIdx % 4 === 1);
     } else if (kind === 'mum') {
       // Iconic brown leather handbag with gleaming gold clasp swung overhead! (kvlt/crowd.js!)
       const bagGrp = new THREE.Group();
@@ -1368,6 +1590,14 @@ export function createView(canvas, sharp, still = () => false) {
     g.add(armLPivot, armRPivot);
     return g;
   }
+
+  // Sleek team-colored glowing pit LED strip along the front barrier so fan territory & conversions read instantly!
+  const lampAt = new THREE.Object3D();
+  const lamps = new THREE.InstancedMesh(new THREE.BoxGeometry(0.54, 0.06, 0.06), new THREE.MeshBasicMaterial({ toneMapped: false }), COLS);
+  lamps.frustumCulled = false;
+  lamps.count = 0;
+  const lampCol = new THREE.Color();
+  crowdGroup.add(lamps);
 
   const adiFan = createAdiFans({ steps: TOON_GRADIENT, face: cMatArtistHead, head: cHeadGeo, sign: makeSignMat });
   for (let row = 0; row < 2; row += 1) {
@@ -1434,8 +1664,161 @@ export function createView(canvas, sharp, still = () => false) {
   let flash = 0;
   let dark = 0;
   const css = (hex) => `#${hex.toString(16).padStart(6, '0')}`;
-  const marks = { saad: pictures('./assets/mafium-logo.webp?v=1'), clem: pictures('./assets/art_shot_1.png?v=13'), adi: pictures(mapleLeaf()) }; for (const id in marks) scene.add(marks[id]); const markAt = new THREE.Object3D();
+  const marks = { clem: pictures('./assets/art_shot_1.png?v=13', 4) }; for (const id in marks) scene.add(marks[id]); const markAt = new THREE.Object3D();
+  const mapleTex = mapleLeaf();
+  const mapleGeo = new THREE.PlaneGeometry(0.56, 0.56);
+  const mapleMat = new THREE.MeshBasicMaterial({ map: mapleTex, transparent: true, side: THREE.DoubleSide, depthWrite: false });
   const behind = [0, 1].map(() => { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); h.scale.set(8.5, 7, 1); scene.add(h); return h; }); const tone = new THREE.Color();
+
+  // ---------- TRUE 3D VOLUMETRIC ACTIVE BOSS SPECIAL FX (Zero per-frame allocations!) ----------
+  const HOOK_SEGS = 16;
+  const HOOK_SIDES = 6;
+  function makeBossFxSlot() {
+    const grp = new THREE.Group();
+    scene.add(grp);
+
+    // 1. Adam's 3D Fusion Cannon Plasma Beam (blazing core + pulsing molten outer sheath + muzzle flare ring)
+    const beamGrp = new THREE.Group();
+    const beamCore = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.13, 0.13, 1, 12).rotateZ(Math.PI * 0.5),
+      new THREE.MeshBasicMaterial({ color: 0xfff8cc, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+    );
+    const beamOuter = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.40, 0.34, 1, 14).rotateZ(Math.PI * 0.5),
+      new THREE.MeshBasicMaterial({ color: 0xff6a14, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+    );
+    const beamMuzzle = new THREE.Mesh(
+      new THREE.TorusGeometry(0.44, 0.08, 8, 20).rotateY(Math.PI * 0.5),
+      new THREE.MeshBasicMaterial({ color: 0xffcf52, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+    );
+    beamGrp.add(beamOuter, beamCore, beamMuzzle);
+    beamGrp.visible = false;
+    grp.add(beamGrp);
+
+    // 2. Clem's 3D Volumetric Screaming Rift (GLSL acoustic wave ribbon + soft feathered edges + two shattered anchor rings)
+    const riftMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false,
+      uniforms: { uTime: { value: 0 }, uPower: { value: 0 } },
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `
+        varying vec2 vUv;
+        uniform float uTime;
+        uniform float uPower;
+        void main() {
+          float edgeX = smoothstep(0.0, 0.10, vUv.x) * smoothstep(1.0, 0.90, vUv.x);
+          float edgeY = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.82, vUv.y);
+          float w1 = sin(vUv.x * 26.0 - uTime * 28.0) * 0.11 * uPower;
+          float w2 = sin(vUv.x * 48.0 + uTime * 36.0) * 0.055 * uPower;
+          float d1 = abs(vUv.y - 0.5 - w1);
+          float d2 = abs(vUv.y - 0.5 + w2);
+          float core = exp(-d1 * 18.0) * 1.15 + exp(-d2 * 24.0) * 0.72;
+          float aura = exp(-abs(vUv.y - 0.5) * 4.2) * 0.58;
+          vec3 col = mix(vec3(0.88, 0.08, 0.34), vec3(1.0, 0.88, 0.94), clamp(core * 0.78, 0.0, 1.0));
+          float alpha = clamp((core + aura) * edgeX * edgeY * uPower, 0.0, 0.94);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+    });
+    const riftMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), riftMat);
+    riftMesh.visible = false;
+    const riftFlareMat = new THREE.MeshBasicMaterial({ color: 0xff5a8a, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const riftRingA = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.07, 8, 20), riftFlareMat);
+    const riftRingB = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.07, 8, 20), riftFlareMat);
+    riftRingA.visible = riftRingB.visible = false;
+    grp.add(riftMesh, riftRingA, riftRingB);
+
+    // 3. Saad's 3D Whipping Neon Hook Tentacle (live-curved 6-sided tapered 3D tube + glowing grapple orb)
+    const hVerts = (HOOK_SEGS + 1) * HOOK_SIDES;
+    const hPos = new Float32Array(hVerts * 3);
+    const hIdx = [];
+    for (let s = 0; s < HOOK_SEGS; s += 1) {
+      for (let k = 0; k < HOOK_SIDES; k += 1) {
+        const a = s * HOOK_SIDES + k;
+        const b = s * HOOK_SIDES + ((k + 1) % HOOK_SIDES);
+        hIdx.push(a, b, a + HOOK_SIDES, b, b + HOOK_SIDES, a + HOOK_SIDES);
+      }
+    }
+    const hookGeo = new THREE.BufferGeometry();
+    hookGeo.setAttribute('position', new THREE.BufferAttribute(hPos, 3));
+    hookGeo.setIndex(hIdx);
+    const hookMesh = new THREE.Mesh(hookGeo, new THREE.MeshBasicMaterial({ color: 0xe63580, transparent: true, opacity: 0.94, toneMapped: false }));
+    hookMesh.frustumCulled = false;
+    hookMesh.visible = false;
+    const hookTip = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffa6d2, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+    );
+    hookTip.visible = false;
+    grp.add(hookMesh, hookTip);
+
+    // 4. Adi's 3D Moose Antler Stampede Mach Shock-Cone (translucent frost aura + leading impact ring)
+    const coneGrp = new THREE.Group();
+    const coneShell = new THREE.Mesh(
+      new THREE.ConeGeometry(1.12, 3.0, 18, 1, true).rotateZ(-Math.PI * 0.5),
+      new THREE.MeshBasicMaterial({ color: 0x82dcff, transparent: true, opacity: 0.44, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }),
+    );
+    const coneCore = new THREE.Mesh(
+      new THREE.ConeGeometry(0.64, 2.2, 14, 1, true).rotateZ(-Math.PI * 0.5),
+      new THREE.MeshBasicMaterial({ color: 0xebfaff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }),
+    );
+    const coneRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.95, 0.06, 8, 22).rotateY(Math.PI * 0.5),
+      new THREE.MeshBasicMaterial({ color: 0xc2f0ff, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+    );
+    coneRing.position.x = -0.35;
+    coneGrp.add(coneShell, coneCore, coneRing);
+    coneGrp.visible = false;
+    grp.add(coneGrp);
+
+    return { beamGrp, beamCore, beamOuter, beamMuzzle, riftMesh, riftMat, riftRingA, riftRingB, riftFlareMat, hookMesh, hookGeo, hookTip, coneGrp, coneShell, coneCore, coneRing };
+  }
+  const bossFx = [makeBossFxSlot(), makeBossFxSlot()];
+  const _hx = new THREE.Vector3(); const _hy = new THREE.Vector3(); const _ht = new THREE.Vector3(); const _hn = new THREE.Vector3(); const _hb = new THREE.Vector3();
+
+  // ---------- 3D GUARD SHIELD & STATUS HALOS (Block Bubble, Bruised/Break Stars, Clem Ink-Daze Halo!) ----------
+  const shieldGeo = new THREE.SphereGeometry(1.06, 16, 12);
+  const shieldRimGeo = new THREE.TorusGeometry(1.06, 0.036, 8, 28);
+  const starGeo = new THREE.OctahedronGeometry(0.11, 0);
+  const dazeRingGeo = new THREE.TorusGeometry(0.56, 0.032, 6, 22);
+  const inkOrbGeo = new THREE.SphereGeometry(0.085, 8, 6);
+
+  const combatFx = [0, 1].map(() => {
+    const shieldGrp = new THREE.Group();
+    const shieldFill = new THREE.Mesh(shieldGeo, new THREE.MeshBasicMaterial({ color: 0x35e0c0, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    const shieldRim = new THREE.Mesh(shieldRimGeo, new THREE.MeshBasicMaterial({ color: 0x9ef8e8, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    shieldGrp.add(shieldFill, shieldRim);
+    shieldGrp.visible = false;
+    scene.add(shieldGrp);
+
+    // Orbiting cartoon Bruise / Guard-Break stars
+    const starGrp = new THREE.Group();
+    const stars = [0, 1, 2].map((k) => {
+      const m = new THREE.Mesh(starGeo, new THREE.MeshBasicMaterial({ color: k % 2 ? 0xffe45e : 0xb882ff, toneMapped: false }));
+      starGrp.add(m);
+      return m;
+    });
+    starGrp.visible = false;
+    scene.add(starGrp);
+
+    // Swirling dark-crimson Clem Ink-Daze halo
+    const dazeGrp = new THREE.Group();
+    const dazeRingA = new THREE.Mesh(dazeRingGeo, new THREE.MeshBasicMaterial({ color: 0xe62058, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    const dazeRingB = new THREE.Mesh(dazeRingGeo, new THREE.MeshBasicMaterial({ color: 0x260814, transparent: true, opacity: 0.88, depthWrite: false }));
+    dazeRingA.rotation.x = Math.PI * 0.44;
+    dazeRingB.rotation.x = Math.PI * 0.56;
+    dazeRingB.scale.setScalar(1.12);
+    const orbs = [0, 1, 2].map(() => {
+      const om = new THREE.Mesh(inkOrbGeo, new THREE.MeshBasicMaterial({ color: 0xff3b74, toneMapped: false }));
+      dazeGrp.add(om);
+      return om;
+    });
+    dazeGrp.add(dazeRingA, dazeRingB);
+    dazeGrp.visible = false;
+    scene.add(dazeGrp);
+
+    return { shieldGrp, shieldFill, shieldRim, shieldFlash: 0, starGrp, stars, dazeGrp, dazeRingA, dazeRingB, orbs };
+  });
+
   const paws = Array.from({ length: 6 }, () => { const m = catPaw(); m.visible = false; scene.add(m); return m; });
   const strides = [0, 0]; // how far each boss has walked since its last footfall
   // Embers rise around a boss for as long as it is there. All of them are one drawing.
@@ -1447,7 +1830,7 @@ export function createView(canvas, sharp, still = () => false) {
   let dots = 1;
   let inked = false;
   const camState = { x: 0, y: 2.2, z: 24, covered: 0 };
-  let covered = 0; let barred = 0; let beside = 0;
+  let covered = 0; let barred = 0; let beside = 0; let touchPad = false;
   const _proj = new THREE.Vector3();
 
   // Cute 3D heart & tossed-rose meshes for Saad's goth fans (kvlt/goths.js!)
@@ -1556,6 +1939,15 @@ export function createView(canvas, sharp, still = () => false) {
     props3d.push({ m: g, kind: 'rose', vx: dx * 1.15, vy: rand(7.8, 10.2), spin: rand(-7, 7), life: 2.2, max: 2.2 });
   }
 
+  function spawnMaple(wx, wy, vxBase = 0) {
+    if (still() || props3d.length > 56) return;
+    const m = new THREE.Mesh(mapleGeo, mapleMat);
+    m.position.set(wx + rand(-0.6, 0.6), wy + rand(0.3, 1.8), rand(-0.2, 0.9));
+    m.scale.setScalar(rand(0.75, 1.35));
+    fxGroup.add(m);
+    props3d.push({ m, kind: 'maple', vx: vxBase + rand(-1.4, 1.4), vy: rand(1.1, 3.0), spin: rand(-6, 6), ph: rand(0, 6.28), life: rand(0.85, 1.45), max: 1.45 });
+  }
+
   function spawnSparks(wx, wy, count, hex, speed = 4.2, life = 0.55, big = 1) {
     if (still()) count = Math.min(count, 4);
     const mat = new THREE.MeshBasicMaterial({ color: hex });
@@ -1610,21 +2002,48 @@ export function createView(canvas, sharp, still = () => false) {
   meArrow.visible = false;
   scene.add(meArrow);
 
+  let maxRatio = 1; let tier = 0; let samples = 0; let slowFrames = 0; let elapsed = 0;
+  const applyQuality = () => {
+    renderer.setPixelRatio(Math.min(maxRatio, [2, 1.5, 1][tier]));
+    const want = tier === 0 && !touchPad ? 2048 : 1024;
+    if (keyLight.shadow.mapSize.x !== want) {
+      keyLight.shadow.mapSize.set(want, want / 2);
+      keyLight.shadow.map?.dispose();
+      keyLight.shadow.map = null;
+    }
+    keyLight.castShadow = tier !== 2;
+  };
+  function keepUp(dt) {
+    if (dt <= 0 || dt > 0.25) return;
+    elapsed += dt;
+    samples += 1;
+    if (dt > 0.020) slowFrames += 1;
+    if (elapsed < 2) return;
+    if (slowFrames > samples * 0.22 && tier < 2) tier += 1;
+    else if (elapsed < 12 && tier > 0 && slowFrames < samples * 0.03) return;
+    else if (slowFrames < samples * 0.03 && tier > 0) tier -= 1;
+    else { elapsed = samples = slowFrames = 0; return; }
+    elapsed = samples = slowFrames = 0;
+    applyQuality();
+  }
+
   return {
     size(cw, ch, k) {
       dots = k;
       sharp.width = Math.max(1, Math.round(cw * k));
       sharp.height = Math.max(1, Math.round(ch * k));
-      renderer.setPixelRatio(Math.min(2, k));
+      maxRatio = k;
+      applyQuality();
       renderer.setSize(Math.max(1, cw), Math.max(1, ch), false);
       camera.aspect = Math.max(0.2, cw / Math.max(1, ch));
       camera.updateProjectionMatrix();
     },
-    get fine() { return 1; },
-    keepUp() { return false; }, // Three.js hardware PBR handles native 60fps directly
+    get fine() { return renderer.getPixelRatio(); },
+    get stats() { return { ...renderer.info.memory, ...renderer.info.render, tier }; },
+    keepUp,
     get cam() { return camState; },
     // how much of the lower edge lies under the score boxes, of the upper edge under the menu bar, of the right side under the round buttons
-    keepClear(px, top = 0, right = 0) { covered = px; barred = top; beside = right; },
+    keepClear(px, top = 0, right = 0, pad = false) { covered = px; barred = top; beside = right; if (touchPad !== pad) { touchPad = pad; applyQuality(); } },
 
     event(what, who, x, y, s, k = 0) {
       fighters.event(what, who, k);
@@ -1659,12 +2078,103 @@ export function createView(canvas, sharp, still = () => false) {
       if (what === 'roll') spawnSparks(wx, wy, 8, 0xa89f8c, 2.8, 0.4);
       if (what === 'dash' && s.p[who].ground) spawnSparks(wx - s.p[who].way * 0.4, wy + 0.05, 9, 0xa89f8c, 2.6, 0.4, 0.9); // dust where the foot pushed off
       if (what === 'hurt') {
-        spawnSparks(wx, wy, 10 + k * 2, foeHex, 5.2 + k * 0.3, 0.55, k > 8 ? 1.5 : 1.0);
-        spawnSparks(wx, wy, 6, 0xffffff, 4.5, 0.35, 1.1);
+        const isBossAttacker = who >= 0 && !!s.p[1 - who]?.solo;
+        spawnSparks(wx, wy, (10 + k * 2) + (isBossAttacker ? 12 : 0), foeHex, 5.2 + k * 0.3 + (isBossAttacker ? 1.8 : 0), 0.55 + (isBossAttacker ? 0.15 : 0), k > 8 || isBossAttacker ? 1.55 : 1.0);
+        spawnSparks(wx, wy, isBossAttacker ? 10 : 6, 0xffffff, 4.8, 0.38, isBossAttacker ? 1.35 : 1.1);
+        spawnRing(wx, wy, isBossAttacker ? foeHex : 0xffffff, false);
+        if (isBossAttacker) spawnRing(wx, wy, 0xffffff, false);
+        shake = Math.max(shake, (isBossAttacker ? 0.36 : 0.10) + k * 0.04);
+        bang = { x: wx, y: wy, left: isBossAttacker ? 0.25 : 0.18, col: foeHex, k: Math.min(14, k + (isBossAttacker ? 4 : 0)) };
+        if (k > 6 || isBossAttacker) dips.ampPulse = Math.max(dips.ampPulse, isBossAttacker ? 1.35 : 1.0);
+      }
+      if (what === 'spring') {
+        const hitPad = springMeshes.find((sm) => Math.abs(sm.spec.cx - x) < 28 && Math.abs(sm.spec.y - y) < 8);
+        if (hitPad) hitPad.pop = 1.0;
+        spawnSparks(wx, wy + 0.16, 16, 0x38f2d4, 5.2, 0.45, 1.05);
+        spawnRing(wx, wy + 0.14, 0x38f2d4, true);
+        dips.ampPulse = Math.max(dips.ampPulse, 0.9);
+      }
+      if (what === 'smash') {
+        // Boss shattered a platform into flying 3D steel & gold debris chunks!
+        shake = still() ? 0 : 0.65;
+        dips.ampPulse = 1.4;
+        spawnSparks(wx, wy, 30, 0xffc850, 7.2, 0.72, 1.35);
+        spawnRing(wx, wy, 0xffb84a, false);
+        word(x, y - 34, 'SMASHED!', '#ffd86a', 19, 1.0);
+        if (!still()) {
+          for (let q = 0; q < 9; q += 1) {
+            const mat = q % 3 === 0 ? mats.goldRail : (q % 2 === 0 ? mats.steel : mats.tolex);
+            const block = new THREE.Mesh(chunkGeo, mat);
+            block.position.set(wx + rand(-1.8, 1.8), wy + rand(-0.3, 0.3), rand(-0.2, 0.8));
+            block.scale.set(rand(0.9, 1.9), rand(0.9, 1.8), rand(0.8, 1.6));
+            fxGroup.add(block);
+            falling.push({ m: block, vx: rand(-6.5, 6.5), vy: rand(3.5, 9.5), rx: rand(-10, 10), rz: rand(-10, 10) });
+          }
+        }
+      }
+      if (what === 'block') {
+        if (who >= 0 && combatFx[who]) combatFx[who].shieldFlash = 0.22;
+        spawnSparks(wx, wy, 12, 0x9cf4ff, 4.4, 0.36, 0.95);
+        spawnRing(wx, wy, 0x8ef2ff, false);
+        shake = Math.max(shake, 0.14);
+        word(x, y - 34, 'BLOCK!', '#9ef4ff', 13, 0.65);
+      }
+      if (what === 'break') {
+        spawnSparks(wx, wy, 26, 0xff5a48, 6.4, 0.65, 1.3);
+        spawnRing(wx, wy, 0xff5a48, false);
+        shake = 0.56;
+        bang = { x: wx, y: wy, left: 0.24, col: 0xff5a48, k: 12 };
+        word(x, y - 42, 'GUARD BREAK!', '#ff6252', 20, 1.25);
+      }
+      if (what === 'ko') {
+        flash = still() ? 0 : 0.72; shake = 0.95; slow = 0.75;
+        spawnSparks(wx, wy, 42, 0xffd85a, 8.8, 1.0, 1.6);
         spawnRing(wx, wy, 0xffffff, false);
-        shake = Math.max(shake, 0.10 + k * 0.04);
-        bang = { x: wx, y: wy, left: 0.18, col: foeHex, k: Math.min(12, k) };
-        if (k > 6) dips.ampPulse = Math.max(dips.ampPulse, 1.0);
+        spawnRing(wx, wy, tintHex, false);
+        word(x, y - 48, 'K.O.!', '#ffe46a', 30, 1.4);
+      }
+      if (what === 'miss') {
+        spawnSparks(wx, wy, 16, 0xd8184c, 4.2, 0.45, 1.0);
+        spawnSparks(wx, wy, 8, 0x1a0812, 3.6, 0.42, 1.2);
+        word(x, y - 24, 'MISSED!', '#ff5c8a', 17, 0.95);
+      }
+      if (what === 'bleed') {
+        spawnSparks(wx, wy, 16, 0xd8182e, 4.5, 0.5, 1.05);
+        word(x, y - 34, 'SCRATCHED!', '#ff4e64', 14, 0.95);
+      }
+      if (what === 'scratch') {
+        spawnSparks(wx, wy, 10, 0xe81c36, 3.4, 0.4, 0.9);
+      }
+      if (what === 'bruise') {
+        spawnSparks(wx, wy, 16, 0xd8b8ff, 4.6, 0.48, 1.05);
+        spawnRing(wx, wy, 0xffe45e, false);
+        word(x, y - 34, 'BRUISED!', '#e6ceff', 14, 0.95);
+      }
+      if (what === 'daze') {
+        spawnSparks(wx, wy, 16, 0xe62058, 4.2, 0.5, 1.05);
+        spawnRing(wx, wy, 0xe62058, false);
+        word(x, y - 34, 'DAZED!', '#ff6292', 14, 0.95);
+      }
+      if (what === 'splat') {
+        addDyeSplat(x, y, k, s);
+      }
+      if (what === 'dye') {
+        if (k >= 0 && k < 2) dyedFx[k] = 4.8;
+        spawnSparks(wx, wy, 24, 0x16f5b0, 5.6, 0.6, 1.2);
+        spawnRing(wx, wy, 0x16f5b0, false);
+        word(x, y - 34, 'STICKY!', '#42ffbe', 14, 0.95);
+        // Also coat a nearby unbroken amp cabinet grill or the stage deck right beneath the splashed victim!
+        const hitAmp = fallen(s) < 2 && ampMeshes.find((am) => !(s.broken & (1 << am.idx)) && Math.abs(x - am.spec.cx) < am.spec.w * 0.58 && y >= am.spec.y - 6 && y <= FLOOR + 4);
+        if (hitAmp) {
+          const m = new THREE.Mesh(splatGeo, dyeSplatMat);
+          m.position.set(wx, Math.max(0.45, Math.min(toWorldY(hitAmp.spec.y) - 0.35, wy)), -0.84);
+          m.rotation.z = rand(0, Math.PI * 2);
+          m.scale.setScalar(rand(1.05, 1.55));
+          pushSplat(m, { amp: hitAmp });
+        } else {
+          const [ea, ez] = edges(s);
+          if (x > ea + 8 && x < ez - 8) addDyeSplat(x, FLOOR, 0, s);
+        }
       }
       if (what === 'combo') {
         word(x, y, `${k} hits`, tint, 15 + Math.min(10, k), 0.85);
@@ -1745,6 +2255,24 @@ export function createView(canvas, sharp, still = () => false) {
         word(x, y - (id === 'adi' ? 176 : 100), isS ? 'THE SKULL OCTOPUS!' : (isC ? 'THE PAIN CANVAS!' : id === 'adi' ? 'THE MOOSE!' : 'MEGATRON OF CATS!'), css(hex), 24, 1.6);
         word(who === 0 ? 145 : W - 145, PIT - 42, isS ? 'THE SKULL OCTOPUS RISES!' : (isC ? 'ART IS PAIN!' : id === 'adi' ? 'SORRY IN ADVANCE!' : 'ALL HAIL MEGATRON OF CATS!'), css(hex), 15, 1.8);
       }
+      if (what === 'blast' || what === 'scream' || what === 'shatter') {
+        shake = still() ? 0 : (what === 'shatter' ? 0.22 : 0.42);
+        const col = what === 'blast' ? 0xffb326 : 0xff4571;
+        spawnSparks(wx, wy, 20, col, 5.4, 0.5, 1.15);
+        spawnRing(wx, wy, col, false);
+        bang = { x: wx, y: wy, left: 0.24, col, k: 11 };
+      }
+      if (what === 'stampede') {
+        shake = still() ? 0 : (k ? 0.46 : 0.26);
+        spawnSparks(wx, wy, k ? 24 : 14, 0x8adfff, k ? 6.5 : 4.2, 0.55, k ? 1.3 : 1.0);
+        spawnRing(wx, wy, 0x9ce6ff, false);
+        for (let ml = 0; ml < (k ? 8 : 5); ml += 1) spawnMaple(wx, wy, -(s.p[who]?.aim || 1) * rand(2.5, 5.5));
+        bang = { x: wx, y: wy, left: 0.22, col: 0x90deff, k: 10 };
+      }
+      if (what === 'frame') {
+        spawnSparks(wx, wy, 10, 0xf2c85c, 3.2, 0.4, 0.9);
+        spawnRing(wx, wy, 0xe64878, false);
+      }
       if (what === 'grab') { shake = 0.25; spawnSparks(wx, wy, 14, 0xb8c9a0, 3.5, 0.5); }
       if (what === 'hand') spawnSparks(wx, wy, 9, 0xa89f8c, 3.0, 0.45);
       if (what === 'crack') {
@@ -1758,8 +2286,8 @@ export function createView(canvas, sharp, still = () => false) {
         for (let i = CUT[who]; i < CUT[who + 1]; i += 1) {
           for (const px of [FROM + i * PIECE, TO - PIECE - i * PIECE]) {
             const pwx = toWorldX(px + PIECE * 0.5);
-            const block = new THREE.Mesh(new THREE.BoxGeometry(plankW, 0.75, stageDepth), mats.woodDeck);
-            block.position.set(pwx, -0.35, 0);
+            const block = new THREE.Mesh(fallingDeck, mats.woodDeck);
+            block.position.set(pwx, -0.35, stageZ);
             fxGroup.add(block);
             falling.push({ m: block, vy: 0, rx: rand(-2.5, 2.5), rz: rand(-2.8, 2.8) });
             spawnSparks(pwx, 0.0, 18, 0xffb84a, 4.8, 0.8, 1.3);
@@ -1834,7 +2362,7 @@ export function createView(canvas, sharp, still = () => false) {
         if (!alive) continue;
         const activeIdx = Math.round((px - a) / PIECE);
         const totalActive = Math.round((z - a) / PIECE);
-        const breaking = loose && (lost > 2 || activeIdx < cutCount || activeIdx >= totalActive - cutCount);
+        const breaking = Boolean(loose && (lost > 2 || activeIdx < cutCount || activeIdx >= totalActive - cutCount));
         pm.grp.position.x = pm.baseX + (breaking ? wob() : 0);
         pm.grp.position.y = breaking ? -Math.abs(wob()) : 0;
         pm.crack.visible = breaking;
@@ -1843,43 +2371,182 @@ export function createView(canvas, sharp, still = () => false) {
       const hasDeck = z > a;
       capL.visible = hasDeck; capR.visible = hasDeck;
       if (hasDeck) {
-        capL.position.set(toWorldX(a) - 0.14, 0, 0);
-        capR.position.set(toWorldX(z) + 0.14, 0, 0);
+        capL.position.set(toWorldX(a) - 0.14, 0, stageZ);
+        capR.position.set(toWorldX(z) + 0.14, 0, stageZ);
       }
       emblemMesh.visible = lost < 4;
 
-      // Dynamic Procedural Balconies + spring dip (aligned 1:1 with sim.js!)
+      const br = s.broken || 0;
+      // Dynamic Procedural Balconies + spring dip (hides cleanly when shattered by a boss!)
       for (const bm of balMeshes) {
-        bm.mesh.visible = lost < 1;
-        if (lost < 1) bm.mesh.position.set(toWorldX(bm.spec.cx) + wob(), toWorldY(bm.spec.y) - bm.dip, -0.14);
+        const alive = lost < 1 && !(br & (1 << (4 + bm.idx)));
+        bm.mesh.visible = alive;
+        if (alive) bm.mesh.position.set(toWorldX(bm.spec.cx) + wob(), toWorldY(bm.spec.y) - bm.dip, 0);
       }
       // Dynamic Procedural Recessed Marshall Amps + 3D speaker cone bass thump!
       const th = dips.ampPulse * 0.08;
       for (const am of ampMeshes) {
-        am.mesh.visible = lost < 2;
-        if (lost < 2) {
+        const alive = lost < 2 && !(br & (1 << am.idx));
+        am.mesh.visible = alive;
+        if (alive) {
           am.mesh.position.x = toWorldX(am.spec.cx) + (lost === 1 ? wob() : 0);
           const bz = am.mesh.userData.baseConeZ;
           for (const cn of am.mesh.userData.cones) cn.position.z = bz + th;
         }
       }
-      // Dynamic Procedural Moving Overhead Light Rigs (1 or 2 counter-moving rigs!)
+      // Dynamic Procedural Moving Overhead Light Rigs & Vertical Elevators!
       for (const rm of rigMeshes) {
-        rm.mesh.visible = lost < 3;
-        if (lost < 3) {
-          const [rx] = rigAt(s, rm.spec);
-          rm.mesh.position.set(toWorldX(rx) + (lost === 2 ? wob() : 0), toWorldY(rm.spec.y) - rm.dip, -0.14);
+        const alive = lost < 3 && !(br & (1 << (10 + rm.idx)));
+        rm.mesh.visible = alive;
+        if (alive) {
+          const [rx, , ry] = rigAt(s, rm.spec);
+          rm.mesh.position.set(toWorldX(rx) + (lost === 2 ? wob() : 0), toWorldY(ry) - rm.dip, 0);
         }
       }
       // Standable solid wall-jump speaker towers
       const showWalls = walls(s).length > 0;
       for (const tm of towerMeshes) tm.mesh.visible = showWalls;
 
-      // Cute Chibi Crowd cheer bounce, head bob & waving glowsticks!
+      // Glowing 3D Bass-Drop Subwoofer Bounce Pads!
+      const activeSprings = springs(s);
+      for (const sm of springMeshes) {
+        const alive = activeSprings.some((q) => Math.abs(q.cx - sm.spec.cx) < 2 && Math.abs(q.y - sm.spec.y) < 2);
+        sm.mesh.visible = alive;
+        sm.pop = Math.max(0, sm.pop - dt * 5.2);
+        if (alive && sm.mesh.userData.springGrp) {
+          const sg = sm.mesh.userData.springGrp;
+          const boing = Math.sin(sm.pop * Math.PI * 2.5) * sm.pop * 0.34;
+          sg.position.y = 0.11 + Math.max(-0.04, boing) + Math.sin(t * 5) * 0.015;
+          sg.scale.set(1 + sm.pop * 0.16, 1 + Math.max(0, boing) * 1.4, 1 + sm.pop * 0.16);
+        }
+      }
+
+      // Live soft drop-shadows projected onto whichever floor sits directly beneath each fighter!
+      const curFloors = floors(s);
+      for (let i = 0; i < 2; i += 1) {
+        const fp = s.p[i];
+        const sh = shadows[i];
+        if (fp.carried || fp.y >= PIT - 2) { sh.visible = false; continue; }
+        let bestY = null;
+        for (const [fl, fr, fy] of curFloors) {
+          if (fp.x >= fl - 12 && fp.x <= fr + 12 && fy >= fp.y - 3 && (bestY === null || fy < bestY)) bestY = fy;
+        }
+        if (bestY === null) { sh.visible = false; continue; }
+        const hGap = Math.max(0, bestY - fp.y);
+        const k = Math.max(0.22, 1 - hGap / 180);
+        sh.visible = true;
+        sh.position.set(toWorldX(fp.x), toWorldY(bestY) + 0.022, fp.solo ? 0.82 : 0.44);
+        const bMul = fp.solo ? 1.85 : 1.0;
+        sh.scale.set(k * bMul, 1, k * bMul);
+        sh.material.opacity = 0.78 * k;
+      }
+
+      // Keep 3D hair-dye splatters synced with moving rigs, balconies, amps, towers & collapsing stage planks!
+      for (const sp of splats) {
+        if (sp.rig) {
+          sp.m.visible = lost < 3 && !(br & (1 << (10 + sp.rig.idx)));
+          if (sp.m.visible) {
+            const [rx, , ry] = rigAt(s, sp.rig.spec);
+            sp.m.position.x = toWorldX(rx + sp.offX);
+            sp.m.position.y = toWorldY(ry) - sp.rig.dip + (sp.isDrip ? sp.dripOffY : 0.018);
+          }
+        } else if (sp.bal) {
+          sp.m.visible = lost < 1 && !(br & (1 << (4 + sp.bal.idx)));
+          if (sp.m.visible) sp.m.position.y = toWorldY(sp.bal.spec.y) - sp.bal.dip + (sp.isDrip ? sp.dripOffY : 0.018);
+        } else if (sp.amp) {
+          sp.m.visible = lost < 2 && !(br & (1 << sp.amp.idx));
+        } else if (sp.isTower) {
+          sp.m.visible = showWalls;
+        } else if (sp.stageX !== undefined) {
+          sp.m.visible = sp.stageX >= a && sp.stageX <= z;
+        }
+      }
+      // Dripping emerald hair-dye, crimson bleed droplets, slide dust, 3D Guard Shield & Status Halos!
+      for (let i = 0; i < 2; i += 1) {
+        const dp = s.p[i];
+        const fxC = combatFx[i];
+        const px = toWorldX(dp.x);
+        const py = toWorldY(dp.y);
+        const pz = dp.solo ? 0.82 : 0.44;
+
+        // 3D Guard Shield Bubble while holding Down (strict Boolean required — Three.js checks `visible === false`!)
+        fxC.shieldFlash = Math.max(0, fxC.shieldFlash - dt);
+        const guarding = Boolean(dp.low && dp.shield > 0 && !dp.solo && !dp.carried && !dp.stun && s.phase === 'fight');
+        fxC.shieldGrp.visible = guarding;
+        if (guarding) {
+          const frac = Math.max(0.15, dp.shield / 100);
+          const sc = 0.72 + frac * 0.34 + fxC.shieldFlash * 0.65;
+          const danger = dp.shield < 32 && Math.sin(t * 28) > 0;
+          const col = fxC.shieldFlash > 0 ? 0xffffff : (danger ? 0xff4638 : TINT_HEX[s.who[i]]);
+          fxC.shieldGrp.position.set(px, py + 0.82, pz + 0.06);
+          fxC.shieldGrp.scale.setScalar(sc);
+          fxC.shieldFill.material.color.setHex(col);
+          fxC.shieldFill.material.opacity = (danger ? 0.32 : 0.20) + fxC.shieldFlash * 0.9;
+          fxC.shieldRim.material.color.setHex(col);
+          fxC.shieldRim.rotation.z = t * 1.8;
+        }
+
+        // Orbiting 3D Cartoon Stars when Bruised or Guard-Broken
+        const showStars = Boolean((dp.bruise > 0 || dp.guardBreak > 0) && !dp.carried && s.phase === 'fight');
+        fxC.starGrp.visible = showStars;
+        if (showStars) {
+          fxC.starGrp.position.set(px, py + (dp.solo ? 4.2 : 2.12), pz);
+          fxC.stars.forEach((st, idx) => {
+            const a = t * (dp.guardBreak > 0 ? 7.5 : 4.8) + idx * (Math.PI * 2 / 3);
+            st.position.set(Math.cos(a) * 0.56, Math.sin(a * 2) * 0.07, Math.sin(a) * 0.34);
+            st.rotation.set(t * 4, t * 5, 0);
+          });
+        }
+
+        // Swirling Dark-Crimson Ink Daze Halo while Clem's Ink-Miss debuff is active!
+        const showDaze = Boolean(dp.daze > 0 && !dp.carried && s.phase === 'fight');
+        fxC.dazeGrp.visible = showDaze;
+        if (showDaze) {
+          fxC.dazeGrp.position.set(px, py + (dp.solo ? 4.0 : 2.08), pz);
+          fxC.dazeRingA.rotation.z = t * 3.6;
+          fxC.dazeRingB.rotation.z = -t * 2.8;
+          fxC.orbs.forEach((om, idx) => {
+            const a = -t * 5.2 + idx * (Math.PI * 2 / 3);
+            om.position.set(Math.cos(a) * 0.62, Math.sin(a * 1.5) * 0.14, Math.sin(a) * 0.38);
+          });
+        }
+
+        // Continuous droplets & slide kick dust!
+        if (dyedFx[i] > 0) dyedFx[i] = Math.max(0, dyedFx[i] - dt);
+        if (!still() && !s.stop) {
+          if ((dyedFx[i] > 0 || dp.sticky > 0) && Math.random() < dt * 16) {
+            spawnSparks(px + rand(-0.32, 0.32), py + rand(0.35, 1.55), 1, 0x14c87e, 1.5, 0.38, 0.78);
+          }
+          if (dp.bleed > 0 && Math.random() < dt * 14) {
+            spawnSparks(px + rand(-0.28, 0.28), py + rand(0.4, 1.45), 1, 0xe01c34, 1.6, 0.4, 0.8);
+          }
+          if (dp.move === SLIDE && dp.ground && Math.random() < dt * 28) {
+            spawnSparks(px - dp.face * 0.3, py + 0.08, 1, 0xcabca4, 2.2, 0.32, 0.85);
+          }
+        }
+      }
+
+      // Cute Chibi Crowd cheer bounce, head bob, waving glowsticks & glowing pit LED territory strip!
       for (let c = 0; c < COLS; c += 1) {
         pops[c] = Math.max(0, pops[c] - dt * 3);
         hops[c] = Math.max(0, hops[c] - dt * 2.4);
       }
+      const quiet = s.stop > 0 && s.p.some((p) => p.solo === 479);
+      lamps.count = 0;
+      for (let c = 0; c < COLS; c += 1) {
+        const sx = c * COL + COL / 2;
+        if (sx > a && sx < z) continue;
+        const ownerId = s.who[s.fans[c]];
+        lampAt.position.set(toWorldX(sx), toWorldY(PIT) - 1.67, 2.15);
+        lampAt.scale.set(1, 1 + pops[c] * 3, 1);
+        lampAt.updateMatrix();
+        lamps.setMatrixAt(lamps.count, lampAt.matrix);
+        lamps.setColorAt(lamps.count, lampCol.setHex(TINT_HEX[ownerId] || 0xf3cf7c));
+        lamps.count += 1;
+      }
+      lamps.instanceMatrix.needsUpdate = true;
+      if (lamps.instanceColor) lamps.instanceColor.needsUpdate = true;
+
       for (const fm of fanMeshes) {
         const underStage = fm.sx > a - 6 && fm.sx < z + 6;
         fm.grp.visible = !underStage;
@@ -1890,11 +2557,11 @@ export function createView(canvas, sharp, still = () => false) {
         fm.clem.visible = ownerId === 'clem'; fm.adi.visible = ownerId === 'adi';
         const active = fm[ownerId] || fm.saad;
         const ph = fm.col * 1.7 + fm.row * 2.1;
-        const hop = still() ? 0 : Math.max(0, Math.sin(t * 6.5 + ph)) * 0.16 + Math.sin(Math.min(1, hops[fm.col]) * Math.PI) * 0.58;
+        const hop = still() || quiet ? 0 : Math.max(0, Math.sin(t * 6.5 + ph)) * 0.16 + Math.sin(Math.min(1, hops[fm.col]) * Math.PI) * 0.58;
         const popScale = pops[fm.col] > 0 ? 1 + Math.sin(Math.min(1, pops[fm.col]) * Math.PI) * 0.25 : 1;
         fm.grp.position.y = fm.baseY + hop;
         active.scale.setScalar(popScale);
-        if (!still()) {
+        if (!still() && !quiet) {
           if (active.userData.isTree) {
             active.userData.headGrp.rotation.z = Math.sin(t * 2.6 + ph) * 0.14;
           } else {
@@ -1910,14 +2577,17 @@ export function createView(canvas, sharp, still = () => false) {
         }
       }
 
-      // Ongoing Solo crowd frenzy: Saad's goths toss roses, Clem's artists cheer, Adam's pit cheers!
-      if (soloFxCD <= 0 && !still()) {
-        const sIdx = s.p.findIndex((p, i) => p.solo && s.who[i] === 'saad');
-        const cIdx = s.p.findIndex((p, i) => p.solo && s.who[i] === 'clem');
+      // Ongoing Solo crowd frenzy: boss embers, maple leaf flutter behind Adi's Moose, and pit shouts!
+      if (soloFxCD <= 0 && !still() && !quiet) {
         const up = s.p.findIndex((p) => p.solo);
         if (up >= 0) {
-          soloFxCD = 0.05; ember(toWorldX(s.p[up].x), toWorldY(s.p[up].y), rand(0, 1) < 0.5 ? GLOW[s.who[up]] : BEHIND[s.who[up]]);
-          if (cryCD <= 0) { cryCD = 1.9; word(up === 0 ? 140 : W - 140, PIT - 42, pickOne({ saad: SAAD_CRIES, clem: CLEM_CRIES, adi: ADI_CRIES }[s.who[up]] || ADAM_CRIES), css(GLOW[s.who[up]]), 14, 1.4); }
+          soloFxCD = 0.05;
+          const upId = s.who[up];
+          ember(toWorldX(s.p[up].x), toWorldY(s.p[up].y), rand(0, 1) < 0.5 ? GLOW[upId] : BEHIND[upId]);
+          if (upId === 'adi' && (Math.abs(s.p[up].vx) > 0.8 || s.p[up].rush > 0) && Math.random() < (s.p[up].rush > 0 ? 0.9 : 0.32)) {
+            spawnMaple(toWorldX(s.p[up].x), toWorldY(s.p[up].y), -s.p[up].face * (s.p[up].rush > 0 ? 4.2 : 1.4));
+          }
+          if (cryCD <= 0) { cryCD = 1.9; word(up === 0 ? 140 : W - 140, PIT - 42, pickOne({ saad: SAAD_CRIES, clem: CLEM_CRIES, adi: ADI_CRIES }[upId] || ADAM_CRIES), css(GLOW[upId]), 14, 1.4); }
         }
       }
       // Every step of a boss is felt.
@@ -1926,13 +2596,19 @@ export function createView(canvas, sharp, still = () => false) {
       embers.forEach((e, i) => { if (e.left > 0) { e.left -= dt; e.x += (e.vx + Math.sin(t * 5 + i) * 0.5) * dt; e.y += e.vy * dt; } ep.setXYZ(i, e.x, e.left > 0 ? e.y : -99, e.z); tone.setHex(e.hex).multiplyScalar(Math.max(0, e.left / e.full)); ec.setXYZ(i, tone.r, tone.g, tone.b); });
       ep.needsUpdate = true; ec.needsUpdate = true;
 
-      // Update tossed 3D roses & floating hearts
+      // Update tossed 3D roses, floating hearts & swirling maple leaves
       props3d = props3d.filter((pr) => {
         pr.life -= dt;
         if (pr.kind === 'heart') {
           pr.m.position.y += pr.vy * dt;
           pr.m.position.x += (pr.vx + Math.sin(t * 5 + pr.ph) * 0.6) * dt;
           pr.m.scale.setScalar(Math.max(0.01, Math.min(1.1, pr.life * 1.4)));
+        } else if (pr.kind === 'maple') {
+          pr.m.position.x += (pr.vx + Math.sin(t * 6 + pr.ph) * 0.8) * dt;
+          pr.m.position.y += pr.vy * dt;
+          pr.vy -= 2.8 * dt;
+          pr.m.rotation.set(Math.sin(t * 5 + pr.ph) * 0.65, t * 4 + pr.ph, pr.m.rotation.z + pr.spin * dt);
+          pr.m.scale.setScalar(Math.max(0.01, Math.min(1.15, (pr.life / pr.max) * 1.4)));
         } else {
           pr.m.position.x += pr.vx * dt;
           pr.m.position.y += pr.vy * dt;
@@ -1952,7 +2628,7 @@ export function createView(canvas, sharp, still = () => false) {
       for (let qi = 0; qi < s.shots.length; qi += 1) {
         const q = s.shots[qi];
         const g = new THREE.Group();
-        g.position.set(toWorldX(q.x), toWorldY(q.y), 0.14);
+        g.position.set(toWorldX(q.x), toWorldY(q.y), 0.48);
         if (q.fire || q.kind === 1) {
           // ADAM SHOOTS ADORABLE FLYING CHIBI KITTENS!
           const kit = buildFlyingKitten(Math.floor(Math.abs(q.vx * 10 + qi)));
@@ -2014,17 +2690,122 @@ export function createView(canvas, sharp, still = () => false) {
         fg.add(puff, kit);
         shotGroup.add(fg);
       }
-      // What a boss leaves in the air: Saad's is small mafium marks that swim, Clem's small paintings.
+      // Clem's breakable floating frames!
       for (const id in marks) {
-        const m = marks[id]; const list = s.notes.filter((o) => s.who[o.of] === id).slice(-48); m.count = list.length;
-        list.forEach((o, i) => { const k = Math.min(1, o.left / 14); const flap = Math.sin(t * 4.65 + o.x); markAt.position.set(toWorldX(o.x), toWorldY(o.y) + flap * 0.07, 0.3); markAt.rotation.set(0, id === 'clem' ? Math.sin(t * 2 + o.x) * 0.5 : id === 'adi' ? Math.sin(t * 2.6 + o.x) * 0.8 : 0, Math.sin(t * 1.7 + o.x) * (id === 'adi' ? 0.9 : 0.16)); markAt.scale.set((0.82 - flap * 0.05) * k, (0.82 + flap * 0.05) * k, 1); markAt.updateMatrix(); m.setMatrixAt(i, markAt.matrix); });
+        const m = marks[id]; const list = s.notes.filter((o) => s.who[o.of] === id).slice(-4); m.count = list.length;
+        list.forEach((o, i) => { const k = Math.min(1, o.left / 14); const flap = Math.sin(t * 4.65 + o.x); markAt.position.set(toWorldX(o.x), toWorldY(o.y) + flap * 0.07, 0.56); markAt.rotation.set(0, Math.sin(t * 2 + o.x) * 0.5, Math.sin(t * 1.7 + o.x) * 0.16); markAt.scale.set((1.02 - flap * 0.05) * k, (1.23 + flap * 0.05) * k, 1); markAt.updateMatrix(); m.setMatrixAt(i, markAt.matrix); });
         m.instanceMatrix.needsUpdate = true;
+      }
+
+      // Sync True 3D Volumetric Active Boss Special FX (Cannon Plasma, Screaming Rift, Neon Hook Tube, Frost Stampede Cone!)
+      for (let i = 0; i < 2; i += 1) {
+        const p = s.p[i];
+        const o = s.p[1 - i];
+        const id = s.who[i];
+        const fx = bossFx[i];
+
+        // 1. Adam 3D Fusion Cannon Beam
+        const showBeam = id === 'sharkas' && p.fx > 0;
+        fx.beamGrp.visible = showBeam;
+        if (showBeam) {
+          const k = Math.min(1, p.fx / 8);
+          const x0 = toWorldX(p.origin + 26 * p.aim);
+          const x1 = toWorldX(p.end);
+          const wy = toWorldY(p.level);
+          const len = Math.max(0.5, Math.abs(x1 - x0));
+          const rad = (0.45 + k * 0.95) * (1 + Math.sin(t * 60) * 0.12);
+          fx.beamGrp.position.set((x0 + x1) * 0.5, wy, 0.88);
+          fx.beamCore.scale.set(len, rad * 0.9, rad * 0.9);
+          fx.beamOuter.scale.set(len, rad * 1.25, rad * 1.25);
+          fx.beamMuzzle.position.set(x0 - (x0 + x1) * 0.5, 0, 0);
+          fx.beamMuzzle.scale.setScalar(0.8 + k * 0.95);
+          fx.beamCore.material.opacity = 0.96 * k;
+          fx.beamOuter.material.opacity = 0.65 * k;
+          fx.beamMuzzle.material.opacity = 0.92 * k;
+        }
+
+        // 2. Clem 3D Volumetric Screaming Rift
+        const showRift = id === 'clem' && p.fx > 0;
+        fx.riftMesh.visible = fx.riftRingA.visible = fx.riftRingB.visible = showRift;
+        if (showRift) {
+          const k = Math.min(1, p.fx / 8);
+          const x0 = toWorldX(p.origin);
+          const x1 = toWorldX(p.end);
+          const yTop = toWorldY(Math.min(p.level, p.level2) - 34);
+          const yBot = toWorldY(Math.max(p.level, p.level2) + 34);
+          const w = Math.max(1.2, Math.abs(x1 - x0) + 0.9);
+          const h = Math.max(1.9, Math.abs(yTop - yBot));
+          fx.riftMesh.position.set((x0 + x1) * 0.5, (yTop + yBot) * 0.5, 0.72);
+          fx.riftMesh.scale.set(w, h, 1);
+          fx.riftMat.uniforms.uTime.value = t;
+          fx.riftMat.uniforms.uPower.value = k;
+          const expand = 1.65 - k * 0.75;
+          fx.riftRingA.position.set(x0, toWorldY(p.level), 0.76);
+          fx.riftRingB.position.set(x1, toWorldY(p.level2), 0.76);
+          fx.riftRingA.scale.setScalar(expand);
+          fx.riftRingB.scale.setScalar(expand);
+          fx.riftFlareMat.opacity = 0.85 * k;
+        }
+
+        // 3. Saad 3D Whipping Hook Tentacle
+        const showHook = id === 'saad' && (p.fx > 0 || p.reel > 0);
+        fx.hookMesh.visible = fx.hookTip.visible = showHook;
+        if (showHook) {
+          const k = p.reel > 0 ? 1 : Math.min(1, p.fx / 7);
+          const ax = toWorldX(p.x); const ay = toWorldY(p.y - 22);
+          const bx = toWorldX(p.reel ? o.x : p.end); const by = toWorldY(p.reel ? o.y - 21 : p.level);
+          const mx = (ax + bx) * 0.5;
+          const my = (ay + by) * 0.5 + 0.42 * k + Math.sin(t * 28) * 0.14;
+          const pAttr = fx.hookGeo.attributes.position;
+          for (let seg = 0; seg <= HOOK_SEGS; seg += 1) {
+            const u = seg / HOOK_SEGS;
+            const iu = 1 - u;
+            _hx.set(
+              iu * iu * ax + 2 * iu * u * mx + u * u * bx,
+              iu * iu * ay + 2 * iu * u * my + u * u * by,
+              0.78 + Math.sin(u * Math.PI) * 0.22,
+            );
+            _ht.set(
+              2 * iu * (mx - ax) + 2 * u * (bx - mx),
+              2 * iu * (my - ay) + 2 * u * (by - my),
+              Math.cos(u * Math.PI) * 0.22,
+            ).normalize();
+            _hn.set(0, 0, 1);
+            _hn.addScaledVector(_ht, -_hn.dot(_ht)).normalize();
+            _hb.crossVectors(_ht, _hn).normalize();
+            const rad = (0.14 * (1 - u * 0.62) + 0.03) * (0.45 + k * 0.55);
+            for (let sIdx = 0; sIdx < HOOK_SIDES; sIdx += 1) {
+              const ang = (sIdx / HOOK_SIDES) * Math.PI * 2;
+              const ca = Math.cos(ang); const sa = Math.sin(ang);
+              pAttr.setXYZ(seg * HOOK_SIDES + sIdx, _hx.x + (_hn.x * ca + _hb.x * sa) * rad, _hx.y + (_hn.y * ca + _hb.y * sa) * rad, _hx.z + (_hn.z * ca + _hb.z * sa) * rad);
+            }
+          }
+          pAttr.needsUpdate = true;
+          fx.hookMesh.material.opacity = 0.92 * k;
+          fx.hookTip.position.set(bx, by, 0.80);
+          fx.hookTip.scale.setScalar(0.8 + k * 0.65);
+          fx.hookTip.material.opacity = 0.95 * k;
+        }
+
+        // 4. Adi 3D Moose Antler Stampede Mach Shock-Cone
+        const showCone = id === 'adi' && (p.rush > 0 || p.fx > 0);
+        fx.coneGrp.visible = showCone;
+        if (showCone) {
+          const k = p.rush > 0 ? 1 : Math.min(1, p.fx / 6);
+          const dir = p.aim || p.face || 1;
+          fx.coneGrp.position.set(toWorldX(p.x) + dir * 0.65, toWorldY(p.y - 30), 0.84);
+          fx.coneGrp.scale.set(dir * (0.9 + k * 0.35), 0.85 + k * 0.25 + Math.sin(t * 48) * 0.08, 0.85 + k * 0.25);
+          fx.coneShell.rotation.x = t * 8;
+          fx.coneShell.material.opacity = 0.44 * k;
+          fx.coneCore.material.opacity = 0.55 * k;
+          fx.coneRing.material.opacity = 0.78 * k;
+        }
       }
       // Light behind the boss, as on a record sleeve
       s.p.forEach((p, i) => { const h = behind[i]; const want = p.solo ? 0.5 + Math.sin(t * 2.33) * 0.06 : 0; h.material.opacity += (want - h.material.opacity) * Math.min(1, dt * 9); h.visible = h.material.opacity > 0.01; h.material.color.setHex(BEHIND[s.who[i]] ?? 0xffffff); h.position.set(toWorldX(p.x), toWorldY(p.y) + 1.9, -1.1); });
       paws.forEach((m, i) => {
         const h = s.hands.filter((q) => q.k >= 22)[i]; m.visible = !!h; if (!h) return;
-        const k = Math.min(1, (h.k - 22) / 4) * (h.k > 74 ? (84 - h.k) / 10 : 1); m.position.set(toWorldX(h.x), toWorldY(h.y) - 1.5 * (1 - k), 0.25); m.rotation.y = h.x > s.p[h.of].x ? -0.5 : 0.5;
+        const k = Math.min(1, (h.k - 22) / 4) * (h.k > 74 ? (84 - h.k) / 10 : 1); m.position.set(toWorldX(h.x), toWorldY(h.y) - 1.5 * (1 - k), 0.52); m.rotation.y = h.x > s.p[h.of].x ? -0.5 : 0.5;
       });
 
       // Sync 3D Parachute Gear drops!
@@ -2073,12 +2854,12 @@ export function createView(canvas, sharp, still = () => false) {
         return true;
       });
 
-      // Player indicator floating above own character
-      if (me >= 0 && s.phase !== 'point') {
+      // Player indicator floating above own character (hidden once transformed into a towering boss)
+      if (me >= 0 && s.phase !== 'point' && !s.p[me].solo) {
         const mp = s.p[me];
         meArrow.visible = true;
         meArrow.material.color.setHex(TINT_HEX[s.who[me]]);
-        meArrow.position.set(toWorldX(mp.x), toWorldY(mp.y) + (mp.solo ? 5.1 : 2.38) + Math.sin(t * 5) * 0.08, 0.1);
+        meArrow.position.set(toWorldX(mp.x), toWorldY(mp.y) + 2.38 + Math.sin(t * 5) * 0.08, 0.50);
         meArrow.rotation.y = t * 2.5;
       } else {
         meArrow.visible = false;
@@ -2092,15 +2873,15 @@ export function createView(canvas, sharp, still = () => false) {
       const tall = (p) => (p.solo ? (s.who[s.p.indexOf(p)] === 'adi' ? 1.45 : 1.15) : 0); const y0 = toWorldY(p0.y) + 1.05 + tall(p0); const y1 = toWorldY(p1.y) + 1.05 + tall(p1);
       let tx = (x0 + x1) * 0.5;
       let ty = (y0 + y1) * 0.5 + 0.52;
-      const spanX = Math.abs(x0 - x1) + 5.2 + tall(p0) + tall(p1);
-      const spanY = Math.abs(y0 - y1) + 3.6 + Math.max(tall(p0), tall(p1)) * 2.2;
+      const spanX = Math.abs(x0 - x1) + 5.8 + tall(p0) + tall(p1);
+      const spanY = Math.abs(y0 - y1) + 3.8 + Math.max(tall(p0), tall(p1)) * 2.2;
       const vFovRad = THREE.MathUtils.degToRad(camera.fov);
       // Only the part above the score boxes counts, so nobody stands behind them.
       const free = Math.max(0.5, 1 - (camState.covered * dots) / sharp.height);
       const distY = (spanY * 0.5) / Math.tan(vFovRad * 0.5) / free;
       const distX = (spanX * 0.5) / (Math.tan(vFovRad * 0.5) * camera.aspect);
-      const maxZ = camera.aspect < 1 ? Math.min(48, 23.5 / Math.max(0.42, camera.aspect * 0.95)) : 23.5;
-      let tz = Math.max(9.8, Math.min(maxZ, Math.max(distX, distY)), Math.min(maxZ / free, distY));
+      const maxZ = camera.aspect < 1 ? Math.min(50, 26.0 / Math.max(0.42, camera.aspect * 0.95)) : 26.2;
+      let tz = Math.max(10.2, Math.min(maxZ, Math.max(distX, distY)), Math.min(maxZ / free, distY));
 
       if (s.phase === 'ready') {
         tx = 0; ty = 1.65; tz = Math.min(maxZ, (s.wait < 40 ? 23.0 : 16.5) * (camera.aspect < 1 ? 1.55 : 1));
@@ -2123,7 +2904,9 @@ export function createView(canvas, sharp, still = () => false) {
       camState.x += (tx - camState.x) * kCam;
       camState.y += (ty - camState.y) * kCam;
       camState.z += (tz - camState.z) * kCam;
-      camState.covered += (covered - camState.covered) * kCam;
+      const rescue = touchPad && s.p.some((p) => p.carried);
+      const safeBottom = rescue ? Math.max(covered, (sharp.height / dots) * 0.39) : covered;
+      camState.covered += (safeBottom - camState.covered) * kCam;
 
       const jx = still() ? 0 : rand(-shake, shake) * 0.5;
       const jy = still() ? 0 : rand(-shake, shake) * 0.5;
@@ -2147,12 +2930,14 @@ export function createView(canvas, sharp, still = () => false) {
           }
         }
       }
-      const talk = words.length > 0 || offscreen.length > 0 || (me >= 0 && s.phase !== 'point' && (s.phase === 'ready' || s.round < 150));
+      const cues = s.hands.some((h) => h.k <= PAW_WARN) || s.notes.length > 0 || s.p.some((p) => p.cast || p.coil);
+      const talk = cues || words.length > 0 || offscreen.length > 0 || (me >= 0 && s.phase !== 'point' && (s.phase === 'ready' || s.round < 150));
       if (talk || inked) {
         screen.setTransform(1, 0, 0, 1, 0, 0);
         screen.clearRect(0, 0, cw, ch);
       }
       inked = talk;
+      if (cues) drawCues(screen, s, (x, y) => projectToScreen(toWorldX(x), toWorldY(y), 0.44), dots);
       const taken = []; // boxes already written on, so no two words land on each other
 
       for (const [i, sx, sy] of offscreen) {
@@ -2236,6 +3021,9 @@ export function createView(canvas, sharp, still = () => false) {
       for (const fl of falling) fxGroup.remove(fl.m);
       for (const pr of props3d) fxGroup.remove(pr.m);
       sparks = []; rings = []; rushes = []; falling = []; props3d = []; words = [];
+      clearSplats();
+      dyedFx[0] = 0; dyedFx[1] = 0;
+      for (const cf of combatFx) { cf.shieldGrp.visible = false; cf.starGrp.visible = false; cf.dazeGrp.visible = false; cf.shieldFlash = 0; }
       pops.fill(0); hops.fill(0);
       dips.balL = 0; dips.balR = 0; dips.rig = 0; dips.ampPulse = 0;
       dark = 0; slow = 0;

@@ -44,12 +44,18 @@ export function makeMoose(steps) {
   return { root, bones: {}, mats: [], look: {
     tip: (a, b) => { a.copy(ends[0]); b.copy(ends[1]); },
     update(t, { jaw: open = 0, hit = 0, how = {} } = {}) {
-      const { pull = 0, blow = 0, big = false, go = 0, stride = 0, roar = 0, still = false } = how || {}; const slow = Math.sin(t * 1.5); if (hit !== was) { was = hit; for (const [m, hex] of hurt) { m.emissive.setHex(hit ? 0xffffff : hex); m.emissiveIntensity = hit ? 0.75 : 0.22; } }
-      const rear = (big ? pull * (1 - blow) * 0.52 : 0) + roar * 0.2; body.rotation.x = -rear + blow * 0.1 + Math.sin(stride * 2) * 0.05 * go; body.position.z = -0.5 - blow * (big ? 0.12 : 0.3); body.position.y = 1.15 + rear * 0.16 + Math.abs(Math.sin(stride)) * 0.1 * go + slow * 0.012 - blow * 0.05;
-      neck.rotation.x = -pull * 0.22 + blow * (big ? 0.46 : 0.36) + roar * 0.26 + go * 0.18 + slow * 0.035; neck.position.z = 1.0 + blow * 0.02; head.rotation.set(-pull * 0.1 + blow * (big ? 0.92 : 0.5) + roar * 0.12 + slow * 0.03, Math.sin(t * 0.7) * 0.13 * (1 - blow), Math.sin(t * 0.9) * 0.05); jaw.rotation.x = 0.04 + open * 0.42; bell.rotation.x = Math.sin(t * 2.3) * 0.16 - blow * 0.6;
-      for (const l of legs) { const q = stride + l.ph; const kick = l.front ? rear * 1.5 + (big ? blow * 0.5 : 0) : -rear * 0.95; l.top.rotation.x = -Math.sin(q) * 0.75 * go - kick; l.low.rotation.x = Math.max(0, Math.cos(q)) * 1.1 * go + (l.front ? rear * 1.9 : 0) + 0.02; }
-      for (const g of glares) { g.material.opacity = 0.34 + slow * 0.05 + (pull * 0.3 + blow * 0.5 + roar * 0.5); g.scale.setScalar(0.62 + (blow + roar) * 0.5); }
-      for (const p of breath) { const k = ((still ? 0.3 : t * 0.55) + p.userData.lag) % 1; const s = p.userData.lag * 6 % 2 < 1 ? -1 : 1; p.position.set(s * (0.1 + k * 0.22), -0.24 - k * 0.05 + k * k * 0.2, 0.93 + k * (0.55 + blow * 0.6)); p.scale.setScalar(0.12 + out(k) * 0.5); p.material.opacity = (1 - k) * (0.2 + (blow + roar) * 0.3) * Math.min(1, k * 6); }
+      const { pull = 0, blow = 0, big = false, go = 0, stride = 0, roar = 0, wind = 0, charge = 0, still = false } = how || {}; const slow = Math.sin(t * 1.5); if (hit !== was) { was = hit; for (const [m, hex] of hurt) { m.emissive.setHex(hit ? 0xffffff : hex); m.emissiveIntensity = hit ? 0.75 : 0.22; } }
+      const rear = (big ? pull * (1 - blow) * 0.52 : 0) + roar * 0.2 + wind * 0.14;
+      body.rotation.x = -rear + blow * 0.1 + charge * 0.18 + Math.sin(stride * 2) * 0.05 * go;
+      body.position.z = -0.5 - blow * (big ? 0.12 : 0.3) + charge * 0.32 - wind * 0.16;
+      body.position.y = 1.15 + rear * 0.16 + Math.abs(Math.sin(stride)) * 0.1 * go + slow * 0.012 - blow * 0.05 - wind * 0.14 - charge * 0.08;
+      neck.rotation.x = -pull * 0.22 + blow * (big ? 0.46 : 0.36) + roar * 0.26 + go * 0.18 + wind * 0.28 + charge * 0.48 + slow * 0.035;
+      neck.position.z = 1.0 + blow * 0.02 + charge * 0.1;
+      head.rotation.set(-pull * 0.1 + blow * (big ? 0.92 : 0.5) + roar * 0.12 + wind * 0.42 + charge * 0.62 + slow * 0.03, Math.sin(t * 0.7) * 0.13 * (1 - blow) * (1 - charge), Math.sin(t * 0.9) * 0.05);
+      jaw.rotation.x = 0.04 + open * 0.42; bell.rotation.x = Math.sin(t * 2.3) * 0.16 - blow * 0.6 - charge * 0.5;
+      for (const l of legs) { const q = stride * (charge ? 1.85 : 1) + l.ph; const paw = l.front && wind > 0 ? Math.max(0, Math.sin(t * 16 + l.ph)) * wind * 0.65 : 0; const kick = l.front ? rear * 1.5 + paw + (big ? blow * 0.5 : 0) : -rear * 0.95; l.top.rotation.x = -Math.sin(q) * (charge ? 1.05 : 0.75) * go - kick; l.low.rotation.x = Math.max(0, Math.cos(q)) * 1.1 * go + (l.front ? rear * 1.9 + paw * 1.4 : 0) + 0.02; }
+      for (const g of glares) { g.material.opacity = 0.34 + slow * 0.05 + (pull * 0.3 + blow * 0.5 + roar * 0.5 + wind * 0.55 + charge * 0.65); g.scale.setScalar(0.62 + (blow + roar + wind * 0.7 + charge * 0.9) * 0.5); }
+      for (const p of breath) { const k = ((still ? 0.3 : t * (charge ? 1.2 : 0.55)) + p.userData.lag) % 1; const s = p.userData.lag * 6 % 2 < 1 ? -1 : 1; p.position.set(s * (0.1 + k * 0.22), -0.24 - k * 0.05 + k * k * 0.2, 0.93 + k * (0.55 + (blow + wind + charge) * 0.6)); p.scale.setScalar(0.12 + out(k) * (0.5 + (wind + charge) * 0.35)); p.material.opacity = (1 - k) * (0.2 + (blow + roar + wind * 0.4 + charge * 0.5) * 0.3) * Math.min(1, k * 6); }
       root.updateMatrixWorld(true); ends[0].set(0, 1.3, 0.1).applyMatrix4(head.matrixWorld); ends[1].set(0, 0.5, 0).applyMatrix4(head.matrixWorld);
     },
   } };

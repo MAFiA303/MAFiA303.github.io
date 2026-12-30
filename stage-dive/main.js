@@ -1,7 +1,7 @@
-import * as R from './sim.js?v=8';
-import { createView, describeVenue } from './view3d.js?v=19';
-import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=18';
-import { createDuel } from './duel.js?v=8';
+import * as R from './sim.js?v=13';
+import { createView, describeVenue } from './view3d.js?v=28';
+import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=26';
+import { createDuel } from './duel.js?v=13';
 import { connect, newCode, isCode } from './link.js?v=4';
 import { icon } from '../kvlt/draw.js?v=29';
 import { WORLDS } from '../kvlt/bands.js?v=29';
@@ -11,7 +11,7 @@ const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
 const touch = matchMedia('(pointer: coarse)');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const view = createView($('view'), $('words'), () => calm.matches, (() => { try { return sessionStorage.getItem('stage-dive-plain') === '1'; } catch { return false; } })());
+const view = createView($('view'), $('words'), () => calm.matches);
 const ROSTER = ['saad', 'sharkas', 'clem', 'adi'];
 const NAME = { saad: 'Saad', sharkas: 'Adam', clem: 'Clem', adi: 'Adi' };
 const other = (who) => ROSTER[(ROSTER.indexOf(who) + 1) % ROSTER.length];
@@ -93,6 +93,7 @@ setTune(WORLDS.orphic.tune);
 $('sound').addEventListener('click', () => { loud = !loud; store('stage-dive-mute', loud ? '0' : '1'); drawSound(); wake(); $('sound').blur(); });
 
 const NOISE = {
+  frame: () => play('tap'), shatter: () => play('glass'), blast: () => play('drop'), scream: () => play('glass'), stampede: () => play('drop'), splat: () => play('tap'), dye: () => play('buy'), spring: () => play('tap', true), smash: () => play('drop'), block: () => play('tap', true), break: () => play('glass'), ko: () => play('drop'), miss: () => play('tap'), bleed: () => play('buy'), scratch: () => play('tap'), bruise: () => play('buy'), daze: () => play('glass'),
   swing: (who, k) => { if (k !== R.JAB2) play('tap'); }, shoot: () => play('tap'), tug: () => play('tap'),
   hurt: (who, k) => play(k > 7 ? 'drop' : 'buy'), bat: () => play('tap', true), clash: () => { play('tap', true); play('buy'); },
   throw: () => play('tap', true), caught: () => play('buy'), quake: () => play('drop'), take: () => play('gear'),
@@ -147,9 +148,35 @@ function happened(what, who, x, y, k) {
 const CROWD = { saad: 'The goth girls are yours', sharkas: 'Mums, trees, cats and the dead are yours', clem: 'The dark artists & choir are yours', adi: 'The geese and the running club are yours' };
 const BOSS_NAME = { saad: 'Skull Octopus', sharkas: 'Megatron of Cats', clem: 'Pain Canvas', adi: 'The Moose' };
 const KEYNAMES = {
-  warm: [[['WASD', 'move'], ['S', 'duck'], ['J', 'hit'], ['K', 'shoot'], ['L', 'dash'], ['I', 'boss']]],
-  pair: [[['WASD', 'move'], ['F', 'hit'], ['G', 'shoot'], ['H', 'dash'], ['T', 'boss']], [['Arrows', 'move'], ['K', 'hit'], ['L', 'shoot'], [';', 'dash'], ['O', 'boss']]],
+  warm: [[['WASD', 'move'], ['S', 'block'], ['S+J', 'slide'], ['J', 'hit'], ['K', 'shoot'], ['L', 'dash'], ['I', 'boss']]],
+  pair: [[['WASD', 'move'], ['S', 'block'], ['F', 'hit'], ['G', 'shoot'], ['H', 'dash'], ['T', 'boss']], [['Arrows', 'move'], ['↓', 'block'], ['K', 'hit'], ['L', 'shoot'], [';', 'dash'], ['O', 'boss']]],
 };
+
+function fightHint() {
+  const who = me < 0 ? [0, 1] : [me];
+  const messages = [];
+  for (const i of who) {
+    const p = s.p[i]; const id = s.who[i];
+    const prefix = me < 0 ? `${NAME[id]} · ` : '';
+    const [hit, shoot] = touch.matches ? ['Hit', 'Shoot'] : me >= 0 ? ['J', 'K'] : i ? ['K', 'L'] : ['F', 'G'];
+    if (p.carried) {
+      const keys = touch.matches ? 'Jump or Dash' : me >= 0 ? 'W or L' : i ? '↑ or ;' : 'W or H';
+      messages.push(`${prefix}Tap ${keys} ×${R.escapeLeft(p)}`);
+    } else if (p.solo && !s.stop) {
+      if (id === 'saad' && (!p.cool || p.reel)) messages.push(prefix + (p.reel ? 'Aim the throw' : p.coil ? 'Release to hook' : p.cool ? '' : `Hold ${hit} to hook`));
+      if (id === 'sharkas' && p.shells) messages.push(`${prefix}${shoot} · Cannon ×${p.shells}`);
+      if (id === 'adi' && p.shells) messages.push(`${prefix}${shoot} · Stampede ×${p.shells}`);
+      if (id === 'clem' && !p.cast) {
+        const frames = s.notes.filter((n) => n.of === i).length;
+        messages.push(prefix + (frames === 2 ? `${hit} · Scream` : `${shoot} · Place frame ${frames + 1}/2`));
+      }
+    } else if (!p.solo && p.charge >= R.FULL && (solos < 2 || me < 0)) {
+      const key = touch.matches ? 'Boss' : me >= 0 ? 'I' : i ? 'O' : 'T';
+      messages.push(`${prefix}${key} · ${BOSS_NAME[id]}`);
+    }
+  }
+  return messages.filter(Boolean).join('     /     ');
+}
 
 function words() {
   const [A, C] = [s.who[0], s.who[1]].map((w) => NAME[w]);
@@ -161,8 +188,7 @@ function words() {
     if (s.phase === 'ready') { big = s.wait < 64 ? (first ? `${A} vs ${C}` : 'Next round') : ''; small = first ? `${describeVenue(s.venue)}${you ? ` · You are ${NAME[you]}` : ''}` : describeVenue(s.venue); }
     if (s.phase === 'fight' && s.round < 40) big = 'Fight';
     if (s.phase === 'point') { big = `${win} wins the round`; small = joke; }
-    if (s.phase === 'fight' && s.p.some((p, i) => p.carried && (i === me || me < 0))) small = `${touch.matches ? 'Tap' : 'Press'} jump to get free`;
-    else if (s.phase === 'fight' && you && s.p[me].charge >= R.FULL && solos < 2 && !s.p[me].solo) small = touch.matches ? `${BOSS_NAME[you]} ready!` : `Press I for ${BOSS_NAME[you]}!`;
+    if (s.phase === 'fight') small = fightHint();
     if (s.phase === 'over') { big = `${win} wins`; small = wantsMore ? 'Waiting for your friend' : mode === 'online' && s.again[1 - me] ? 'Your friend wants to play again' : ''; }
     if (mode === 'online' && stuck > 50) small = 'Waiting for your friend’s device';
   }
@@ -170,7 +196,7 @@ function words() {
   $('big').style.color = win && (s.phase === 'point' || s.phase === 'over') ? `var(--${{ sharkas: 'adam' }[s.who[s.won]] || s.who[s.won]})` : '';
   const again = s.phase === 'over' && mode !== 'home' && !wantsMore;
   if ($('again').hidden === again) $('again').hidden = !again;
-  const keys = !touch.matches && mode !== 'home' && (mode === 'warm' || first);
+  const keys = !touch.matches && mode !== 'home' && (mode === 'warm' || mode === 'cpu' || first);
   if ($('keys').hidden === keys) { $('keys').hidden = !keys; clearHud(); }
   bars();
 }
@@ -191,15 +217,17 @@ const sides = [0, 1].map((i) => {
   const n = $('hud').children[i];
   const c = n.querySelector('.face');
   return {
-    n, c, id: '', lastPct: -1, kickTimer: 0,
+    n, c, id: '', lastHp: -1, kickTimer: 0,
     picks: [...n.querySelectorAll('.won i')],
-    pct: n.querySelector('.pct'),
-    hurt: n.querySelector('.hurt i'),
+    hp: n.querySelector('.pct'),
+    hpBar: n.querySelector('.hurt i'),
     solo: n.querySelector('.solo i'),
     row: n.querySelector('.solo'),
     shots: [...n.querySelectorAll('.shots i')],
     got: n.querySelector('.got'),
     had: '',
+    statusEl: n.querySelector('.status'),
+    hadStatus: '',
   };
 });
 
@@ -217,25 +245,45 @@ function bars() {
     }
     q.picks.forEach((n, k) => n.classList.toggle('on', s.score[i] > k));
 
-    // Live Smash-style knockback % heat counter + hit kick pulse
-    const pctVal = Math.round(p.wear);
-    if (pctVal !== q.lastPct) {
-      if (q.lastPct >= 0 && pctVal > q.lastPct) {
-        q.pct.classList.add('kick');
+    // Hybrid 100 HP readout + draining health bar (lower HP also launches farther!)
+    const hpVal = Math.max(0, Math.round(p.hp));
+    if (hpVal !== q.lastHp) {
+      if (q.lastHp >= 0 && hpVal < q.lastHp) {
+        q.hp.classList.add('kick');
         clearTimeout(q.kickTimer);
-        q.kickTimer = setTimeout(() => q.pct.classList.remove('kick'), 120);
+        q.kickTimer = setTimeout(() => q.hp.classList.remove('kick'), 120);
       }
-      q.lastPct = pctVal;
-      put(q.pct, `${pctVal}%`);
-      q.pct.dataset.heat = pctVal >= 110 ? '3' : pctVal >= 75 ? '2' : pctVal >= 35 ? '1' : '0';
+      q.lastHp = hpVal;
+      put(q.hp, `${hpVal}`);
+      q.hp.dataset.heat = hpVal <= 25 ? '3' : hpVal <= 50 ? '2' : hpVal <= 75 ? '1' : '0';
+      q.hpBar.parentElement.dataset.heat = q.hp.dataset.heat;
     }
 
-    for (const [n, v] of [[q.hurt, p.wear / 140], [q.solo, p.solo ? p.solo / R.BOSS[id].time : p.charge / R.FULL]]) {
-      const k = Math.round(Math.min(1, v) * 100) / 100;
+    for (const [n, v] of [[q.hpBar, p.hp / R.MAX_HP], [q.solo, p.solo ? p.solo / R.BOSS[id].time : p.charge / R.FULL]]) {
+      const k = Math.round(Math.max(0, Math.min(1, v)) * 100) / 100;
       if (n.k !== k) { n.k = k; n.style.transform = `scaleX(${k})`; }
     }
     q.row.classList.toggle('full', p.charge >= R.FULL || p.solo > 0);
-    q.shots.forEach((n, k) => n.classList.toggle('on', p.ammo > k));
+    const shots = p.solo && (id === 'sharkas' || id === 'adi') && p.shells ? p.shells : p.solo && id === 'clem' ? s.notes.filter((n) => n.of === i).length : p.ammo;
+    q.shots.forEach((n, k) => n.classList.toggle('on', shots > k));
+
+    // Active status debuff badges (Sticky, Bleed, Bruised, Ink-Miss Daze, Guard Break)
+    const tags = [];
+    if (p.sticky > 0) tags.push(['sticky', 'SLOW']);
+    if (p.bleed > 0) tags.push(['bleed', 'BLEED']);
+    if (p.bruise > 0) tags.push(['bruise', 'BRUISED']);
+    if (p.daze > 0) tags.push(['daze', `MISS ×${p.daze}`]);
+    if (p.guardBreak > 0) tags.push(['broken', 'BROKEN']);
+    const statusKey = tags.map((x) => x.join(':')).join('|');
+    if (q.statusEl && statusKey !== q.hadStatus) {
+      q.hadStatus = statusKey;
+      q.statusEl.replaceChildren(...tags.map(([cls, txt]) => {
+        const b = document.createElement('b');
+        b.className = cls;
+        b.textContent = txt;
+        return b;
+      }));
+    }
 
     const has = [['pedal', p.heavy], ['string', p.triple], ['coffee', p.quick]]
       .filter((x) => x[1] > 0 && (x[1] > 90 || x[1] % 20 < 12))
@@ -257,6 +305,8 @@ function bars() {
     const full = Math.floor((s.p[me].solo ? s.p[me].solo / R.BOSS[s.who[me]].time : s.p[me].charge / R.FULL) * 50) / 50;
     if ($('solo').k !== full) { $('solo').k = full; $('solo').style.setProperty('--full', full); $('solo').classList.toggle('full', full >= 1); }
   }
+  $('charge').disabled = mode !== 'cpu' || !['ready', 'fight'].includes(s.phase) || !!s.p[0].solo || s.p[0].charge >= R.FULL;
+  $('pad').classList.toggle('rescue', me >= 0 && !!s.p[me].carried);
   $('pad').classList.toggle('off', s.phase === 'over');
 }
 
@@ -267,6 +317,7 @@ $('again').addEventListener('click', () => { wantsMore = true; wake(); $('again'
 function show({ home = false, note = null }) {
   $('home').hidden = !home;
   $('leave').hidden = home;
+  $('charge').hidden = mode !== 'cpu';
   $('venue').hidden = mode === 'online';
   const away = home || !touch.matches || !!note?.middle; if ($('pad').hidden !== away) { $('pad').hidden = away; clearHud(); }
   $('note').hidden = !note;
@@ -288,6 +339,7 @@ function show({ home = false, note = null }) {
 }
 
 function begin(next, who, seat, seed = Math.random() * 2 ** 31) {
+  down.clear(); fingers.clear(); letGo(); light();
   mode = next; me = seat; duel = null; s = R.create(seed, who);
   wantsMore = false; stuck = 0; solos = 0; joke = '';
   view.clear();
@@ -356,6 +408,8 @@ const chosen = () => {
 };
 chosen();
 
+$('cpu').addEventListener('click', () => { wake(); $('cpu').blur(); begin('cpu', [mine, rival], 0); show({}); });
+$('charge').addEventListener('click', () => { if (mode === 'cpu' && !s.p[0].solo) s.p[0].charge = R.FULL; $('charge').blur(); });
 $('pair').addEventListener('click', () => { wake(); $('pair').blur(); begin('pair', [mine, rival], -1); show({ note: null }); });
 
 const address = () => `${location.origin}${location.pathname}${location.search}#${code}`;
@@ -418,20 +472,23 @@ function join() {
 
 function advance() {
   if (mode === 'home') R.step(s, [R.computer(s, 0, minds[0], 0.7), R.computer(s, 1, minds[1], 0.7)], happened);
+  else if (mode === 'cpu') { R.step(s, [own(), R.computer(s, 1, minds[1], 0.58)], happened); if (s.phase === 'ready') wantsMore = false; }
   else if (mode === 'warm') { R.step(s, [own(), sent ? R.computer(s, 1, minds[1], 0.45) : 0], happened); if (s.phase === 'ready') wantsMore = false; }
   else if (mode === 'pair') { const more = wantsMore ? R.AGAIN : 0; R.step(s, [press(PAIR[0]) | more, press(PAIR[1]) | more], happened); if (s.phase === 'ready') wantsMore = false; }
   else if (duel) { stuck = duel.tick(own()) ? 0 : stuck + 1; s = duel.state; if (s.phase === 'ready') wantsMore = false; }
 }
 
-let before = 0; let owed = 0; const STEP = 1 / 60;
+let lastLobby = 0; let before = 0; let owed = 0; const STEP = 1 / 60;
 function frame(now) {
   requestAnimationFrame(frame);
+  if (mode === 'home') {
+    if (now - lastLobby < 1000 / 30 - 0.6) return;
+    lastLobby = now;
+  }
   const took = (now - before) / 1000;
   let dt = Math.min(0.1, Math.max(0, took));
   before = now;
-  if (view.keepUp(took) && mode === 'home') {
-    try { sessionStorage.setItem('stage-dive-plain', '1'); location.reload(); } catch { /* stay */ }
-  }
+  if (mode !== 'home') view.keepUp(took);
   if (Math.abs(dt - STEP) < 0.0025) dt = STEP;
   owed = Math.min(owed + dt, STEP * 6);
   while (owed > STEP - 1e-6) { owed -= STEP; advance(); }
@@ -449,7 +506,7 @@ function clearHud() {
   const room = boxOf($('room')); const above = [document.querySelector('header'), $('keys')].filter((n) => n.getClientRects().length).map((n) => boxOf(n).bottom - room.top);
   // On a phone the round buttons lie over the right side: nobody should have to fight behind them.
   const round = [...document.querySelectorAll('#pad button')].filter((n) => n.getClientRects().length).map((n) => room.right - boxOf(n).left);
-  view.keepClear(shown ? room.bottom - boxOf(hud).top : 0, Math.max(0, ...above), Math.max(0, ...round));
+  view.keepClear(shown ? room.bottom - boxOf(hud).top : 0, Math.max(0, ...above), Math.max(0, ...round), touch.matches && !$('pad').hidden);
 }
 function fit() {
   page = fitPage();

@@ -198,13 +198,13 @@ kbd {
 }
 .won .on { background: #ffd859; transform: scale(1.08); }
 
-/* Live Smash-style knockback % heat counter */
+/* Hybrid 100 HP readout */
 .pct {
   grid-area: pct;
-  font: 800 24px/1 var(--mono);
+  font: 800 22px/1 var(--mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
-  color: #f3f5ef;
+  color: #5cf2a6;
   transition: color 180ms ease, transform 110ms ease;
   transform-origin: left center;
 }
@@ -226,20 +226,50 @@ kbd {
   border-radius: 3px;
   overflow: hidden;
 }
-.hurt { height: 7px; }
+.hurt { height: 8px; }
 .solo { height: 5px; }
 .hurt i, .solo i {
   display: block;
   width: 100%;
   height: 100%;
-  transform: scaleX(0);
+  transform: scaleX(1);
   transform-origin: 0 0;
   will-change: transform;
+  transition: background-color 180ms ease;
 }
-.hurt i { background: linear-gradient(90deg, #ff9234, #ff4a3a); }
-.solo i { background: var(--c); }
+.solo i { transform: scaleX(0); background: var(--c); }
+.hurt i { background: linear-gradient(90deg, #2ee594, #5cf2a6); }
+.hurt[data-heat="1"] i { background: linear-gradient(90deg, #f3c848, #ffe27a); }
+.hurt[data-heat="2"] i { background: linear-gradient(90deg, #ff7a28, #ffb04a); }
+.hurt[data-heat="3"] i { background: linear-gradient(90deg, #e02032, #ff5442); }
 .solo.full { box-shadow: 0 0 8px rgba(255, 240, 180, 0.65); }
 .solo.full i { background: #fff6d0; }
+
+/* Active status debuff badges floating cleanly along the top edge of the HUD card */
+.status {
+  position: absolute;
+  left: 8px;
+  bottom: calc(100% + 5px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  pointer-events: none;
+}
+.side + .side .status { left: auto; right: 8px; justify-content: flex-end; }
+.status b {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font: 800 10px/1.1 var(--mono);
+  letter-spacing: 0.04em;
+  color: #08100d;
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.status .sticky { background: #26f0a2; }
+.status .bleed { background: #ff445a; color: #fff; }
+.status .bruise { background: #d4b2ff; }
+.status .daze { background: #e82462; color: #fff; }
+.status .broken { background: #ffb844; }
 
 .shots { grid-area: shots; gap: 4px; align-items: center; }
 .shots i {
@@ -272,7 +302,10 @@ kbd {
 .side + .side .won { justify-content: flex-start; flex-direction: row-reverse; }
 .side + .side .pct { justify-content: flex-end; transform-origin: right center; }
 .side + .side :is(.hurt, .solo) i { transform-origin: 100% 0; }
-.side + .side .hurt i { background: linear-gradient(270deg, #ff9234, #ff4a3a); }
+.side + .side .hurt i { background: linear-gradient(270deg, #2ee594, #5cf2a6); }
+.side + .side .hurt[data-heat="1"] i { background: linear-gradient(270deg, #f3c848, #ffe27a); }
+.side + .side .hurt[data-heat="2"] i { background: linear-gradient(270deg, #ff7a28, #ffb04a); }
+.side + .side .hurt[data-heat="3"] i { background: linear-gradient(270deg, #e02032, #ff5442); }
 .side + .side .shots { justify-content: flex-end; }
 .side + .side .got { justify-content: flex-start; }
 
@@ -537,4 +570,30 @@ section p { color: var(--dim); font-size: 14px; text-wrap: balance; }
   h1 { font-size: 34px; }
   section { gap: 10px; padding: 18px 18px 16px; }
   #who canvas { width: 58px; height: 58px; }
+}
+
+#modes { display: grid; width: 100%; grid-template-columns: 2fr 3fr; gap: 9px; }
+#modes .go { padding: 8px 14px; }
+#cpu { background: var(--ink); }
+#cpu:hover { background: #ccebe3; }
+#charge { color: var(--acc); }
+#charge:disabled { opacity: 0.52; cursor: default; }
+#pad.rescue :is(#jump, #dash) { background: var(--c); color: #08110f; text-shadow: none; }
+#pad.rescue .base { opacity: 0.25; }
+#pad.rescue #buttons button:not(#jump, #dash) { opacity: 0.4; }
+.touch #small { max-width: 53%; font-size: clamp(12px, 2cqw, 17px); }
+.touch #call { bottom: max(21%, calc(72px + var(--sb))); }
+.touch header:has(#charge:not([hidden])) .brand,
+.touch header:has(#charge:not([hidden])) span { display: none; }
+@media (max-width: 360px) { html:not(.turned) #modes .go { font-size: 14px; } }
+.low #home { margin-top: 24px; }
+.low #modes .go { min-height: 42px; }
+.low #home, .low #note { max-height: calc(var(--h) - 48px - var(--st) - var(--sb)); overflow: auto; }
+@media (max-height: 360px), (max-width: 360px) {
+  .low #home { gap: 5px; padding: 8px 10px; }
+  .low #who button { padding: 4px; }
+  .low #who canvas { width: 38px; height: 38px; }
+  .low #who span { font-size: 14px; }
+  .low #who small { font-size: 10px; }
+  .low #home h1 { font-size: 23px; }
 }

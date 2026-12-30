@@ -10,10 +10,10 @@
 import * as THREE from './lib/three.module.js';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { clone as cloneSkinned } from './lib/SkeletonUtils.js';
-import { dressBoss, GLOW } from './bosses.js?v=4';
-import { buildAdi, adiPose } from './adi.js?v=1';
-import { makeMoose } from './moose.js?v=1';
-import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, MOVES } from './sim.js?v=8';
+import { dressBoss, GLOW } from './bosses.js?v=6';
+import { buildAdi, adiPose } from './adi.js?v=2';
+import { makeMoose } from './moose.js?v=2';
+import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, STAMPEDE_WIND } from './sim.js?v=13';
 
 export const TINT = { saad: '#35e0c0', sharkas: '#ff9234', clem: '#e64878', adi: '#d4e83a' };
 const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, adi: 0xd4e83a };
@@ -35,10 +35,59 @@ const _qLocal = new THREE.Quaternion();
 const _qTarget = new THREE.Quaternion();
 const _axis = new THREE.Vector3();
 
-// Guitar-local grip sockets (Blender -> glTF Y-up: headstock -X, neck -0.22..+0.20, body +0.18..+0.64, painted face +Z)
+// Guitar-local grip sockets (Lefty Saad: headstock -X, body +X; Righty Adam & Clem: mirrored in X so body is -X, neck +X!)
 const SOCK_NECK = new THREE.Vector3(-0.08, 0.0, -0.02);
 const SOCK_HEEL = new THREE.Vector3( 0.14, 0.0, -0.02);
 const SOCK_BODY = new THREE.Vector3( 0.34, 0.0,  0.06);
+const SOCK_NECK_R = new THREE.Vector3( 0.08, 0.0, -0.02);
+const SOCK_HEEL_R = new THREE.Vector3(-0.14, 0.0, -0.02);
+const SOCK_BODY_R = new THREE.Vector3(-0.34, 0.0,  0.06);
+const DYE_COLOR = new THREE.Color(0x10a868);
+
+// Cleanly mirror a fighter's weapon geometry across X (flipping triangle winding & normals)
+// so ONLY Saad Mafia is left-handed while Adam & Clem wield their guitar/brush right-handed!
+function mirrorWeaponX(root) {
+  const seen = new Set();
+  root.traverse((o) => {
+    if (!o.isMesh || o.userData.isOutline) return;
+    if (!/Guitar|Gtr|Brush/.test(o.name)) return;
+    if (seen.has(o.geometry)) return;
+    o.geometry = o.geometry.clone();
+    seen.add(o.geometry);
+    const pos = o.geometry.attributes.position;
+    if (pos) {
+      for (let i = 0; i < pos.count; i += 1) pos.setX(i, -pos.getX(i));
+      pos.needsUpdate = true;
+    }
+    const norm = o.geometry.attributes.normal;
+    if (norm) {
+      for (let i = 0; i < norm.count; i += 1) norm.setX(i, -norm.getX(i));
+      norm.needsUpdate = true;
+    }
+    if (o.geometry.index) {
+      const idx = o.geometry.index;
+      for (let i = 0; i < idx.count; i += 3) {
+        const b = idx.getX(i + 1);
+        idx.setX(i + 1, idx.getX(i + 2));
+        idx.setX(i + 2, b);
+      }
+      idx.needsUpdate = true;
+    } else if (pos) {
+      for (let i = 0; i < pos.count; i += 3) {
+        const x1 = pos.getX(i + 1); const y1 = pos.getY(i + 1); const z1 = pos.getZ(i + 1);
+        pos.setXYZ(i + 1, pos.getX(i + 2), pos.getY(i + 2), pos.getZ(i + 2));
+        pos.setXYZ(i + 2, x1, y1, z1);
+        if (norm) {
+          const nx1 = norm.getX(i + 1); const ny1 = norm.getY(i + 1); const nz1 = norm.getZ(i + 1);
+          norm.setXYZ(i + 1, norm.getX(i + 2), norm.getY(i + 2), norm.getZ(i + 2));
+          norm.setXYZ(i + 2, nx1, ny1, nz1);
+        }
+      }
+    }
+    o.geometry.computeBoundingBox();
+    o.geometry.computeBoundingSphere();
+  });
+}
 
 // Soft-banded Nintendo / Brawl Stars cel-shading gradient map (keeps shadows warm & clean, zero grey face mud!)
 function makeToonGradient() {
@@ -75,7 +124,7 @@ function makeOutlineMaterial(thickness = 0.0085) {
   return mat;
 }
 
-const OUTLINE_MAT = makeOutlineMaterial(0.0085);
+const OUTLINE_MAT = makeOutlineMaterial(0.0115);
 
 function driveBone(bone, rx, ry, rz, blend) {
   if (!bone || !bone.userData.restQ) return;
@@ -381,7 +430,10 @@ function prepRigData(root, addOutlines = true, isBoss = false) {
     if (o.isMesh && !o.userData.isOutline) {
       const mList = Array.isArray(o.material) ? o.material : [o.material];
       for (const m of mList) {
-        if (m && !mats.includes(m)) mats.push(m);
+        if (m && !mats.includes(m)) {
+          if (m.color && !m.userData.origColor) m.userData.origColor = m.color.clone();
+          mats.push(m);
+        }
       }
     }
   });
@@ -418,6 +470,15 @@ export function onPortraitsReady(fn) {
 }
 export function getPortrait3D(id) { return portraitCache[id] || null; }
 
+// Remove the awkward side hip palette + single dab meshes from clem.glb so her black outfit stays sleek
+function cleanClem(root) {
+  const drop = [];
+  root.traverse((o) => {
+    if (o.isMesh && /HipPalette|HipDab/.test(o.name)) drop.push(o);
+  });
+  for (const o of drop) o.removeFromParent();
+}
+
 function renderPortraitSnapshot(id, model) {
   const c = document.createElement('canvas');
   c.width = 160; c.height = 160;
@@ -431,17 +492,19 @@ function renderPortraitSnapshot(id, model) {
   sc.background = new THREE.Color({ saad: 0x0d2124, clem: 0x240c16, adi: 0x122038 }[id] || 0x24160e);
 
   const clone = cloneSkinned(model);
+  if (id === 'clem') cleanClem(clone);
+  if (id === 'sharkas' || id === 'clem') mirrorWeaponX(clone);
   sc.add(clone);
   const pRig = prepRigData(clone, true);
   const isSaad = id === 'saad';
 
-  // Confident Brawl-Stars / Smash Bros character-select bust pose (arms relaxed holding weapon, ZERO A-pose!)
+  // Confident Brawl-Stars / Smash Bros character-select bust pose (ONLY Saad holds his guitar left-handed!)
   driveBone(pRig.bones.Spine, 0.04, isSaad ? 0.14 : -0.14, 0, 1);
   driveBone(pRig.bones.Chest, 0.04, isSaad ? 0.14 : -0.14, 0, 1);
   driveBone(pRig.bones.Head, isSaad ? -0.04 : 0.02, isSaad ? -0.16 : 0.16, isSaad ? 0.05 : -0.04, 1);
   if (pRig.bones.Weapon) {
-    pRig.bones.Weapon.position.set(-0.16, 0.72, 0.28);
-    driveBone(pRig.bones.Weapon, 0.06, -0.15, -0.80, 1);
+    pRig.bones.Weapon.position.set(isSaad ? -0.16 : 0.16, 0.72, 0.28);
+    driveBone(pRig.bones.Weapon, 0.06, isSaad ? -0.15 : 0.15, isSaad ? -0.80 : 0.80, 1);
   }
   const poleL = new THREE.Vector3(-0.75, -0.55, -0.45);
   const poleR = new THREE.Vector3( 0.75, -0.55, -0.45);
@@ -478,7 +541,7 @@ export function createFighters3D(scene) {
   const bossTrails = [null, null];
   const auraLights = [null, null];
   const each = [0, 1].map(() => ({
-    id: '', t: 0, way: 0, yaw: 0, spin: 0, flip: 0, idle: 0, squash: 0, white: 0,
+    id: '', t: 0, way: 0, yaw: 0, spin: 0, flip: 0, idle: 0, squash: 0, white: 0, dyed: 0,
     hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0, rush: 0, rise: 1, jaw: 0,
   }));
 
@@ -506,8 +569,12 @@ export function createFighters3D(scene) {
     if (rigs[i]) {
       if (rigs[i].boss) rigs[i].group.remove(rigs[i].boss.root);
       scene.remove(rigs[i].group);
-      if (trails[i]) scene.remove(trails[i].mesh);
-      if (bossTrails[i]) scene.remove(bossTrails[i].mesh);
+      for (const tr of [trails[i], bossTrails[i]]) {
+        if (!tr) continue;
+        scene.remove(tr.mesh);
+        tr.mesh.geometry.dispose();
+        tr.mesh.material.dispose();
+      }
       if (auraLights[i]) scene.remove(auraLights[i]);
     }
     const inst = templates[id];
@@ -534,6 +601,7 @@ export function createFighters3D(scene) {
     each[i].yaw = i === 0 ? PI * 0.36 : -PI * 0.36;
     each[i].wasSolo = false;
     each[i].morphPop = 0;
+    each[i].dyed = 0;
   }
 
   const ROSTER_FILES = [
@@ -541,16 +609,27 @@ export function createFighters3D(scene) {
     ['sharkas', './assets/adam.glb?v=9', './assets/cat_megatron.glb?v=11'],
     ['clem', './assets/clem.glb?v=13', './assets/pain_canvas.glb?v=13'],
   ];
-  let loadedCount = 0;
-  for (const [id, file, bossFile] of ROSTER_FILES) {
+  const requested = new Set();
+  for (const [id, file] of ROSTER_FILES) {
     loader.load(file, (gltf) => {
       if (id === 'saad') makeAdi(cloneSkinned(gltf.scene)); // before this one is dressed
+      if (id === 'clem') cleanClem(gltf.scene);
       try { renderPortraitSnapshot(id, gltf.scene); } catch (e) { console.warn('Portrait snapshot:', e); }
+      if (id === 'sharkas' || id === 'clem') mirrorWeaponX(gltf.scene); // ONLY Saad Mafia is lefty!
       templates[id] = prepRigData(gltf.scene, true, false);
-      loadedCount += 1;
       for (const fn of portraitCallbacks) fn();
     }, undefined, (err) => console.error(`Failed to load ${file}:`, err));
-
+  }
+  function loadBoss(id) {
+    if (requested.has(id)) return;
+    requested.add(id);
+    if (id === 'adi') {
+      bossTemplates.adi = makeMoose(TOON_GRADIENT);
+      for (const r of rigs) if (r?.id === 'adi') attachBossToRig(r);
+      return;
+    }
+    const bossFile = ROSTER_FILES.find((f) => f[0] === id)?.[2];
+    if (!bossFile) return;
     loader.load(bossFile, (gltf) => {
       const rig = prepRigData(gltf.scene, true, true); rig.look = dressBoss(id, rig.root, rig.bones); bossTemplates[id] = rig;
       for (const r of rigs) if (r && r.id === id) attachBossToRig(r);
@@ -562,7 +641,7 @@ export function createFighters3D(scene) {
     texLoader.load('./assets/adi_face_idle.png?v=2', (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; const scene3 = buildAdi(body); scene3.traverse((o) => { if (o.isMesh && /Head$/.test(o.name)) { o.material = o.material.clone(); o.material.map = tex; } });
       try { renderPortraitSnapshot('adi', scene3); } catch (e) { console.warn('Portrait snapshot:', e); }
-      templates.adi = prepRigData(scene3, true, false); bossTemplates.adi = makeMoose(TOON_GRADIENT); for (const r of rigs) if (r?.id === 'adi') attachBossToRig(r); for (const fn of portraitCallbacks) fn();
+      templates.adi = prepRigData(scene3, true, false); for (const fn of portraitCallbacks) fn();
     });
   }
 
@@ -588,6 +667,7 @@ export function createFighters3D(scene) {
     me.idle = Math.abs(p.vx) < 0.3 && !p.move ? me.idle + dt : 0;
     me.squash *= Math.exp(-dt * 12);
     me.white = Math.max(0, me.white - dt);
+    me.dyed = Math.max(0, me.dyed - dt);
     me.hitRecoil *= Math.exp(-dt * 14);
     me.hairSpring += (clamp(-p.vy * 0.12, -0.5, 0.7) - me.hairSpring) * Math.min(1, dt * 12);
     me.coatSpring += (clamp(-p.vx * 0.14, -0.75, 0.75) - me.coatSpring) * Math.min(1, dt * 10);
@@ -619,32 +699,49 @@ export function createFighters3D(scene) {
     // Heroic 3/4 Smash yaw angle (shows off crisp cartoon face, outfit, IK hands & guitar — or towering boss!)
     const shakeX = s.stop && p.stun ? (s.stop % 2 ? 0.07 : -0.07) : 0;
     // A boss first faces the crowd, then stands so that you see its face, and turns to the other fighter to strike.
-    const turn = !p.solo ? 0.34 : me.rise < 1 ? 0 : p.move ? 0.32 : 0.17;
+    const turn = !p.solo ? 0.34 : me.rise < 1 ? 0 : id === 'clem' ? (p.move ? 0.2 : 0.105) : id === 'sharkas' ? (p.cast || p.fx ? 0.39 : p.move ? 0.24 : 0.115) : id === 'adi' ? (p.cast || p.rush ? 0.44 : p.move ? 0.3 : 0.18) : p.move ? 0.28 : 0.13;
     const targetYaw = p.carried ? 0 : p.face * PI * turn;
     me.yaw += (targetYaw - me.yaw) * Math.min(1, dt * 16);
 
     const wx = toWorldX(p.x) + shakeX;
     const wy = toWorldY(p.y) + (p.carried ? -0.18 : 0.0);
-    group.position.set(wx, wy, 0);
+    // Dedicated foreground combat lane (z = +0.44, bosses at +0.82) cleanly ahead of amps, trusses & spotlight cones!
+    group.position.set(wx, wy, 0.44);
     group.rotation.set(0, me.yaw, 0);
 
     // A boss climbs out of the floor, a little too big at first, while everybody else stands still.
     me.rise = Math.min(1, me.rise + dt / 0.62);
-    const bossScaleMul = isBossForm ? ({ saad: 1.38, clem: 1.26, adi: 1.2 }[id] || 1.24) : 1.0;
+    const bossScaleMul = isBossForm ? ({ saad: 1.38, clem: 1.26, sharkas: 1.35, adi: 1.22 }[id] || 1.24) : 1.0;
     const popBounce = me.morphPop > 0 ? 1 + Math.sin(me.morphPop * PI) * 0.28 : 1.0;
     const sy = HERO_SCALE * bossScaleMul * popBounce * (1 - me.squash * 0.45);
     const sxz = HERO_SCALE * bossScaleMul * popBounce * (1 + me.squash * 0.28);
     me.rush += ((p.dash ? 1 : 0) - me.rush) * Math.min(1, dt * 22);
-    const tall = id === 'adi' && !isBossForm ? 1.14 : 1;
+    const tall = id === 'adi' && !isBossForm ? 1.05 : 1;
     group.scale.set(sxz * (tall > 1 ? 1.02 : 1), sy * tall * (1 - me.rush * 0.07), sxz * (1 + me.rush * 0.20)); // stretched the way it flies
 
     const activeMats = isBossForm ? rig.boss.mats : mats;
+    const dyeBlend = Math.min(1, Math.max(me.dyed * 0.85, p.sticky > 0 ? Math.min(1, p.sticky / 60) : 0));
+    const bleedGlow = p.bleed > 0 ? 0.18 + Math.sin(me.t * 16) * 0.08 : 0;
+    const bruiseGlow = p.bruise > 0 ? 0.16 + Math.sin(me.t * 12) * 0.06 : 0;
     for (const m of activeMats) {
-      if (!m.emissive) continue;
       if (isBossForm) break;
+      if (m.color && m.userData.origColor) {
+        m.color.copy(m.userData.origColor);
+        if (dyeBlend > 0.01) m.color.lerp(DYE_COLOR, dyeBlend * (m === rig.headMat ? 0.28 : 0.64));
+      }
+      if (!m.emissive) continue;
       if (me.white > 0 || me.morphPop > 0.65) {
         m.emissive.setHex(0xffffff);
         m.emissiveIntensity = me.morphPop > 0.65 ? 0.70 : 0.80;
+      } else if (dyeBlend > 0.01) {
+        m.emissive.setHex(0x0c8a56);
+        m.emissiveIntensity = 0.24 * dyeBlend;
+      } else if (bleedGlow > 0) {
+        m.emissive.setHex(0xc8182e);
+        m.emissiveIntensity = bleedGlow;
+      } else if (bruiseGlow > 0) {
+        m.emissive.setHex(0x7c4dff);
+        m.emissiveIntensity = bruiseGlow;
       } else if (p.heavy) {
         m.emissive.setHex(0xff3b28);
         m.emissiveIntensity = 0.20 + Math.sin(me.t * 14) * 0.06;
@@ -665,35 +762,37 @@ export function createFighters3D(scene) {
     if (isBossForm) {
       const bb = rig.boss.bones; const t = me.t; const go = p.ground ? clamp(Math.abs(p.vx) / 2.6) : 0; const stride = me.way * 0.55; const breath = Math.sin(t * 1.9);
       const m = p.move ? MOVES[p.move] : null; const pace = CAST[id].pace * (p.quick ? 0.8 : 1); const w = m ? Math.max(1, Math.round(m.wind * pace)) : 1; const shot = p.move === FIRE;
-      const pull = m && p.mt <= w ? out(clamp((p.mt + 1) / w)) : 0; // drawn back
+      const pull = p.coil ? 0.8 : p.cast ? 0.48 : m && p.mt <= w ? out(clamp((p.mt + 1) / w)) : 0; // drawn back
       const hit = m && p.mt > w ? out(clamp((p.mt - w) / 2)) * (1 - clamp((p.mt - w - m.open) / Math.max(5, m.rest * pace * 0.8))) : 0; // thrown forward
-      const blow = shot ? 0 : hit; const coming = me.rise < 1 ? 1 - me.rise : 0; const roar = me.rise < 1 ? 1 : 0; const b = p.move ? 0.62 : Math.min(1, dt * 9); const flinch = p.stun ? 0.35 : 0; const reach = 1 + blow * 0.75;
-      const climb = out(me.rise); group.position.y += (climb - 1) * 3.4; group.position.z = 0.55; // in front of the amps group.position.x += p.face * (blow * (id === 'adi' ? 0.05 : 0.6) - pull * 0.18) + (coming && !still ? Math.sin(t * 90) * 0.05 * coming : 0);
+      const blow = p.rush ? 1 : p.fx ? Math.min(1, p.fx / 5) : shot ? 0 : hit; const coming = me.rise < 1 ? 1 - me.rise : 0; const roar = me.rise < 1 ? 1 : 0; const b = p.move ? 0.62 : Math.min(1, dt * 9); const flinch = p.stun ? 0.35 : 0; const reach = 1 + blow * 0.75;
+      const climb = out(me.rise); group.position.y += (climb - 1) * 3.4; group.position.z = 0.82; // cleanly in front of stage props and fighters
+      group.position.x += p.face * (blow * (id === 'adi' ? 0.05 : 0.6) - pull * 0.18) + (coming && !still ? Math.sin(t * 90) * 0.05 * coming : 0);
       group.scale.multiplyScalar(0.55 + climb * 0.45 + Math.sin(climb * PI) * 0.14);
-      const jaw = Math.max(roar, hit, pull * 0.6, 0.12 + breath * 0.08); me.jaw += (jaw - me.jaw) * Math.min(1, dt * 26);
+      const jaw = Math.max(roar, hit, p.rush ? 1 : p.fx ? 1 : p.cast ? 0.76 : pull * 0.6, 0.12 + breath * 0.08); me.jaw += (jaw - me.jaw) * Math.min(1, dt * 26);
 
       let how = null; group.updateMatrixWorld(true);
       if (id === 'saad') {
         // The logo's own slow swim: each arm uncurls upward, then sweeps back, the tip last. Then it lashes out.
-        const swell = Math.sin(t * 2.33 - 0.9); how = { pull, blow, which: p.move === JAB ? 1 : p.move === JAB2 ? -1 : 0, open: climb, go, face: p.face, still };
-        if (bb.Skull) { const r = bb.Skull.userData.restP; bb.Skull.position.set(r.x, r.y + 0.12 - swell * 0.06 + pull * 0.24 - blow * 0.2, r.z + blow * 0.2 - pull * 0.12); driveBone(bb.Skull, go * 0.12 - pull * 0.4 + blow * 0.3 - flinch, Math.sin(t * 0.7) * 0.07, Math.sin(t * 1.1) * 0.035, b); }
+        const swell = Math.sin(t * 2.33 - 0.9); how = { pull, blow, which: p.coil || p.fx ? 1 : p.move === JAB ? 1 : p.move === JAB2 ? -1 : 0, open: climb, go, face: p.face, still };
+        if (bb.Skull) { const r = bb.Skull.userData.restP; bb.Skull.position.set(r.x, r.y + 0.045 - swell * 0.028 + pull * 0.24 - blow * 0.2, r.z + blow * 0.2 - pull * 0.12); driveBone(bb.Skull, go * 0.12 - pull * 0.4 + blow * 0.3 - flinch, Math.sin(t * 0.7) * 0.07, Math.sin(t * 1.1) * 0.035, b); }
       } else if (id === 'adi') { // moose.js moves all of it
-        how = { pull, blow, big: p.move > 2 && !shot, go, stride: me.way * 0.8, roar, still };
+        how = { pull, blow, big: p.move > 2 && !shot, go: p.rush ? 1 : go, stride: me.way * (p.rush ? 1.5 : 0.8), roar, wind: p.cast ? 1 - p.cast / STAMPEDE_WIND : 0, charge: p.rush ? 1 : 0, still };
       } else if (id === 'clem') {
         // It hangs in the air, dead still, and then everything in it wants out at once.
         if (bb.Frame) { const r = bb.Frame.userData.restP; bb.Frame.position.set(r.x, r.y + 0.2 + Math.sin(t * 1.3) * 0.06 + pull * 0.12 - blow * 0.16, r.z); driveBone(bb.Frame, go * 0.12 - pull * 0.42 + blow * 0.44 - roar * 0.22 - flinch, Math.sin(t * 0.7) * 0.1, Math.sin(t * 1.1) * 0.05 + (roar && !still ? Math.sin(t * 40) * 0.03 : 0), b); }
         for (const [n, side] of [['L', -1], ['R', 1]]) {
-          const lag = Math.sin(t * 1.6 + side) * 0.1; driveBone(bb[`Arm${n}1`], lag - pull * 1.25 - blow * 0.42 - roar * 0.7, side * (pull * 0.55 - blow * 0.42 + roar * 0.7), side * lag, b); driveBone(bb[`Arm${n}2`], lag * 1.4 - pull * 0.6 + blow * 0.2 - roar * 0.5, -side * blow * 0.2, 0, b); bb[`Arm${n}1`]?.scale.setScalar(1 + blow * (p.move > 2 ? 1.25 : 0.8));
+          const lag = Math.sin(t * 1.6 + side) * 0.1; driveBone(bb[`Arm${n}1`], lag - pull * 0.82 - blow * 0.24 - roar * 0.7, side * (pull * 0.55 - blow * 0.28 + roar * 0.7) + p.face * blow * 0.43, side * lag, b); driveBone(bb[`Arm${n}2`], lag * 1.4 - pull * 0.6 + blow * 0.2 - roar * 0.5, -side * blow * 0.2, 0, b); bb[`Arm${n}1`]?.scale.set(0.79, 1 + blow * 1.0, 0.79);
         }
         driveBone(bb.Crown, 0, 0, Math.sin(t * 1.1) * 0.03, b); ['L', 'C', 'R'].forEach((n, k) => driveBone(bb[`Drip${n}`], Math.sin(t * 2.2 + k * 1.4) * 0.16 + go * 0.4, 0, Math.cos(t * 1.8 + k) * 0.12, b));
       } else {
         // Every step lands. The claw arm for the quick blows, both arms overhead for the big ones.
-        const [s1, c1] = [Math.sin(stride), Math.cos(stride)]; const both = p.move > 2 && !shot; const left = p.move === JAB || both ? 1 : 0; const right = p.move === JAB2 || both ? 1 : 0; const kick = shot ? hit : 0;
-        if (bb.Pelvis) { bb.Pelvis.position.y = bb.Pelvis.userData.restP.y + Math.abs(c1) * 0.1 * go - blow * 0.03 + breath * 0.012; driveBone(bb.Pelvis, go * 0.12 + blow * 0.18 - flinch * 0.5, s1 * 0.2 * go, c1 * 0.06 * go, b); }
-        driveBone(bb.Chest, 0.05 + go * 0.08 - pull * 0.34 + blow * 0.46 - kick * 0.24 - roar * 0.3, -s1 * 0.22 * go + (right - left) * (pull * 0.5 - blow * 0.75), 0, b); driveBone(bb.Head, 0.08 - roar * 0.45 - pull * 0.1 + breath * 0.02, Math.sin(t * 0.9) * 0.14, 0, b);
+        const [s1, c1] = [Math.sin(stride), Math.cos(stride)]; const both = p.move > 2 && !shot; const left = p.move === JAB || both ? 1 : 0; const right = p.move === JAB2 || both ? 1 : 0; const kick = p.fx ? blow : shot ? hit : 0;
+        if (bb.Pelvis) { bb.Pelvis.position.y = bb.Pelvis.userData.restP.y - 0.045 + Math.abs(c1) * 0.1 * go - blow * 0.03 + breath * 0.012; driveBone(bb.Pelvis, go * 0.12 + blow * 0.18 - flinch * 0.5, s1 * 0.2 * go, c1 * 0.06 * go, b); }
+        bb.Chest?.scale.set(1.15, 1, 1.05);
+        driveBone(bb.Chest, 0.14 + go * 0.08 - pull * 0.34 + blow * 0.46 - kick * 0.24 - roar * 0.3, -s1 * 0.22 * go + (right - left) * (pull * 0.5 - blow * 0.75), 0, b); driveBone(bb.Head, -0.08 - roar * 0.45 - pull * 0.1 + breath * 0.02, Math.sin(t * 0.9) * 0.14, 0, b);
         driveBone(bb.CatTurretL, roar * -0.4 - kick * 0.2, Math.sin(t * 1.1) * 0.35, 0, b); driveBone(bb.CatTurretR, roar * -0.4 - kick * 0.2, -Math.sin(t * 1.3) * 0.35, 0, b);
-        driveBone(bb.UpperArmR, -0.5 - s1 * 0.2 * go - kick * 0.5 - right * (pull * 2.1 + blow * 0.95) - roar * 0.6, 0.12 + roar * 0.4, 0.15 + roar * 0.7, b); driveBone(bb.ForearmR, -0.4 + right * blow * 0.4, 0, 0, b); driveBone(bb.Cannon, -kick * 0.34, 0, 0, b);
-        driveBone(bb.UpperArmL, s1 * 0.5 * go - left * (pull * 2.3 + blow * 1.75) - roar * 0.6, -0.12 - roar * 0.4, -0.18 - roar * 0.7, b); driveBone(bb.ForearmL, -0.45 + left * blow * 0.4 - roar * 0.5, 0, 0, b);
+        driveBone(bb.UpperArmR, -0.08 - s1 * 0.2 * go - kick * 0.5 - right * (pull * 2.1 + blow * 0.95) - roar * 0.6, 0.12 + roar * 0.4, 0.15 + roar * 0.7, b); driveBone(bb.ForearmR, -0.10 + right * blow * 0.4, 0, 0, b); driveBone(bb.Cannon, 0.16 - kick * 0.24, 0, 0, b);
+        driveBone(bb.UpperArmL, s1 * 0.5 * go - left * (pull * 2.3 + blow * 1.75) - roar * 0.6, -0.12 - roar * 0.4, -0.18 - roar * 0.7, b); driveBone(bb.ForearmL, -0.08 + left * blow * 0.4 - roar * 0.5, 0, 0, b);
         bb.UpperArmR?.scale.setScalar(1 + right * blow * 0.55); bb.UpperArmL?.scale.setScalar(1 + left * blow * (p.move === JAB ? 1.2 : 0.45));
         for (const [n, s2, c2, side] of [['L', s1, c1, -1], ['R', -s1, -c1, 1]]) { driveBone(bb[`Thigh${n}`], p.ground ? -s2 * 0.66 * go - 0.08 - blow * 0.2 : side < 0 ? -0.6 : -0.2, 0, side * 0.05, b); driveBone(bb[`Shin${n}`], p.ground ? Math.max(0.05, (c2 * 0.6 + 0.4) * go) + blow * 0.3 : 0.75, 0, 0, b); }
       }
@@ -843,6 +942,15 @@ export function createFighters3D(scene) {
         modeR = 'neck'; handR = 'grip';
         modeL = [-0.30, 0.76, 0.10]; handL = 'open';
         smear = open < 1 && p.mt > w;
+      } else if (p.move === SLIDE) {
+        // Low ankle-sweeping baseball slide kick! Front leg extended forward, back knee bent, leaning low under shots!
+        pelY = -0.38; pelPitch = -0.68; spinePitch = 0.28; headPitch = 0.36; chestYaw = 0.22;
+        thL = [-1.42, 0, -0.06]; shL = [0.18, 0, 0]; ftL = [0.35, 0, 0];
+        thR = [-0.72, 0,  0.14]; shR = [1.55, 0, 0]; ftR = [-0.3, 0, 0];
+        wPos = [0.22, 0.48, -0.12]; wRot = [0.15, -0.85, -0.35];
+        modeR = 'neck'; handR = 'grip';
+        modeL = [-0.30, 0.46, 0.24]; handL = 'open';
+        smear = open < 1 && p.mt > w;
       } else if (p.move === FIRE) {
         const cast = p.mt > w ? out(clamp((p.mt - w) / 6)) * (1 - rest) : 0;
         chestYaw = -0.45 * pull + 0.65 * cast;
@@ -862,10 +970,12 @@ export function createFighters3D(scene) {
       modeL = [-0.20, 0.72, 0.24]; handL = 'fist';
       modeR = [ 0.20, 0.72, 0.24]; handR = 'grip';
     } else if (p.low) {
-      pelY = -0.32; spinePitch = 0.40; headPitch = -0.28;
-      thL = [-1.05, 0, -0.14]; shL = [1.52, 0, 0]; ftL = [-0.40, 0, 0];
-      thR = [-0.88, 0,  0.14]; shR = [1.40, 0, 0]; ftR = [-0.40, 0, 0];
-      wPos = [0.04, 0.46, 0.34]; wRot = [0.12, 0, readyZ];
+      // Crouch-Guard / Block stance: weapon held diagonally across chest like a shield!
+      pelY = -0.28; spinePitch = 0.32; headPitch = -0.24; chestYaw = 0.32;
+      thL = [-0.95, 0, -0.14]; shL = [1.42, 0, 0]; ftL = [-0.38, 0, 0];
+      thR = [-0.82, 0,  0.14]; shR = [1.32, 0, 0]; ftR = [-0.38, 0, 0];
+      wPos = [0.02, 0.58, 0.42]; wRot = [0.08, 0.42, -1.05];
+      modeL = 'neck'; modeR = 'body'; handL = 'grip'; handR = 'grip';
     } else if (p.dash) {
       // Shot forward like a sprinter: low, one leg reaching, the other stretched out behind, arms swept back.
       pelY = -0.20; pelPitch = 0.52; spinePitch = 0.30; headPitch = -0.62; chestYaw = 0.10;
@@ -948,6 +1058,19 @@ export function createFighters3D(scene) {
       wRot = [0.08, 0.10, readyZ + br * 0.035];
     }
 
+    const rightyWeapon = !isSaad && id !== 'adi'; // ONLY Saad Mafia is left-handed! Adam, Clem & Adi are right-handed.
+    if (rightyWeapon) {
+      pelYaw = -pelYaw; pelRoll = -pelRoll; chestYaw = -chestYaw; headYaw = -headYaw; headRoll = -headRoll;
+      wPos = [-wPos[0], wPos[1], wPos[2]];
+      wRot = [wRot[0], -wRot[1], -wRot[2]];
+      const flipTarget = (m) => (Array.isArray(m) ? [-m[0], m[1], m[2]] : m);
+      [modeL, modeR] = [flipTarget(modeR), flipTarget(modeL)];
+      [handL, handR] = [handR, handL];
+      const lx = _pL.x; const ly = _pL.y; const lz = _pL.z;
+      _pL.set(-_pR.x, _pR.y, _pR.z);
+      _pR.set(-lx, ly, lz);
+    }
+
     if (id === 'adi') {
       const o = adiPose(p, { way: me.way, t, fast, win: isWin && p.ground, M: MOVES, cast: CAST.adi });
       if (o) ({ pelY = pelY, pelPitch = pelPitch, pelYaw = pelYaw, spinePitch = spinePitch, chestYaw = chestYaw, chestPitch = chestPitch, headPitch = headPitch, headRoll = headRoll, thL = thL, shL = shL, ftL = ftL, thR = thR, shR = shR, ftR = ftR, wPos = wPos, wRot = wRot, modeL = modeL, modeR = modeR, handL = handL, handR = handR, smear = smear } = o);
@@ -983,9 +1106,9 @@ export function createFighters3D(scene) {
     }
 
     const resolveTarget = (mode, outV) => {
-      if (mode === 'neck') return weaponSocket(rig, SOCK_NECK, outV);
-      if (mode === 'heel') return weaponSocket(rig, SOCK_HEEL, outV);
-      if (mode === 'body') return weaponSocket(rig, SOCK_BODY, outV);
+      if (mode === 'neck') return weaponSocket(rig, rightyWeapon ? SOCK_NECK_R : SOCK_NECK, outV);
+      if (mode === 'heel') return weaponSocket(rig, rightyWeapon ? SOCK_HEEL_R : SOCK_HEEL, outV);
+      if (mode === 'body') return weaponSocket(rig, rightyWeapon ? SOCK_BODY_R : SOCK_BODY, outV);
       return outV.set(mode[0], mode[1], mode[2]);
     };
     resolveTarget(modeL, _tL);
@@ -998,8 +1121,9 @@ export function createFighters3D(scene) {
     if (bones.Weapon) {
       if (smear && !still) {
         group.updateMatrixWorld(true);
-        _tipV.set(0.64, 0, 0).applyMatrix4(bones.Weapon.matrixWorld);
-        _nearV.set(0.18, 0, 0).applyMatrix4(bones.Weapon.matrixWorld);
+        const tipSign = rightyWeapon ? -1 : 1;
+        _tipV.set(0.64 * tipSign, 0, 0).applyMatrix4(bones.Weapon.matrixWorld);
+        _nearV.set(0.18 * tipSign, 0, 0).applyMatrix4(bones.Weapon.matrixWorld);
         trails[i].push(_tipV, _nearV);
       } else {
         trails[i].decay();
@@ -1009,6 +1133,7 @@ export function createFighters3D(scene) {
 
   return {
     event(what, i, k) {
+      if (what === 'dye') { if (each[k]) each[k].dyed = 4.8; return; }
       const me = each[i];
       if (!me) return;
       if (what === 'flip') me.flip = 1;
@@ -1019,7 +1144,7 @@ export function createFighters3D(scene) {
     },
     clear() {
       for (let i = 0; i < 2; i += 1) {
-        Object.assign(each[i], { flip: 0, squash: 0, white: 0, hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0, rise: 1, jaw: 0 });
+        Object.assign(each[i], { flip: 0, squash: 0, white: 0, dyed: 0, hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0, rise: 1, jaw: 0 });
         trails[i]?.clear();
         bossTrails[i]?.clear();
       }
@@ -1027,6 +1152,7 @@ export function createFighters3D(scene) {
     update(s, dt, still) {
       for (let i = 0; i < 2; i += 1) {
         const id = s.who[i];
+        if (templates[id]) loadBoss(id);
         if (!rigs[i] || rigs[i].id !== id) mountSlot(i, id);
         if (rigs[i]) poseFighter(rigs[i], s, i, dt, still);
       }

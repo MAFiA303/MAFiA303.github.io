@@ -34,14 +34,15 @@
     }
     fitPage();
   </script>
-  <link rel="stylesheet" href="./stage-dive.css?v=10">
-  <script type="module" src="./main.js?v=19"></script>
+  <link rel="stylesheet" href="./stage-dive.css?v=12">
+  <script type="module" src="./main.js?v=28"></script>
   <script src="../js/analytics.js?v=1" defer fetchpriority="low"></script>
 </head>
 <body>
   <header>
     <a href="../" class="brand">mafium.com</a>
     <span></span>
+    <button type="button" id="charge" hidden>Fill boss</button>
     <button type="button" id="venue">New venue</button>
     <button type="button" id="sound">Mute</button>
     <button type="button" id="leave" hidden>Leave</button>
@@ -54,25 +55,27 @@
           <canvas class="face" width="128" height="128"></canvas>
           <b class="name"></b>
           <span class="won"><i></i><i></i><i></i></span>
-          <span class="pct" data-heat="0">0%</span>
+          <span class="pct" data-heat="0">100</span>
           <span class="meters">
-            <span class="hurt"><i></i></span>
+            <span class="hurt" data-heat="0"><i></i></span>
             <span class="solo"><i></i></span>
           </span>
           <span class="shots"><i></i><i></i><i></i></span>
           <span class="got"></span>
+          <span class="status"></span>
         </div>
         <div class="side">
           <canvas class="face" width="128" height="128"></canvas>
           <b class="name"></b>
           <span class="won"><i></i><i></i><i></i></span>
-          <span class="pct" data-heat="0">0%</span>
+          <span class="pct" data-heat="0">100</span>
           <span class="meters">
-            <span class="hurt"><i></i></span>
+            <span class="hurt" data-heat="0"><i></i></span>
             <span class="solo"><i></i></span>
           </span>
           <span class="shots"><i></i><i></i><i></i></span>
           <span class="got"></span>
+          <span class="status"></span>
         </div>
       </div>
       <div id="call" aria-live="polite"><b id="big"></b><span id="small"></span></div>
@@ -81,12 +84,12 @@
     </div>
     <section id="home">
       <h1>Stage Dive</h1>
-      <p>Knock your friend off the stage. Your own fans throw you back up, theirs carry you out. Catch the gear that falls.</p>
+      <p>Knock your rival offstage. Your fans throw you back up. Theirs carry you out.</p>
       <div id="who" role="group" aria-label="Who are you?">
-        <button type="button" data-who="saad"><span>Saad</span><small>Hair dye<br>Skull Octopus</small></button>
-        <button type="button" data-who="sharkas"><span>Adam</span><small>Kittens<br>Cat-Megatron</small></button>
-        <button type="button" data-who="clem"><span>Clem</span><small>Art<br>Pain Canvas</small></button>
-        <button type="button" data-who="adi"><span>Adi</span><small>Tennis balls<br>The Moose</small></button>
+        <button type="button" data-who="saad"><span>Saad</span><small>Sticky dye<br>Skull Octopus</small></button>
+        <button type="button" data-who="sharkas"><span>Adam</span><small>Bleed kittens<br>Cat-Megatron</small></button>
+        <button type="button" data-who="clem"><span>Clem</span><small>Daze art<br>Pain Canvas</small></button>
+        <button type="button" data-who="adi"><span>Adi</span><small>Bruise serves<br>The Moose</small></button>
       </div>
       <div id="vs" role="group" aria-label="Opponent">
         <span>vs</span>
@@ -95,7 +98,10 @@
         <button type="button" data-who="clem">Clem</button>
         <button type="button" data-who="adi">Adi</button>
       </div>
-      <button type="button" class="go" id="online">Play a friend online</button>
+      <div id="modes">
+        <button type="button" class="go" id="cpu">Fight CPU</button>
+        <button type="button" class="go" id="online">Play a friend online</button>
+      </div>
       <button type="button" id="pair">Two of us on this keyboard</button>
     </section>
     <section id="note" hidden>

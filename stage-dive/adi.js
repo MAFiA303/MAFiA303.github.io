@@ -81,6 +81,7 @@ export function adiPose(p, { way, t, fast, win, M, cast }) {
     if (p.move === 4) return { ...o, ...lunge, pelY: mix(-0.22, 0.06, h), spinePitch: mix(0.35, -0.2, h), wPos: [mix(-0.34, -0.12, h), mix(0.62, 1.22, h), mix(0.16, 0.3, h)], wRot: [mix(2.5, 0.2, hit), 0.1, 1.57], modeR: [0.34, 0.9, 0.2] };
     if (p.move === 6) { const slam = p.mt > M[6].wind; return { ...o, spinePitch: slam ? 0.5 : -0.3, wPos: [-0.14, slam ? 0.72 : 1.3, slam ? 0.38 : -0.02], wRot: [slam ? 2.6 : -0.9, 0, 1.57], modeR: [0.34, slam ? 0.8 : 1.2, 0.1], thL: [-0.9, 0, -0.1], shL: [1.3, 0, 0], thR: [-0.5, 0, 0.1], shR: [1.2, 0, 0] }; }
     if (p.move === 7) return { ...o, pelPitch: 0.4, spinePitch: 0.35, headPitch: -0.5, wPos: [-0.08, 0.9, 0.42], wRot: [1.35, 0, 1.57], modeR: [0.36, 0.86, -0.24], handR: 'fist', thL: [-1.1, 0, -0.06], shL: [0.9, 0, 0], thR: [0.6, 0, 0.06], shR: [0.3, 0, 0] };
+    if (p.move === 9) return { ...o, pelY: -0.38, pelPitch: -0.68, spinePitch: 0.28, headPitch: 0.34, wPos: [-0.26, 0.56, -0.14], wRot: [-1.1, 0.25, 1.57], modeR: [0.32, 0.52, 0.22], handR: 'open', thL: [-1.42, 0, -0.06], shL: [0.18, 0, 0], thR: [-0.72, 0, 0.14], shR: [1.55, 0, 0] };
     return { ...o, spinePitch: mix(-0.25, 0.3, h), chestYaw: mix(-0.4, 0.4, h), headPitch: mix(-0.3, 0, h), wPos: [mix(-0.26, -0.12, h), mix(1.18, 1.26, h), mix(-0.12, 0.3, h)], wRot: [mix(-1.2, 1.2, hit), 0.1, 1.57], modeR: [mix(0.2, 0.3, h), mix(1.38, 0.86, h), 0.2], smear: live }; // the serve
   }
   if (p.roll) return { ...grip, wPos: [-0.2, 0.8, 0.2], wRot: [0.6, 0, 1.57] };

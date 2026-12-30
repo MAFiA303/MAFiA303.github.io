@@ -32,16 +32,27 @@ function logoSkin({ face = false, lift = 0 } = {}, hurt) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vAcross; varying vec3 vRest; varying float vFront;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position; vFront = normal.z;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 middle = viewMatrix * modelMatrix * vec4(0.0, 1.1, 0.0, 1.0); float wide = length((modelMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz); vAcross = (mvPosition.x - middle.x) / wide;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAcross; varying vec3 vRest; varying float vFront; uniform float uHurt; uniform sampler2D uLogo; vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }')
       .replace('#include <opaque_fragment>', `
-        float shade = clamp(matcapColor.r * 1.02 + float(${lift.toFixed(2)}), 0.0, 1.0);
-        float side = smoothstep(-0.12, 0.62, vAcross);
+        float shade = clamp(matcapColor.r * 0.96 + float(${lift.toFixed(2)}), 0.0, 1.0);
+        float side = smoothstep(-0.14, 0.58, vAcross);
         // Measured on the logo itself: shade, body and shine of its left and its right side
         vec3 low = mix(lin(vec3(0.20, 0.03, 0.12)), lin(vec3(0.10, 0.02, 0.19)), side);
         vec3 mid = mix(lin(vec3(0.76, 0.10, 0.30)), lin(vec3(0.38, 0.09, 0.69)), side);
         vec3 high = mix(lin(vec3(0.97, 0.38, 0.60)), lin(vec3(0.66, 0.46, 1.0)), side);
         outgoingLight = shade < 0.5 ? mix(low, mid, smoothstep(0.04, 0.5, shade)) : mix(mid, high, smoothstep(0.5, 1.0, shade));
         ${face ? `vec4 art = texture2D(uLogo, vec2(0.4895 + vRest.x * 0.452, 0.605 + (vRest.y - 1.2) * (vRest.y > 1.2 ? 0.5 : 0.6)));
-        float front = smoothstep(0.12, 0.42, vFront) * smoothstep(0.78, 0.9, vRest.y); float hole = front * (1.0 - smoothstep(0.38, 0.44, abs(vRest.x))) * (1.0 - smoothstep(1.30, 1.36, vRest.y)); // the logo is open at the eyes and the nose: there it is black
-        outgoingLight = mix(mix(outgoingLight, vec3(0.0004), hole * (1.0 - art.a)), art.rgb / max(art.a, 0.001), front * art.a);` : ''}
+        // Blend the logo artwork cleanly off below the cheekbones so the lower skull melts seamlessly into the 3D satin tentacles
+        float faceMask = smoothstep(0.97, 1.09, vRest.y);
+        float front = smoothstep(0.14, 0.44, vFront) * faceMask;
+        // Open black sockets strictly at the eyes and teardrop nose (never below the nose!)
+        float hole = front * (1.0 - smoothstep(0.37, 0.43, abs(vRest.x))) * (1.0 - smoothstep(1.30, 1.36, vRest.y)) * smoothstep(0.99, 1.04, vRest.y);
+        vec3 artCol = art.rgb / max(art.a, 0.001);
+        outgoingLight = mix(mix(outgoingLight, vec3(0.0004), hole * (1.0 - art.a)), mix(outgoingLight, artCol, 0.88), front * art.a);
+        // Tight fiery ember pinpoint deep inside each dark eye socket
+        vec2 socket = vec2(abs(vRest.x) - 0.184, vRest.y - 1.18);
+        float iris = length(socket * vec2(1.05, 1.32));
+        float inSocket = hole * (1.0 - art.a);
+        outgoingLight += inSocket * vec3(1.0, 0.06, 0.04) * (1.0 - smoothstep(0.008, 0.048, iris));
+        outgoingLight += inSocket * vec3(1.0, 0.78, 0.52) * (1.0 - smoothstep(0.006, 0.016, iris));` : ''}
         outgoingLight = mix(outgoingLight, vec3(0.95), uHurt * 0.7);
       #include <opaque_fragment>`);
   };
@@ -50,24 +61,43 @@ function logoSkin({ face = false, lift = 0 } = {}, hurt) {
 
 /* ---------- Each boss in its own colours ---------- */
 
-// The four arms of the logo, along the same lines as in its animation on the home page (js/logo-swim.js): across and down, 0 to 1.
+// The four sinuous curled arms of the Mafium logo, anchored seamlessly INSIDE the lower cheekbones and maxilla in 3D (x, y, z)!
 const LINES = {
-  UL: [[0.390, 0.470], [0.325, 0.478], [0.255, 0.470], [0.190, 0.464], [0.130, 0.478], [0.088, 0.520], [0.078, 0.574], [0.098, 0.618], [0.126, 0.628]],
-  LL: [[0.455, 0.505], [0.432, 0.568], [0.382, 0.628], [0.312, 0.676], [0.246, 0.720], [0.196, 0.774], [0.178, 0.832], [0.196, 0.888], [0.248, 0.916], [0.294, 0.896], [0.296, 0.860]],
-  LR: [[0.525, 0.505], [0.542, 0.578], [0.575, 0.652], [0.628, 0.714], [0.698, 0.748], [0.778, 0.758], [0.855, 0.780], [0.902, 0.832], [0.904, 0.894], [0.860, 0.940], [0.808, 0.938]],
-  UR: [[0.622, 0.470], [0.678, 0.474], [0.738, 0.466], [0.798, 0.464], [0.856, 0.484], [0.886, 0.532], [0.880, 0.582], [0.848, 0.614], [0.812, 0.606]],
+  UL: [[0.405, 0.455, 0.04], [0.335, 0.472, 0.05], [0.255, 0.466, 0.06], [0.185, 0.464, 0.05], [0.128, 0.482, 0.04], [0.088, 0.526, 0.05], [0.080, 0.578, 0.07], [0.102, 0.620, 0.09], [0.132, 0.626, 0.10]],
+  LL: [[0.448, 0.456, 0.16], [0.436, 0.524, 0.14], [0.392, 0.600, 0.10], [0.318, 0.662, 0.07], [0.244, 0.716, 0.05], [0.194, 0.774, 0.06], [0.178, 0.834, 0.08], [0.198, 0.888, 0.10], [0.250, 0.916, 0.12], [0.294, 0.894, 0.13], [0.296, 0.858, 0.13]],
+  LR: [[0.532, 0.456, 0.16], [0.544, 0.528, 0.14], [0.580, 0.614, 0.10], [0.638, 0.692, 0.07], [0.712, 0.742, 0.05], [0.790, 0.760, 0.06], [0.862, 0.788, 0.08], [0.904, 0.842, 0.10], [0.902, 0.900, 0.12], [0.856, 0.940, 0.13], [0.806, 0.934, 0.13]],
+  UR: [[0.575, 0.455, 0.04], [0.650, 0.470, 0.05], [0.735, 0.464, 0.06], [0.800, 0.466, 0.05], [0.856, 0.486, 0.04], [0.886, 0.534, 0.05], [0.880, 0.584, 0.07], [0.846, 0.616, 0.09], [0.810, 0.606, 0.10]],
 };
-const [STEPS, ROUND, CUPS] = [30, 12, 12]; const UNIT = 1 / 0.452;
+const [STEPS, ROUND, CUPS] = [34, 14, 11]; const UNIT = 1 / 0.452;
 function logoArms(hurt) {
   const arms = Object.entries(LINES).map(([name, line]) => {
-    const curve = new THREE.CatmullRomCurve3(line.map(([x, y]) => v3((x - 0.4895) * UNIT, 1.2 - (y - 0.395) * UNIT, 0))); const pts = curve.getSpacedPoints(STEPS); const long = curve.getLength() / STEPS; const turn = []; let last = null;
-    for (let i = 0; i < STEPS; i += 1) { let a = Math.atan2(pts[i + 1].y - pts[i].y, pts[i + 1].x - pts[i].x); if (last !== null) { while (a - last > Math.PI) a -= Math.PI * 2; while (a - last < -Math.PI) a += Math.PI * 2; } turn.push(a); last = a; }
-    const low = name[0] === 'L'; return { name, low, side: name[1] === 'L' ? -1 : 1, root: pts[0], long, turn, lag: { UL: 0, LL: 0.1, UR: 0.22, LR: 0.3 }[name] * 6.283, thick: (k) => (low ? 0.15 * (1 - k) ** 0.62 * (0.82 + 0.4 * Math.sin(Math.min(1, k * 2.2) * Math.PI * 0.5)) : 0.098 * (1 - k) ** 0.6) + 0.007 };
+    const curve = new THREE.CatmullRomCurve3(line.map(([x, y, z = 0]) => v3((x - 0.4895) * UNIT, 1.2 - (y - 0.395) * UNIT, z)));
+    const pts = curve.getSpacedPoints(STEPS);
+    const long = curve.getLength() / STEPS;
+    const turn = [];
+    const zs = pts.map((p) => p.z);
+    let last = null;
+    for (let i = 0; i < STEPS; i += 1) {
+      let a = Math.atan2(pts[i + 1].y - pts[i].y, pts[i + 1].x - pts[i].x);
+      if (last !== null) { while (a - last > Math.PI) a -= Math.PI * 2; while (a - last < -Math.PI) a += Math.PI * 2; }
+      turn.push(a); last = a;
+    }
+    const low = name[0] === 'L';
+    // Flared organic cheek root -> plush muscular curve -> crisp razor-tapered curling tip (closes smoothly at k=1)
+    const thick = (k) => {
+      if (k >= 0.999) return 0.002;
+      const rootFlare = (1 - Math.min(1, k / 0.22)) ** 2 * (low ? 0.055 : 0.032);
+      const belly = low
+        ? 0.162 * (1 - k) ** 0.72 * (0.86 + 0.32 * Math.sin(Math.min(1, k * 2.4) * Math.PI * 0.5))
+        : 0.110 * (1 - k) ** 0.74 * (0.90 + 0.22 * Math.sin(Math.min(1, k * 2.2) * Math.PI * 0.5));
+      return belly + rootFlare + 0.004;
+    };
+    return { name, low, side: name[1] === 'L' ? -1 : 1, root: pts[0], zs, long, turn, lag: { UL: 0, LL: 0.1, UR: 0.22, LR: 0.3 }[name] * 6.283, thick };
   });
   const [ring, all] = [ROUND, arms.length * (STEPS + 1) * ROUND]; const [pos, nor] = [new Float32Array(all * 3), new Float32Array(all * 3)]; const ix = [];
   arms.forEach((_, a) => { for (let i = 0; i < STEPS; i += 1) for (let k = 0; k < ring; k += 1) { const p = a * (STEPS + 1) * ring + i * ring + k; const q = a * (STEPS + 1) * ring + i * ring + ((k + 1) % ring); ix.push(p, q, p + ring, q, q + ring, p + ring); } });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(ix); const skin = new THREE.Mesh(g, logoSkin({}, hurt)); skin.frustumCulled = false; skin.castShadow = true;
-  const cups = new THREE.InstancedMesh(new THREE.TorusGeometry(0.7, 0.24, 8, 20), logoSkin({ lift: 0.16 }, hurt), arms.length * CUPS); const holes = new THREE.InstancedMesh(new THREE.CircleGeometry(0.66, 20), new THREE.MeshBasicMaterial({ color: 0x050308 }), arms.length * CUPS); cups.frustumCulled = false; holes.frustumCulled = false;
+  const cups = new THREE.InstancedMesh(new THREE.TorusGeometry(0.7, 0.24, 8, 20), logoSkin({ lift: 0.14 }, hurt), arms.length * CUPS); const holes = new THREE.InstancedMesh(new THREE.CircleGeometry(0.66, 20), new THREE.MeshBasicMaterial({ color: 0x050308 }), arms.length * CUPS); cups.frustumCulled = false; holes.frustumCulled = false;
   const group = new THREE.Group(); group.add(skin, cups, holes);
   const at = new THREE.Object3D(); const [d, up, n, b, c, z, ahead, tip, near] = Array.from({ length: 9 }, () => v3()); const path = Array.from({ length: STEPS + 1 }, () => v3()); const ends = [v3(), v3()];
   // pull, blow: how far into a strike, 0 to 1. which: 0 both sides, or only the side it looks to (1) or the other (-1). open: 0 rolled up, 1 the logo.
@@ -76,22 +106,32 @@ function logoArms(hurt) {
     arms.forEach((m, a) => {
       const mine = which === 0 || m.side * face === which ? (m.low ? 1 : 0.35 * (which === 0)) : 0; const [w, h] = [pull * mine, blow * mine]; c.copy(m.root); let bend = 0;
       for (let i = 0; i <= STEPS; i += 1) {
-        const k = i / STEPS; path[i].copy(c); if (i === STEPS) break;
-        // Each arm uncurls upward from the root to the tip, then sweeps slowly back: the tip follows last.
-        const wave = Math.sin(beat - m.lag - k * 2.1) * 0.5 + 0.5; const roll = (1 - wave * 0.42) * (1 + w * 0.7) * (1 + (1 - open) * 1.6); const step = i ? (m.turn[i] - m.turn[i - 1]) * roll : 0; bend += step;
-        const angle = m.turn[0] + bend + m.side * (wave * 0.24 + w * 1.5 + (1 - open) * 0.9); d.set(Math.cos(angle), Math.sin(angle), 0.1 * Math.sin(k * 3));
-        if (go) d.addScaledVector(ahead, -go * 0.55 * k); if (w) d.addScaledVector(ahead, -w * 0.5).addScaledVector(up.set(0, 1, 0), w * 0.5);
-        if (h) { const reach = Math.min(1, h * (0.35 + k * 2.4)); d.lerp(up.set(0, -0.12 + Math.sin(k * 5 - 1) * 0.1, 0).add(ahead), reach); } d.normalize(); c.addScaledVector(d, m.long * (1 + h * 0.12));
+        const k = i / STEPS; path[i].copy(c);
+        // Preserve the smooth 3D cheek-to-arm Z curve so the tentacles grow organically out of the skull with zero step!
+        path[i].z = m.zs[i] + (1 - k) * 0.02 + Math.sin(k * Math.PI) * 0.04 * (1 - h);
+        if (i === STEPS) break;
+        // Root lock (k < 0.14): keep the first segments anchored tightly along the cheek/maxilla line before the swimming wave kicks in!
+        const flex = Math.min(1, k / 0.18);
+        const wave = Math.sin(beat - m.lag - k * 2.1) * 0.5 + 0.5;
+        const roll = (1 - wave * 0.34 * flex) * (1 + w * 0.65 * flex) * (1 + (1 - open) * 1.5);
+        const step = i ? (m.turn[i] - m.turn[i - 1]) * roll : 0;
+        bend += step;
+        const angle = m.turn[0] + bend + m.side * (wave * 0.19 * flex + w * 1.35 * flex + (1 - open) * 0.85 * flex);
+        d.set(Math.cos(angle), Math.sin(angle), 0);
+        if (go) d.addScaledVector(ahead, -go * 0.48 * k);
+        if (w) d.addScaledVector(ahead, -w * 0.48 * flex).addScaledVector(up.set(0, 1, 0), w * 0.46 * flex);
+        if (h) { const reach = Math.min(1, h * flex * (0.45 + k * 2.3)); d.lerp(up.set(0, -0.10 + Math.sin(k * 5 - 1) * 0.09, 0).add(ahead), reach); }
+        d.normalize(); c.addScaledVector(d, m.long * (1 + h * 0.12));
       }
       n.set(0, 0, 1); for (let i = 0; i <= STEPS; i += 1) {
         const k = i / STEPS; d.copy(path[Math.min(STEPS, i + 1)]).sub(path[Math.max(0, i - 1)]).normalize(); n.addScaledVector(d, -n.dot(d)).normalize(); b.crossVectors(d, n); const r = m.thick(k); const base = (a * (STEPS + 1) + i) * ring * 3;
         for (let q = 0; q < ring; q += 1) { const f = (q / ring) * Math.PI * 2; const [cf, sf] = [Math.cos(f), Math.sin(f)]; for (const [e, v] of [[0, 'x'], [1, 'y'], [2, 'z']]) { const o = n[v] * cf + b[v] * sf; nor[base + q * 3 + e] = o; pos[base + q * 3 + e] = path[i][v] + o * r; } }
       }
-      for (let q = 0; q < CUPS; q += 1) { // on the inside of the curl, turned a little to the crowd
-        const k = 0.13 + (q / (CUPS - 1)) * 0.78; const i = Math.round(k * STEPS); d.copy(path[Math.min(STEPS, i + 1)]).sub(path[Math.max(0, i - 1)]).normalize(); z.set(0, 0, 1); up.crossVectors(z, d).multiplyScalar(-m.side); up.multiplyScalar(0.8).addScaledVector(z, 0.62); up.addScaledVector(d, -up.dot(d)).normalize();
-        const r = m.thick(i / STEPS); at.position.copy(path[i]).addScaledVector(up, r * 0.99); at.up.copy(d); at.lookAt(tip.copy(at.position).add(up)); at.scale.setScalar(r * 0.56); at.scale.y *= 1.18; at.updateMatrix(); cups.setMatrixAt(cup, at.matrix); at.position.addScaledVector(up, r * 0.05); at.updateMatrix(); holes.setMatrixAt(cup, at.matrix); cup += 1;
+      for (let q = 0; q < CUPS; q += 1) { // start cleanly past the smooth cheek seam (k = 0.24..0.88), tucked along the inner curl
+        const k = 0.24 + (q / (CUPS - 1)) * 0.64; const i = Math.round(k * STEPS); d.copy(path[Math.min(STEPS, i + 1)]).sub(path[Math.max(0, i - 1)]).normalize(); z.set(0, 0, 1); up.crossVectors(z, d).multiplyScalar(-m.side); up.multiplyScalar(0.82).addScaledVector(z, 0.58); up.addScaledVector(d, -up.dot(d)).normalize();
+        const r = m.thick(i / STEPS); at.position.copy(path[i]).addScaledVector(up, r * 0.96); at.up.copy(d); at.lookAt(tip.copy(at.position).add(up)); at.scale.setScalar(r * 0.52); at.scale.y *= 1.15; at.updateMatrix(); cups.setMatrixAt(cup, at.matrix); at.position.addScaledVector(up, r * 0.05); at.updateMatrix(); holes.setMatrixAt(cup, at.matrix); cup += 1;
       }
-      if (m.low && (which === 0 ? m.side === face : m.side * face === which)) { ends[0].copy(path[STEPS]); ends[1].copy(path[STEPS - 9]); }
+      if (m.low && (which === 0 ? m.side === face : m.side * face === which)) { ends[0].copy(path[STEPS]); ends[1].copy(path[STEPS - 10]); }
     });
     g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true; cups.instanceMatrix.needsUpdate = true; holes.instanceMatrix.needsUpdate = true;
   };
@@ -102,36 +142,135 @@ const each = (root, f) => root.traverse((o) => { if (o.isMesh && !o.userData.isO
 // A light so bright that it turns white has no colour left. This keeps amber amber and crimson crimson.
 const dim = (m) => { if (!/glow/.test(m.name) || !m.emissive) return; m.color.multiplyScalar(0.5); m.emissiveIntensity = /amber|eye/.test(m.name) ? 0.85 : 0.32; };
 
+// Build the heavy plates in the rig's rest coordinates. Each rigid assembly follows
+// its own bone. Merge parts with the same finish before the first render.
+function siegeArmor(root, bones) {
+  root.updateMatrixWorld(true);
+  const iron = new THREE.MeshStandardMaterial({ color: 0x37344a, roughness: 0.5, metalness: 0.32, emissive: 0x110f1c });
+  const edge = new THREE.MeshStandardMaterial({ color: 0x987246, roughness: 0.4, metalness: 0.48, emissive: 0x311908 });
+  const ink = new THREE.MeshBasicMaterial({ color: 0x100e18 });
+  const amber = new THREE.MeshBasicMaterial({ color: 0xffb439, toneMapped: false });
+  const core = new THREE.MeshBasicMaterial({ color: 0xff6826, toneMapped: false });
+  const plate = (points, depth, z) => {
+    const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+    return new THREE.ExtrudeGeometry(shape, { depth, bevelSize: 0.014, bevelThickness: 0.012, bevelSegments: 1 }).translate(0, 0, z);
+  };
+  function fit(bone, create) {
+    const batch = new Map();
+    const add = (mat, geo) => {
+      if (!batch.has(mat)) batch.set(mat, []);
+      batch.get(mat).push(geo.index ? geo.toNonIndexed() : geo);
+    };
+    create(add);
+    const anchor = new THREE.Group();
+    anchor.applyMatrix4(bone.matrixWorld.clone().invert().multiply(root.matrixWorld));
+    bone.add(anchor);
+    for (const [mat, pieces] of batch) {
+      const mesh = new THREE.Mesh(mergeGeometries(pieces), mat);
+      mesh.castShadow = mat === iron;
+      anchor.add(mesh);
+    }
+  }
+  fit(bones.Head, (add) => {
+    add(ink, plate([[-0.23, 1.78], [0.23, 1.78], [0.2, 1.57], [0, 1.48], [-0.2, 1.57]], 0.09, 0.17));
+    for (const d of [-1, 1]) {
+      add(amber, plate([[d * 0.033, 1.65], [d * 0.18, 1.7], [d * 0.14, 1.64], [d * 0.066, 1.626]], 0.012, 0.27));
+      add(iron, plate([[0, 1.68], [d * 0.23, 1.75], [d * 0.23, 1.8], [0, 1.785]], 0.08, 0.24));
+      add(edge, new THREE.ConeGeometry(0.052, 0.2, 5).rotateZ(Math.PI - d * 0.13).translate(d * 0.147, 1.51, 0.282));
+    }
+    add(iron, plate([[-0.075, 1.6], [0.075, 1.6], [0, 1.51]], 0.08, 0.246));
+  });
+  fit(bones.Chest, (add) => {
+    for (const d of [-1, 1]) {
+      const side = (points) => points.map(([x, y]) => [d * x, y]);
+      add(iron, plate(side([[0.29, 1.36], [0.36, 1.5], [0.68, 1.46], [0.88, 1.29], [0.8, 1.13], [0.43, 1.18]]), 0.57, -0.305));
+      add(edge, plate(side([[0.4, 1.23], [0.855, 1.31], [0.83, 1.26], [0.42, 1.19]]), 0.035, 0.27));
+      add(iron, plate(side([[0.008, 1.28], [0.446, 1.4], [0.364, 1.075], [0.008, 0.98]]), 0.11, 0.25));
+    }
+    add(edge, new THREE.CylinderGeometry(0.112, 0.112, 0.032, 10).rotateX(Math.PI / 2).translate(0, 1.15, 0.388));
+    add(ink, new THREE.CylinderGeometry(0.079, 0.079, 0.033, 10).rotateX(Math.PI / 2).translate(0, 1.15, 0.397));
+    for (const d of [-1, 1]) {
+      add(edge, plate([[d * 0.017, 1.153], [d * 0.056, 1.18], [d * 0.038, 1.14]], 0.014, 0.416));
+    }
+  });
+  fit(bones.ForearmL, (add) => {
+    add(iron, plate([[-0.98, 0.67], [-0.85, 0.93], [-0.54, 0.9], [-0.405, 0.58], [-0.55, 0.31], [-0.93, 0.34]], 0.44, -0.015));
+    add(edge, plate([[-0.93, 0.74], [-0.48, 0.71], [-0.46, 0.65], [-0.96, 0.69]], 0.025, 0.43));
+    for (let j = 0; j < 4; j += 1) {
+      const x = -0.912 + j * 0.137;
+      add(iron, new THREE.BoxGeometry(0.126, 0.24, 0.29).rotateX(-0.23).translate(x, 0.427, 0.4));
+      add(edge, new THREE.ConeGeometry(0.069, 0.234, 5).rotateX(Math.PI - 0.4).translate(x, 0.256, 0.48));
+    }
+  });
+  fit(bones.Cannon, (add) => {
+    const barrel = (mat, r, z, h) => add(mat, new THREE.CylinderGeometry(r, r, h, 12).rotateX(Math.PI / 2).translate(0.78, 0.86, z));
+    barrel(iron, 0.238, 0.51, 0.84);
+    barrel(edge, 0.249, 0.27, 0.07);
+    barrel(edge, 0.246, 0.918, 0.12);
+    barrel(ink, 0.207, 0.978, 0.02);
+    barrel(core, 0.159, 0.993, 0.018);
+    barrel(amber, 0.094, 1.003, 0.014);
+    for (let j = 0; j < 8; j += 1) {
+      const a = j * Math.PI / 4;
+      add(iron, new THREE.BoxGeometry(0.08, 0.08, 0.38).rotateZ(a).translate(0.78 + 0.227 * Math.cos(a), 0.86 + 0.227 * Math.sin(a), 0.59));
+    }
+  });
+  return { jaw: (k) => core.color.setRGB(1, 0.075 + 0.62 * k, 0.006 + 0.18 * k) };
+}
+
 const DRESS = {
   saad(root, hurt, bones) {
     const skull = logoSkin({ face: true }, hurt);
     root.traverse((o) => {
       if (!o.isMesh) return; if (!/^SkullMesh/.test(o.name) || o.userData.isOutline) { o.visible = false; return; } // no ink line: the logo has a thin shine at its edge instead
-      o.material = skull; if (o.geometry.userData.logo) return; o.geometry.userData.logo = 1; const p = o.geometry.attributes.position; // the logo's dome is higher and narrower than the model's
-      for (let i = 0; i < p.count; i += 1) { const y = p.getY(i); const k = Math.max(0, Math.min(1, (y - 1.1) / 0.3)); p.setY(i, y + Math.max(0, y - 1.2) * 0.26); p.setX(i, p.getX(i) * (1 - 0.05 * k)); } p.needsUpdate = true; o.geometry.computeVertexNormals();
+      o.material = skull; if (o.geometry.userData.logo) return; o.geometry.userData.logo = 1; const p = o.geometry.attributes.position;
+      for (let i = 0; i < p.count; i += 1) {
+        let x = p.getX(i); let y = p.getY(i); let z = p.getZ(i);
+        // Sculpt the cranium dome higher like the Mafium logo, AND tuck the old hanging jaw/teeth smoothly
+        // up into a clean cheek-and-nose saddle so the lower tentacles grow organically straight out of the skull!
+        const topK = Math.max(0, Math.min(1, (y - 1.1) / 0.3));
+        y += Math.max(0, y - 1.2) * 0.26;
+        x *= 1 - 0.05 * topK;
+        if (y < 1.05) {
+          const lowK = Math.max(0, Math.min(1, (1.05 - y) / 0.26));
+          const midK = 1 - Math.min(1, Math.abs(x) / 0.24);
+          // Smoothly lift the jaw teeth up into the Mafium V-cleft directly beneath the nose
+          y = y + lowK * (0.14 + midK * 0.06);
+          // Taper Z smoothly into the tentacle root plane (+0.16) so there is zero step or ledge
+          z = z * (1 - lowK * 0.34) + 0.10 * lowK * (z > 0 ? 1 : -0.4);
+          // Slightly widen the cheekbone roots to hug the upper/lower arms smoothly
+          x *= 1 + lowK * (1 - midK) * 0.14;
+        }
+        p.setXYZ(i, x, y, z);
+      }
+      p.needsUpdate = true; o.geometry.computeVertexNormals();
     });
     const arms = logoArms(hurt); root.updateMatrixWorld(true); arms.group.applyMatrix4(root.matrixWorld.clone().invert().multiply(bones.Skull.matrixWorld).invert()); bones.Skull.add(arms.group);
     return { move: (t, how) => arms.pose(t, how), tip: arms.tip };
   },
-  sharkas(root) {
+  sharkas(root, hurt, bones) {
     // The coat of Kvlt's black cats, and eyes that shine in the dark
     const coat = [[/silver/, 0x37345a, 0.5], [/gunmetal/, 0x1d1b30, 0.55], [/fur/, 0x16141f, 0.7], [/crimson/, 0x7d1422, 0.5], [/gold_trim/, 0xb98a34, 0.42]];
     each(root, (m) => {
       const c = coat.find(([name]) => name.test(m.name)); if (c) { m.color.setHex(c[1]); m.roughness = c[2]; m.metalness = 0.1; if ('clearcoat' in m) m.clearcoat = 0.25; if (/silver|gunmetal|fur/.test(m.name) && m.emissive) { m.emissive.setHex(0x2a2550); m.emissiveIntensity = 0.35; } } // stays violet black in the lantern's light
-      if (/cat_face/.test(m.name) || (m.map && m.isMeshToonMaterial)) { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = 0.75; m.userData.own = true; }
+      if (/cat_face/.test(m.name) || (m.map && m.isMeshToonMaterial)) { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = 0.5; m.userData.own = true; }
       dim(m);
     });
-    return {};
+    return siegeArmor(root, bones);
   },
-  clem(root, hurt) {
+  clem(root, hurt, bones) {
+    for (const side of ['L', 'R']) {
+      bones[`Arm${side}1`].position.y -= 0.26;
+      bones[`Arm${side}2`].scale.set(0.78, 1.4, 0.78);
+    }
     const out = { value: 0 };
     each(root, (m) => {
       if (!m.name.includes('canvas_oil')) { dim(m); return null; } // the face pushes through the cloth, and its mouth tears open
       const p = new THREE.MeshBasicMaterial({ map: m.map, side: THREE.DoubleSide }); p.name = 'pain_canvas_oil';
       p.onBeforeCompile = (s) => {
         Object.assign(s.uniforms, { uOut: out, uT: clock, uHurt: hurt });
-        s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uOut; uniform float uT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec2 d = (position.xy - vec2(0., 1.28)) / vec2(.36, .52); float hill = exp(-dot(d, d) * 1.5); transformed.z += hill * (.12 + uOut * .34 + .03 * sin(uT * 2.6)); transformed.xy += vec2(sin(uT * 3.1 + position.y * 7.), cos(uT * 2.7 + position.x * 8.)) * .012;');
-        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uOut; uniform float uT; uniform float uHurt;').replace('#include <map_fragment>', 'vec2 at = vMapUv; float low = smoothstep(.56, .74, at.y); at.y -= low * uOut * .07; at.x = .5 + (at.x - .5) * (1. - low * uOut * .1); vec4 paint = texture2D(map, at); diffuseColor.rgb *= pow(paint.rgb, vec3(1.25)) * (.95 + .2 * sin(uT * 4.) + uOut * .9); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.95), uHurt * .7);');
+        s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uOut; uniform float uT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec2 d = (position.xy - vec2(0., 1.28)) / vec2(.36, .52); float hill = exp(-dot(d, d) * 1.7); float wrinkles = sin(atan(d.y, d.x) * 16.0) * hill * length(d); transformed.z += wrinkles * uOut * .085; transformed.z += hill * (.12 + uOut * .47 + .03 * sin(uT * 2.6)); transformed.xy += vec2(sin(uT * 3.1 + position.y * 7.), cos(uT * 2.7 + position.x * 8.)) * .012;');
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uOut; uniform float uT; uniform float uHurt;').replace('#include <map_fragment>', 'vec2 at = vMapUv; float low = smoothstep(.56, .74, at.y); at.y -= low * uOut * .105; at.x = .5 + (at.x - .5) * (1. - low * uOut * .1); vec4 paint = texture2D(map, at); diffuseColor.rgb *= pow(paint.rgb, vec3(1.25)) * (.95 + .2 * sin(uT * 4.) + uOut * .9); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.95), uHurt * .7);');
       };
       return p;
     });

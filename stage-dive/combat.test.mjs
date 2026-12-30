@@ -1,0 +1,494 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as R from './sim.js';
+import { createDuel } from './duel.js';
+
+function arena(id = 'saad', boss = true, foe = null) {
+  const other = foe || (id === 'saad' ? 'clem' : 'saad');
+  const s = R.create(12, [id, other]);
+  s.phase = 'fight';
+  s.next = 9999;
+  s.p[0].solo = boss ? 480 : 0;
+  return s;
+}
+const run = (s, ticks, a = 0, b = 0) => {
+  for (let n = 0; n < ticks; n += 1) R.step(s, [a, b]);
+};
+
+test('empty clips refill after 75 active ticks, up to three', () => {
+  const s = arena('saad', false);
+  s.p[0].ammo = 0;
+  run(s, 74);
+  assert.equal(s.p[0].ammo, 0);
+  run(s, 1);
+  assert.equal(s.p[0].ammo, 1);
+  run(s, 240);
+  assert.equal(s.p[0].ammo, 3);
+});
+
+test('strings refill an empty clip even during a boss', () => {
+  const s = arena();
+  Object.assign(s.p[0], { ammo: 0, triple: 75 });
+  run(s, 8, R.SHOOT);
+  assert.equal(s.shots.length, 3);
+  assert.equal(s.p[0].ammo, 3);
+});
+
+test('boss strikes actually move the model forward', () => {
+  const source = readFileSync(new URL('fighters3d.js', import.meta.url), 'utf8');
+  assert.match(source.split('\n').map((l) => l.split('//')[0]).join('\n'), /group\.position\.x \+= p\.face \* \(blow/);
+});
+
+test('rematch keeps each seat on its selected fighter', () => {
+  const s = arena();
+  s.phase = 'over';
+  run(s, 1, R.AGAIN, R.AGAIN);
+  assert.deepEqual(s.who, ['saad', 'clem']);
+});
+
+test('hook reels in on release and throws in the chosen direction', () => {
+  const s = arena();
+  s.p[1].x = 535;
+  run(s, 20, R.HIT);
+  run(s, 8);
+  assert.ok(s.p[1].x < 510);
+  run(s, 12, R.LEFT);
+  assert.ok(s.p[1].vx < 0 && s.p[1].wear > 0);
+});
+
+test('a high target avoids the low hook', () => {
+  const s = arena();
+  run(s, 20, R.HIT);
+  s.p[1].y = 190;
+  run(s, 2);
+  assert.equal(s.p[1].wear, 0);
+  assert.ok(s.p[0].recover > 0);
+});
+
+test('two cannon shots are independent of ammo and duckable', () => {
+  const s = arena('sharkas');
+  s.p[0].ammo = 0;
+  run(s, 1, R.SHOOT);
+  run(s, 20, 0, R.DOWN);
+  assert.equal(s.p[1].wear, 0);
+  assert.equal(s.p[0].shells, 1);
+  run(s, 30);
+  run(s, 1, R.SHOOT);
+  run(s, 22);
+  assert.ok(s.p[1].wear > 0);
+  assert.equal(s.p[0].shells, 0);
+});
+
+test('a pair of paintings warns, releases one scream, then vanishes', () => {
+  const s = arena('clem');
+  s.p[1].x = 490;
+  run(s, 1, R.SHOOT);
+  run(s, 18);
+  run(s, 1, R.SHOOT);
+  run(s, 16);
+  assert.equal(s.notes.length, 2);
+  run(s, 1, R.HIT);
+  run(s, 10);
+  assert.equal(s.p[1].wear, 0);
+  run(s, 18);
+  assert.ok(s.p[1].wear > 0);
+  assert.equal(s.notes.length, 0);
+});
+
+test('the opponent can smash a painting before the scream', () => {
+  const s = arena('clem');
+  run(s, 1, R.SHOOT);
+  assert.equal(s.notes.length, 1);
+  s.p[1].x = s.notes[0].x + 25;
+  run(s, 8, 0, R.HIT);
+  assert.equal(s.notes.length, 0);
+});
+
+test('first paw has 22 visible warning ticks before a grounded catch', () => {
+  const s = arena('sharkas');
+  run(s, 34);
+  assert.equal(s.hands[0].k, 22);
+  assert.equal(s.p[1].root, 0);
+  run(s, 1);
+  assert.equal(s.p[1].root, 37);
+});
+
+test('jumping clears a marked paw', () => {
+  const s = arena('sharkas');
+  run(s, 22);
+  run(s, 20, 0, R.JUMP);
+  assert.equal(s.p[1].root, 0);
+});
+
+test('adi moose antler stampede uses ammo-free shells, hits grounded targets, and is jumpable', () => {
+  const s = arena('adi', true, 'saad');
+  s.p[0].ammo = 0;
+  s.p[1].x = 500;
+  run(s, 1, R.SHOOT);
+  assert.equal(s.p[0].cast, R.STAMPEDE_WIND - 1);
+  // Opponent stays grounded -> gets gored and launched!
+  run(s, 32);
+  assert.equal(s.p[0].shells, 1);
+  assert.ok(s.p[1].wear > 0);
+
+  // Second stampede -> opponent leaps high above the antlers and avoids it!
+  const s2 = arena('adi', true, 'saad');
+  s2.p[1].x = 500;
+  run(s2, 1, R.SHOOT);
+  run(s2, 17);
+  s2.p[1].y = 190;
+  run(s2, 22);
+  assert.equal(s2.p[1].wear, 0);
+  assert.equal(s2.p[0].shells, 1);
+});
+
+test('grounded moose stampede brakes safely at the stage cliff edge', () => {
+  const s = arena('adi', true, 'saad');
+  s.p[0].x = 700;
+  s.p[1].x = 260;
+  run(s, 1, R.RIGHT | R.SHOOT);
+  run(s, 40);
+  const [, rightEdge] = R.edges(s);
+  assert.ok(s.p[0].x <= rightEdge);
+  assert.equal(s.p[0].carried, 0);
+});
+
+test('adi tennis ball bounces off the stage deck', () => {
+  const s = arena('adi', false, 'saad');
+  s.p[1].x = 720;
+  run(s, 1, R.SHOOT);
+  let bounced = false;
+  for (let n = 0; n < 45; n += 1) {
+    R.step(s, [0, 0], (what) => { if (what === 'bounce') bounced = true; });
+  }
+  assert.equal(bounced, true);
+});
+
+test('boss hits deal far more damage and launch significantly farther than regular hits', () => {
+  const norm = arena('sharkas', false, 'clem');
+  norm.p[1].x = 420;
+  run(norm, 12, R.HIT);
+
+  const boss = arena('sharkas', true, 'clem');
+  boss.p[1].x = 420;
+  run(boss, 12, R.HIT);
+
+  assert.ok(boss.p[1].wear > norm.p[1].wear * 1.8, `expected boss wear (${boss.p[1].wear}) > 1.8x normal (${norm.p[1].wear})`);
+  assert.ok(Math.abs(boss.p[1].vx) > Math.abs(norm.p[1].vx) * 2.2, `expected boss vx (${boss.p[1].vx}) > 2.2x normal (${norm.p[1].vx})`);
+});
+
+test('saad hair dye stains hit rivals and splatters stage surfaces', () => {
+  // 1. Direct hit emits dye event for the victim
+  const hitState = arena('saad', false, 'sharkas');
+  hitState.p[1].x = 450;
+  const events = [];
+  for (let n = 0; n < 24; n += 1) {
+    R.step(hitState, [n === 0 ? R.SHOOT : 0, 0], (what, who, x, y, k) => events.push({ what, who, x, y, k }));
+  }
+  assert.ok(events.some((e) => e.what === 'dye' && e.k === 1));
+
+  // 2. Dye shot thrown across stage arcs down and splatters the stage surface
+  const splatState = arena('saad', false, 'sharkas');
+  splatState.p[0].x = 280;
+  splatState.p[1].x = 80; // out of the way
+  const splats = [];
+  for (let n = 0; n < 55; n += 1) {
+    R.step(splatState, [n === 0 ? R.SHOOT : 0, 0], (what, who, x, y, k) => { if (what === 'splat') splats.push({ who, x, y, k }); });
+  }
+  assert.ok(splats.length >= 1);
+});
+
+test('bass-drop bounce pads launch landing fighters high unless holding down', () => {
+  const s = arena('saad', false, 'clem');
+  const pad = R.springs(s)[0];
+  assert.ok(pad, 'expected at least one bounce pad in venue layout');
+  Object.assign(s.p[0], { x: pad.cx, y: pad.y - 16, vy: 5, ground: 0 });
+  let bounced = false;
+  for (let n = 0; n < 8; n += 1) {
+    R.step(s, [0, 0], (what) => { if (what === 'spring') bounced = true; });
+  }
+  assert.equal(bounced, true);
+  assert.ok(s.p[0].vy < -6);
+
+  // Holding DOWN lands calmly without bouncing
+  const s2 = arena('saad', false, 'clem');
+  Object.assign(s2.p[0], { x: pad.cx, y: pad.y - 16, vy: 5, ground: 0 });
+  let bouncedDown = false;
+  for (let n = 0; n < 8; n += 1) {
+    R.step(s2, [R.DOWN, 0], (what) => { if (what === 'spring') bouncedDown = true; });
+  }
+  assert.equal(bouncedDown, false);
+  assert.equal(s2.p[0].ground, 1);
+});
+
+test('bosses can smash platforms with ground-slams or specials and remove them from floors', () => {
+  const s = arena('sharkas', true, 'saad');
+  const amp = R.venueLayout(s).amps[0];
+  const beforeCount = R.floors(s).length;
+  // Position boss right above the amp and perform a down-air SMASH onto it!
+  Object.assign(s.p[0], { x: amp.cx, y: amp.y - 24, vy: 0, ground: 0 });
+  let smashed = false;
+  for (let n = 0; n < 30; n += 1) {
+    R.step(s, [n === 0 ? (R.DOWN | R.HIT) : 0, 0], (what) => { if (what === 'smash') smashed = true; });
+  }
+  assert.equal(smashed, true);
+  assert.ok(s.broken !== 0);
+  assert.ok(R.floors(s).length < beforeCount);
+});
+
+test('elevator rigs move vertically and deterministically', () => {
+  const s = R.create(3, ['saad', 'clem']); // arch === 3 -> Elevator Pyramid
+  const elev = R.venueLayout(s).rigs.find((r) => r.vspan > 0);
+  assert.ok(elev, 'expected a vertical elevator rig in arch 3');
+  const y0 = R.rigAt(s, elev)[2];
+  s.round = 120;
+  const y1 = R.rigAt(s, elev)[2];
+  assert.notEqual(y0, y1);
+});
+
+test('last frame of a transformation clears its hazards', () => {
+  const s = arena('clem');
+  s.p[0].solo = 3;
+  run(s, 3, R.SHOOT);
+  assert.equal(s.p[0].solo, 0);
+  assert.deepEqual(s.notes, []);
+});
+
+test('both rescue inputs work and the prompt counts only accepted tugs', () => {
+  const s = arena('saad', false);
+  const p = s.p[0];
+  Object.assign(p, { carried: 1, trips: 1, x: 480, y: R.PIT });
+  s.fans.fill(1);
+  assert.equal(R.escapeLeft(p), 3);
+  run(s, 5, R.DASH);
+  assert.equal(R.escapeLeft(p), 2);
+  run(s, 5, R.JUMP);
+  assert.equal(R.escapeLeft(p), 1);
+  run(s, 1, R.DASH);
+  assert.equal(p.carried, 0);
+});
+
+test('suspended side speaker towers never block stunned knockout launches', () => {
+  const s = arena('saad', false, 'clem');
+  const [l, r, top, low] = R.walls(s)[0]; // left speaker tower
+  // Launch a stunned fighter right into the inside wall of the left speaker tower
+  Object.assign(s.p[1], { x: r + 14, y: (top + low) * 0.5, vx: -12, vy: 0, stun: 35, ground: 0 });
+  run(s, 6);
+  assert.ok(s.p[1].x < l, `expected launched fighter (${s.p[1].x}) to pass cleanly through speaker tower (< ${l})`);
+  assert.ok(s.p[1].vx < 0, 'expected fighter to keep outward KO momentum instead of bouncing back');
+});
+
+test('draining HP to 0 triggers an immediate blowout K.O. round win', () => {
+  const s = arena('saad', false, 'clem');
+  s.p[1].x = 415;
+  s.p[1].hp = 4;
+  let koFired = false;
+  for (let n = 0; n < 12; n += 1) {
+    R.step(s, [n === 0 ? R.HIT : 0, 0], (what) => { if (what === 'ko') koFired = true; });
+  }
+  assert.equal(koFired, true);
+  assert.equal(s.p[1].hp, 0);
+  assert.equal(s.phase, 'point');
+  assert.equal(s.won, 0);
+  assert.equal(s.score[0], 1);
+});
+
+test('holding down blocks hits and status effects until shield breaks into dizzy guard-break', () => {
+  const s = arena('clem', false, 'saad');
+  s.p[1].x = 460;
+  let blocked = false;
+  for (let n = 0; n < 22; n += 1) {
+    R.step(s, [n === 0 ? R.SHOOT : 0, R.DOWN], (what) => { if (what === 'block') blocked = true; });
+  }
+  assert.equal(blocked, true);
+  assert.ok(s.p[1].shield < 100, 'blocking should drain shield meter');
+  assert.equal(s.p[1].daze, 0, 'blocking should prevent Clem ink-daze status');
+  assert.equal(s.p[1].stun, 0, 'blocking should prevent hitstun');
+
+  // Guard break when shield is critically low
+  const gb = arena('sharkas', false, 'saad');
+  gb.p[1].x = 398;
+  gb.p[1].shield = 6;
+  let broke = false;
+  for (let n = 0; n < 15; n += 1) {
+    R.step(gb, [n === 2 ? R.HIT : 0, R.DOWN], (what) => { if (what === 'break') broke = true; });
+  }
+  assert.equal(broke, true);
+  assert.equal(gb.p[1].shield, 0);
+  assert.ok(gb.p[1].guardBreak > 0);
+  assert.ok(gb.p[1].stun > 0);
+});
+
+test('running down + hit performs a low slide kick that sweeps the opponent up', () => {
+  const s = arena('saad', false, 'clem');
+  s.p[1].x = 455;
+  run(s, 6, R.RIGHT);
+  run(s, 1, R.RIGHT | R.DOWN | R.HIT);
+  assert.equal(s.p[0].move, R.SLIDE);
+  assert.equal(R.height(s.p[0]), 24);
+  run(s, 10, R.RIGHT);
+  assert.ok(s.p[1].hp < R.MAX_HP, 'slide kick should damage opponent');
+  assert.ok(s.p[1].vy < 0, 'slide kick should pop opponent upward');
+});
+
+test('all four character projectiles inflict their unique tactical status effects', () => {
+  // 1. Saad Hair Dye -> Sticky & Slow (both on direct hit AND stage puddle, Saad immune to own puddles)
+  const normalRun = arena('saad', false, 'sharkas');
+  run(normalRun, 14, 0, R.LEFT);
+  const normalDist = 610 - normalRun.p[1].x;
+
+  const stickyRun = arena('saad', false, 'sharkas');
+  stickyRun.p[1].x = 450;
+  run(stickyRun, 1, R.SHOOT);
+  run(stickyRun, 18);
+  assert.ok(stickyRun.p[1].sticky > 0, 'Saad hair dye should apply sticky status');
+  const startX = stickyRun.p[1].x;
+  run(stickyRun, 14, 0, R.LEFT);
+  const stickyDist = startX - stickyRun.p[1].x;
+  assert.ok(stickyDist < normalDist * 0.78, `expected sticky run (${stickyDist}) to be significantly slower than normal (${normalDist})`);
+
+  // Stage puddle slows enemy stepping over it, while Saad stays clean
+  const puddleTest = arena('saad', false, 'sharkas');
+  puddleTest.p[0].x = 340;
+  puddleTest.p[1].x = 580;
+  puddleTest.puddles.push({ of: 0, x: 580, y: R.FLOOR, left: 200 });
+  puddleTest.puddles.push({ of: 0, x: 340, y: R.FLOOR, left: 200 });
+  run(puddleTest, 2);
+  assert.ok(puddleTest.p[1].sticky > 0, 'enemy standing in Saad dye puddle should become sticky');
+  assert.equal(puddleTest.p[0].sticky, 0, 'Saad should be immune to own dye puddle');
+
+  // 2. Adam Kitten -> Scratch & Bleed DoT ticks HP down over time
+  const bleedTest = arena('sharkas', false, 'saad');
+  bleedTest.p[1].x = 535;
+  run(bleedTest, 1, R.SHOOT);
+  run(bleedTest, 44);
+  assert.ok(bleedTest.p[1].bleed > 0, 'Adam kitten should apply bleed status');
+  const hpAfterHit = bleedTest.p[1].hp;
+  let scratched = false;
+  for (let n = 0; n < 60; n += 1) {
+    R.step(bleedTest, [0, 0], (what) => { if (what === 'scratch') scratched = true; });
+  }
+  assert.equal(scratched, true);
+  assert.ok(bleedTest.p[1].hp < hpAfterHit, 'bleed should tick HP down over time');
+
+  // 3. Adi Tennis Ball -> Bruised amplifies incoming hit damage
+  const cleanHit = arena('adi', false, 'saad');
+  cleanHit.p[1].x = 415;
+  run(cleanHit, 10, R.HIT);
+  const cleanDmg = R.MAX_HP - cleanHit.p[1].hp;
+
+  const bruiseHit = arena('adi', false, 'saad');
+  bruiseHit.p[1].x = 455;
+  run(bruiseHit, 1, R.SHOOT);
+  run(bruiseHit, 18);
+  assert.ok(bruiseHit.p[1].bruise > 0, 'Adi tennis ball should apply bruised status');
+  bruiseHit.p[1].hp = R.MAX_HP;
+  bruiseHit.p[1].stun = 0;
+  bruiseHit.p[1].safe = 0;
+  bruiseHit.p[1].x = bruiseHit.p[0].x + 35;
+  bruiseHit.p[1].y = R.FLOOR;
+  bruiseHit.p[1].ground = 1;
+  run(bruiseHit, 12, R.HIT);
+  const bruisedDmg = R.MAX_HP - bruiseHit.p[1].hp;
+  assert.ok(bruisedDmg > cleanDmg, `expected bruised hit (${bruisedDmg}) > clean hit (${cleanDmg})`);
+
+  // 4. Clem Framed Art -> Guaranteed 2-hit Ink-Miss Daze
+  const dazeTest = arena('clem', false, 'saad');
+  dazeTest.p[1].x = 455;
+  run(dazeTest, 1, R.SHOOT);
+  run(dazeTest, 18);
+  assert.equal(dazeTest.p[1].daze, 2, 'Clem art shot should inflict 2 guaranteed misses');
+  // Put dazed Saad right next to Clem and have Saad swing 3 times
+  dazeTest.p[0].hp = R.MAX_HP;
+  dazeTest.p[1].stun = 0;
+  dazeTest.p[1].x = dazeTest.p[0].x + 32;
+  dazeTest.p[1].y = R.FLOOR;
+  dazeTest.p[1].ground = 1;
+  dazeTest.p[1].face = -1;
+  let misses = 0;
+  for (let swing = 0; swing < 2; swing += 1) {
+    for (let n = 0; n < 22; n += 1) {
+      R.step(dazeTest, [0, n === 0 ? R.HIT : 0], (what) => { if (what === 'miss') misses += 1; });
+    }
+  }
+  assert.equal(misses, 2, 'first 2 melee swings while dazed must deterministically whiff');
+  assert.equal(dazeTest.p[0].hp, R.MAX_HP, 'whiffed swings must deal 0 HP damage');
+  assert.equal(dazeTest.p[1].daze, 0);
+  // 3rd swing lands normally!
+  run(dazeTest, 14, 0, R.HIT);
+  assert.ok(dazeTest.p[0].hp < R.MAX_HP, '3rd swing after daze clears must land normally');
+});
+
+test('jumping Clem painting and aerial melee reliably hit standing Adi at head height and boss upper bodies', () => {
+  // 1. Jumping Clem shoots a framed painting directly at Adi's head height (~58px above floor)
+  const s = arena('clem', false, 'adi');
+  s.p[0].x = 380; s.p[0].y = R.FLOOR - 30; s.p[0].ground = 0; // spawns painting at FLOOR - 58 (Adi's head!)
+  s.p[1].x = 460; s.p[1].y = R.FLOOR; s.p[1].ground = 1;
+  run(s, 1, R.SHOOT);
+  run(s, 14);
+  assert.ok(s.p[1].hp < R.MAX_HP, 'jumping Clem painting at Adi head height must hit');
+  assert.equal(s.p[1].daze, 2, 'head-height painting hit must apply Clem ink-daze');
+
+  // 2. Jumping Clem performs an aerial swing at standing Adi's head height
+  const air = arena('clem', false, 'adi');
+  air.p[0].x = 420; air.p[0].y = R.FLOOR - 52; air.p[0].ground = 0;
+  air.p[1].x = 462; air.p[1].y = R.FLOOR; air.p[1].ground = 1;
+  run(air, 10, R.HIT);
+  assert.ok(air.p[1].hp < R.MAX_HP, 'jumping aerial melee at Adi head height must connect');
+
+  // 3. Chest-to-chest close-range Clem melee connects reliably on Adi without passing through
+  const close = arena('clem', false, 'adi');
+  close.p[0].x = 450; close.p[1].x = 454;
+  run(close, 10, R.HIT);
+  assert.ok(close.p[1].hp < R.MAX_HP, 'chest-to-chest Clem melee must hit Adi');
+
+  // 4. Towering boss upper body (height 92) is hittable by a high painting instead of ghosting through
+  const bossHit = arena('clem', false, 'adi');
+  bossHit.p[1].solo = 300;
+  bossHit.p[0].x = 380; bossHit.p[0].y = R.FLOOR - 54; bossHit.p[0].ground = 0; // painting at FLOOR - 82 (boss chest/head)
+  bossHit.p[1].x = 460; bossHit.p[1].y = R.FLOOR; bossHit.p[1].ground = 1;
+  run(bossHit, 1, R.SHOOT);
+  run(bossHit, 14);
+  assert.ok(bossHit.p[1].hp < R.MAX_HP, 'high shot at boss upper body must connect');
+});
+
+test('view3d combat shield and FX visibility flags always coerce to strict booleans for Three.js', () => {
+  const source = readFileSync(new URL('view3d.js', import.meta.url), 'utf8');
+  assert.match(source, /const guarding = Boolean\(/);
+  assert.match(source, /const showStars = Boolean\(/);
+  assert.match(source, /const showDaze = Boolean\(/);
+  assert.match(source, /const breaking = Boolean\(/);
+});
+
+test('delayed online inputs converge on the same fight through simultaneous bosses across all 4 fighters', () => {
+  for (const roster of [['saad', 'clem'], ['sharkas', 'saad'], ['clem', 'adi'], ['adi', 'sharkas']]) {
+    const start = R.create(912, roster);
+    start.phase = 'fight';
+    start.p.forEach((p) => { p.charge = R.FULL; });
+    const queue = [[], []];
+    const peers = [0, 1].map((me) => createDuel({
+      state: R.copy(start), me, send: (m) => queue[1 - me].push(structuredClone(m)),
+    }));
+    const expected = R.copy(start);
+    const press = (id, t) => {
+      if (t < 0 || t > 800) return 0;
+      if (!t) return R.SOLO;
+      if (id === 'saad') return t % 85 < 25 ? R.HIT : 0;
+      if (id === 'sharkas') return t % 120 === 63 ? R.SHOOT : 0;
+      if (id === 'adi') return t % 115 === 55 ? R.SHOOT : t % 75 === 22 ? R.HIT : 0;
+      return [55, 80].includes(t % 155) ? R.SHOOT : t % 155 === 99 ? R.HIT : 0;
+    };
+    for (let t = 0; t < 900; t += 1) {
+      peers.forEach((peer, i) => {
+        if (queue[i].length >= 5) peer.hear(queue[i].shift());
+        assert.equal(peer.tick(press(roster[i], t)), true);
+      });
+      R.step(expected, roster.map((id) => press(id, t - 2)));
+    }
+    for (const peer of peers) {
+      assert.deepEqual(peer.state, expected);
+      assert.equal(peer.off, 0);
+    }
+  }
+});
