@@ -9,7 +9,7 @@
   <meta property="og:title" content="Stage Dive">
   <meta property="og:description" content="Fight me. Your fans throw you back up, mine carry you out.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://mafium.com/stage-dive/share.jpg?v=2">
+  <meta property="og:image" content="https://mafium.com/stage-dive/share.jpg?v=3">
   <meta name="twitter:card" content="summary_large_image">
   <title>Stage Dive</title>
   <link rel="icon" href="../images/brand/favicon-32.png?v=8" type="image/png" sizes="32x32">
@@ -24,15 +24,15 @@
     }
     fitPage();
   </script>
-  <link rel="stylesheet" href="./stage-dive.css?v=2">
-  <script type="module" src="./main.js?v=2"></script>
+  <link rel="stylesheet" href="./stage-dive.css?v=3">
+  <script type="module" src="./main.js?v=3"></script>
   <script src="../js/analytics.js?v=1" defer fetchpriority="low"></script>
 </head>
 <body>
   <header><a href="../">mafium.com</a><span></span><button type="button" id="sound">Mute</button><button type="button" id="leave" hidden>Leave</button></header>
   <main id="room">
     <div id="screen">
-      <canvas id="view" aria-hidden="true"></canvas>
+      <canvas id="view" aria-hidden="true"></canvas><canvas id="words" aria-hidden="true"></canvas>
       <div id="hud" aria-hidden="true" hidden><div class="side"><canvas width="28" height="28"></canvas><b></b><span class="won"><i></i><i></i><i></i></span><span class="hurt"><i></i></span><span class="solo"><i></i></span><span class="shots"><i></i><i></i><i></i></span><span class="got"></span></div><div class="side"><canvas width="28" height="28"></canvas><b></b><span class="won"><i></i><i></i><i></i></span><span class="hurt"><i></i></span><span class="solo"><i></i></span><span class="shots"><i></i><i></i><i></i></span><span class="got"></span></div></div>
       <div id="call" aria-live="polite"><b id="big"></b><span id="small"></span></div>
       <p id="keys" hidden></p>

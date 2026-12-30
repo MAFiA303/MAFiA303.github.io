@@ -11,7 +11,7 @@ export const newCode = () => random(7); export const isCode = (c) => new RegExp(
 
 // on: { open(), hear(message, sure), gone(), stuck(), busy() }
 export function connect({ code, host, on }) {
-  const id = host ? `stagedive2-${code}` : `stagedive2-${code}-${random(8)}`; const there = `stagedive2-${code}`; const token = random(12);
+  const id = host ? `stagedive3-${code}` : `stagedive3-${code}-${random(8)}`; const there = `stagedive3-${code}`; const token = random(12);
   let ws = null; let pc = null; let fast = null; let sure = null; let guest = ''; let mine = null; let over = false; let live = false; let beat = 0; let again = 0; let ask = 0; let patience = 0;
   const tell = (type, dst, payload) => { if (ws?.readyState === 1) ws.send(JSON.stringify({ type, dst, payload })); };
   function meet() {
@@ -23,8 +23,8 @@ export function connect({ code, host, on }) {
   function peer() {
     pc?.close(); const now = new RTCPeerConnection({ iceServers: ICE }); pc = now; mine = null; let ready = 0; const up = () => { ready += 1; if (ready < 2 || pc !== now || over) return; live = true; clearInterval(ask); clearTimeout(patience); if (!host) { clearInterval(beat); const w = ws; ws = null; w?.close(); } on.open(); };
     fast = pc.createDataChannel('fast', { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 }); sure = pc.createDataChannel('sure', { negotiated: true, id: 2 });
-    for (const c of [fast, sure]) { c.onopen = up; c.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } if (pc === now) on.hear(m, c === sure); }; c.onclose = () => lost(now); }
-    now.onconnectionstatechange = () => { if (now.connectionState === 'failed') lost(now); }; return now;
+    for (const c of [fast, sure]) { c.onopen = up; c.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } if (pc !== now) return; if (m.bye) lost(now); else on.hear(m, c === sure); }; c.onclose = () => lost(now); }
+    let doubt = 0; now.onconnectionstatechange = () => { clearTimeout(doubt); if (now.connectionState === 'failed') lost(now); if (now.connectionState === 'disconnected') doubt = setTimeout(() => lost(now), 7000); }; return now;
   }
   function lost(which) { if (over || which !== pc) return; const was = live; live = false; guest = ''; mine = null; pc = null; which.close(); if (was) on.gone(); else if (!host) on.stuck(); if (host) meet(); }
   // One message each way: wait until this device knows how it can be reached, but not for ever.
@@ -45,6 +45,7 @@ export function connect({ code, host, on }) {
     get live() { return live; },
     send(m, certain) { const c = certain ? sure : fast; if (live && c?.readyState === 'open' && (certain || c.bufferedAmount < 20000)) c.send(JSON.stringify(m)); },
     retry() { if (!over && !live) { pc?.close(); pc = null; mine = null; if (ws?.readyState === 1) offer(); else meet(); } },
-    close() { over = true; live = false; for (const x of [beat, ask]) clearInterval(x); for (const x of [again, patience]) clearTimeout(x); document.removeEventListener('visibilitychange', awake); const w = ws; ws = null; w?.close(); pc?.close(); },
+    bye() { if (live && sure?.readyState === 'open') sure.send('{"bye":1}'); },
+    close() { this.bye(); over = true; live = false; for (const x of [beat, ask]) clearInterval(x); for (const x of [again, patience]) clearTimeout(x); document.removeEventListener('visibilitychange', awake); const w = ws; ws = null; w?.close(); const c = pc; setTimeout(() => c?.close(), 150); },
   };
 }

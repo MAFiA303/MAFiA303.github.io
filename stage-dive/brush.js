@@ -1,0 +1,41 @@
+// A few things to paint with that work both on an ordinary canvas and on a `paper`, which is a canvas on the
+// graphics chip. A paper knows just what this game uses, and every picture is sent there only once.
+
+// A sheet in plain memory.
+export function sheet(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return [c, c.getContext('2d', { willReadFrequently: true })]; }
+let spare = null;
+// A picture as a shape in one colour.
+export function stamp(g, pic, x, y, w, h, c) {
+  if (g.stamp) { g.stamp(pic, x, y, w, h, c); return; } if (!spare || spare[0].width < pic.width || spare[0].height < pic.height) spare = sheet(Math.max(pic.width, 150), Math.max(pic.height, 150)); const [s, q] = spare; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, s.width, s.height); q.drawImage(pic, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = c; q.fillRect(0, 0, s.width, s.height); g.drawImage(s, 0, 0, pic.width, pic.height, x, y, w, h);
+}
+export function quad(g, c, pts) { if (g.quad) { g.quad(c, pts); return; } g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); }
+export function rope(g, c, x0, y0, x1, y1, wide = 1) { const d = Math.max(0.01, Math.hypot(x1 - x0, y1 - y0)); const [nx, ny] = [(-(y1 - y0) / d) * wide * 0.5, ((x1 - x0) / d) * wide * 0.5]; quad(g, c, [[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]]); }
+export function ring(g, c, x, y, rx, ry, wide = 2) { const at = (a, d) => [x + Math.cos(a) * Math.max(0, rx + d), y + Math.sin(a) * Math.max(0, ry + d)]; for (let i = 0; i < 28; i += 1) { const [a, b] = [i, i + 1].map((k) => (k / 28) * Math.PI * 2); quad(g, c, [at(a, wide / 2), at(b, wide / 2), at(b, -wide / 2), at(a, -wide / 2)]); } }
+
+const PEN = 'attribute vec4 a; attribute vec4 c; attribute float s; uniform vec2 size; varying vec2 u; varying vec4 k; varying float m; void main() { u = a.zw; k = c; m = s; gl_Position = vec4(a.xy / size * 2.0 - 1.0, 0.0, 1.0); }';
+// Coloured shape, or picture times colour, from the large sheet or (2 and 3) from the one with the figures.
+const INK = 'precision mediump float; uniform sampler2D img, fig; varying vec2 u; varying vec4 k; varying float m; void main() { float f = step(1.5, m); vec4 t = mix(texture2D(img, u), texture2D(fig, u), f); gl_FragColor = mix(t * k, k * t.a, m - f * 2.0); }';
+const SHEET = 2048; const EACH = 9; const FIG = 150; const WIDE = 1024; const HIGH = 512;
+
+// All papers of one picture share a large sheet with everything that has been drawn on them.
+export function createPress(gl, program, texture) {
+  const pen = program(PEN, INK); const store = texture(gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SHEET, SHEET, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const buffer = gl.createBuffer(); let kept = new Map(); let row = { x: 4, y: 0, h: 4 }; const [dot, q] = sheet(4, 4); q.fillStyle = '#fff'; q.fillRect(0, 0, 4, 4); const send = (c, x, y) => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, store); const g = c.getContext('2d'); const p = g.getImageData(0, 0, c.width, c.height); gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, c.width, c.height, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(p.data.buffer)); }; send(dot, 0, 0);
+  const place = (c) => { let at = kept.get(c); if (at) return at; if (row.x + c.width + 1 > SHEET) row = { x: 0, y: row.y + row.h + 1, h: 0 }; if (row.y + c.height > SHEET) { kept = new Map(); row = { x: 4, y: 0, h: 4 }; } at = [row.x, row.y]; row.x += c.width + 1; row.h = Math.max(row.h, c.height); kept.set(c, at); send(c, ...at); return at; };
+  const colours = new Map(); const colour = (c) => { let v = colours.get(c); if (!v) { const h = c.length < 6 ? [...c.slice(1)].map((x) => x + x).join('') : c.slice(1); v = [0, 2, 4, 6].map((i) => (h.length > i ? parseInt(h.slice(i, i + 2), 16) / 255 : 1)); if (colours.size > 400) colours.clear(); colours.set(c, v); } return v; };
+  const target = (w, h) => { const x = texture(gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x, 0); return { x, f }; };
+  const cast = target(WIDE, HIGH); const slots = Array.from({ length: 18 }, (_, i) => ({ slot: [(i % 6) * (FIG + 2), Math.floor(i / 6) * (FIG + 2)], width: FIG, height: FIG })); const figures = new Map();
+  function paper(w, h, own = target(w, h)) {
+    const { x, f } = own;
+    let list = new Float32Array(1200 * 6 * EACH); let n = 0; let m = [1, 0, 0, 1, 0, 0]; const saved = [];
+    const four = (pts, u0, v0, u1, v1, c, solid, lit) => { if (n + 6 * EACH > list.length) { const more = new Float32Array(list.length * 2); more.set(list); list = more; } const k = c[3] * self.globalAlpha; const add = lit ? 0 : k; const us = [u0, u1, u1, u0]; const vs = [v0, v0, v1, v1]; for (const i of [0, 1, 2, 0, 2, 3]) { const [px, py] = pts[i]; list[n] = m[0] * px + m[2] * py + m[4]; list[n + 1] = m[1] * px + m[3] * py + m[5]; list[n + 2] = us[i] / SHEET; list[n + 3] = vs[i] / SHEET; list[n + 4] = c[0] * k; list[n + 5] = c[1] * k; list[n + 6] = c[2] * k; list[n + 7] = add; list[n + 8] = solid; n += EACH; } }; const WHITE = [1, 1, 1, 1]; const box = (a, b, w2, h2) => [[a, b], [a + w2, b], [a + w2, b + h2], [a, b + h2]];
+    const picture = (c, r, c2, solid) => { let [sx, sy, sw, sh, dx, dy, dw, dh] = r.length > 4 ? r : [0, 0, c.width, c.height, r[0], r[1], r[2] ?? c.width, r[3] ?? c.height]; const [ax, ay] = c.slot || place(c); sx += ax; sy += ay; const [ku, kv] = c.slot ? [SHEET / WIDE, SHEET / HIGH] : [1, 1]; four(box(dx, dy, dw, dh), sx * ku, sy * kv, (sx + sw) * ku, (sy + sh) * kv, c2, solid + (c.slot ? 2 : 0), self.globalCompositeOperation === 'lighter'); };
+    const self = { globalAlpha: 1, fillStyle: '#000', globalCompositeOperation: 'source-over', shade: 1, x,
+      setTransform(...v) { m = v; }, save() { saved.push([m, self.globalAlpha]); }, restore() { [m, self.globalAlpha] = saved.pop(); }, translate(a, b) { m = [m[0], m[1], m[2], m[3], m[0] * a + m[2] * b + m[4], m[1] * a + m[3] * b + m[5]]; }, scale(a, b) { m = [m[0] * a, m[1] * a, m[2] * b, m[3] * b, m[4], m[5]]; }, rotate(r) { const c = Math.cos(r); const s = Math.sin(r); m = [m[0] * c + m[2] * s, m[1] * c + m[3] * s, m[2] * c - m[0] * s, m[3] * c - m[1] * s, m[4], m[5]]; },
+      clearRect() { n = 0; }, fillRect(a, b, w2, h2) { four(box(a, b, w2, h2), 1, 1, 2, 2, colour(self.fillStyle), 1); }, drawImage(c, ...r) { const k = self.shade; picture(c, r, k === 1 ? WHITE : [k, k, k, 1], 0); }, stamp(c, a, b, w2, h2, c2) { picture(c, [a, b, w2, h2], colour(c2), 1); }, quad(c, pts) { four(pts, 1, 1, 2, 2, colour(c), 1); }, know(c) { place(c); },
+      figure(i) { let q2 = figures.get(i); if (!q2) { q2 = Object.assign(paper(FIG, FIG, cast), slots[i]); figures.set(i, q2); } return q2; }, ghost: (i) => slots[2 + i],
+      // `on` is another place among the figures: what has just been painted can be put there too.
+      print(on = self) { gl.useProgram(pen.q); gl.bindFramebuffer(gl.FRAMEBUFFER, f); const [ox, oy] = on.slot || [0, 0]; gl.viewport(ox, oy, w, h); if (on.slot) { gl.enable(gl.SCISSOR_TEST); gl.scissor(ox, oy, w, h); } gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, on.slot ? store : cast.x); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, store); gl.uniform1i(pen.at.img, 0); gl.uniform1i(pen.at.fig, 1); gl.uniform2f(pen.at.size, w, h); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, list.subarray(0, n), gl.DYNAMIC_DRAW); const step = EACH * 4; for (const [name, many, from] of [['a', 4, 0], ['c', 4, 16], ['s', 1, 32]]) { const at = gl.getAttribLocation(pen.q, name); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, many, gl.FLOAT, false, step, from); } gl.drawArrays(gl.TRIANGLES, 0, n / EACH); gl.disable(gl.BLEND); },
+    }; return self;
+  }
+  return { paper };
+}
