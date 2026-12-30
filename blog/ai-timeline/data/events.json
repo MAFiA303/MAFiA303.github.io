@@ -16348,6 +16348,75 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-8fc32d8966601f43",
+      "date": "2026-12-30",
+      "dateLabel": "Dec 30, 2026",
+      "title": "Google’s Gemini AI code breach is being investigated by the FBI",
+      "shortTitle": "Google’s Gemini AI code…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Verge AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The FBI is reportedly investigating the cyberattack against Google that enabled hackers to steal code from two recently released Gemini AI models.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Verge AI",
+          "url": "https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-730228ec4da37a71",
+      "date": "2026-12-30",
+      "dateLabel": "Dec 30, 2026",
+      "title": "Hacker Exploits Critical Citrix NetScaler Flaw to Obtain 94 Unauthorized Sessions in 8 Seconds",
+      "shortTitle": "Hacker Exploits Critical…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "A mass exploitation campaign has targeted thousands of Citrix NetScaler endpoints using a now-patched authentication bypass vulnerability, according to new findings from SOCRadar.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hacker-exploits-critical-citrix.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-ba716f0bd7e73a89",
+      "date": "2026-12-30",
+      "dateLabel": "Dec 30, 2026",
+      "title": "Ubiquiti Patches Critical Authentication Bypass Flaw in UniFi Routers, Gateways, and Firewalls",
+      "shortTitle": "Ubiquiti Patches Critical…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "UniFi has released security updates to address 10 security flaws in UniFi OS, including critical bugs that could be exploited to expose sensitive information and bypass authentication.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/ubiquiti-patches-critical.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
