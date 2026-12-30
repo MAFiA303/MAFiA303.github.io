@@ -1,5 +1,5 @@
 import * as R from './sim.js?v=8';
-import { createView, describeVenue } from './view3d.js?v=18';
+import { createView, describeVenue } from './view3d.js?v=19';
 import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=18';
 import { createDuel } from './duel.js?v=8';
 import { connect, newCode, isCode } from './link.js?v=4';
@@ -268,7 +268,7 @@ function show({ home = false, note = null }) {
   $('home').hidden = !home;
   $('leave').hidden = home;
   $('venue').hidden = mode === 'online';
-  $('pad').hidden = home || !touch.matches || !!note?.middle;
+  const away = home || !touch.matches || !!note?.middle; if ($('pad').hidden !== away) { $('pad').hidden = away; clearHud(); }
   $('note').hidden = !note;
   if (note) {
     put($('note-title'), note.title); put($('note-text'), note.text || '');
@@ -447,7 +447,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { hus
 function clearHud() {
   const hud = $('hud'); const shown = !hud.hidden && !hud.classList.contains('off');
   const room = boxOf($('room')); const above = [document.querySelector('header'), $('keys')].filter((n) => n.getClientRects().length).map((n) => boxOf(n).bottom - room.top);
-  view.keepClear(shown ? room.bottom - boxOf(hud).top : 0, Math.max(0, ...above));
+  // On a phone the round buttons lie over the right side: nobody should have to fight behind them.
+  const round = [...document.querySelectorAll('#pad button')].filter((n) => n.getClientRects().length).map((n) => room.right - boxOf(n).left);
+  view.keepClear(shown ? room.bottom - boxOf(hud).top : 0, Math.max(0, ...above), Math.max(0, ...round));
 }
 function fit() {
   page = fitPage();

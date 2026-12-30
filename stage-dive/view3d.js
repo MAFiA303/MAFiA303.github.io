@@ -1447,7 +1447,7 @@ export function createView(canvas, sharp, still = () => false) {
   let dots = 1;
   let inked = false;
   const camState = { x: 0, y: 2.2, z: 24, covered: 0 };
-  let covered = 0; let barred = 0;
+  let covered = 0; let barred = 0; let beside = 0;
   const _proj = new THREE.Vector3();
 
   // Cute 3D heart & tossed-rose meshes for Saad's goth fans (kvlt/goths.js!)
@@ -1623,7 +1623,8 @@ export function createView(canvas, sharp, still = () => false) {
     get fine() { return 1; },
     keepUp() { return false; }, // Three.js hardware PBR handles native 60fps directly
     get cam() { return camState; },
-    keepClear(px, top = 0) { covered = px; barred = top; }, // how much of the lower edge lies under the score boxes, and of the upper edge under the menu bar
+    // how much of the lower edge lies under the score boxes, of the upper edge under the menu bar, of the right side under the round buttons
+    keepClear(px, top = 0, right = 0) { covered = px; barred = top; beside = right; },
 
     event(what, who, x, y, s, k = 0) {
       fighters.event(what, who, k);
@@ -2110,6 +2111,12 @@ export function createView(canvas, sharp, still = () => false) {
         tx = toWorldX(s.p[s.won].x);
         ty = toWorldY(s.p[s.won].y) + 1.12;
         tz = camera.aspect < 1 ? 12.5 : 8.6;
+      }
+
+      if (beside && (s.phase === 'ready' || s.phase === 'fight')) {
+        // Slide only as far as it takes to bring the right one out from behind the buttons, and step back only if that is not enough.
+        const slope = Math.tan(vFovRad * 0.5) * camera.aspect; const right = 1 - (2 * beside * dots) / sharp.width; const [l, r, pl, pr] = x0 < x1 ? [x0, x1, p0, p1] : [x1, x0, p1, p0]; const lo = l - 0.75 - tall(pl) * 0.7; const hi = r + 0.6 + tall(pr) * 0.7;
+        tz = Math.max(tz, Math.min(maxZ * 1.2, (hi - lo) / (slope * (1 + right)))); tx = Math.max(tx, Math.min(hi - tz * slope * right, lo + tz * slope)); // but the left one stays in the picture
       }
 
       const kCam = 1 - Math.exp(-dt * (tz > camState.z ? 6.5 : 3.8));
