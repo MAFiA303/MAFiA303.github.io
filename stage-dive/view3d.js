@@ -6,12 +6,12 @@
 // - High-DPI 2D overlay for floating combat callouts & Smash-style off-screen recovery badges.
 
 import * as THREE from './lib/three.module.js';
-import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, CUT, GEAR, edges, fallen, floors, walls, venueLayout, rigAt } from './sim.js?v=5';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=12';
+import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, CUT, GEAR, edges, fallen, floors, walls, venueLayout, rigAt } from './sim.js?v=6';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=13';
 
 export { TINT };
 
-const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234 };
+const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878 };
 const LASTING = { pedal: 'Heavy hits', string: 'Triple shots', coffee: 'Double coffee', merch: 'New fans', star: 'Boss ready!' };
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
@@ -83,13 +83,16 @@ export function describeVenue(seed = 1) {
   return `${biome.name} · ${layout}`;
 }
 
-// Authentic Kvlt Following crowd shouts for Saad's goths & Adam's mums/dead/trees/cats!
+// Authentic Kvlt Following crowd shouts for Saad's goths, Adam's mums/dead/trees/cats & Clem's dark artists!
 const SAAD_CRIES = ['SAAAAAD!', 'MARRY ME, LEFTY!', 'THE SKULL OCTOPUS RISES!', 'MY EYELINER!', 'SIGN MY COFFIN!', 'FRESH HAIR DYE!', 'FASTER, SAAD!', '96 NOTES IN ONE BAR!'];
 const ADAM_CRIES = ['HAVE YOU EATEN?', 'THAT’S MY BABY!', 'ALL HAIL MEGATRON OF CATS!', 'FLYING KITTENS!', 'THE FOREST MOVES!', 'THE CATS SING BACKING!', 'THE HAT GETS A SOLO!', 'THE DEAD BUY MERCH!', 'MEOW!'];
+const CLEM_CRIES = ['ONE MORE NOTE!', 'MY GLASS SHATTERED!', 'ART IS PAIN!', 'CLEEEEEEM!', 'FRAMED IT!', 'THE PAIN CANVAS AWAKENS!', 'EVERY DOG HEARD THAT!', 'MASTERPIECE!'];
 const SAAD_SAVE = ['HE LOOKED AT ME!', 'SAAAAAD!', 'BACK ON STAGE, LEFTY!', 'MY EYELINER!'];
 const ADAM_SAVE = ['THAT’S MY BABY!', 'HAVE YOU EATEN?', 'FOLLOW THE LANTERN!', 'THE HAT IS SAFE!'];
+const CLEM_SAVE = ['DON’T DROP THE MASTERPIECE!', 'CLEEEEEEM!', 'HOLD THAT NOTE!', 'MY WINE GLASS!'];
 const SAAD_CARRY = ['SIGN MY COFFIN!', 'KEEP HIM!', 'WRONG HAT!'];
 const ADAM_CARRY = ['WASH THAT SHIRT!', 'ELBOWS IN, DARLING!', '60 MISSING FROM CEMETERY!'];
+const CLEM_CARRY = ['DERIVATIVE!', 'NEEDS MORE DARKNESS!', 'WRONG GALLERY!'];
 
 function makeCanvasTex(w, h, paint, repeatX = 1, repeatY = 1, srgb = true) {
   const c = document.createElement('canvas');
@@ -997,6 +1000,13 @@ export function createView(canvas, sharp, still = () => false) {
   const texMum = loadCrowdTex('crowd_mum.png');
   const texSkull = loadCrowdTex('crowd_skull.png');
   const texCat = loadCrowdTex('crowd_cat.png');
+  const texArtist = cTexLoader.load('./assets/crowd_artist.png?v=13');
+  texArtist.colorSpace = THREE.SRGBColorSpace;
+  const texArts = [0, 1, 2].map((idx) => {
+    const tx = cTexLoader.load(`./assets/art_shot_${idx}.png?v=13`);
+    tx.colorSpace = THREE.SRGBColorSpace;
+    return tx;
+  });
 
   // Hand-lettered fan signs directly from kvlt/goths.js ('SAAD ♥', 'LEFTY ♥', 'MARRY ME')!
   function makeSignMat(topText, botText) {
@@ -1021,6 +1031,11 @@ export function createView(canvas, sharp, still = () => false) {
     makeSignMat('SAAD', '♥'),
     makeSignMat('LEFTY', '♥'),
     makeSignMat('MARRY', 'ME'),
+  ];
+  const CLEM_SIGN_MATS = [
+    makeSignMat('CLEM', '♥'),
+    makeSignMat('ART IS', 'PAIN'),
+    makeSignMat('ONE', 'NOTE!'),
   ];
 
   function makeChibiHeadGeo(radius) {
@@ -1070,6 +1085,12 @@ export function createView(canvas, sharp, still = () => false) {
   const cMatMumHead = toonMat(0xffffff, texMum);
   const cMatSkullHead = toonMat(0xffffff, texSkull);
   const cMatCatHead = toonMat(0xffffff, texCat);
+  const cMatArtistHead = toonMat(0xffffff, texArtist);
+  const cMatBeretA = toonMat(0xb8183e);
+  const cMatBeretB = toonMat(0x521c68);
+  const cMatCrimsonGlow = new THREE.MeshBasicMaterial({ color: 0xff3b6e });
+  const cBeretGeo = new THREE.CylinderGeometry(0.29, 0.25, 0.11, 12);
+  const cPaletteGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.03, 12);
   const cMatBlack = toonMat(0x14121c);
   const cMatWhite = toonMat(0xf0ecf5);
   const cMatCrimson = toonMat(0xe02650);
@@ -1202,6 +1223,16 @@ export function createView(canvas, sharp, still = () => false) {
         }
       }
       holdSign = (colIdx % 4 === 1);
+    } else if (kind === 'artist') {
+      // CLEM'S DARK-ART GALLERY FANS (black turtleneck, tilted crimson/plum French beret, artist palette & CLEM ♥ signs!)
+      headGrp.add(new THREE.Mesh(cHeadGeo, cMatArtistHead));
+      bodyMat = cMatBlack;
+      const cap = new THREE.Mesh(cHairCapGeo, cMatBlack); cap.position.set(0, 0.03, -0.02); headGrp.add(cap);
+      const beret = new THREE.Mesh(cBeretGeo, variant % 2 === 0 ? cMatBeretA : cMatBeretB);
+      beret.position.set(0.05, 0.28, 0.0);
+      beret.rotation.z = -0.24;
+      headGrp.add(beret);
+      holdSign = (colIdx % 4 === 1);
     } else if (kind === 'mum') {
       // YOUR MUM (kvlt/crowd.js: purple/pink/teal cardigan, hair bun, gold glasses & swinging brown handbag!)
       const mv = variant % 3;
@@ -1240,7 +1271,17 @@ export function createView(canvas, sharp, still = () => false) {
           rib.position.set(0, ry, 0.18);
           g.add(rib);
         }
-      } else if (kind === 'mum') {
+      } else if (kind === 'artist') {
+      // CLEM'S DARK-ART GALLERY FANS (black turtleneck, tilted crimson/plum French beret, artist palette & CLEM ♥ signs!)
+      headGrp.add(new THREE.Mesh(cHeadGeo, cMatArtistHead));
+      bodyMat = cMatBlack;
+      const cap = new THREE.Mesh(cHairCapGeo, cMatBlack); cap.position.set(0, 0.03, -0.02); headGrp.add(cap);
+      const beret = new THREE.Mesh(cBeretGeo, variant % 2 === 0 ? cMatBeretA : cMatBeretB);
+      beret.position.set(0.05, 0.28, 0.0);
+      beret.rotation.z = -0.24;
+      headGrp.add(beret);
+      holdSign = (colIdx % 4 === 1);
+    } else if (kind === 'mum') {
         const collar = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.028, 6, 12), cMatWhite);
         collar.rotation.x = Math.PI * 0.5;
         collar.position.y = 0.37;
@@ -1264,17 +1305,39 @@ export function createView(canvas, sharp, still = () => false) {
     armRPivot.add(armR);
 
     if (holdSign) {
-      // Iconic SAAD ♥ / LEFTY ♥ / MARRY ME concert fan sign held high overhead!
-      const signMesh = new THREE.Mesh(cSignGeo, SIGN_MATS[(colIdx >> 1) % SIGN_MATS.length]);
+      // Iconic SAAD ♥ / LEFTY ♥ / MARRY ME or CLEM ♥ / ART IS PAIN concert fan sign held high overhead!
+      const pool = kind === 'artist' ? CLEM_SIGN_MATS : SIGN_MATS;
+      const signMesh = new THREE.Mesh(cSignGeo, pool[(colIdx >> 1) % pool.length]);
       signMesh.position.set(0, 1.12, 0.16);
       g.add(signMesh);
       g.userData = { headGrp, armLPivot, armRPivot, signMesh };
+    } else if (kind === 'artist') {
+      // Wooden artist palette + glowing crimson paintbrush waved proudly!
+      const pal = new THREE.Mesh(cPaletteGeo, cMatBag);
+      pal.rotation.x = Math.PI * 0.45;
+      pal.position.set(0.14, 0.34, 0.10);
+      const brush = new THREE.Mesh(cStickGeo, cMatCrimsonGlow);
+      brush.position.set(-0.08, 0.36, 0.08);
+      brush.rotation.z = 0.22;
+      armRPivot.add(pal);
+      armLPivot.add(brush);
+      g.userData = { headGrp, armLPivot, armRPivot };
     } else if (kind === 'goth' && variant % 4 === 2) {
       // Glowing smartphone held up recording Saad's solo!
       const phone = new THREE.Mesh(cPhoneGeo, cMatPhoneGlow);
       phone.position.set(0.12, 0.34, 0.10);
       armRPivot.add(phone);
       g.userData = { headGrp, armLPivot, armRPivot };
+    } else if (kind === 'artist') {
+      // CLEM'S DARK-ART GALLERY FANS (black turtleneck, tilted crimson/plum French beret, artist palette & CLEM ♥ signs!)
+      headGrp.add(new THREE.Mesh(cHeadGeo, cMatArtistHead));
+      bodyMat = cMatBlack;
+      const cap = new THREE.Mesh(cHairCapGeo, cMatBlack); cap.position.set(0, 0.03, -0.02); headGrp.add(cap);
+      const beret = new THREE.Mesh(cBeretGeo, variant % 2 === 0 ? cMatBeretA : cMatBeretB);
+      beret.position.set(0.05, 0.28, 0.0);
+      beret.rotation.z = -0.24;
+      headGrp.add(beret);
+      holdSign = (colIdx % 4 === 1);
     } else if (kind === 'mum') {
       // Iconic brown leather handbag with gleaming gold clasp swung overhead! (kvlt/crowd.js!)
       const bagGrp = new THREE.Group();
@@ -1306,7 +1369,10 @@ export function createView(canvas, sharp, still = () => false) {
       const adamKind = idx % 11 === 5 ? 'tape' : (idx % 9 === 4 ? 'cat' : (idx % 3 === 1 ? 'skull' : 'mum'));
       const adamMesh = buildChibiFan(adamKind, idx, c);
       adamMesh.visible = false;
-      slot.add(gothMesh, adamMesh);
+      // Clem's pit: Dark-Art Beret Painters + Crimson Choir Goths!
+      const clemMesh = buildChibiFan('artist', idx, c + row * 2);
+      clemMesh.visible = false;
+      slot.add(gothMesh, adamMesh, clemMesh);
 
       const sx = c * COL + (row === 1 ? COL : COL / 2);
       const baseZ = row === 0 ? 0.55 : 1.75;
@@ -1314,7 +1380,7 @@ export function createView(canvas, sharp, still = () => false) {
       slot.scale.setScalar(sc);
       slot.position.set(toWorldX(sx), toWorldY(PIT) - 1.05 - row * 0.36, baseZ);
       crowdGroup.add(slot);
-      fanMeshes.push({ grp: slot, goth: gothMesh, adam: adamMesh, col: c, row, sx, baseY: slot.position.y });
+      fanMeshes.push({ grp: slot, saad: gothMesh, sharkas: adamMesh, clem: clemMesh, col: c, row, sx, baseY: slot.position.y });
     }
   }
   scene.add(crowdGroup);
@@ -1433,7 +1499,15 @@ export function createView(canvas, sharp, still = () => false) {
     return kg;
   }
 
-  // 3. Boss Solo Hazards: Mini Neon Skull-Octopus Orbs (Saad) & Giant Armored Mecha-Cat Paws (Adam)!
+  // 3. Clem's Flying Framed Dark-Art Projectiles (gold ornate 3D picture frames + 3 hand-painted gothic artworks!)
+  const artFrameGeo = new THREE.BoxGeometry(0.56, 0.64, 0.07);
+  const artFaceGeo = new THREE.PlaneGeometry(0.46, 0.54);
+  const artFrameMat = new THREE.MeshStandardMaterial({ color: 0xd4a23e, roughness: 0.28, metalness: 0.72 });
+  const artFaceMats = texArts.map((tx) => new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide }));
+  const artHaloMat = new THREE.MeshBasicMaterial({ color: 0xe62052, transparent: true, opacity: 0.40, blending: THREE.AdditiveBlending });
+  const painMiniHaloMat = new THREE.MeshBasicMaterial({ color: 0xd8103c, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending });
+
+  // 4. Boss Solo Hazards: Mini Neon Skull-Octopus Orbs (Saad) & Giant Armored Mecha-Cat Paws (Adam)!
   const octoOrbGeo = new THREE.SphereGeometry(0.20, 12, 10);
   const octoTentGeo = new THREE.ConeGeometry(0.055, 0.24, 6);
   const octoOrbMat = new THREE.MeshBasicMaterial({ color: 0xff2688 });
@@ -1571,9 +1645,11 @@ export function createView(canvas, sharp, still = () => false) {
         word(x, y, `${k} hits`, tint, 15 + Math.min(10, k), 0.85);
         if (k >= 3 && who >= 0 && cryCD <= 0) {
           cryCD = 1.6;
-          const isS = s.who[who] === 'saad';
-          word(isS ? 140 : W - 140, PIT - 36, pickOne(isS ? SAAD_CRIES : ADAM_CRIES), isS ? '#ff8ab8' : '#ffd878', 14, 1.5);
-          if (isS) { spawnHeart(toWorldX(130), toWorldY(PIT) + 0.5); spawnRose(toWorldX(140), wx); }
+          const id = s.who[who];
+          const cries = id === 'saad' ? SAAD_CRIES : (id === 'clem' ? CLEM_CRIES : ADAM_CRIES);
+          const col = id === 'saad' ? '#ff8ab8' : (id === 'clem' ? '#ff6a98' : '#ffd878');
+          word(who === 0 ? 140 : W - 140, PIT - 36, pickOne(cries), col, 14, 1.5);
+          if (id === 'saad') { spawnHeart(toWorldX(130), toWorldY(PIT) + 0.5); spawnRose(toWorldX(140), wx); }
         }
       }
       if (what === 'clash') {
@@ -1594,29 +1670,31 @@ export function createView(canvas, sharp, still = () => false) {
         shake = 0.5; dips.ampPulse = 1.3;
       }
       if (what === 'shoot') {
-        // Saad sprays bright emerald hair dye droplets; Adam launches kittens with golden sparkles!
-        if (k === 0) {
-          spawnSparks(wx, wy, 10, 0x16f5b0, 3.8, 0.38, 1.05);
-        } else {
-          spawnSparks(wx, wy, 8, 0xffb844, 3.4, 0.32, 0.95);
-        }
+        // Saad sprays bright emerald hair dye; Adam launches kittens; Clem throws framed dark art!
+        if (k === 0) spawnSparks(wx, wy, 10, 0x16f5b0, 3.8, 0.38, 1.05);
+        else if (k === 2) { spawnSparks(wx, wy, 9, 0xe62058, 3.8, 0.42, 1.05); spawnSparks(wx, wy, 4, 0xf2c85c, 3.0, 0.32, 0.85); }
+        else spawnSparks(wx, wy, 8, 0xffb844, 3.4, 0.32, 0.95);
       }
       if (what === 'take') { spawnSparks(wx, wy - 0.8, 20, 0xffd86a, 4.8, 0.65, 1.2); word(x, y, LASTING[GEAR[k]], '#ffd86a', 18, 1.3); }
       if (what === 'fan') {
         pops[Math.max(0, Math.min(COLS - 1, c))] = 1.3;
         if (cryCD <= 0) {
           cryCD = 1.8;
-          const isS = who >= 0 && s.who[who] === 'saad';
-          word(x, PIT - 38, isS ? 'FREE SHIRT! (€45)' : 'THE DEAD BUY MERCH!', isS ? '#ff8ab8' : '#ffd878', 13, 1.4);
+          const id = who >= 0 ? s.who[who] : '';
+          const txt = id === 'saad' ? 'FREE SHIRT! (€45)' : (id === 'clem' ? 'SIGNED PRINT! (€80)' : 'THE DEAD BUY MERCH!');
+          const col = id === 'saad' ? '#ff8ab8' : (id === 'clem' ? '#ff6a98' : '#ffd878');
+          word(x, PIT - 38, txt, col, 13, 1.4);
         }
       }
       if (what === 'throw') {
         near(3, 1); spawnSparks(wx, wy, 14, tintHex, 4.5, 0.5);
         if (who >= 0 && cryCD <= 0) {
           cryCD = 1.4;
-          const isS = s.who[who] === 'saad';
-          word(x, PIT - 42, pickOne(isS ? SAAD_SAVE : ADAM_SAVE), isS ? '#ff8ab8' : '#ffd878', 14, 1.4);
-          if (isS) for (let h = 0; h < 3; h += 1) spawnHeart(wx, toWorldY(PIT) + 0.4);
+          const id = s.who[who];
+          const pool = id === 'saad' ? SAAD_SAVE : (id === 'clem' ? CLEM_SAVE : ADAM_SAVE);
+          const col = id === 'saad' ? '#ff8ab8' : (id === 'clem' ? '#ff6a98' : '#ffd878');
+          word(x, PIT - 42, pickOne(pool), col, 14, 1.4);
+          if (id === 'saad') for (let h = 0; h < 3; h += 1) spawnHeart(wx, toWorldY(PIT) + 0.4);
         }
       }
       if (what === 'caught' || what === 'tug') {
@@ -1624,21 +1702,26 @@ export function createView(canvas, sharp, still = () => false) {
         if (what === 'caught' && who >= 0 && cryCD <= 0) {
           cryCD = 1.5;
           const foeId = s.who[1 - who];
-          const isS = foeId === 'saad';
-          word(x, PIT - 42, pickOne(isS ? SAAD_CARRY : ADAM_CARRY), isS ? '#ff8ab8' : '#ffd878', 14, 1.5);
+          const pool = foeId === 'saad' ? SAAD_CARRY : (foeId === 'clem' ? CLEM_CARRY : ADAM_CARRY);
+          const col = foeId === 'saad' ? '#ff8ab8' : (foeId === 'clem' ? '#ff6a98' : '#ffd878');
+          word(x, PIT - 42, pickOne(pool), col, 14, 1.5);
         }
       }
       if (what === 'solo') {
-        const isS = who >= 0 && s.who[who] === 'saad';
-        const bossHex = isS ? 0xff2688 : 0xffa622;
+        const id = who >= 0 ? s.who[who] : 'saad';
+        const isS = id === 'saad';
+        const isC = id === 'clem';
+        const bossHex = isS ? 0xff2688 : (isC ? 0xd8103c : 0xffa622);
         flash = 0.55; shake = 0.68; dips.ampPulse = 1.35;
         spawnSparks(wx, wy + 0.9, 38, bossHex, 7.8, 0.95, 1.6);
         spawnRing(wx, wy + 0.9, bossHex, false);
-        word(x, y - 82, isS ? 'THE SKULL OCTOPUS!' : 'MEGATRON OF CATS!', isS ? '#ff5cb8' : '#ffb838', 24, 1.6);
-        word(isS ? 145 : W - 145, PIT - 42, isS ? 'THE SKULL OCTOPUS RISES!' : 'ALL HAIL MEGATRON OF CATS!', isS ? '#ff8ab8' : '#ffd878', 15, 1.8);
+        word(x, y - 82, isS ? 'THE SKULL OCTOPUS!' : (isC ? 'THE PAIN CANVAS!' : 'MEGATRON OF CATS!'), isS ? '#ff5cb8' : (isC ? '#ff3b6e' : '#ffb838'), 24, 1.6);
+        word(who === 0 ? 145 : W - 145, PIT - 42, isS ? 'THE SKULL OCTOPUS RISES!' : (isC ? 'ART IS PAIN!' : 'ALL HAIL MEGATRON OF CATS!'), isS ? '#ff8ab8' : (isC ? '#ff6a98' : '#ffd878'), 15, 1.8);
         if (isS) {
           for (let r = 0; r < 5; r += 1) spawnRose(toWorldX(rand(60, 190)), wx + rand(-1.5, 1.5));
           for (let h = 0; h < 6; h += 1) spawnHeart(toWorldX(rand(60, 190)), toWorldY(PIT) + 0.4);
+        } else if (isC) {
+          for (let s2 = 0; s2 < 16; s2 += 1) spawnSparks(wx + rand(-1.2, 1.2), wy + rand(0.3, 1.6), 2, s2 % 2 ? 0xd8103c : 0xf2c85c, 4.6, 0.95, 1.2);
         } else {
           for (let s2 = 0; s2 < 14; s2 += 1) spawnSparks(toWorldX(rand(W - 190, W - 60)), toWorldY(PIT) + 0.4, 2, 0xffd26a, 3.6, 0.9, 1.1);
         }
@@ -1783,10 +1866,11 @@ export function createView(canvas, sharp, still = () => false) {
         const underStage = fm.sx > a - 6 && fm.sx < z + 6;
         fm.grp.visible = !underStage;
         if (underStage) continue;
-        const isSaadFan = s.who[s.fans[Math.min(COLS - 1, fm.col)]] === 'saad';
-        fm.goth.visible = isSaadFan;
-        fm.adam.visible = !isSaadFan;
-        const active = isSaadFan ? fm.goth : fm.adam;
+        const ownerId = s.who[s.fans[Math.min(COLS - 1, fm.col)]];
+        fm.saad.visible = ownerId === 'saad';
+        fm.sharkas.visible = ownerId === 'sharkas';
+        fm.clem.visible = ownerId === 'clem';
+        const active = fm[ownerId] || fm.saad;
         const ph = fm.col * 1.7 + fm.row * 2.1;
         const hop = still() ? 0 : Math.max(0, Math.sin(t * 6.5 + ph)) * 0.16 + Math.sin(Math.min(1, hops[fm.col]) * Math.PI) * 0.58;
         const popScale = pops[fm.col] > 0 ? 1 + Math.sin(Math.min(1, pops[fm.col]) * Math.PI) * 0.25 : 1;
@@ -1808,21 +1892,29 @@ export function createView(canvas, sharp, still = () => false) {
         }
       }
 
-      // Ongoing Solo crowd frenzy: Saad's goths keep tossing roses & hearts; Adam's pit cheers!
+      // Ongoing Solo crowd frenzy: Saad's goths toss roses, Clem's artists cheer, Adam's pit cheers!
       if (soloFxCD <= 0 && !still()) {
         const sIdx = s.p.findIndex((p, i) => p.solo && s.who[i] === 'saad');
+        const cIdx = s.p.findIndex((p, i) => p.solo && s.who[i] === 'clem');
         if (sIdx >= 0) {
           soloFxCD = 0.55;
           spawnRose(toWorldX(rand(60, 185)), toWorldX(s.p[sIdx].x) + rand(-1.5, 1.5));
           spawnHeart(toWorldX(rand(60, 185)), toWorldY(PIT) + 0.4);
           if (cryCD <= 0) {
             cryCD = 1.8;
-            word(140, PIT - 42, pickOne(SAAD_CRIES), '#ff8ab8', 14, 1.4);
+            word(sIdx === 0 ? 140 : W - 140, PIT - 42, pickOne(SAAD_CRIES), '#ff8ab8', 14, 1.4);
+          }
+        } else if (cIdx >= 0) {
+          soloFxCD = 0.65;
+          spawnSparks(toWorldX(s.p[cIdx].x) + rand(-1.0, 1.0), toWorldY(s.p[cIdx].y) + rand(0.5, 1.8), 3, 0xd8103c, 3.0, 0.6, 1.0);
+          if (cryCD <= 0) {
+            cryCD = 1.8;
+            word(cIdx === 0 ? 140 : W - 140, PIT - 42, pickOne(CLEM_CRIES), '#ff6a98', 14, 1.4);
           }
         } else if (lampIdx >= 0 && cryCD <= 0) {
           soloFxCD = 0.8;
           cryCD = 2.0;
-          word(W - 140, PIT - 42, pickOne(ADAM_CRIES), '#ffd878', 14, 1.4);
+          word(lampIdx === 0 ? 140 : W - 140, PIT - 42, pickOne(ADAM_CRIES), '#ffd878', 14, 1.4);
         }
       }
 
@@ -1847,13 +1939,13 @@ export function createView(canvas, sharp, still = () => false) {
         return true;
       });
 
-      // Sync Signature 3D Projectiles (Adam shoots KITTENS! Saad shoots HAIR COLOR DYE!) & Boss Hazards!
+      // Sync Signature 3D Projectiles (Saad: Hair Dye, Adam: Kittens, Clem: Framed Dark Art!) & Boss Hazards!
       while (shotGroup.children.length) shotGroup.remove(shotGroup.children[0]);
       for (let qi = 0; qi < s.shots.length; qi += 1) {
         const q = s.shots[qi];
         const g = new THREE.Group();
         g.position.set(toWorldX(q.x), toWorldY(q.y), 0.14);
-        if (q.fire) {
+        if (q.fire || q.kind === 1) {
           // ADAM SHOOTS ADORABLE FLYING CHIBI KITTENS!
           const kit = buildFlyingKitten(Math.floor(Math.abs(q.vx * 10 + qi)));
           kit.scale.setScalar(q.back ? 1.30 : 1.15);
@@ -1861,6 +1953,23 @@ export function createView(canvas, sharp, still = () => false) {
           kit.rotation.z = Math.sin(t * 18 + qi) * 0.45 - q.vy * 0.08;
           g.add(kit);
           if (Math.random() < 0.45) spawnSparks(g.position.x, g.position.y, 1, 0xffc854, 1.4, 0.25, 0.65);
+        } else if (q.kind === 2) {
+          // CLEM SHOOTS FLOATING ORNATE FRAMED DARK ARTWORKS!
+          const ag = new THREE.Group();
+          const fr = new THREE.Mesh(artFrameGeo, q.back ? dyeMatBack : artFrameMat);
+          const artIdx = Math.abs(Math.floor(q.vx * 3) + qi) % artFaceMats.length;
+          const frontArt = new THREE.Mesh(artFaceGeo, artFaceMats[artIdx]);
+          frontArt.position.z = 0.04;
+          const backArt = new THREE.Mesh(artFaceGeo, artFaceMats[artIdx]);
+          backArt.position.z = -0.04;
+          const aura = new THREE.Mesh(dyeSplashGeo, artHaloMat);
+          aura.scale.set(1.65, 1.85, 0.5);
+          ag.add(fr, frontArt, backArt, aura);
+          ag.rotation.y = Math.sin(t * 9 + qi) * 0.65;
+          ag.rotation.z = Math.cos(t * 7 + qi) * 0.22;
+          ag.scale.setScalar(q.back ? 1.25 : 1.05);
+          g.add(ag);
+          if (Math.random() < 0.65) spawnSparks(g.position.x, g.position.y, 1, Math.random() < 0.7 ? 0xe62058 : 0xf2c85c, 1.9, 0.35, 0.85);
         } else {
           // SAAD SHOOTS SPINNING EMERALD-GREEN HAIR COLOR DYE BOTTLES!
           const bGrp = new THREE.Group();
@@ -1894,21 +2003,37 @@ export function createView(canvas, sharp, still = () => false) {
         shotGroup.add(fg);
       }
       for (const o of s.notes) {
-        // Skull Octopus solo trail: glowing neon hot-magenta mini skull-octopus orbs!
-        const og = new THREE.Group();
-        og.position.set(toWorldX(o.x), toWorldY(o.y) + Math.sin(t * 8 + o.x) * 0.10, 0.16);
-        const head = new THREE.Mesh(octoOrbGeo, octoOrbMat);
-        const halo = new THREE.Mesh(octoOrbGeo, octoOrbGlowMat);
-        halo.scale.setScalar(1.55 + Math.sin(t * 16 + o.x) * 0.18);
-        og.add(head, halo);
-        for (let k = 0; k < 4; k += 1) {
-          const a = (k / 4) * Math.PI * 2 + t * 5;
-          const tn = new THREE.Mesh(octoTentGeo, octoOrbMat);
-          tn.position.set(Math.cos(a) * 0.14, -0.18, Math.sin(a) * 0.14);
-          tn.rotation.z = Math.cos(a) * 0.55;
-          og.add(tn);
+        if (s.who[o.of] === 'clem') {
+          // Clem's Pain Canvas solo trail: eerie floating cursed miniature gold-framed paintings!
+          const cg = new THREE.Group();
+          cg.position.set(toWorldX(o.x), toWorldY(o.y) + Math.sin(t * 7 + o.x) * 0.12, 0.16);
+          const fr = new THREE.Mesh(artFrameGeo, artFrameMat);
+          const face = new THREE.Mesh(artFaceGeo, artFaceMats[1]);
+          face.position.z = 0.04;
+          const halo = new THREE.Mesh(octoOrbGeo, painMiniHaloMat);
+          halo.scale.setScalar(1.85 + Math.sin(t * 14 + o.x) * 0.2);
+          cg.add(fr, face, halo);
+          cg.scale.setScalar(0.82);
+          cg.rotation.y = Math.sin(t * 4.5 + o.x) * 0.55;
+          cg.rotation.z = Math.cos(t * 5.2 + o.x) * 0.18;
+          shotGroup.add(cg);
+        } else {
+          // Skull Octopus solo trail: glowing neon hot-magenta mini skull-octopus orbs!
+          const og = new THREE.Group();
+          og.position.set(toWorldX(o.x), toWorldY(o.y) + Math.sin(t * 8 + o.x) * 0.10, 0.16);
+          const head = new THREE.Mesh(octoOrbGeo, octoOrbMat);
+          const halo = new THREE.Mesh(octoOrbGeo, octoOrbGlowMat);
+          halo.scale.setScalar(1.55 + Math.sin(t * 16 + o.x) * 0.18);
+          og.add(head, halo);
+          for (let k = 0; k < 4; k += 1) {
+            const a = (k / 4) * Math.PI * 2 + t * 5;
+            const tn = new THREE.Mesh(octoTentGeo, octoOrbMat);
+            tn.position.set(Math.cos(a) * 0.14, -0.18, Math.sin(a) * 0.14);
+            tn.rotation.z = Math.cos(a) * 0.55;
+            og.add(tn);
+          }
+          shotGroup.add(og);
         }
-        shotGroup.add(og);
       }
       for (const h of s.hands) {
         if (h.k < 22) continue;

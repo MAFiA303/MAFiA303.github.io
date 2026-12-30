@@ -1,7 +1,7 @@
 // Keeps two devices in the same fight. Each one plays on at once with a guess about the other's buttons (the
 // ones that were down last) and, when the real ones arrive and were different, goes back and plays it again.
 
-import { step, copy, sum } from './sim.js?v=5';
+import { step, copy, sum } from './sim.js?v=6';
 
 const LATE = 2; // own buttons count two steps later, which hides most of the way there
 const AHEAD = 9; // how many steps to play on guesses before waiting

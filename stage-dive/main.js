@@ -1,7 +1,7 @@
-import * as R from './sim.js?v=5';
-import { createView, describeVenue } from './view3d.js?v=12';
-import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=12';
-import { createDuel } from './duel.js?v=5';
+import * as R from './sim.js?v=6';
+import { createView, describeVenue } from './view3d.js?v=13';
+import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=13';
+import { createDuel } from './duel.js?v=6';
 import { connect, newCode, isCode } from './link.js?v=3';
 import { icon } from '../kvlt/draw.js?v=29';
 import { WORLDS } from '../kvlt/bands.js?v=29';
@@ -12,15 +12,18 @@ const root = document.documentElement;
 const touch = matchMedia('(pointer: coarse)');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const view = createView($('view'), $('words'), () => calm.matches, (() => { try { return sessionStorage.getItem('stage-dive-plain') === '1'; } catch { return false; } })());
-const NAME = { saad: 'Saad', sharkas: 'Adam' };
-const other = (who) => (who === 'saad' ? 'sharkas' : 'saad');
+const ROSTER = ['saad', 'sharkas', 'clem'];
+const NAME = { saad: 'Saad', sharkas: 'Adam', clem: 'Clem' };
+const other = (who) => ROSTER[(ROSTER.indexOf(who) + 1) % ROSTER.length];
 const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
 const put = (n, words) => { if (n.textContent !== words) n.textContent = words; };
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { /* private window */ } return null; };
 
 // home: two computers fight in the background · warm: you and a computer, until your friend is here · pair: two people, one keyboard · online
-let mode = 'home'; let me = -1; let s = R.create(Math.floor(Math.random() * 2 ** 31) || 1); let duel = null; let line = null; let code = '';
-let mine = store('stage-dive-who') === 'sharkas' ? 'sharkas' : 'saad';
+let mode = 'home'; let me = -1; let s = R.create(Math.floor(Math.random() * 2 ** 31) || 1, ['clem', 'saad']); let duel = null; let line = null; let code = '';
+const savedWho = store('stage-dive-who');
+let mine = ROSTER.includes(savedWho) ? savedWho : 'saad';
+let rival = other(mine);
 let minds = [{ r: 5 }, { r: 9 }]; let stuck = 0; let wantsMore = false; let solos = 0;
 
 /* ---------- Buttons ---------- */
@@ -79,7 +82,12 @@ const NOISE = {
   swing: (who, k) => { if (k !== R.JAB2) play('tap'); }, shoot: () => play('tap'), tug: () => play('tap'),
   hurt: (who, k) => play(k > 7 ? 'drop' : 'buy'), bat: () => play('tap', true), clash: () => { play('tap', true); play('buy'); },
   throw: () => play('tap', true), caught: () => play('buy'), quake: () => play('drop'), take: () => play('gear'),
-  solo: (who) => { if (s.who[who] === 'saad') play('solo', 'saad'); else play('drop'); },
+  solo: (who) => {
+    const id = s.who[who];
+    if (id === 'saad') play('solo', 'saad');
+    else if (id === 'clem') { play('glass'); play('solo', 'clem'); }
+    else play('drop');
+  },
   grab: () => play('drop'), crack: () => play('buy'), fall: () => play('drop'), point: () => play('drop'), over: () => play('trophy'),
 };
 const GONE = {
@@ -97,6 +105,13 @@ const GONE = {
     'The cemetery wants its wristbands back',
     'The cats are singing backing outside',
   ],
+  clem: [
+    'Clem is still holding that note outside',
+    'Every glass in the venue just gave up',
+    'Clem went outside to varnish the canvas',
+    'The gallery critics carried Clem out',
+    'Every dog in town asked for Clem’s setlist',
+  ],
 };
 let joke = '';
 function happened(what, who, x, y, k) {
@@ -108,8 +123,8 @@ function happened(what, who, x, y, k) {
 
 /* ---------- Words & Hybrid Bottom Battle HUD ---------- */
 
-const CROWD = { saad: 'The goth girls are yours', sharkas: 'Mums, trees, cats and the dead are yours' };
-const BOSS_NAME = { saad: 'Skull Octopus', sharkas: 'Megatron of Cats' };
+const CROWD = { saad: 'The goth girls are yours', sharkas: 'Mums, trees, cats and the dead are yours', clem: 'The dark artists & choir are yours' };
+const BOSS_NAME = { saad: 'Skull Octopus', sharkas: 'Megatron of Cats', clem: 'Pain Canvas' };
 const KEYNAMES = {
   warm: [[['WASD', 'move'], ['S', 'duck'], ['J', 'hit'], ['K', 'shoot'], ['L', 'dash'], ['I', 'boss']]],
   pair: [[['WASD', 'move'], ['F', 'hit'], ['G', 'shoot'], ['H', 'dash'], ['T', 'boss']], [['Arrows', 'move'], ['K', 'hit'], ['L', 'shoot'], [';', 'dash'], ['O', 'boss']]],
@@ -131,7 +146,7 @@ function words() {
     if (mode === 'online' && stuck > 50) small = 'Waiting for your friend’s device';
   }
   put($('big'), big); put($('small'), small);
-  $('big').style.color = win && (s.phase === 'point' || s.phase === 'over') ? `var(--${s.who[s.won] === 'saad' ? 'saad' : 'adam'})` : '';
+  $('big').style.color = win && (s.phase === 'point' || s.phase === 'over') ? `var(--${s.who[s.won] === 'saad' ? 'saad' : (s.who[s.won] === 'clem' ? 'clem' : 'adam')})` : '';
   const again = s.phase === 'over' && mode !== 'home' && !wantsMore;
   if ($('again').hidden === again) $('again').hidden = !again;
   const keys = !touch.matches && mode !== 'home' && (mode === 'warm' || first);
@@ -146,7 +161,7 @@ function paintPortraitInto(canvas, id) {
   if (src) {
     g.drawImage(src, 0, 0, canvas.width, canvas.height);
   } else {
-    g.fillStyle = id === 'saad' ? '#0d2124' : '#24160e';
+    g.fillStyle = id === 'saad' ? '#0d2124' : (id === 'clem' ? '#240c16' : '#24160e');
     g.fillRect(0, 0, canvas.width, canvas.height);
   }
 }
@@ -257,7 +272,7 @@ function begin(next, who, seat, seed = Math.random() * 2 ** 31) {
 function home() {
   line?.close(); line = null; code = '';
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  begin('home', ['saad', 'sharkas'], -1);
+  begin('home', [mine, rival], -1);
   hush();
   show({ home: true });
 }
@@ -286,16 +301,35 @@ for (const b of $('who').children) {
   paintPortraitInto(c, b.dataset.who);
   whoCanvases.push([c, b.dataset.who]);
   b.prepend(c);
-  b.addEventListener('click', () => { mine = b.dataset.who; store('stage-dive-who', mine); chosen(); });
+  b.addEventListener('click', () => {
+    mine = b.dataset.who;
+    store('stage-dive-who', mine);
+    if (rival === mine) rival = other(mine);
+    chosen();
+  });
+}
+for (const b of $('vs').querySelectorAll('button')) {
+  b.addEventListener('click', () => {
+    if (b.dataset.who === mine) return;
+    rival = b.dataset.who;
+    chosen();
+  });
 }
 onPortraitsReady(() => {
   for (const [c, who] of whoCanvases) paintPortraitInto(c, who);
   for (const q of sides) if (q.id) paintPortraitInto(q.c, q.id);
 });
-const chosen = () => { for (const b of $('who').children) b.setAttribute('aria-pressed', String(b.dataset.who === mine)); };
+const chosen = () => {
+  for (const b of $('who').children) b.setAttribute('aria-pressed', String(b.dataset.who === mine));
+  for (const b of $('vs').querySelectorAll('button')) {
+    const same = b.dataset.who === mine;
+    b.hidden = same;
+    b.setAttribute('aria-pressed', String(b.dataset.who === rival));
+  }
+};
 chosen();
 
-$('pair').addEventListener('click', () => { wake(); $('pair').blur(); begin('pair', [mine, other(mine)], -1); show({ note: null }); });
+$('pair').addEventListener('click', () => { wake(); $('pair').blur(); begin('pair', [mine, rival], -1); show({ note: null }); });
 
 const address = () => `${location.origin}${location.pathname}${location.search}#${code}`;
 async function send() {
@@ -312,7 +346,7 @@ let sent = false;
 const shares = () => touch.matches && !!navigator.share;
 function waitFor(title) { sent = true; show({ note: { title, line: true, go: shares() ? 'Send again' : 'Copy again', act: send } }); }
 function invite(title = 'Send this link to your friend') {
-  begin('warm', [mine, other(mine)], 0); sent = false;
+  begin('warm', [mine, rival], 0); sent = false;
   show({ note: { title, text: 'The fight starts as soon as they open it.', address: shares() ? '' : address(), go: shares() ? 'Send the link' : 'Copy the link', act: send } });
 }
 function start(seed, who, seat) { begin('online', who, seat, seed); duel = createDuel({ state: s, me: seat, send: (m) => line?.send(m), say: happened }); show({}); }
@@ -322,9 +356,9 @@ $('online').addEventListener('click', () => {
   line = connect({
     code, host: true,
     on: {
-      open() { const seed = Math.floor(Math.random() * 2 ** 31); const who = [mine, other(mine)]; start(seed, who, 0); line.send({ go: seed, who, v: R.VERSION }, true); },
+      open() { const seed = Math.floor(Math.random() * 2 ** 31); const who = [mine, rival]; start(seed, who, 0); line.send({ go: seed, who, v: R.VERSION }, true); },
       hear(m, sure) { if (!sure) duel?.hear(m); },
-      gone() { begin('warm', [mine, other(mine)], 0); waitFor('Your friend is gone. The same link still works'); },
+      gone() { begin('warm', [mine, rival], 0); waitFor('Your friend is gone. The same link still works'); },
       stuck() {}, busy() {},
     },
   });

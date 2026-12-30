@@ -10,11 +10,11 @@
 import * as THREE from './lib/three.module.js';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { clone as cloneSkinned } from './lib/SkeletonUtils.js';
-import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, MOVES } from './sim.js?v=5';
+import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, MOVES } from './sim.js?v=6';
 
-export const TINT = { saad: '#35e0c0', sharkas: '#ff9234' };
-const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234 };
-const BOSS_TINT_HEX = { saad: 0xff2288, sharkas: 0xffa622 };
+export const TINT = { saad: '#35e0c0', sharkas: '#ff9234', clem: '#e64878' };
+const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878 };
+const BOSS_TINT_HEX = { saad: 0xff2288, sharkas: 0xffa622, clem: 0xd8103c };
 
 // 1 sim pixel = 0.032 Three.js meters; hero scale 1.18x gives bold Smash/Brawl-Stars fighter presence while feet stay at y=0
 export const PX = 0.032;
@@ -392,7 +392,7 @@ function prepRigData(root, addOutlines = true, isBoss = false) {
 const portraitCache = {};
 const portraitCallbacks = [];
 export function onPortraitsReady(fn) {
-  if (portraitCache.saad && portraitCache.sharkas) fn();
+  if (portraitCache.saad && portraitCache.sharkas && portraitCache.clem) fn();
   else portraitCallbacks.push(fn);
 }
 export function getPortrait3D(id) { return portraitCache[id] || null; }
@@ -407,14 +407,14 @@ function renderPortraitSnapshot(id, model) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const sc = new THREE.Scene();
-  sc.background = new THREE.Color(id === 'saad' ? 0x0d2124 : 0x24160e);
+  sc.background = new THREE.Color(id === 'saad' ? 0x0d2124 : (id === 'clem' ? 0x240c16 : 0x24160e));
 
   const clone = cloneSkinned(model);
   sc.add(clone);
   const pRig = prepRigData(clone, true);
   const isSaad = id === 'saad';
 
-  // Confident Brawl-Stars / Smash Bros character-select bust pose (arms relaxed holding guitar, ZERO A-pose!)
+  // Confident Brawl-Stars / Smash Bros character-select bust pose (arms relaxed holding weapon, ZERO A-pose!)
   driveBone(pRig.bones.Spine, 0.04, isSaad ? 0.14 : -0.14, 0, 1);
   driveBone(pRig.bones.Chest, 0.04, isSaad ? 0.14 : -0.14, 0, 1);
   driveBone(pRig.bones.Head, isSaad ? -0.04 : 0.02, isSaad ? -0.16 : 0.16, isSaad ? 0.05 : -0.04, 1);
@@ -438,8 +438,8 @@ function renderPortraitSnapshot(id, model) {
   sc.add(rim);
 
   const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 20);
-  const focusY = isSaad ? 1.20 : 1.25;
-  cam.position.set(0, focusY + 0.03, 1.54);
+  const focusY = id === 'sharkas' ? 1.25 : 1.21;
+  cam.position.set(0, focusY + 0.03, id === 'clem' ? 1.60 : 1.54);
   cam.lookAt(0, focusY, 0);
   renderer.render(sc, cam);
   renderer.dispose();
@@ -451,7 +451,7 @@ export function createFighters3D(scene) {
   const texLoader = new THREE.TextureLoader();
   const templates = {};
   const bossTemplates = {};
-  const exprMaps = { saad: {}, sharkas: {} };
+  const exprMaps = { saad: {}, sharkas: {}, clem: {} };
   const rigs = [null, null];
   const trails = [null, null];
   const bossTrails = [null, null];
@@ -462,9 +462,9 @@ export function createFighters3D(scene) {
   }));
 
   // Preload dynamic cartoon expression textures including joyful victory ^ ^ eyes!
-  for (const [id, pref] of [['saad', 'saad'], ['sharkas', 'adam']]) {
+  for (const [id, pref, ver] of [['saad', 'saad', 9], ['sharkas', 'adam', 9], ['clem', 'clem', 13]]) {
     for (const expr of ['idle', 'attack', 'hurt', 'win']) {
-      texLoader.load(`./assets/${pref}_face_${expr}.png?v=9`, (tex) => {
+      texLoader.load(`./assets/${pref}_face_${expr}.png?v=${ver}`, (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.flipY = false;
         exprMaps[id][expr] = tex;
@@ -515,19 +515,20 @@ export function createFighters3D(scene) {
     each[i].morphPop = 0;
   }
 
+  const ROSTER_FILES = [
+    ['saad', './assets/saad.glb?v=9', './assets/skull_octopus.glb?v=11'],
+    ['sharkas', './assets/adam.glb?v=9', './assets/cat_megatron.glb?v=11'],
+    ['clem', './assets/clem.glb?v=13', './assets/pain_canvas.glb?v=13'],
+  ];
   let loadedCount = 0;
-  for (const id of ['saad', 'sharkas']) {
-    const file = id === 'saad' ? './assets/saad.glb?v=9' : './assets/adam.glb?v=9';
+  for (const [id, file, bossFile] of ROSTER_FILES) {
     loader.load(file, (gltf) => {
       try { renderPortraitSnapshot(id, gltf.scene); } catch (e) { console.warn('Portrait snapshot:', e); }
       templates[id] = prepRigData(gltf.scene, true, false);
       loadedCount += 1;
-      if (loadedCount === 2) {
-        for (const fn of portraitCallbacks) fn();
-      }
+      for (const fn of portraitCallbacks) fn();
     }, undefined, (err) => console.error(`Failed to load ${file}:`, err));
 
-    const bossFile = id === 'saad' ? './assets/skull_octopus.glb?v=11' : './assets/cat_megatron.glb?v=11';
     loader.load(bossFile, (gltf) => {
       bossTemplates[id] = prepRigData(gltf.scene, true, true);
       for (const r of rigs) if (r && r.id === id) attachBossToRig(r);
@@ -595,7 +596,7 @@ export function createFighters3D(scene) {
     group.position.set(wx, wy, 0);
     group.rotation.set(0, me.yaw, 0);
 
-    const bossScaleMul = isBossForm ? (isSaad ? 1.38 : 1.24) : 1.0;
+    const bossScaleMul = isBossForm ? (isSaad ? 1.38 : (id === 'clem' ? 1.26 : 1.24)) : 1.0;
     const popBounce = me.morphPop > 0 ? 1 + Math.sin(me.morphPop * PI) * 0.28 : 1.0;
     const sy = HERO_SCALE * bossScaleMul * popBounce * (1 - me.squash * 0.45);
     const sxz = HERO_SCALE * bossScaleMul * popBounce * (1 + me.squash * 0.28);
@@ -608,7 +609,7 @@ export function createFighters3D(scene) {
         m.emissive.setHex(0xffffff);
         m.emissiveIntensity = me.morphPop > 0.65 ? 0.70 : 0.80;
       } else if (p.solo) {
-        if (m.name?.includes('amber_glow') || m.name?.includes('eye_spark')) continue;
+        if (m.name?.includes('amber_glow') || m.name?.includes('eye_spark') || m.name?.includes('pain_canvas_oil') || m.name?.includes('pain_crimson') || m.name?.includes('pain_eye')) continue;
         m.emissive.setHex(BOSS_TINT_HEX[id]);
         m.emissiveIntensity = 0.22 + Math.sin(me.t * 16) * 0.08;
       } else if (p.heavy) {
@@ -627,7 +628,7 @@ export function createFighters3D(scene) {
       else { al.intensity = 0; }
     }
 
-    // ---------- BOSS TRANSFORMATION ANIMATION (SKULL OCTOPUS & MEGATRON OF CATS!) ----------
+    // ---------- BOSS TRANSFORMATION ANIMATION (SKULL OCTOPUS, MEGATRON OF CATS & DARK PAIN CANVAS!) ----------
     if (isBossForm) {
       const bb = rig.boss.bones;
       const t = me.t;
@@ -660,6 +661,37 @@ export function createFighters3D(scene) {
           group.updateMatrixWorld(true);
           bb.TentFR3.getWorldPosition(_tipV);
           bb.TentFR2.getWorldPosition(_nearV);
+          bossTrails[i]?.push(_tipV, _nearV);
+        } else {
+          bossTrails[i]?.decay();
+        }
+      } else if (id === 'clem') {
+        // CLEM -> DARK & EVIL PAIN CANVAS: ominous levitating Baroque painting + slashing shadow-paint demon claws!
+        const hover = 0.16 + Math.sin(t * 4.2) * 0.10;
+        const lean = clamp(p.vx * p.face * 0.06, -0.25, 0.28) + (p.dash ? 0.30 : 0);
+        const slash = p.move ? atkPulse : 0;
+        if (bb.Frame) {
+          bb.Frame.position.y = bb.Frame.userData.restP.y + hover;
+          driveBone(bb.Frame, lean + (p.stun ? -0.40 : slash * 0.22), Math.sin(t * 2.8) * 0.16 + slash * 0.25, Math.sin(t * 3.6) * 0.08, bRate);
+        }
+        if (bb.Crown) {
+          driveBone(bb.Crown, Math.sin(t * 5.0) * 0.10, t * 0.8 % (PI * 2), Math.cos(t * 4.2) * 0.10, bRate);
+        }
+        // Colossal Shadow-Paint Demon Claw Arms reaching & slashing violently!
+        driveBone(bb.ArmL1, Math.sin(t * 4.8) * 0.22 - slash * 0.85, Math.cos(t * 3.6) * 0.20 + slash * 0.45, Math.sin(t * 4.0) * 0.18, bRate);
+        driveBone(bb.ArmL2, Math.sin(t * 5.6 - 0.6) * 0.28 - slash * 0.65, 0, Math.cos(t * 4.5) * 0.16, bRate);
+        driveBone(bb.ArmR1, Math.cos(t * 4.8) * 0.22 - slash * 1.15, -Math.sin(t * 3.6) * 0.20 - slash * 0.55, -Math.sin(t * 4.0) * 0.18, bRate);
+        driveBone(bb.ArmR2, Math.cos(t * 5.6 - 0.6) * 0.28 - slash * 0.75, 0, -Math.cos(t * 4.5) * 0.16, bRate);
+        // Writhing dripping paint ribbons beneath frame
+        driveBone(bb.DripL, Math.sin(t * 6.2) * 0.28, 0, Math.cos(t * 5.0) * 0.24, bRate);
+        driveBone(bb.DripC, Math.sin(t * 6.2 + 1.4) * 0.32, 0, Math.sin(t * 5.0 + 1.2) * 0.20, bRate);
+        driveBone(bb.DripR, Math.sin(t * 6.2 + 2.8) * 0.28, 0, -Math.cos(t * 5.0) * 0.24, bRate);
+
+        bossSmear = !!(p.move && p.move !== FIRE && p.mt > 2 && p.mt < 15);
+        if (bossSmear && !still && bb.ArmR2 && bb.ArmR1) {
+          group.updateMatrixWorld(true);
+          _tipV.set(0, 0.52, 0).applyMatrix4(bb.ArmR2.matrixWorld);
+          bb.ArmR1.getWorldPosition(_nearV);
           bossTrails[i]?.push(_tipV, _nearV);
         } else {
           bossTrails[i]?.decay();
