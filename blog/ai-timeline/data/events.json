@@ -16181,6 +16181,173 @@
       "automated": true,
       "verified": false,
       "edited": true
+    },
+    {
+      "id": "feed-9e8d98298562b9d4",
+      "date": "2026-12-30",
+      "dateLabel": "Dec 30, 2026",
+      "title": "Cadence: bounded two-tempo recursive self-improvement in language-model agents",
+      "shortTitle": "recursive self-improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Recursive self-improvement in a language-model agent needs an explicit rule for what the agent may rewrite and which test may accept the rewrite.",
+      "details": [
+        "We introduce Cadence, a two-tempo architecture for this bounded form of recursive self-improvement."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.46053"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-c16fd94eefb3b86c",
+      "date": "2026-12-30",
+      "dateLabel": "Dec 30, 2026",
+      "title": "Recursive Self-Improvement for Chip Design: From AI-Assisted EDA Toward the Compute Flywheel",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Scaling artificial intelligence requires increasingly capable and energy-efficient chips.",
+      "details": [
+        "Rising hardware complexity, full-flow verification demands, and costly, irreversible tape-outs at advanced nodes strain engineering capacity."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.46393"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-e5f75ba74c1e9b64",
+      "date": "2026-12-30",
+      "dateLabel": "Dec 30, 2026",
+      "title": "Recursive Self-Improvement in AI",
+      "shortTitle": "Recursive Self-Improvement…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "AI systems increasingly take part in their own development.",
+      "details": [
+        "Recursive self-improvement (RSI) occurs when a system revises a procedure it uses to improve itself and puts that revision to work in a later round."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2609.11873"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-051b920a557d2ddd",
+      "date": "2026-12-30",
+      "dateLabel": "Dec 30, 2026",
+      "title": "Apache Software Foundation discloses breach, resets credentials",
+      "shortTitle": "Apache Software Foundation…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The Apache Software Foundation (ASF) disclosed a security breach after attackers gained access to internal systems and backups in an early December incident.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/apache-software-foundation-discloses-breach-resets-credentials/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-08226f8f9e109994",
+      "date": "2026-12-30",
+      "dateLabel": "Dec 30, 2026",
+      "title": "CISA Flags 4 Actively Exploited Flaws in GLPI, CAREL and Nu.Validator Behind W3C Breach",
+      "shortTitle": "CISA Flags 4 Actively…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Tuesday placed four vulnerabilities affecting Teclib GLPI, pluginsGLPI, CAREL boss supervisors, and Nu.Validator to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation.…",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/cisa-flags-4-actively-exploited-flaws.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-b4bca5197e060d67",
+      "date": "2026-12-30",
+      "dateLabel": "Dec 30, 2026",
+      "title": "Oscar Health Data Breaches Impact 8.1 Million People",
+      "shortTitle": "Oscar Health Data Breaches…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Contact information, Social Security numbers, and health insurance details were stolen in three separate incidents.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/oscar-health-data-breach-impacts-8-1-million-people/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-99914970dea20879",
+      "date": "2026-12-30",
+      "dateLabel": "Dec 30, 2026",
+      "title": "ezTaxReturn Data Breach Impacts 2.6 Million People",
+      "shortTitle": "ezTaxReturn Data Breach…",
+      "category": "security",
+      "region": "Global",
+      "org": "SecurityWeek",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "ezTaxReturn provides online services for preparing and filing federal and state tax returns.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "SecurityWeek",
+          "url": "https://www.securityweek.com/eztaxreturn-data-breach-impacts-2-6-million-people/"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
