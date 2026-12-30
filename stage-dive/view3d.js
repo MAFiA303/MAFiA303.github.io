@@ -6,18 +6,22 @@
 // - High-DPI 2D overlay for floating combat callouts & Smash-style off-screen recovery badges.
 
 import * as THREE from './lib/three.module.js';
-import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, CUT, GEAR, PAW_WARN, SLIDE, edges, fallen, floors, walls, springs, venueLayout, rigAt } from './sim.js?v=13';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=26';
-import { pictures, catPaw, GLOW, BEHIND } from './bosses.js?v=6';
-import { drawCues } from './power-cues.js?v=5';
+import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, CUT, GEAR, PAW_WARN, SLIDE, edges, fallen, floors, walls, springs, venueLayout, rigAt } from './sim.js?v=14';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=27';
+import { pictures, catPaw, GLOW, BEHIND } from './bosses.js?v=7';
+import { drawCues } from './power-cues.js?v=6';
 import { createGear } from './gear3d.js?v=1';
 import { mapleLeaf } from './moose.js?v=2';
 import { createAdiFans } from './geese.js?v=1';
+import { createJassminFans } from './salon.js?v=1';
+import { chili, chiliLook } from './jassmin.js?v=1';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 
 export { TINT };
 
-const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, adi: 0xd4e83a };
+const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, adi: 0xd4e83a, jassmin: 0xff6f5e };
+const SPOT = { adi: 0xd6e4ff, jassmin: 0xffe6dc }; // ball yellow turns skin green, pepper red turns it raw
+const TALL = { adi: 1.45, jassmin: 1.4 }; // how far a boss reaches above a fighter
 const LASTING = { pedal: 'Heavy hits', string: 'Triple shots', coffee: 'Double coffee', merch: 'New fans', star: 'Boss ready!' };
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
@@ -102,6 +106,17 @@ const CLEM_SAVE = ['DON’T DROP THE MASTERPIECE!', 'CLEEEEEEM!', 'HOLD THAT NOT
 const SAAD_CARRY = ['SIGN MY COFFIN!', 'KEEP HIM!', 'WRONG HAT!'];
 const ADAM_CARRY = ['WASH THAT SHIRT!', 'ELBOWS IN, DARLING!', '60 MISSING FROM CEMETERY!'];
 const CLEM_CARRY = ['DERIVATIVE!', 'NEEDS MORE DARKNESS!', 'WRONG GALLERY!'];
+const JASSMIN_CRIES = ['JASSMIIIIN!', 'TOO HOT!', 'PAINT ME NEXT!', 'MINE ARE STILL WET!', 'FEED THE CAT!', 'MORE PEPPERS!', 'RED, PLEASE!', 'WHOSE CAT IS THAT?'];
+const JASSMIN_SAVE = ['MIND THE NAILS!', 'JASSMIIIIN!', 'NINE LIVES!', 'NOT ON THE FLOOR!'];
+const JASSMIN_CARRY = ['NO APPOINTMENT!', 'NEXT, PLEASE!', 'MILK, NOT WATER!'];
+// What each side of the pit shouts, and in which colour. boss: over the stage. rise: from the pit.
+const PIT_TALK = {
+  saad: { tone: '#ff8ab8', cries: SAAD_CRIES, save: SAAD_SAVE, carry: SAAD_CARRY, merch: 'FREE SHIRT! (€45)', boss: 'THE SKULL OCTOPUS!', rise: 'THE SKULL OCTOPUS RISES!' },
+  sharkas: { tone: '#ffd878', cries: ADAM_CRIES, save: ADAM_SAVE, carry: ADAM_CARRY, merch: 'THE DEAD BUY MERCH!', boss: 'MEGATRON OF CATS!', rise: 'ALL HAIL MEGATRON OF CATS!' },
+  clem: { tone: '#ff6a98', cries: CLEM_CRIES, save: CLEM_SAVE, carry: CLEM_CARRY, merch: 'SIGNED PRINT! (€80)', boss: 'THE PAIN CANVAS!', rise: 'ART IS PAIN!' },
+  adi: { tone: '#dff06a', cries: ADI_CRIES, save: ADI_SAVE, carry: ADI_CARRY, merch: 'FREE HEADBAND! (€15)', boss: 'THE MOOSE!', rise: 'SORRY IN ADVANCE!' },
+  jassmin: { tone: '#ff9a86', cries: JASSMIN_CRIES, save: JASSMIN_SAVE, carry: JASSMIN_CARRY, merch: 'FREE MANICURE! (€35)', boss: 'THE STREET CAT!', rise: 'IT FOLLOWED HER HOME!' },
+};
 
 function makeCanvasTex(w, h, paint, repeatX = 1, repeatY = 1, srgb = true) {
   const c = document.createElement('canvas');
@@ -935,7 +950,7 @@ export function createView(canvas, sharp, still = () => false) {
   // ---------- PROCEDURAL 3D VENUE & STAGE LAYOUT MANAGER ----------
   let curVenueSeed = -1;
   let oriEnv = null;
-  const fighters = createFighters3D(scene);
+  const fighters = createFighters3D(scene, (o) => renderer.compile(o, camera, scene));
 
   // 16 Main Stage 3D planks (x = 160..800, PIECE = 40 -> 1.28m wide each, shifted cleanly to z = +0.16 under foreground fighters!)
   const plankCount = Math.round((TO - FROM) / PIECE);
@@ -1910,6 +1925,12 @@ export function createView(canvas, sharp, still = () => false) {
 
   const tennisGeo = new THREE.SphereGeometry(0.17, 18, 14); const tennisMat = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#b9d615'; g.fillRect(0, 0, 128, 64); g.strokeStyle = '#f8f8ec'; g.lineWidth = 5; g.beginPath(); for (let x = 0; x <= 128; x += 2) g[x ? 'lineTo' : 'moveTo'](x, 32 + Math.sin((x / 128) * Math.PI * 4) * 17); g.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshToonMaterial({ map: t, gradientMap: TOON_GRADIENT, emissive: 0x7f9a00, emissiveIntensity: 0.35 }); })(); const tennisTail = new THREE.MeshBasicMaterial({ color: 0xd4e83a, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false });
   const chunkGeo = new THREE.BoxGeometry(0.42, 0.12, 0.2);
+  // Jassmin's pepper, the fire it starts, and what the street cat leaves in the air
+  const pepperGeo = chili().map((g) => g.translate(-0.42, 0.04, 0).scale(0.6, 0.72, 0.72)); const pepperMats = chiliLook(); const pepperTail = new THREE.MeshBasicMaterial({ color: 0xff5a1c, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const flameTex = makeCanvasTex(64, 96, (g) => { for (const [k, c] of [[1, 'rgba(214,28,4,.85)'], [0.7, 'rgba(255,106,10,.95)'], [0.4, 'rgba(255,222,110,1)']]) { g.fillStyle = c; g.beginPath(); g.moveTo(32 + 6 * k, 92 - 86 * k); g.bezierCurveTo(32 + 34 * k, 92 - 44 * k, 32 + 26 * k, 92, 32, 92); g.bezierCurveTo(32 - 28 * k, 92, 32 - 30 * k, 92 - 38 * k, 32 + 6 * k, 92 - 86 * k); g.fill(); } });
+  const flames = [0, 1].map(() => Array.from({ length: 9 }, () => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, transparent: true, depthWrite: false, toneMapped: false })); m.visible = false; scene.add(m); return m; }));
+  const clawTex = makeCanvasTex(128, 128, (g) => { for (const [w, c] of [[13, '#4a0508'], [8, '#ff5a3c'], [3.6, '#fff6e6']]) for (let i = 0; i < 3; i += 1) { const x = 34 + i * 27; g.fillStyle = c; g.beginPath(); g.moveTo(x + 24, 6 + i * 5); g.quadraticCurveTo(x + 14 + w, 62, x - 20, 120 - (2 - i) * 5); g.quadraticCurveTo(x + 6 - w, 58, x + 24, 6 + i * 5); g.fill(); } }); const clawGeo = new THREE.PlaneGeometry(1, 1); let claws = [];
+  function spawnClaws(wx, wy, way, size) { const m = new THREE.Mesh(clawGeo, new THREE.MeshBasicMaterial({ map: clawTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); m.position.set(wx, wy, 1.35); m.rotation.z = rand(-0.35, 0.35); m.userData.size = size; m.scale.set(way * size, size, 1); fxGroup.add(m); claws.push({ m, left: 0.36, max: 0.36 }); }
   // A rose: petals wrapped round each other, a stem with thorns and two leaves.
   const petal = (r, tilt, turn, y) => new THREE.SphereGeometry(r, 7, 6, 0, Math.PI * 0.95, 0, Math.PI * 0.62).rotateX(Math.PI + tilt).rotateY(turn).translate(0, y, 0);
   const roseBudGeo = mergeGeometries([...[0, 2.1, 4.2].map((a) => petal(0.09, 0.05, a, 0.02)), ...[0.9, 2.5, 4.0, 5.5].map((a) => petal(0.135, 0.38, a, 0))]);
@@ -2041,6 +2062,7 @@ export function createView(canvas, sharp, still = () => false) {
     get fine() { return renderer.getPixelRatio(); },
     get stats() { return { ...renderer.info.memory, ...renderer.info.render, tier }; },
     keepUp,
+    meet: fighters.meet,
     get cam() { return camState; },
     // how much of the lower edge lies under the score boxes, of the upper edge under the menu bar, of the right side under the round buttons
     keepClear(px, top = 0, right = 0, pad = false) { covered = px; barred = top; beside = right; if (touchPad !== pad) { touchPad = pad; applyQuality(); } },
@@ -2145,6 +2167,14 @@ export function createView(canvas, sharp, still = () => false) {
       if (what === 'scratch') {
         spawnSparks(wx, wy, 10, 0xe81c36, 3.4, 0.4, 0.9);
       }
+      if (what === 'hot') { spawnSparks(wx, wy, 22, 0xff5a1c, 5.4, 0.6, 1.2); spawnSparks(wx, wy, 8, 0xffd25a, 4.4, 0.45, 1); spawnRing(wx, wy, 0xff4a14, false); word(x, y - 34, 'TOO HOT!', '#ff7a4a', 15, 0.95); }
+      if (what === 'sear') spawnSparks(wx, wy, 7, 0xff6a1c, 3.4, 0.4, 0.9);
+      if (what === 'douse') { spawnSparks(wx, wy, 18, 0xd8dcd8, 3.2, 0.7, 1.5); word(x, y - 44, 'PUT OUT', '#dfe8e4', 14, 0.9); }
+      if (what === 'chili') spawnSparks(wx, wy, 9, 0xe8321c, 3, 0.4, 0.8);
+      if (what === 'eat') { spawnSparks(wx, wy, 9, 0xff4a2a, 2.4, 0.4, 0.7); word(x, y - 26, 'YUM', '#8df0a8', 16, 1); }
+      if (what === 'paint') { spawnSparks(wx, wy, 14, 0xd00e2c, 4.6, 0.55, 1.25); const said = { 1: 'FIRST COAT', 2: 'SECOND COAT', 6: 'FULL SET' }[k]; if (said) word(x, y - 40, said, '#ff6a7c', k === 6 ? 19 : 14, 0.95); }
+      if (what === 'pounce') { shake = Math.max(shake, 0.2); spawnSparks(wx, wy + 0.1, 16, 0x8a8072, 4.2, 0.5, 1.2); }
+      if (what === 'claw') { spawnClaws(wx, wy, s.p[who].face * (k & 1 ? 1 : -1), rand(1.9, 2.4)); spawnSparks(wx, wy, 10, 0xffe2c4, 5, 0.35, 0.9); shake = Math.max(shake, 0.24); }
       if (what === 'bruise') {
         spawnSparks(wx, wy, 16, 0xd8b8ff, 4.6, 0.48, 1.05);
         spawnRing(wx, wy, 0xffe45e, false);
@@ -2180,10 +2210,8 @@ export function createView(canvas, sharp, still = () => false) {
         word(x, y, `${k} hits`, tint, 15 + Math.min(10, k), 0.85);
         if (k >= 3 && who >= 0 && cryCD <= 0) {
           cryCD = 1.6;
-          const id = s.who[who];
-          const cries = id === 'saad' ? SAAD_CRIES : (id === 'clem' ? CLEM_CRIES : id === 'adi' ? ADI_CRIES : ADAM_CRIES);
-          const col = id === 'saad' ? '#ff8ab8' : (id === 'clem' ? '#ff6a98' : id === 'adi' ? '#dff06a' : '#ffd878');
-          word(who === 0 ? 140 : W - 140, PIT - 36, pickOne(cries), col, 14, 1.5);
+          const id = s.who[who]; const talk = PIT_TALK[id];
+          word(who === 0 ? 140 : W - 140, PIT - 36, pickOne(talk.cries), talk.tone, 14, 1.5);
           if (id === 'saad') { spawnHeart(toWorldX(130), toWorldY(PIT) + 0.5); spawnRose(toWorldX(140), wx); }
         }
       }
@@ -2209,27 +2237,23 @@ export function createView(canvas, sharp, still = () => false) {
         // Saad sprays bright emerald hair dye; Adam launches kittens; Clem throws framed dark art!
         if (k === 0) spawnSparks(wx, wy, 10, 0x16f5b0, 3.8, 0.38, 1.05);
         else if (k === 2) { spawnSparks(wx, wy, 9, 0xe62058, 3.8, 0.42, 1.05); spawnSparks(wx, wy, 4, 0xf2c85c, 3.0, 0.32, 0.85); }
-        else spawnSparks(wx, wy, 8, 0xffb844, 3.4, 0.32, 0.95);
+        else spawnSparks(wx, wy, 8, k === 4 ? 0xff4a24 : 0xffb844, 3.4, 0.32, 0.95);
       }
       if (what === 'take') { spawnSparks(wx, wy - 0.8, 20, 0xffd86a, 4.8, 0.65, 1.2); word(x, y, LASTING[GEAR[k]], '#ffd86a', 18, 1.3); }
       if (what === 'fan') {
         pops[Math.max(0, Math.min(COLS - 1, c))] = 1.3;
         if (cryCD <= 0) {
           cryCD = 1.8;
-          const id = who >= 0 ? s.who[who] : '';
-          const txt = id === 'saad' ? 'FREE SHIRT! (€45)' : (id === 'clem' ? 'SIGNED PRINT! (€80)' : id === 'adi' ? 'FREE HEADBAND! (€15)' : 'THE DEAD BUY MERCH!');
-          const col = id === 'saad' ? '#ff8ab8' : (id === 'clem' ? '#ff6a98' : id === 'adi' ? '#dff06a' : '#ffd878');
-          word(x, PIT - 38, txt, col, 13, 1.4);
+          const talk = PIT_TALK[s.who[who]] || PIT_TALK.sharkas;
+          word(x, PIT - 38, talk.merch, talk.tone, 13, 1.4);
         }
       }
       if (what === 'throw') {
         near(3, 1); spawnSparks(wx, wy, 14, tintHex, 4.5, 0.5);
         if (who >= 0 && cryCD <= 0) {
           cryCD = 1.4;
-          const id = s.who[who];
-          const pool = id === 'saad' ? SAAD_SAVE : (id === 'clem' ? CLEM_SAVE : id === 'adi' ? ADI_SAVE : ADAM_SAVE);
-          const col = id === 'saad' ? '#ff8ab8' : (id === 'clem' ? '#ff6a98' : id === 'adi' ? '#dff06a' : '#ffd878');
-          word(x, PIT - 42, pickOne(pool), col, 14, 1.4);
+          const id = s.who[who]; const talk = PIT_TALK[id];
+          word(x, PIT - 42, pickOne(talk.save), talk.tone, 14, 1.4);
           if (id === 'saad') for (let h = 0; h < 3; h += 1) spawnHeart(wx, toWorldY(PIT) + 0.4);
         }
       }
@@ -2237,23 +2261,21 @@ export function createView(canvas, sharp, still = () => false) {
         near(2, 0.7);
         if (what === 'caught' && who >= 0 && cryCD <= 0) {
           cryCD = 1.5;
-          const foeId = s.who[1 - who];
-          const pool = foeId === 'saad' ? SAAD_CARRY : (foeId === 'clem' ? CLEM_CARRY : foeId === 'adi' ? ADI_CARRY : ADAM_CARRY);
-          const col = foeId === 'saad' ? '#ff8ab8' : (foeId === 'clem' ? '#ff6a98' : foeId === 'adi' ? '#dff06a' : '#ffd878');
-          word(x, PIT - 42, pickOne(pool), col, 14, 1.5);
+          const talk = PIT_TALK[s.who[1 - who]];
+          word(x, PIT - 42, pickOne(talk.carry), talk.tone, 14, 1.5);
         }
       }
       if (what === 'solo') {
         const id = who >= 0 ? s.who[who] : 'saad';
-        const isS = id === 'saad'; const isC = id === 'clem'; const hex = GLOW[id];
+        const talk = PIT_TALK[id]; const hex = GLOW[id];
         // The floor breaks open under it.
         flash = still() ? 0 : 0.5; shake = 0.9; dips.ampPulse = 1.35;
         for (const r of [0, 1]) spawnRing(wx, wy + 0.05 + r * 0.02, hex, true);
         spawnSparks(wx, wy + 0.3, 26, hex, 8.5, 0.9, 1.3); spawnSparks(wx, wy + 0.1, 22, 0x6b6157, 6.5, 0.8, 2.2);
         if (!still()) for (let q = 0; q < 26; q += 1) ember(wx, wy, hex, 1.6);
         if (!still()) for (let q = 0; q < 7; q += 1) { const block = new THREE.Mesh(chunkGeo, mats.woodDeck); block.position.set(wx + rand(-1.3, 1.3), wy + 0.1, rand(0.2, 1.3)); block.scale.setScalar(rand(0.6, 1.5)); fxGroup.add(block); falling.push({ m: block, vx: rand(-4.5, 4.5), vy: rand(5, 10), rx: rand(-9, 9), rz: rand(-9, 9) }); }
-        word(x, y - (id === 'adi' ? 176 : 100), isS ? 'THE SKULL OCTOPUS!' : (isC ? 'THE PAIN CANVAS!' : id === 'adi' ? 'THE MOOSE!' : 'MEGATRON OF CATS!'), css(hex), 24, 1.6);
-        word(who === 0 ? 145 : W - 145, PIT - 42, isS ? 'THE SKULL OCTOPUS RISES!' : (isC ? 'ART IS PAIN!' : id === 'adi' ? 'SORRY IN ADVANCE!' : 'ALL HAIL MEGATRON OF CATS!'), css(hex), 15, 1.8);
+        word(x, y - (TALL[id] ? 176 : 100), talk.boss, css(hex), 24, 1.6);
+        word(who === 0 ? 145 : W - 145, PIT - 42, talk.rise, css(hex), 15, 1.8);
       }
       if (what === 'blast' || what === 'scream' || what === 'shatter') {
         shake = still() ? 0 : (what === 'shatter' ? 0.22 : 0.42);
@@ -2334,7 +2356,7 @@ export function createView(canvas, sharp, still = () => false) {
       // Tracking team spotlights
       for (let i = 0; i < 2; i += 1) {
         const p = s.p[i];
-        spots[i].sl.color.setHex(s.who[i] === 'adi' ? 0xd6e4ff : TINT_HEX[s.who[i]]); // his ball yellow turns skin green
+        spots[i].sl.color.setHex(SPOT[s.who[i]] ?? TINT_HEX[s.who[i]]);
         spots[i].sl.intensity = 15 + dark * (p.solo ? -9 : 14);
         spots[i].tgt.position.set(toWorldX(p.x), toWorldY(p.y) + 0.9, 0);
       }
@@ -2511,6 +2533,12 @@ export function createView(canvas, sharp, still = () => false) {
           });
         }
 
+        // On fire: tongues of flame lick up all over them
+        flames[i].forEach((m, k) => {
+          m.visible = Boolean(dp.hot > 0 && s.phase === 'fight'); if (!m.visible) return; const f = ((still() ? 0.35 : t * (1.5 + (k % 3) * 0.3)) + k / 9) % 1; const big = dp.solo ? 1.7 : 1; const side = Math.sin(k * 2.4 + Math.floor(t * 1.5 + k / 9) * 1.7);
+          m.position.set(px + side * 0.42 * big, py + (0.1 + ((k * 0.37) % 1) * 1.35 + f * 0.62) * big, pz + (k % 3 ? 0.42 : -0.3)); const h = (0.72 - f * 0.5) * big; m.scale.set(h * 0.66, h, 1); m.material.opacity = Math.min(1, f * 7) * (1 - f) * 1.1 * Math.min(1, dp.hot / 20); m.material.rotation = side * -0.18;
+        });
+
         // Continuous droplets & slide kick dust!
         if (dyedFx[i] > 0) dyedFx[i] = Math.max(0, dyedFx[i] - dt);
         if (!still() && !s.stop) {
@@ -2520,6 +2548,7 @@ export function createView(canvas, sharp, still = () => false) {
           if (dp.bleed > 0 && Math.random() < dt * 14) {
             spawnSparks(px + rand(-0.28, 0.28), py + rand(0.4, 1.45), 1, 0xe01c34, 1.6, 0.4, 0.8);
           }
+          if (s.who[i] === 'jassmin' && dp.eat > 14 && dp.eat < 30 && Math.random() < dt * 20) spawnSparks(px + dp.face * 0.3, py + 1.75, 1, 0xff3a1c, 1.2, 0.3, 0.5); // crumbs
           if (dp.move === SLIDE && dp.ground && Math.random() < dt * 28) {
             spawnSparks(px - dp.face * 0.3, py + 0.08, 1, 0xcabca4, 2.2, 0.32, 0.85);
           }
@@ -2547,14 +2576,15 @@ export function createView(canvas, sharp, still = () => false) {
       lamps.instanceMatrix.needsUpdate = true;
       if (lamps.instanceColor) lamps.instanceColor.needsUpdate = true;
 
+      if (s.who.includes('jassmin') && !fanMeshes[0].jassmin) { // her people come when she does
+        const fan = createJassminFans({ steps: TOON_GRADIENT, face: cMatArtistHead, head: cHeadGeo, sign: makeSignMat }); for (const fm of fanMeshes) { fm.jassmin = fan(fm.col * 2 + fm.row, fm.col + fm.row * 3); fm.grp.add(fm.jassmin); }
+      }
       for (const fm of fanMeshes) {
         const underStage = fm.sx > a - 6 && fm.sx < z + 6;
         fm.grp.visible = !underStage;
         if (underStage) continue;
         const ownerId = s.who[s.fans[Math.min(COLS - 1, fm.col)]];
-        fm.saad.visible = ownerId === 'saad';
-        fm.sharkas.visible = ownerId === 'sharkas';
-        fm.clem.visible = ownerId === 'clem'; fm.adi.visible = ownerId === 'adi';
+        for (const id in TINT_HEX) if (fm[id]) fm[id].visible = ownerId === id;
         const active = fm[ownerId] || fm.saad;
         const ph = fm.col * 1.7 + fm.row * 2.1;
         const hop = still() || quiet ? 0 : Math.max(0, Math.sin(t * 6.5 + ph)) * 0.16 + Math.sin(Math.min(1, hops[fm.col]) * Math.PI) * 0.58;
@@ -2587,7 +2617,7 @@ export function createView(canvas, sharp, still = () => false) {
           if (upId === 'adi' && (Math.abs(s.p[up].vx) > 0.8 || s.p[up].rush > 0) && Math.random() < (s.p[up].rush > 0 ? 0.9 : 0.32)) {
             spawnMaple(toWorldX(s.p[up].x), toWorldY(s.p[up].y), -s.p[up].face * (s.p[up].rush > 0 ? 4.2 : 1.4));
           }
-          if (cryCD <= 0) { cryCD = 1.9; word(up === 0 ? 140 : W - 140, PIT - 42, pickOne({ saad: SAAD_CRIES, clem: CLEM_CRIES, adi: ADI_CRIES }[upId] || ADAM_CRIES), css(GLOW[upId]), 14, 1.4); }
+          if (cryCD <= 0) { cryCD = 1.9; word(up === 0 ? 140 : W - 140, PIT - 42, pickOne(PIT_TALK[upId].cries), css(GLOW[upId]), 14, 1.4); }
         }
       }
       // Every step of a boss is felt.
@@ -2658,6 +2688,11 @@ export function createView(canvas, sharp, still = () => false) {
           // Adi serves a tennis ball. The harder it has been hit back, the longer its tail.
           const b = new THREE.Mesh(tennisGeo, tennisMat); b.rotation.set(t * 11, t * 7, 0); const s2 = q.back ? 1.25 : 1; b.scale.setScalar(s2); g.add(b);
           const tail = new THREE.Mesh(rushGeo, tennisTail); tail.scale.set(Math.sign(q.vx || 1) * (0.7 + (q.k || 1) * 0.35), 0.2 * s2, 1); tail.rotation.z = Math.atan2(-q.vy, Math.abs(q.vx)) * Math.sign(q.vx || 1); g.add(tail);
+        } else if (q.kind === 4) {
+          // A red pepper, tumbling, with its own heat behind it
+          const c = new THREE.Group(); c.add(new THREE.Mesh(pepperGeo[0], pepperMats[0]), new THREE.Mesh(pepperGeo[1], pepperMats[1])); c.rotation.set(0.4, 0, -t * 13 * Math.sign(q.vx || 1)); c.scale.setScalar(q.back ? 1.25 : 1.1); g.add(c);
+          const tail = new THREE.Mesh(rushGeo, pepperTail); tail.scale.set(Math.sign(q.vx || 1) * 0.95, 0.3, 1); tail.position.z = -0.12; tail.rotation.z = Math.atan2(-q.vy, Math.abs(q.vx)) * Math.sign(q.vx || 1); g.add(tail);
+          if (Math.random() < 0.5) spawnSparks(g.position.x, g.position.y, 1, Math.random() < 0.5 ? 0xff5a1c : 0xffc04a, 1.5, 0.3, 0.7);
         } else {
           // SAAD SHOOTS SPINNING EMERALD-GREEN HAIR COLOR DYE BOTTLES!
           const bGrp = new THREE.Group();
@@ -2837,6 +2872,7 @@ export function createView(canvas, sharp, still = () => false) {
         if (r.left <= 0) { fxGroup.remove(r.m); r.m.material.dispose(); return false; }
         return true;
       });
+      claws = claws.filter((q) => { q.left -= dt; const f = 1 - q.left / q.max; q.m.material.opacity = Math.min(1, (1 - f) * 1.8); q.m.scale.y = q.m.userData.size * (0.55 + Math.min(1, f * 5) * 0.45); if (q.left > 0) return true; fxGroup.remove(q.m); q.m.material.dispose(); return false; });
       rings = rings.filter((r) => {
         r.left -= dt;
         const f = 1 - r.left / r.max;
@@ -2870,7 +2906,7 @@ export function createView(canvas, sharp, still = () => false) {
       const clampedX = (m) => toWorldX(Math.max(-20, Math.min(W + 20, m.x)));
       const x0 = clampedX(p0); const x1 = clampedX(p1);
       // A boss is more than twice as tall, and all of it should be seen.
-      const tall = (p) => (p.solo ? (s.who[s.p.indexOf(p)] === 'adi' ? 1.45 : 1.15) : 0); const y0 = toWorldY(p0.y) + 1.05 + tall(p0); const y1 = toWorldY(p1.y) + 1.05 + tall(p1);
+      const tall = (p) => (p.solo ? TALL[s.who[s.p.indexOf(p)]] ?? 1.15 : 0); const y0 = toWorldY(p0.y) + 1.05 + tall(p0); const y1 = toWorldY(p1.y) + 1.05 + tall(p1);
       let tx = (x0 + x1) * 0.5;
       let ty = (y0 + y1) * 0.5 + 0.52;
       const spanX = Math.abs(x0 - x1) + 5.8 + tall(p0) + tall(p1);
@@ -3017,10 +3053,10 @@ export function createView(canvas, sharp, still = () => false) {
 
     clear() {
       for (const sp of sparks) fxGroup.remove(sp.m);
-      for (const r of [...rings, ...rushes]) { fxGroup.remove(r.m); r.m.material.dispose(); }
+      for (const r of [...rings, ...rushes, ...claws]) { fxGroup.remove(r.m); r.m.material.dispose(); }
       for (const fl of falling) fxGroup.remove(fl.m);
       for (const pr of props3d) fxGroup.remove(pr.m);
-      sparks = []; rings = []; rushes = []; falling = []; props3d = []; words = [];
+      sparks = []; rings = []; rushes = []; claws = []; falling = []; props3d = []; words = [];
       clearSplats();
       dyedFx[0] = 0; dyedFx[1] = 0;
       for (const cf of combatFx) { cf.shieldGrp.visible = false; cf.starGrp.visible = false; cf.dazeGrp.visible = false; cf.shieldFlash = 0; }

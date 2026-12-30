@@ -10,13 +10,17 @@
 import * as THREE from './lib/three.module.js';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { clone as cloneSkinned } from './lib/SkeletonUtils.js';
-import { dressBoss, GLOW } from './bosses.js?v=6';
+import { dressBoss, GLOW } from './bosses.js?v=7';
 import { buildAdi, adiPose } from './adi.js?v=2';
 import { makeMoose } from './moose.js?v=2';
-import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, STAMPEDE_WIND } from './sim.js?v=13';
+import { buildJassmin, jassminPose } from './jassmin.js?v=1';
+import { makeStreetCat } from './streetcat.js?v=1';
+import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, MEAL, STAMPEDE_WIND, POUNCE_WIND } from './sim.js?v=14';
 
-export const TINT = { saad: '#35e0c0', sharkas: '#ff9234', clem: '#e64878', adi: '#d4e83a' };
-const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, adi: 0xd4e83a };
+export const TINT = { saad: '#35e0c0', sharkas: '#ff9234', clem: '#e64878', adi: '#d4e83a', jassmin: '#ff6f5e' };
+const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, adi: 0xd4e83a, jassmin: 0xff6f5e };
+const STUDIO = { saad: 0x0d2124, sharkas: 0x24160e, clem: 0x240c16, adi: 0x122038, jassmin: 0x2b1110 }; // the wall behind each portrait
+const OWN_POSES = { adi: adiPose, jassmin: jassminPose }; // these two hold something light in one hand, not a guitar
 
 // 1 sim pixel = 0.032 Three.js meters; hero scale 1.18x gives bold Smash/Brawl-Stars fighter presence while feet stay at y=0
 export const PX = 0.032;
@@ -42,7 +46,7 @@ const SOCK_BODY = new THREE.Vector3( 0.34, 0.0,  0.06);
 const SOCK_NECK_R = new THREE.Vector3( 0.08, 0.0, -0.02);
 const SOCK_HEEL_R = new THREE.Vector3(-0.14, 0.0, -0.02);
 const SOCK_BODY_R = new THREE.Vector3(-0.34, 0.0,  0.06);
-const DYE_COLOR = new THREE.Color(0x10a868);
+const DYE_COLOR = new THREE.Color(0x10a868); const HOT_COLOR = new THREE.Color(0xe0200e);
 
 // Cleanly mirror a fighter's weapon geometry across X (flipping triangle winding & normals)
 // so ONLY Saad Mafia is left-handed while Adam & Clem wield their guitar/brush right-handed!
@@ -330,9 +334,9 @@ function createTrailMesh(colorHex) {
 // The split is made on the model at rest, so it stays in the middle of the head however the hair swings.
 function halfGreenHair() {
   const mat = new THREE.MeshToonMaterial({ color: new THREE.Color(0.020, 0.015, 0.014), gradientMap: TOON_GRADIENT });
-  mat.name = 'Saad_HairHalf';
+  mat.name = 'Saad_HairHalf'; mat.userData.green = { value: new THREE.Color('#10754e') };
   mat.onBeforeCompile = (shader) => {
-    shader.uniforms.green = { value: new THREE.Color('#10754e') }; // the stage lights brighten it to Kvlt's #128a5c
+    shader.uniforms.green = mat.userData.green; // the stage lights brighten it to Kvlt's #128a5c
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying float vSide;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSide = position.x;');
@@ -412,9 +416,43 @@ function stylizeRig(root, addOutlines = true, isBoss = false) {
   return headMat;
 }
 
+// Nail polish on whoever Jassmin has hit: up to six coats, each a stroke round one part of the body, with drips. The strokes
+// are placed on the standing body, so they stay where they are however somebody moves. coats: how many are on.
+function takePolish(m, coats) {
+  if (!m.isMeshToonMaterial || m.vertexColors) return; const before = m.onBeforeCompile; const half = m.name === 'Saad_HairHalf';
+  m.onBeforeCompile = (s, renderer) => {
+    before.call(m, s, renderer); s.uniforms.uCoats = coats;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRest; varying vec3 vBody;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBody = aRest;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vBody; uniform float uCoats;
+      float stroke(vec3 mid, vec3 way, float wide, float along, float k) {
+        float on = clamp(uCoats - k, 0.0, 1.0); if (on <= 0.0) return 0.0;
+        float d = dot(vBody - mid, normalize(way)); float edge = 0.006 * sin(along * 95.0 + k) + 0.004 * sin(along * 231.0);
+        float low = wide + edge + 0.075 * pow(max(0.0, sin(along * 33.0 + k * 2.1)), 12.0);
+        return smoothstep(wide + edge, wide + edge - 0.006, d) * smoothstep(-low, 0.006 - low, d) * step(along, mix(-0.4, 0.4, on));
+      }
+      float polish() {
+        float x = vBody.x; float y = vBody.y; float along = x + vBody.z * 0.6; float body = step(abs(x), 0.21); float m = 0.0;
+        m = max(m, stroke(vec3(0.0, 0.86, 0.0), vec3(-0.36, 0.93, 0.0), 0.034, along, 0.0) * body);
+        m = max(m, stroke(vec3(0.0, 1.165, 0.0), vec3(0.12, 0.99, 0.0), 0.019, along, 1.0) * step(1.05, y));
+        m = max(m, stroke(vec3(-0.34, 0.875, 0.0), vec3(0.88, 0.46, 0.0), 0.05, vBody.z, 2.0) * step(x, -0.21));
+        m = max(m, stroke(vec3(0.0, 0.43, 0.0), vec3(-0.3, 0.95, 0.0), 0.04, along, 3.0) * body);
+        m = max(m, stroke(vec3(0.4, 0.845, 0.0), vec3(-0.88, 0.46, 0.0), 0.05, vBody.z, 4.0) * step(0.21, x));
+        return max(m, stroke(vec3(0.0, 1.36, 0.0), vec3(0.4, 0.91, 0.0), 0.036, along, 5.0) * step(1.05, y));
+      }`).replace('#include <color_fragment>', '#include <color_fragment>\nfloat wet = uCoats > 0.0 ? polish() : 0.0; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.004, 0.022), wet);')
+      .replace('#include <opaque_fragment>', 'outgoingLight += wet * (vec3(0.05, 0.0, 0.002) + 0.6 * pow(max(0.0, dot(normal, normalize(vec3(0.25, 0.6, 0.75)))), 36.0));\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => (half ? 'polish on half green hair' : 'polish');
+}
+
 function prepRigData(root, addOutlines = true, isBoss = false) {
   root.updateMatrixWorld(true);
   const headMat = stylizeRig(root, addOutlines, isBoss);
+  const coats = { value: 0 };
+  if (!isBoss) {
+    const home = root.matrixWorld.clone().invert(); const place = new THREE.Matrix4(); // where every point sits on the standing body
+    root.traverse((o) => { if (!o.isMesh || o.userData.isOutline || o.geometry.attributes.aRest) return; o.geometry.setAttribute('aRest', o.isSkinnedMesh ? o.geometry.attributes.position : o.geometry.attributes.position.clone().applyMatrix4(place.multiplyMatrices(home, o.matrixWorld))); });
+  }
   const bones = {};
   const mats = [];
   root.traverse((o) => {
@@ -432,6 +470,7 @@ function prepRigData(root, addOutlines = true, isBoss = false) {
       for (const m of mList) {
         if (m && !mats.includes(m)) {
           if (m.color && !m.userData.origColor) m.userData.origColor = m.color.clone();
+          if (!isBoss) takePolish(m, coats);
           mats.push(m);
         }
       }
@@ -458,7 +497,7 @@ function prepRigData(root, addOutlines = true, isBoss = false) {
       };
     }
   }
-  return { root, bones, mats, ik, headMat, curExpr: 'idle' };
+  return { root, bones, mats, ik, headMat, coats, curExpr: 'idle' };
 }
 
 // Offscreen 3D cartoon studio portrait snapshot cache (rendered live from the cartoon GLBs!)
@@ -489,7 +528,7 @@ function renderPortraitSnapshot(id, model) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const sc = new THREE.Scene();
-  sc.background = new THREE.Color({ saad: 0x0d2124, clem: 0x240c16, adi: 0x122038 }[id] || 0x24160e);
+  sc.background = new THREE.Color(STUDIO[id]);
 
   const clone = cloneSkinned(model);
   if (id === 'clem') cleanClem(clone);
@@ -517,7 +556,7 @@ function renderPortraitSnapshot(id, model) {
   const key = new THREE.DirectionalLight(0xfff2e0, 2.0);
   key.position.set(isSaad ? 1.6 : -1.6, 2.0, 2.6);
   sc.add(key);
-  const rim = new THREE.DirectionalLight(id === 'adi' ? 0x9cc4ff : TINT_HEX[id], 2.8);
+  const rim = new THREE.DirectionalLight({ adi: 0x9cc4ff, jassmin: 0xffb8a0 }[id] || TINT_HEX[id], 2.8);
   rim.position.set(isSaad ? -1.8 : 1.8, 1.8, -1.6);
   sc.add(rim);
 
@@ -530,12 +569,12 @@ function renderPortraitSnapshot(id, model) {
   portraitCache[id] = c;
 }
 
-export function createFighters3D(scene) {
+export function createFighters3D(scene, warm = () => {}) { // warm: gets somebody's looks ready on the graphics chip before they are first seen
   const loader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
   const templates = {};
   const bossTemplates = {};
-  const exprMaps = { saad: {}, sharkas: {}, clem: {}, adi: {} };
+  const exprMaps = { saad: {}, sharkas: {}, clem: {}, adi: {}, jassmin: {} };
   const rigs = [null, null];
   const trails = [null, null];
   const bossTrails = [null, null];
@@ -583,7 +622,7 @@ export function createFighters3D(scene) {
     group.add(inst.root);
     scene.add(group);
 
-    const tr = createTrailMesh(TINT_HEX[id]);
+    const tr = createTrailMesh(id === 'jassmin' ? 0xe8102e : TINT_HEX[id]); // her brush leaves polish in the air
     scene.add(tr.mesh);
     trails[i] = tr;
 
@@ -609,11 +648,11 @@ export function createFighters3D(scene) {
     ['sharkas', './assets/adam.glb?v=9', './assets/cat_megatron.glb?v=11'],
     ['clem', './assets/clem.glb?v=13', './assets/pain_canvas.glb?v=13'],
   ];
-  const requested = new Set();
+  const requested = new Set(); let slim = null; let secret = false; let wanted = false;
   for (const [id, file] of ROSTER_FILES) {
     loader.load(file, (gltf) => {
       if (id === 'saad') makeAdi(cloneSkinned(gltf.scene)); // before this one is dressed
-      if (id === 'clem') cleanClem(gltf.scene);
+      if (id === 'clem') { slim = cloneSkinned(gltf.scene); cleanClem(gltf.scene); if (wanted) makeJassmin(); } // before this one is dressed, too
       try { renderPortraitSnapshot(id, gltf.scene); } catch (e) { console.warn('Portrait snapshot:', e); }
       if (id === 'sharkas' || id === 'clem') mirrorWeaponX(gltf.scene); // ONLY Saad Mafia is lefty!
       templates[id] = prepRigData(gltf.scene, true, false);
@@ -623,9 +662,10 @@ export function createFighters3D(scene) {
   function loadBoss(id) {
     if (requested.has(id)) return;
     requested.add(id);
-    if (id === 'adi') {
-      bossTemplates.adi = makeMoose(TOON_GRADIENT);
-      for (const r of rigs) if (r?.id === 'adi') attachBossToRig(r);
+    const build = { adi: makeMoose, jassmin: makeStreetCat }[id];
+    if (build) {
+      bossTemplates[id] = build(TOON_GRADIENT);
+      for (const r of rigs) if (r?.id === id) attachBossToRig(r);
       return;
     }
     const bossFile = ROSTER_FILES.find((f) => f[0] === id)?.[2];
@@ -643,6 +683,20 @@ export function createFighters3D(scene) {
       try { renderPortraitSnapshot('adi', scene3); } catch (e) { console.warn('Portrait snapshot:', e); }
       templates.adi = prepRigData(scene3, true, false); for (const fn of portraitCallbacks) fn();
     });
+  }
+
+  // Jassmin is only loaded once somebody has found her, or plays against somebody who has.
+  function makeJassmin() {
+    wanted = true; if (secret || !slim) return; secret = true;
+    const faces = ['idle', 'attack', 'hurt', 'win']; let left = faces.length;
+    for (const k of faces) texLoader.load(`./assets/jassmin_face_${k}.webp?v=1`, (tex) => { tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; exprMaps.jassmin[k] = tex; ready(); }, undefined, ready); // one that fails must not keep her off the stage
+    function ready() {
+      left -= 1; if (left) return;
+      const body = buildJassmin(slim, TOON_GRADIENT, exprMaps.jassmin.idle);
+      try { renderPortraitSnapshot('jassmin', body); } catch (e) { console.warn('Portrait snapshot:', e); }
+      templates.jassmin = Object.assign(prepRigData(body, true, false), { pepper: body.getObjectByName('Jassmin_Pepper') }); for (const fn of portraitCallbacks) fn();
+      warm(body);
+    }
   }
 
   const _tipV = new THREE.Vector3();
@@ -677,7 +731,7 @@ export function createFighters3D(scene) {
 
     // Live cute cartoon expression swap (idle / attack / hurt / happy ^ ^ win)!
     const isWin = (s.phase === 'over' || s.phase === 'point') && s.won === i;
-    const wantExpr = (p.stun || p.carried || p.root) ? 'hurt' : (isWin ? 'win' : ((p.move || p.solo || p.heavy) ? 'attack' : 'idle'));
+    const wantExpr = (p.stun || p.carried || p.root) ? 'hurt' : (isWin || p.eat ? 'win' : ((p.move || p.solo || p.heavy) ? 'attack' : 'idle'));
     if (rig.headMat && rig.curExpr !== wantExpr && exprMaps[id][wantExpr]) {
       rig.headMat.map = exprMaps[id][wantExpr];
       rig.headMat.needsUpdate = true;
@@ -699,7 +753,7 @@ export function createFighters3D(scene) {
     // Heroic 3/4 Smash yaw angle (shows off crisp cartoon face, outfit, IK hands & guitar — or towering boss!)
     const shakeX = s.stop && p.stun ? (s.stop % 2 ? 0.07 : -0.07) : 0;
     // A boss first faces the crowd, then stands so that you see its face, and turns to the other fighter to strike.
-    const turn = !p.solo ? 0.34 : me.rise < 1 ? 0 : id === 'clem' ? (p.move ? 0.2 : 0.105) : id === 'sharkas' ? (p.cast || p.fx ? 0.39 : p.move ? 0.24 : 0.115) : id === 'adi' ? (p.cast || p.rush ? 0.44 : p.move ? 0.3 : 0.18) : p.move ? 0.28 : 0.13;
+    const turn = !p.solo ? 0.34 : me.rise < 1 ? 0 : id === 'clem' ? (p.move ? 0.2 : 0.105) : id === 'sharkas' ? (p.cast || p.fx ? 0.39 : p.move ? 0.24 : 0.115) : id === 'adi' || id === 'jassmin' ? (p.cast || p.rush || p.leap || p.rake ? 0.44 : p.move ? 0.3 : 0.18) : p.move ? 0.28 : 0.13;
     const targetYaw = p.carried ? 0 : p.face * PI * turn;
     me.yaw += (targetYaw - me.yaw) * Math.min(1, dt * 16);
 
@@ -711,16 +765,18 @@ export function createFighters3D(scene) {
 
     // A boss climbs out of the floor, a little too big at first, while everybody else stands still.
     me.rise = Math.min(1, me.rise + dt / 0.62);
-    const bossScaleMul = isBossForm ? ({ saad: 1.38, clem: 1.26, sharkas: 1.35, adi: 1.22 }[id] || 1.24) : 1.0;
+    const bossScaleMul = isBossForm ? ({ saad: 1.38, clem: 1.26, sharkas: 1.35, adi: 1.22, jassmin: 1.2 }[id] || 1.24) : 1.0;
     const popBounce = me.morphPop > 0 ? 1 + Math.sin(me.morphPop * PI) * 0.28 : 1.0;
     const sy = HERO_SCALE * bossScaleMul * popBounce * (1 - me.squash * 0.45);
     const sxz = HERO_SCALE * bossScaleMul * popBounce * (1 + me.squash * 0.28);
     me.rush += ((p.dash ? 1 : 0) - me.rush) * Math.min(1, dt * 22);
-    const tall = id === 'adi' && !isBossForm ? 1.05 : 1;
-    group.scale.set(sxz * (tall > 1 ? 1.02 : 1), sy * tall * (1 - me.rush * 0.07), sxz * (1 + me.rush * 0.20)); // stretched the way it flies
+    const tall = (id === 'adi' || id === 'jassmin') && !isBossForm ? 1.05 : 1; const girth = tall > 1 ? (id === 'adi' ? 1.02 : 0.94) : 1; // equally tall, and she is slim
+    group.scale.set(sxz * girth, sy * tall * (1 - me.rush * 0.07), sxz * girth * (1 + me.rush * 0.20)); // stretched the way it flies
 
     const activeMats = isBossForm ? rig.boss.mats : mats;
     const dyeBlend = Math.min(1, Math.max(me.dyed * 0.85, p.sticky > 0 ? Math.min(1, p.sticky / 60) : 0));
+    const heat = p.hot > 0 ? Math.min(1, p.hot / 24) * (0.86 + Math.sin(me.t * 21) * 0.14) : 0; // red all over, flickering
+    if (rig.coats) rig.coats.value = p.paint > rig.coats.value ? Math.min(p.paint, rig.coats.value + dt * 7) : p.paint; // brushed on, not switched on
     const bleedGlow = p.bleed > 0 ? 0.18 + Math.sin(me.t * 16) * 0.08 : 0;
     const bruiseGlow = p.bruise > 0 ? 0.16 + Math.sin(me.t * 12) * 0.06 : 0;
     for (const m of activeMats) {
@@ -728,11 +784,16 @@ export function createFighters3D(scene) {
       if (m.color && m.userData.origColor) {
         m.color.copy(m.userData.origColor);
         if (dyeBlend > 0.01) m.color.lerp(DYE_COLOR, dyeBlend * (m === rig.headMat ? 0.28 : 0.64));
+        if (heat > 0.01) m.color.lerp(HOT_COLOR, heat * (m === rig.headMat ? 0.62 : 0.74));
+        if (m.userData.green) m.userData.green.value.set('#10754e').lerp(HOT_COLOR, heat * 0.9); // green hair burns red too
       }
       if (!m.emissive) continue;
       if (me.white > 0 || me.morphPop > 0.65) {
         m.emissive.setHex(0xffffff);
         m.emissiveIntensity = me.morphPop > 0.65 ? 0.70 : 0.80;
+      } else if (heat > 0.01) {
+        m.emissive.setHex(0xff2408);
+        m.emissiveIntensity = 0.34 * heat;
       } else if (dyeBlend > 0.01) {
         m.emissive.setHex(0x0c8a56);
         m.emissiveIntensity = 0.24 * dyeBlend;
@@ -753,7 +814,7 @@ export function createFighters3D(scene) {
     const al = auraLights[i];
     if (al) {
       al.position.set(wx, wy + (isBossForm ? 0.7 : 1.0), isBossForm ? 2.2 : 1.2);
-      if (p.solo) { al.color.setHex(GLOW[id]); al.intensity = (id === 'sharkas' ? 5 : 15) + Math.sin(me.t * 7) * 2 + me.jaw * 6; }
+      if (p.solo) { al.color.setHex(GLOW[id]); al.intensity = id === 'jassmin' ? 1.4 + me.jaw * 1.6 : (id === 'sharkas' ? 5 : 15) + Math.sin(me.t * 7) * 2 + me.jaw * 6; }
       else if (p.heavy) { al.color.setHex(0xff422a); al.intensity = 5.5; }
       else { al.intensity = 0; }
     }
@@ -766,7 +827,7 @@ export function createFighters3D(scene) {
       const hit = m && p.mt > w ? out(clamp((p.mt - w) / 2)) * (1 - clamp((p.mt - w - m.open) / Math.max(5, m.rest * pace * 0.8))) : 0; // thrown forward
       const blow = p.rush ? 1 : p.fx ? Math.min(1, p.fx / 5) : shot ? 0 : hit; const coming = me.rise < 1 ? 1 - me.rise : 0; const roar = me.rise < 1 ? 1 : 0; const b = p.move ? 0.62 : Math.min(1, dt * 9); const flinch = p.stun ? 0.35 : 0; const reach = 1 + blow * 0.75;
       const climb = out(me.rise); group.position.y += (climb - 1) * 3.4; group.position.z = 0.82; // cleanly in front of stage props and fighters
-      group.position.x += p.face * (blow * (id === 'adi' ? 0.05 : 0.6) - pull * 0.18) + (coming && !still ? Math.sin(t * 90) * 0.05 * coming : 0);
+      group.position.x += p.face * (blow * (id === 'adi' || id === 'jassmin' ? 0.05 : 0.6) - pull * 0.18) + (coming && !still ? Math.sin(t * 90) * 0.05 * coming : 0);
       group.scale.multiplyScalar(0.55 + climb * 0.45 + Math.sin(climb * PI) * 0.14);
       const jaw = Math.max(roar, hit, p.rush ? 1 : p.fx ? 1 : p.cast ? 0.76 : pull * 0.6, 0.12 + breath * 0.08); me.jaw += (jaw - me.jaw) * Math.min(1, dt * 26);
 
@@ -777,6 +838,8 @@ export function createFighters3D(scene) {
         if (bb.Skull) { const r = bb.Skull.userData.restP; bb.Skull.position.set(r.x, r.y + 0.045 - swell * 0.028 + pull * 0.24 - blow * 0.2, r.z + blow * 0.2 - pull * 0.12); driveBone(bb.Skull, go * 0.12 - pull * 0.4 + blow * 0.3 - flinch, Math.sin(t * 0.7) * 0.07, Math.sin(t * 1.1) * 0.035, b); }
       } else if (id === 'adi') { // moose.js moves all of it
         how = { pull, blow, big: p.move > 2 && !shot, go: p.rush ? 1 : go, stride: me.way * (p.rush ? 1.5 : 0.8), roar, wind: p.cast ? 1 - p.cast / STAMPEDE_WIND : 0, charge: p.rush ? 1 : 0, still };
+      } else if (id === 'jassmin') { // streetcat.js moves all of it
+        how = { pull, blow, which: p.move === JAB ? 1 : p.move === JAB2 ? -1 : 0, big: p.move > 2 && !shot, go, stride: me.way * 0.7, roar, wind: p.cast ? 1 - p.cast / POUNCE_WIND : 0, leap: p.leap > 0, rake: p.rake, air: !p.ground, still };
       } else if (id === 'clem') {
         // It hangs in the air, dead still, and then everything in it wants out at once.
         if (bb.Frame) { const r = bb.Frame.userData.restP; bb.Frame.position.set(r.x, r.y + 0.2 + Math.sin(t * 1.3) * 0.06 + pull * 0.12 - blow * 0.16, r.z); driveBone(bb.Frame, go * 0.12 - pull * 0.42 + blow * 0.44 - roar * 0.22 - flinch, Math.sin(t * 0.7) * 0.1, Math.sin(t * 1.1) * 0.05 + (roar && !still ? Math.sin(t * 40) * 0.03 : 0), b); }
@@ -1058,7 +1121,7 @@ export function createFighters3D(scene) {
       wRot = [0.08, 0.10, readyZ + br * 0.035];
     }
 
-    const rightyWeapon = !isSaad && id !== 'adi'; // ONLY Saad Mafia is left-handed! Adam, Clem & Adi are right-handed.
+    const rightyWeapon = !isSaad && !OWN_POSES[id]; // ONLY Saad Mafia is left-handed! Adam, Clem, Adi & Jassmin are right-handed.
     if (rightyWeapon) {
       pelYaw = -pelYaw; pelRoll = -pelRoll; chestYaw = -chestYaw; headYaw = -headYaw; headRoll = -headRoll;
       wPos = [-wPos[0], wPos[1], wPos[2]];
@@ -1071,9 +1134,10 @@ export function createFighters3D(scene) {
       _pR.set(-lx, ly, lz);
     }
 
-    if (id === 'adi') {
-      const o = adiPose(p, { way: me.way, t, fast, win: isWin && p.ground, M: MOVES, cast: CAST.adi });
-      if (o) ({ pelY = pelY, pelPitch = pelPitch, pelYaw = pelYaw, spinePitch = spinePitch, chestYaw = chestYaw, chestPitch = chestPitch, headPitch = headPitch, headRoll = headRoll, thL = thL, shL = shL, ftL = ftL, thR = thR, shR = shR, ftR = ftR, wPos = wPos, wRot = wRot, modeL = modeL, modeR = modeR, handL = handL, handR = handR, smear = smear } = o);
+    if (rig.pepper) rig.pepper.visible = Boolean(p.eat > 12 || (p.ammo > 0 && !p.carried && !p.stun && !(p.move === FIRE && p.mt > 4)));
+    if (OWN_POSES[id]) {
+      const o = OWN_POSES[id](p, { way: me.way, t, fast, win: isWin && p.ground, waits: s.phase === 'ready', M: MOVES, cast: CAST[id], meal: MEAL });
+      if (o) ({ pelY = pelY, pelPitch = pelPitch, pelYaw = pelYaw, spinePitch = spinePitch, chestYaw = chestYaw, chestPitch = chestPitch, headPitch = headPitch, headYaw = headYaw, headRoll = headRoll, pelRoll = pelRoll, thL = thL, shL = shL, ftL = ftL, thR = thR, shR = shR, ftR = ftR, wPos = wPos, wRot = wRot, modeL = modeL, modeR = modeR, handL = handL, handR = handR, smear = smear } = o);
     }
 
     if (bones.Pelvis) {
@@ -1142,6 +1206,7 @@ export function createFighters3D(scene) {
       if (what === 'hurt') { me.white = 0.08; me.squash = 0.20; me.spin = 0; me.hitRecoil = 1; }
       if (what === 'grab') me.white = 0.06;
     },
+    meet: makeJassmin,
     clear() {
       for (let i = 0; i < 2; i += 1) {
         Object.assign(each[i], { flip: 0, squash: 0, white: 0, dyed: 0, hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0, rise: 1, jaw: 0 });
@@ -1152,6 +1217,7 @@ export function createFighters3D(scene) {
     update(s, dt, still) {
       for (let i = 0; i < 2; i += 1) {
         const id = s.who[i];
+        if (id === 'jassmin' && !templates.jassmin) makeJassmin();
         if (templates[id]) loadBoss(id);
         if (!rigs[i] || rigs[i].id !== id) mountSlot(i, id);
         if (rigs[i]) poseFighter(rigs[i], s, i, dt, still);

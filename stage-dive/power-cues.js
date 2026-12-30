@@ -1,4 +1,4 @@
-import { PAW_WARN, CANNON_WIND, SCREAM_WIND, STAMPEDE_WIND, HOOK_RANGE, STAMPEDE_RANGE } from './sim.js?v=13';
+import { PAW_WARN, CANNON_WIND, SCREAM_WIND, STAMPEDE_WIND, HOOK_RANGE, STAMPEDE_RANGE, POUNCE_WIND, POUNCE_RANGE } from './sim.js?v=14';
 
 // Crisp stage-anchored combat telegraphs (windup warnings & aiming lanes).
 // Active beams, scream rifts, hooks, and stampede cones render as true 3D volumetric meshes in view3d.js.
@@ -107,6 +107,13 @@ export function drawCues(g, s, project, dpr) {
         g.stroke();
         void dir;
       }
+    }
+
+    // 6. Where the street cat is about to land: the way through the air, and three claws at the end of it
+    if (id === 'jassmin' && p.cast) {
+      const k = 1 - p.cast / POUNCE_WIND; const color = k > 0.7 ? '#fff3df' : '#ff8a6a'; const hop = (q) => project(p.x + p.aim * POUNCE_RANGE * q, p.y - 22 - Math.sin(q * Math.PI) * 38);
+      for (const [c, w, dots] of [['rgba(52, 14, 10, 0.72)', 4.6, []], [color, 1.8 + k * 1.2, [6 * dpr, 5 * dpr]]]) { g.setLineDash(dots); g.lineWidth = w * dpr; g.strokeStyle = c; g.beginPath(); for (let q = 0; q <= 16; q += 1) g[q ? 'lineTo' : 'moveTo'](...hop(q / 16)); g.stroke(); }
+      const [x, y] = project(p.x + p.aim * POUNCE_RANGE, p.y - 24); const size = (9 + k * 7) * dpr; for (let q = -1; q <= 1; q += 1) line([x + (q * 0.55 + 0.35) * size, y - size], [x + (q * 0.55 - 0.35) * size, y + size], color, 2 + k);
     }
   }
 

@@ -1,7 +1,7 @@
-import * as R from './sim.js?v=13';
-import { createView, describeVenue } from './view3d.js?v=28';
-import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=26';
-import { createDuel } from './duel.js?v=13';
+import * as R from './sim.js?v=14';
+import { createView, describeVenue } from './view3d.js?v=29';
+import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=27';
+import { createDuel } from './duel.js?v=14';
 import { connect, newCode, isCode } from './link.js?v=4';
 import { icon } from '../kvlt/draw.js?v=29';
 import { WORLDS } from '../kvlt/bands.js?v=29';
@@ -13,7 +13,8 @@ const touch = matchMedia('(pointer: coarse)');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const view = createView($('view'), $('words'), () => calm.matches);
 const ROSTER = ['saad', 'sharkas', 'clem', 'adi'];
-const NAME = { saad: 'Saad', sharkas: 'Adam', clem: 'Clem', adi: 'Adi' };
+const NAME = { saad: 'Saad', sharkas: 'Adam', clem: 'Clem', adi: 'Adi', jassmin: 'Jassmin' };
+const STUDIO = { saad: '#0d2124', sharkas: '#24160e', clem: '#240c16', adi: '#122038', jassmin: '#2b1110' };
 const other = (who) => ROSTER[(ROSTER.indexOf(who) + 1) % ROSTER.length];
 const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
 const put = (n, words) => { if (n.textContent !== words) n.textContent = words; };
@@ -21,10 +22,13 @@ const store = (k, v) => { try { if (v === undefined) return localStorage.getItem
 
 // home: two computers fight in the background · warm: you and a computer, until your friend is here · pair: two people, one keyboard · online
 let mode = 'home'; let me = -1; let s = R.create(Math.floor(Math.random() * 2 ** 31) || 1, ['clem', 'saad']); let duel = null; let line = null; let code = '';
+// Jassmin is a secret until somebody clicks Saad seven times. From then on this browser knows her.
+const SECRET = 'jassmin'; const CLICKS = 7; let found = store('stage-dive-jassmin') === '1'; let knocks = 0; let foundAt = -9999;
+if (found) { ROSTER.push(SECRET); view.meet(); }
 const savedWho = store('stage-dive-who');
 let mine = ROSTER.includes(savedWho) ? savedWho : 'saad';
 let rival = other(mine);
-let minds = [{ r: 5 }, { r: 9 }]; let stuck = 0; let wantsMore = false; let solos = 0;
+let minds = [{ r: 5 }, { r: 9 }]; let stuck = 0; let wantsMore = false; let solos = 0; let rolls = 0; let meals = 0; // how often this player has done it, so that the hints can stop
 
 /* ---------- Buttons ---------- */
 
@@ -82,6 +86,8 @@ $('pad').addEventListener('pointerdown', (e) => {
 });
 addEventListener('pointermove', (e) => { if (thumb?.id === e.pointerId) steer(e); else if (fingers.has(e.pointerId)) touched(e); });
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { if (thumb?.id === e.pointerId) letGo(); if (fingers.delete(e.pointerId)) light(); });
+// Fast clicking with two fingers must not zoom the page: a pinch arrives as a wheel turn with Ctrl held.
+for (const on of [window, root]) on.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 for (const type of ['contextmenu', 'gesturestart', 'dblclick']) addEventListener(type, (e) => { if (!e.target.closest?.('output')) e.preventDefault(); }, { passive: false });
 
 /* ---------- Sound ---------- */
@@ -93,7 +99,7 @@ setTune(WORLDS.orphic.tune);
 $('sound').addEventListener('click', () => { loud = !loud; store('stage-dive-mute', loud ? '0' : '1'); drawSound(); wake(); $('sound').blur(); });
 
 const NOISE = {
-  frame: () => play('tap'), shatter: () => play('glass'), blast: () => play('drop'), scream: () => play('glass'), stampede: () => play('drop'), splat: () => play('tap'), dye: () => play('buy'), spring: () => play('tap', true), smash: () => play('drop'), block: () => play('tap', true), break: () => play('glass'), ko: () => play('drop'), miss: () => play('tap'), bleed: () => play('buy'), scratch: () => play('tap'), bruise: () => play('buy'), daze: () => play('glass'),
+  frame: () => play('tap'), shatter: () => play('glass'), blast: () => play('drop'), scream: () => play('glass'), stampede: () => play('drop'), splat: () => play('tap'), dye: () => play('buy'), spring: () => play('tap', true), smash: () => play('drop'), block: () => play('tap', true), break: () => play('glass'), ko: () => play('drop'), miss: () => play('tap'), hot: () => play('buy'), sear: () => play('tap'), douse: () => play('tap', true), chili: () => play('tap'), eat: () => play('gear'), paint: () => play('tap', true), pounce: () => play('drop'), claw: () => play('buy'), bleed: () => play('buy'), scratch: () => play('tap'), bruise: () => play('buy'), daze: () => play('glass'),
   swing: (who, k) => { if (k !== R.JAB2) play('tap'); }, shoot: () => play('tap'), tug: () => play('tap'),
   hurt: (who, k) => play(k > 7 ? 'drop' : 'buy'), bat: () => play('tap', true), clash: () => { play('tap', true); play('buy'); },
   throw: () => play('tap', true), caught: () => play('buy'), quake: () => play('drop'), take: () => play('gear'),
@@ -134,6 +140,13 @@ const GONE = {
     'Adi is explaining tie-breaks to security',
     'Adi ran home. It is in Canada',
   ],
+  jassmin: [
+    'Jassmin is outside, feeding the cat',
+    'Jassmin’s nails were not dry yet',
+    'Jassmin went to buy more peppers',
+    'The street cat walked Jassmin home',
+    'Security asked Jassmin for the same red',
+  ],
 };
 let joke = '';
 function happened(what, who, x, y, k) {
@@ -141,12 +154,14 @@ function happened(what, who, x, y, k) {
   if (mode !== 'home') NOISE[what]?.(who, k);
   if (what === 'point') joke = pickOne(GONE[s.who[1 - who]]);
   if (what === 'solo' && who === me) solos += 1;
+  if (what === 'douse' && who === me) rolls += 1;
+  if (what === 'eat' && who === me) meals += 1;
 }
 
 /* ---------- Words & Hybrid Bottom Battle HUD ---------- */
 
 const CROWD = { saad: 'The goth girls are yours', sharkas: 'Mums, trees, cats and the dead are yours', clem: 'The dark artists & choir are yours', adi: 'The geese and the running club are yours' };
-const BOSS_NAME = { saad: 'Skull Octopus', sharkas: 'Megatron of Cats', clem: 'Pain Canvas', adi: 'The Moose' };
+const BOSS_NAME = { saad: 'Skull Octopus', sharkas: 'Megatron of Cats', clem: 'Pain Canvas', adi: 'The Moose', jassmin: 'Street Cat' };
 const KEYNAMES = {
   warm: [[['WASD', 'move'], ['S', 'block'], ['S+J', 'slide'], ['J', 'hit'], ['K', 'shoot'], ['L', 'dash'], ['I', 'boss']]],
   pair: [[['WASD', 'move'], ['S', 'block'], ['F', 'hit'], ['G', 'shoot'], ['H', 'dash'], ['T', 'boss']], [['Arrows', 'move'], ['↓', 'block'], ['K', 'hit'], ['L', 'shoot'], [';', 'dash'], ['O', 'boss']]],
@@ -166,13 +181,18 @@ function fightHint() {
       if (id === 'saad' && (!p.cool || p.reel)) messages.push(prefix + (p.reel ? 'Aim the throw' : p.coil ? 'Release to hook' : p.cool ? '' : `Hold ${hit} to hook`));
       if (id === 'sharkas' && p.shells) messages.push(`${prefix}${shoot} · Cannon ×${p.shells}`);
       if (id === 'adi' && p.shells) messages.push(`${prefix}${shoot} · Stampede ×${p.shells}`);
+      if (id === 'jassmin' && p.shells) messages.push(`${prefix}${shoot} · Pounce ×${p.shells}`);
       if (id === 'clem' && !p.cast) {
         const frames = s.notes.filter((n) => n.of === i).length;
         messages.push(prefix + (frames === 2 ? `${hit} · Scream` : `${shoot} · Place frame ${frames + 1}/2`));
       }
+    } else if (p.hot > 30 && !p.solo && (rolls < 2 || me < 0)) {
+      messages.push(`${prefix}Put it out: ${touch.matches ? 'down, then side' : me < 0 && i ? '↓ then ← or →' : 'S then A or D'}`);
     } else if (!p.solo && p.charge >= R.FULL && (solos < 2 || me < 0)) {
       const key = touch.matches ? 'Boss' : me >= 0 ? 'I' : i ? 'O' : 'T';
       messages.push(`${prefix}${key} · ${BOSS_NAME[id]}`);
+    } else if (id === SECRET && !p.solo && p.hp <= 70 && p.ammo && !p.fed && (meals < 1 || me < 0)) {
+      messages.push(`${prefix}${touch.matches ? 'Stick down + Shoot' : me < 0 && i ? '↓ + L' : `S + ${shoot}`} · Eat a pepper`);
     }
   }
   return messages.filter(Boolean).join('     /     ');
@@ -208,7 +228,7 @@ function paintPortraitInto(canvas, id) {
   if (src) {
     g.drawImage(src, 0, 0, canvas.width, canvas.height);
   } else {
-    g.fillStyle = { saad: '#0d2124', clem: '#240c16', adi: '#122038' }[id] || '#24160e';
+    g.fillStyle = STUDIO[id];
     g.fillRect(0, 0, canvas.width, canvas.height);
   }
 }
@@ -264,7 +284,7 @@ function bars() {
       if (n.k !== k) { n.k = k; n.style.transform = `scaleX(${k})`; }
     }
     q.row.classList.toggle('full', p.charge >= R.FULL || p.solo > 0);
-    const shots = p.solo && (id === 'sharkas' || id === 'adi') && p.shells ? p.shells : p.solo && id === 'clem' ? s.notes.filter((n) => n.of === i).length : p.ammo;
+    const shots = p.solo && !['saad', 'clem'].includes(id) && p.shells ? p.shells : p.solo && id === 'clem' ? s.notes.filter((n) => n.of === i).length : p.ammo;
     q.shots.forEach((n, k) => n.classList.toggle('on', shots > k));
 
     // Active status debuff badges (Sticky, Bleed, Bruised, Ink-Miss Daze, Guard Break)
@@ -273,6 +293,7 @@ function bars() {
     if (p.bleed > 0) tags.push(['bleed', 'BLEED']);
     if (p.bruise > 0) tags.push(['bruise', 'BRUISED']);
     if (p.daze > 0) tags.push(['daze', `MISS ×${p.daze}`]);
+    if (p.hot > 0) tags.push(['hot', 'BURN']);
     if (p.guardBreak > 0) tags.push(['broken', 'BROKEN']);
     const statusKey = tags.map((x) => x.join(':')).join('|');
     if (q.statusEl && statusKey !== q.hadStatus) {
@@ -380,12 +401,28 @@ for (const b of $('who').children) {
   paintPortraitInto(c, b.dataset.who);
   whoCanvases.push([c, b.dataset.who]);
   b.prepend(c);
-  b.addEventListener('click', () => {
+  if (b.dataset.who === 'saad') b.addEventListener('pointerdown', () => knock(c)); // counts every tap, also one with two fingers, which is no click
+  b.addEventListener('click', (e) => {
+    if (b.dataset.who === 'saad' && !e.detail) knock(c); // a key or a screen reader
+    if (b.dataset.who === 'saad' && performance.now() - foundAt < 1200) return; // still clicking away: she stays chosen
     mine = b.dataset.who;
     store('stage-dive-who', mine);
     if (rival === mine) rival = other(mine);
     chosen();
   });
+}
+// Loading her can hold the page up for a moment, and taps wait in line behind it. Saad listens again a little after she is here.
+function settle(latest) { if (getPortrait3D(SECRET) || performance.now() > latest) requestAnimationFrame(() => { foundAt = performance.now(); }); else setTimeout(settle, 80, latest); }
+// The seventh knock opens the door. The last few before it make him shake, so that it feels like something is coming.
+function knock(face) {
+  if (found) return; knocks += 1; const near = knocks - (CLICKS - 4);
+  if (near === 0) { wake(); view.meet(); } // she and the fanfare get ready behind the door, so that nothing stutters when it opens
+  if (knocks < CLICKS) { if (near > 0 && !calm.matches) face.animate([0, -1, 1, -1, 0].map((k) => ({ transform: `translateX(${k * near}px) rotate(${k * near * 1.5}deg)` })), 220); return; }
+  found = true; foundAt = Infinity; settle(performance.now() + 5000); store('stage-dive-jassmin', '1'); ROSTER.push(SECRET);
+  mine = SECRET; rival = 'saad'; store('stage-dive-who', mine);
+  put($('home').querySelector('p'), 'You found Jassmin.'); $('who').classList.add('found');
+  wake(); play('trophy'); chosen();
+  setTimeout(() => { if (mode === 'home') begin('home', [mine, rival], -1); }, 900); // first her card, then she takes the stage
 }
 for (const b of $('vs').querySelectorAll('button')) {
   b.addEventListener('click', () => {
@@ -399,10 +436,10 @@ onPortraitsReady(() => {
   for (const q of sides) if (q.id) paintPortraitInto(q.c, q.id);
 });
 const chosen = () => {
-  for (const b of $('who').children) b.setAttribute('aria-pressed', String(b.dataset.who === mine));
+  for (const b of $('who').children) { b.hidden = b.dataset.who === SECRET && !found; b.setAttribute('aria-pressed', String(b.dataset.who === mine)); }
   for (const b of $('vs').querySelectorAll('button')) {
     const same = b.dataset.who === mine;
-    b.hidden = same;
+    b.hidden = same || (b.dataset.who === SECRET && !found);
     b.setAttribute('aria-pressed', String(b.dataset.who === rival));
   }
 };

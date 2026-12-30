@@ -461,8 +461,8 @@ test('view3d combat shield and FX visibility flags always coerce to strict boole
   assert.match(source, /const breaking = Boolean\(/);
 });
 
-test('delayed online inputs converge on the same fight through simultaneous bosses across all 4 fighters', () => {
-  for (const roster of [['saad', 'clem'], ['sharkas', 'saad'], ['clem', 'adi'], ['adi', 'sharkas']]) {
+test('delayed online inputs converge on the same fight through simultaneous bosses across all fighters', () => {
+  for (const roster of [['saad', 'clem'], ['sharkas', 'saad'], ['clem', 'adi'], ['adi', 'sharkas'], ['jassmin', 'saad'], ['adi', 'jassmin']]) {
     const start = R.create(912, roster);
     start.phase = 'fight';
     start.p.forEach((p) => { p.charge = R.FULL; });
@@ -477,6 +477,7 @@ test('delayed online inputs converge on the same fight through simultaneous boss
       if (id === 'saad') return t % 85 < 25 ? R.HIT : 0;
       if (id === 'sharkas') return t % 120 === 63 ? R.SHOOT : 0;
       if (id === 'adi') return t % 115 === 55 ? R.SHOOT : t % 75 === 22 ? R.HIT : 0;
+      if (id === 'jassmin') return t % 90 === 40 ? R.SHOOT : t % 200 === 150 ? R.DOWN | R.SHOOT : t % 60 === 22 ? R.HIT : t % 50 < 20 ? R.RIGHT : 0;
       return [55, 80].includes(t % 155) ? R.SHOOT : t % 155 === 99 ? R.HIT : 0;
     };
     for (let t = 0; t < 900; t += 1) {
@@ -491,4 +492,147 @@ test('delayed online inputs converge on the same fight through simultaneous boss
       assert.equal(peer.off, 0);
     }
   }
+});
+
+const text = (file) => readFileSync(new URL(`./${file}`, import.meta.url), 'utf8');
+
+test('every fighter has a row in every table that is looked up by fighter', () => {
+  const tables = {
+    'sim.js': ['BOSS'],
+    'bosses.js': ['GLOW', 'BEHIND'],
+    'fighters3d.js': ['TINT', 'TINT_HEX', 'exprMaps', 'STUDIO'],
+    'view3d.js': ['TINT_HEX', 'PIT_TALK'],
+    'main.js': ['NAME', 'GONE', 'BOSS_NAME', 'STUDIO'],
+  };
+  const ids = Object.keys(R.CAST);
+  assert.ok(ids.includes('jassmin'));
+  for (const [file, names] of Object.entries(tables)) for (const name of names) {
+    const start = text(file).search(new RegExp(`const ${name} = \\{`));
+    assert.ok(start >= 0, `${file} has no table called ${name}`);
+    let depth = 0; let end = text(file).indexOf('{', start);
+    for (; end < text(file).length; end += 1) { const c = text(file)[end]; if (c === '{') depth += 1; if (c === '}' && !--depth) break; }
+    const body = text(file).slice(start, end);
+    for (const id of ids) assert.match(body, new RegExp(`\\b${id}:`), `${name} in ${file} has nothing for ${id}`);
+  }
+  for (const id of ids) assert.equal(text('index.html').split(`data-who="${id}"`).length - 1, 2, `${id} needs a card and a vs button`);
+});
+
+test('a pepper sets its victim on fire, and the fire hurts until it is over', () => {
+  const s = arena('jassmin', false, 'sharkas');
+  s.p[1].x = 470;
+  run(s, 1, R.SHOOT);
+  assert.equal(s.p[0].ammo, 3);
+  run(s, 30);
+  assert.equal(s.p[0].ammo, 2);
+  assert.ok(s.p[1].hot > 0, 'the pepper should set Adam on fire');
+  assert.equal(s.puddles.length + s.fires.length, 0, 'a pepper leaves no dye and no kitten');
+  const hp = s.p[1].hp;
+  run(s, 60);
+  assert.ok(s.p[1].hp < hp, 'the fire should cost health');
+  run(s, 220);
+  assert.equal(s.p[1].hot, 0);
+});
+
+test('a dodge roll puts the fire out', () => {
+  const s = arena('jassmin', false, 'sharkas');
+  Object.assign(s.p[1], { hot: 150, hotTick: 24 });
+  run(s, 2, 0, R.DOWN);
+  assert.ok(s.p[1].hot > 0, 'ducking alone is not enough');
+  let out = 0;
+  for (let n = 0; n < 3; n += 1) R.step(s, [0, R.DOWN | R.LEFT], (what) => { if (what === 'douse') out += 1; });
+  assert.ok(s.p[1].roll > 0);
+  assert.equal(s.p[1].hot, 0);
+  assert.equal(out, 1);
+});
+
+test('blocking a pepper keeps the fire off', () => {
+  const s = arena('jassmin', false, 'sharkas');
+  s.p[1].x = 470;
+  run(s, 1, R.SHOOT, R.DOWN);
+  run(s, 30, 0, R.DOWN);
+  assert.equal(s.p[1].hot, 0);
+  assert.ok(s.p[1].shield < 100);
+});
+
+test('Jassmin eats a pepper for health, but not one after another', () => {
+  const s = arena('jassmin', false, 'sharkas');
+  s.p[1].x = 760;
+  Object.assign(s.p[0], { hp: 50, ammo: 3 });
+  run(s, 1, R.DOWN | R.SHOOT);
+  run(s, 45);
+  assert.equal(s.p[0].hp, 58);
+  assert.equal(s.shots.length, 0);
+  run(s, 1, R.DOWN | R.SHOOT);
+  run(s, 6);
+  assert.equal(s.p[0].hp, 58);
+  assert.equal(s.shots.length, 1, 'not hungry yet: this one is thrown');
+});
+
+test('eating does not make the grip of a paw last longer', () => {
+  const s = arena('jassmin', false, 'sharkas');
+  s.p[1].x = 760;
+  Object.assign(s.p[0], { hp: 50, root: 37, sore: 65 });
+  run(s, 1, R.DOWN | R.SHOOT);
+  assert.ok(s.p[0].eat > 0);
+  run(s, 45);
+  assert.equal(s.p[0].root, 0);
+});
+
+test('a pepper hit back at Jassmin is a snack', () => {
+  const s = arena('jassmin', false, 'sharkas');
+  s.p[0].hp = 40;
+  s.shots.push({ x: 420, y: R.FLOOR - 30, vx: -7, vy: 0, of: 1, fire: 0, kind: 4, left: 60, k: 1, back: 1 });
+  let ate = 0;
+  for (let n = 0; n < 12; n += 1) R.step(s, [0, 0], (what) => { if (what === 'eat') ate += 1; });
+  assert.equal(ate, 1);
+  assert.ok(s.p[0].hp > 40);
+  assert.equal(s.p[0].hot + s.p[0].stun, 0);
+});
+
+test('her brush leaves a coat of polish with every hit, up to a full set', () => {
+  const s = arena('jassmin', false, 'sharkas');
+  for (let n = 1; n <= 8; n += 1) {
+    Object.assign(s.p[1], { x: s.p[0].x + 34, y: R.FLOOR, vx: 0, vy: 0, ground: 1, stun: 0, safe: 0, hp: 100 });
+    s.p[0].move = 0;
+    run(s, 1);
+    run(s, 14, R.HIT);
+    assert.equal(s.p[1].paint, Math.min(6, n));
+  }
+});
+
+test('the street cat pounces, scratches three times and throws, but not through a guard', () => {
+  const s = arena('jassmin', true, 'saad');
+  s.p[1].x = 540;
+  const seen = [];
+  for (let n = 0; n < 110; n += 1) R.step(s, [n === 0 ? R.SHOOT : 0, 0], (what) => seen.push(what));
+  assert.equal(s.p[0].shells, 1);
+  assert.equal(seen.filter((w) => w === 'pounce').length, 1);
+  assert.equal(seen.filter((w) => w === 'claw').length, 3);
+  assert.ok(s.p[1].hp < 80 && s.p[1].hp > 40, `three scratches and a throw cost ${100 - s.p[1].hp}`);
+  assert.equal(s.p[1].bleed, 0, 'bleeding belongs to the kittens');
+
+  const guard = arena('jassmin', true, 'saad');
+  guard.p[1].x = 540;
+  const heard = [];
+  for (let n = 0; n < 80; n += 1) R.step(guard, [n === 0 ? R.SHOOT : 0, R.DOWN], (what) => heard.push(what));
+  assert.ok(heard.includes('block'));
+  assert.ok(!heard.includes('claw'));
+});
+
+test('a pounce never carries the cat over the edge of the stage', () => {
+  for (const [x, way] of [[700, R.RIGHT], [260, R.LEFT]]) {
+    const s = arena('jassmin', true, 'saad');
+    s.p[0].x = x; s.p[1].x = 480; s.p[1].y = 120;
+    run(s, 1, way | R.SHOOT);
+    let most = 0;
+    for (let n = 0; n < 90; n += 1) { run(s, 1); most = Math.max(most, s.p[0].y); }
+    const [a, z] = R.edges(s);
+    assert.ok(s.p[0].x >= a && s.p[0].x <= z && most <= R.FLOOR, `ended at ${s.p[0].x}, ${most}`);
+  }
+});
+
+test('Jassmin stays a secret until she is unlocked', () => {
+  const page = text('index.html');
+  for (const tag of page.match(/<button[^>]*data-who="jassmin"[^>]*>/g)) assert.match(tag, /\bhidden\b/);
+  assert.match(text('main.js'), /const ROSTER = \['saad', 'sharkas', 'clem', 'adi'\];/);
 });

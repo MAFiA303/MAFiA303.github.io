@@ -6,8 +6,8 @@ import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 
 // The light each one brings, and the light behind it.
-export const GLOW = { saad: 0xdf2b68, sharkas: 0xffa622, clem: 0xd8103c, adi: 0x8fcaf5 };
-export const BEHIND = { saad: 0x5c3ab8, sharkas: 0xf0a830, clem: 0x7a0a1e, adi: 0x2a5f96 };
+export const GLOW = { saad: 0xdf2b68, sharkas: 0xffa622, clem: 0xd8103c, adi: 0x8fcaf5, jassmin: 0xb8e05a };
+export const BEHIND = { saad: 0x5c3ab8, sharkas: 0xf0a830, clem: 0x7a0a1e, adi: 0x2a5f96, jassmin: 0x7a4a24 };
 
 const clock = { value: 0 };
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
