@@ -2,7 +2,7 @@
 // are down, so the same buttons must always give the same fight, to the last bit: no Math.random, no
 // sines, no clock, no page. Sixty steps are one second.
 
-export const VERSION = 3; // both players need the same rules
+export const VERSION = 4; // both players need the same rules
 export const W = 960; export const H = 420; export const FLOOR = 290; export const PIT = 342; // the boards, and the hands of the crowd
 export const LEFT = 1; export const RIGHT = 2; export const JUMP = 4; export const HIT = 8; export const AGAIN = 16; export const DOWN = 32; export const SHOOT = 64; export const DASH = 128; export const SOLO = 256;
 export const COL = 20; export const COLS = W / COL; export const FULL = 1000; export const WIN = 3; export const AMMO = 3;
@@ -33,26 +33,126 @@ export const GEAR = ['pedal', 'string', 'coffee', 'merch', 'star']; const LASTS 
 const fighter = (i) => ({ x: i ? 580 : 380, y: FLOOR, vx: 0, vy: 0, face: i ? -1 : 1, ground: 1, late: 0, air: 1, hop: 0, drop: 0, wall: 0, walled: 0, wantJump: 0, wantHit: 0, wantShoot: 0, wantDash: 0, held: 0, move: 0, mt: 0, did: 0, dash: 0, way: 0, dashed: 0, airdash: 1, stun: 0, root: 0, safe: 0, carried: 0, free: 0, trips: 0, tug: 0, sore: 0, solo: 0, charge: 0, wear: 0, combo: 0, ammo: AMMO, load: 0, low: 0, roll: 0, rolled: 0, hang: 0, grip: 150, kick: 0, heavy: 0, triple: 0, quick: 0 });
 // Whose fans stand where. Your own are next to your side of the stage, theirs are behind them, by the exit.
 function seats() { const f = new Uint8Array(COLS); for (let c = 0; c < COLS; c += 1) { const left = c < COLS / 2; const near = left ? c > 4 : c < COLS - 5; f[c] = left === near ? 0 : 1; } return f; }
-export function create(seed = 1, who = ['saad', 'sharkas']) { return { t: 0, seed: seed | 0 || 1, phase: 'ready', wait: 0, score: [0, 0], who: [...who], round: 0, stop: 0, won: -1, last: [0, 0], again: [0, 0], fans: seats(), p: [fighter(0), fighter(1)], notes: [], hands: [], shots: [], fires: [], gear: [], next: 260 }; }
+export function create(seed = 1, who = ['saad', 'sharkas']) { const v = (seed >>> 0) || 1; return { t: 0, seed: seed | 0 || 1, venue: v, phase: 'ready', wait: 0, score: [0, 0], who: [...who], round: 0, stop: 0, won: -1, last: [0, 0], again: [0, 0], fans: seats(), p: [fighter(0), fighter(1)], notes: [], hands: [], shots: [], fires: [], gear: [], next: 260 }; }
 const all = (l) => l.map((o) => ({ ...o }));
 export function copy(s) { return { ...s, score: [...s.score], who: [...s.who], last: [...s.last], again: [...s.again], fans: s.fans.slice(), p: all(s.p), notes: all(s.notes), hands: all(s.hands), shots: all(s.shots), fires: all(s.fires), gear: all(s.gear) }; }
 // One number for a whole state, to see whether both devices still agree.
 export function sum(s) {
   let h = 2166136261; const add = (v) => { h = Math.imul(h ^ (v * 4096) | 0, 16777619); };
-  add(s.t); add(s.round); add(s.wait); add(s.stop); add(s.next); add(s.seed / 8192); s.score.forEach(add); s.fans.forEach(add); add(s.phase.length);
+  add(s.t); add(s.round); add(s.wait); add(s.stop); add(s.next); add(s.seed / 8192); add((s.venue || 1) / 8192); s.score.forEach(add); s.fans.forEach(add); add(s.phase.length);
   for (const l of [s.p, s.notes, s.hands, s.shots, s.fires, s.gear]) { add(l.length); for (const o of l) for (const k in o) add(o[k]); } return h >>> 0;
 }
 
 export const fallen = (s) => { let n = 0; for (const at of FALLS) if (s.round >= at) n += 1; return n; };
 export const edges = (s) => { const n = fallen(s); return n > 3 ? [W / 2, W / 2] : [FROM + CUT[n] * PIECE, TO - CUT[n] * PIECE]; };
-export const drift = (s) => { const k = s.round % 480; return (k < 240 ? k - 120 : 360 - k) * 0.75; }; // the light rig swings from side to side
+// Procedural per-round stage platform generator derived deterministically from s.venue!
+// Every round generates a fresh competitive platform architecture (6 distinct archetypes + seeded height/width/spacing variance).
+export function venueLayout(s) {
+  let h = (s.venue >>> 0) || 1;
+  const pick = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h >>> 8) / 16777216; };
+  const ri = (lo, hi) => Math.round(lo + pick() * (hi - lo));
+  const arch = (s.venue >>> 0) % 6;
+  const wTop = ri(106, 146);
+  const wLow = 264;
+  const wGap = ri(98, 118);
+  const towers = [
+    { cx: wGap, w: 38, top: wTop, low: wLow },
+    { cx: W - wGap, w: 38, top: wTop, low: wLow },
+  ];
+  if (arch === 1) {
+    const aY = ri(234, 246); const bY = ri(186, 204); const rY = ri(118, 134); const bOff = ri(155, 195);
+    return {
+      name: 'Tri-Tier Battlefield',
+      amps: [{ cx: W / 2, w: ri(104, 124), y: aY }],
+      balconies: [{ cx: W / 2 - bOff, w: ri(84, 102), y: bY }, { cx: W / 2 + bOff, w: ri(84, 102), y: bY }],
+      rigs: [{ cx: W / 2, w: ri(106, 128), y: rY, span: ri(75, 110), dir: 1, phase: 0 }],
+      towers,
+    };
+  }
+  if (arch === 2) {
+    const aY = ri(236, 248); const aOff = ri(155, 185);
+    return {
+      name: 'Twin Sky-Bridges',
+      amps: [{ cx: W / 2 - aOff, w: ri(80, 96), y: aY }, { cx: W / 2 + aOff, w: ri(80, 96), y: aY }],
+      balconies: [],
+      rigs: [
+        { cx: W / 2, w: ri(104, 124), y: ri(124, 140), span: ri(115, 150), dir: 1, phase: 0 },
+        { cx: W / 2, w: ri(104, 124), y: ri(192, 208), span: ri(115, 150), dir: -1, phase: 240 },
+      ],
+      towers,
+    };
+  }
+  if (arch === 3) {
+    const aOff = ri(165, 195); const bOff = ri(92, 118);
+    return {
+      name: 'Concert Pyramid',
+      amps: [{ cx: W / 2 - aOff, w: ri(82, 96), y: ri(236, 246) }, { cx: W / 2 + aOff, w: ri(82, 96), y: ri(236, 246) }],
+      balconies: [{ cx: W / 2 - bOff, w: ri(76, 92), y: ri(176, 192) }, { cx: W / 2 + bOff, w: ri(76, 92), y: ri(176, 192) }],
+      rigs: [{ cx: W / 2, w: ri(92, 112), y: ri(112, 128), span: ri(55, 90), dir: 1, phase: 0 }],
+      towers,
+    };
+  }
+  if (arch === 4) {
+    const aOff = ri(148, 172); const aY = ri(212, 226);
+    return {
+      name: 'Canyon Shuttle',
+      amps: [{ cx: W / 2 - aOff, w: ri(84, 96), y: aY }, { cx: W / 2 + aOff, w: ri(84, 96), y: aY }],
+      balconies: [
+        { cx: W / 2, w: ri(116, 144), y: ri(118, 134) },
+        { cx: W / 2 - 210, w: ri(68, 82), y: ri(152, 168) },
+        { cx: W / 2 + 210, w: ri(68, 82), y: ri(152, 168) },
+      ],
+      rigs: [{ cx: W / 2, w: ri(96, 114), y: ri(186, 200), span: ri(125, 165), dir: 1, phase: 0 }],
+      towers,
+    };
+  }
+  if (arch === 5) {
+    const bOut = ri(195, 222); const bIn = ri(86, 108);
+    return {
+      name: 'Sky Matrix',
+      amps: [{ cx: W / 2, w: ri(92, 110), y: ri(238, 248) }],
+      balconies: [
+        { cx: W / 2 - bOut, w: ri(72, 86), y: ri(126, 144) },
+        { cx: W / 2 + bOut, w: ri(72, 86), y: ri(126, 144) },
+        { cx: W / 2 - bIn, w: ri(74, 88), y: ri(184, 198) },
+        { cx: W / 2 + bIn, w: ri(74, 88), y: ri(184, 198) },
+      ],
+      rigs: [{ cx: W / 2, w: ri(106, 126), y: ri(130, 146), span: ri(80, 120), dir: -1, phase: 120 }],
+      towers,
+    };
+  }
+  const aOff = ri(138, 162); const bOff = ri(192, 222);
+  return {
+    name: 'Classic Arena',
+    amps: [{ cx: W / 2 - aOff, w: ri(84, 98), y: ri(226, 238) }, { cx: W / 2 + aOff, w: ri(84, 98), y: ri(226, 238) }],
+    balconies: [{ cx: W / 2 - bOff, w: ri(70, 86), y: ri(118, 136) }, { cx: W / 2 + bOff, w: ri(70, 86), y: ri(118, 136) }],
+    rigs: [{ cx: W / 2, w: ri(112, 132), y: ri(168, 184), span: ri(100, 132), dir: 1, phase: 0 }],
+    towers,
+  };
+}
+export function rigAt(s, r) {
+  const k = (s.round + (r.phase || 0)) % 480;
+  const spd = (r.span / 160) * (r.dir || 1);
+  const dx = (k < 240 ? k - 120 : 360 - k) * spd;
+  const vx = k < 240 ? spd : -spd;
+  return [r.cx + dx, vx];
+}
+export const drift = (s) => { const r = venueLayout(s).rigs[0]; return r ? rigAt(s, r)[0] - r.cx : 0; };
+// Speaker towers suspended over the crowd: solid walls you can cling to AND land/stand on top of!
+export const walls = (s) => {
+  if (fallen(s) >= 3) return [];
+  return venueLayout(s).towers.map((tw) => [tw.cx - tw.w / 2, tw.cx + tw.w / 2, tw.top, tw.low]);
+};
 // Everything one can stand on: from, to, height, whether one can drop through it, and how fast it moves.
 export function floors(s) {
-  const n = fallen(s); const list = []; const [a, b] = edges(s); if (b > a) list.push([a, b, FLOOR, 0, 0]);
-  if (n < 2) list.push([284, 376, 232, 1, 0], [584, 676, 232, 1, 0]); if (n < 3) { const d = drift(s); list.push([420 + d, 540 + d, 176, 1, s.round % 480 < 240 ? 0.75 : -0.75]); } if (n < 1) list.push([232, 304, 122, 1, 0], [656, 728, 122, 1, 0]); return list;
+  const n = fallen(s); const list = []; const [a, b] = edges(s); const ly = venueLayout(s);
+  if (b > a) list.push([a, b, FLOOR, 0, 0]);
+  if (n < 2) for (const am of ly.amps) list.push([am.cx - am.w / 2, am.cx + am.w / 2, am.y, 1, 0]);
+  if (n < 3) for (const r of ly.rigs) { const [cx, vx] = rigAt(s, r); list.push([cx - r.w / 2, cx + r.w / 2, r.y, 1, vx]); }
+  if (n < 1) for (const bl of ly.balconies) list.push([bl.cx - bl.w / 2, bl.cx + bl.w / 2, bl.y, 1, 0]);
+  for (const [l, r, top] of walls(s)) list.push([l - 2, r + 2, top, 1, 0]);
+  return list;
 }
-// Speaker towers over the crowd. Nobody bumps into them, but whoever leans on one can hang there: left, right, top, bottom.
-export const walls = (s) => (fallen(s) < 3 ? [[92, 118, 70, 262], [842, 868, 70, 262]] : []);
 const seat = (x) => Math.max(0, Math.min(COLS - 1, Math.floor(x / COL)));
 const chance = (s) => { let x = s.seed; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; s.seed = x | 0 || 1; return (x >>> 0) / 4294967296; };
 // The n nearest fans who can see it change their minds.
@@ -61,7 +161,16 @@ function convince(s, i, x, n, say) {
   for (let d = 0; d < COLS && left; d += 1) for (const c of d ? [seat(x) - d, seat(x) + d] : [seat(x)]) { const at = c * COL + COL / 2; if (left && c >= 0 && c < COLS && s.fans[c] !== i && !(at > a && at < b)) { s.fans[c] = i; left -= 1; say('fan', i, at, PIT); } }
 }
 
-function newRound(s) { const keep = s.p.map((p) => p.charge); Object.assign(s, { phase: 'ready', wait: 0, round: 0, stop: 0, won: -1, fans: seats(), p: [fighter(0), fighter(1)], notes: [], hands: [], shots: [], fires: [], gear: [], next: 260 }); s.p.forEach((p, i) => { p.charge = Math.floor(keep[i] / 2); }); }
+function newRound(s) {
+  // Advance venue seed deterministically every round so BOTH the platforms and venue stay fresh!
+  const keep = s.p.map((p) => p.charge);
+  const nextArch = ((s.venue >>> 0) + 1) % 6;
+  const nextBiome = (Math.floor((s.venue >>> 0) / 6) + 1) % 5;
+  const mix = ((Math.imul(s.venue || 1, 1664525) + 1013904223) >>> 0) % 4096;
+  const nextVenue = ((mix * 30 + nextBiome * 6 + nextArch) >>> 0) || 1;
+  Object.assign(s, { venue: nextVenue, phase: 'ready', wait: 0, round: 0, stop: 0, won: -1, fans: seats(), p: [fighter(0), fighter(1)], notes: [], hands: [], shots: [], fires: [], gear: [], next: 260 });
+  s.p.forEach((p, i) => { p.charge = Math.floor(keep[i] / 2); });
+}
 
 // buttons: [player 0, player 1]. say(what, who, x, y, strength) is for sounds and sparks only.
 export function step(s, buttons, say = () => {}) {
@@ -131,13 +240,26 @@ function move(s, i, b, down, say) {
   }
   // Up slowly, a moment of rest at the top, then down fast. Faster still with down held.
   if (!p.dash && !p.hang) { const g = p.stun ? 0.3 : p.vy < -1.3 ? 0.31 : p.vy < 1.1 ? 0.2 : 0.42; if (p.move !== SMASH || part === 0) p.vy = Math.min(7.4, p.vy + g); if (b & DOWN && !p.stun && !p.move && !p.ground && p.vy > -1 && p.vy < 8.6) p.vy = 8.6; }
-  if (p.vy >= 0) p.hop = 0; const was = p.y; p.x += p.vx; p.y += p.vy; if (p.y < 20) { p.y = 20; p.vy = Math.max(0, p.vy); }
+  if (p.vy >= 0) p.hop = 0; const wasX = p.x; const was = p.y; p.x += p.vx; p.y += p.vy; if (p.y < 20) { p.y = 20; p.vy = Math.max(0, p.vy); }
   const [a, z] = edges(s); let side = 0;
-  if (p.y > FLOOR + 4 && was > FLOOR + 1 && p.x > a - 11 && p.x < z + 11) { side = p.x < (a + z) / 2 ? 1 : -1; p.x = side > 0 ? a - 11 : z + 11; if (!p.stun) p.vx = 0; } else if (!p.stun && !p.ground && dir) for (const [l, r, top, low] of walls(s)) { const at = dir > 0 ? l - 11 : r + 11; if (Math.abs(p.x - at) < 7 && p.y > top + 16 && p.y < low + 34) { side = dir; p.x = at; p.vx = 0; } }
+  // Solid stage deck underside & side edges (never clip through the stage!)
+  if (z > a && was > FLOOR + 4 && p.y <= FLOOR + 4 && p.vy < 0 && p.x > a - 9 && p.x < z + 9) { p.y = FLOOR + 5; p.vy = 0.4; }
+  if (z > a && p.y > FLOOR + 4 && was > FLOOR + 1 && p.x > a - 11 && p.x < z + 11) { side = wasX < (a + z) / 2 ? 1 : -1; p.x = side > 0 ? a - 11 : z + 11; if (p.stun) p.vx *= -0.45; else p.vx = 0; }
+  // Solid side speaker towers: block walking/flying through them while supporting wall-cling & wall-jump!
+  for (const [l, r, top, low] of walls(s)) {
+    if (p.y > top + 8 && p.y - height(p) < low && p.x > l - 11 && p.x < r + 11) {
+      const fromLeft = wasX <= l - 9 || (wasX < (l + r) * 0.5 && p.x < (l + r) * 0.5);
+      if (fromLeft) { p.x = l - 11; side = 1; if (p.vx > 0) p.vx = p.stun ? -p.vx * 0.45 : 0; }
+      else { p.x = r + 11; side = -1; if (p.vx < 0) p.vx = p.stun ? -p.vx * 0.45 : 0; }
+    } else if (!p.stun && !p.ground && dir) {
+      const at = dir > 0 ? l - 11 : r + 11;
+      if (Math.abs(p.x - at) < 6 && p.y > top + 12 && p.y < low + 28) { side = dir; p.x = at; p.vx = 0; }
+    }
+  }
   // Leaning on a wall: hang still for a moment, then slide down slowly until the grip is gone. Jumping pushes off.
   if (side) { p.wall = side; p.walled = 8; } if (side && dir === side && !p.stun && !p.move && p.vy > -2 && p.grip > 0) { if (!p.hang) say('cling', i, p.x + side * 9, p.y - 34); p.hang += 1; p.grip -= 1; p.face = side; p.air = 1; p.airdash = 1; p.dash = 0; p.vy = b & DOWN ? 3.4 : p.hang < 26 ? 0 : Math.min(1.5, 0.3 + (p.hang - 26) * 0.018); } else p.hang = 0;
   const stood = p.ground; p.ground = 0;
-  if (p.vy >= 0) for (const [l, r, y, thin, d] of floors(s)) if (!(thin && p.drop) && p.x >= l - 7 && p.x <= r + 7 && was <= y + 0.51 && p.y >= y) {
+  if (p.vy >= 0) for (const [l, r, y, thin, d] of floors(s)) if (!(thin && p.drop) && p.x >= l - 8 && p.x <= r + 8 && was <= y + 4.0 && p.y >= y - 0.5) {
     p.y = y; if (p.stun > 8 && p.vy > 4.2) { p.vy *= -0.48; say('land', i, p.x, y, 3); break; } // too fast to land on your feet
     if (!stood) say('land', i, p.x, y, p.vy > 6 ? 2 : 1); p.vy = 0; p.ground = 1; p.air = 1; p.airdash = 1; p.grip = 150; p.x += d; if (p.move === AIR) p.move = 0; break;
   }
@@ -148,7 +270,7 @@ function move(s, i, b, down, say) {
     else { Object.assign(p, { carried: 1, free: 0, trips: p.trips + 1, stun: 0, vx: 0, vy: 0, move: 0, dash: 0, low: 0, roll: 0 }); say('caught', i, p.x, PIT); }
   }
 }
-const standing = (s, p) => floors(s).find(([l, r, y]) => p.x >= l - 7 && p.x <= r + 7 && Math.abs(p.y - y) < 1);
+const standing = (s, p) => floors(s).find(([l, r, y]) => p.x >= l - 8 && p.x <= r + 8 && Math.abs(p.y - y) < 1.5);
 
 // Everything that hits: the more somebody has taken, the further they fly.
 function hurt(s, v, by, dir, m, say, k = 1) {

@@ -1,0 +1,1040 @@
+// Expressive Stylized Cartoon 3D skeletal combat animation controller for Stage Dive.
+// Features:
+//  - Nintendo / Brawl Stars 3-band Cel/Toon Shading (MeshToonMaterial) + SkinnedMesh inverted-hull comic ink outline
+//  - Live dynamic cartoon face expression swapping (idle / attack / hurt) synchronized with combat states
+//  - Analytical 2-Bone Inverse Kinematics (solveArmIK) locking both chunky articulated 5-finger hands directly
+//    onto the 3D guitar neck/body sockets or expressive combat/cast/rock-horns targets
+//  - Studio-posed stylized 3D cartoon portraits rendered live from the loaded GLB rigs
+//  - Volumetric additive 3D crescent weapon trails & dynamic aura lighting.
+
+import * as THREE from './lib/three.module.js';
+import { GLTFLoader } from './lib/GLTFLoader.js';
+import { clone as cloneSkinned } from './lib/SkeletonUtils.js';
+import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, MOVES } from './sim.js?v=5';
+
+export const TINT = { saad: '#35e0c0', sharkas: '#ff9234' };
+const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234 };
+const BOSS_TINT_HEX = { saad: 0xff2288, sharkas: 0xffa622 };
+
+// 1 sim pixel = 0.032 Three.js meters; hero scale 1.18x gives bold Smash/Brawl-Stars fighter presence while feet stay at y=0
+export const PX = 0.032;
+const HERO_SCALE = 1.30;
+export const toWorldX = (x) => (x - W * 0.5) * PX;
+export const toWorldY = (y) => (FLOOR - y) * PX;
+
+const PI = Math.PI;
+const mix = (a, b, k) => a + (b - a) * k;
+const out = (k) => 1 - (1 - k) ** 3;
+const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+
+const _e = new THREE.Euler(0, 0, 0, 'YXZ');
+const _qWorld = new THREE.Quaternion();
+const _qLocal = new THREE.Quaternion();
+const _qTarget = new THREE.Quaternion();
+const _axis = new THREE.Vector3();
+
+// Guitar-local grip sockets (Blender -> glTF Y-up: headstock -X, neck -0.22..+0.20, body +0.18..+0.64, painted face +Z)
+const SOCK_NECK = new THREE.Vector3(-0.08, 0.0, -0.02);
+const SOCK_HEEL = new THREE.Vector3( 0.14, 0.0, -0.02);
+const SOCK_BODY = new THREE.Vector3( 0.34, 0.0,  0.06);
+
+// Soft-banded Nintendo / Brawl Stars cel-shading gradient map (keeps shadows warm & clean, zero grey face mud!)
+function makeToonGradient() {
+  const bands = [152, 158, 198, 206, 238, 244, 255, 255];
+  const data = new Uint8Array(bands.length * 4);
+  for (let i = 0; i < bands.length; i += 1) {
+    data[i * 4] = bands[i];
+    data[i * 4 + 1] = bands[i];
+    data[i * 4 + 2] = bands[i];
+    data[i * 4 + 3] = 255;
+  }
+  const tex = new THREE.DataTexture(data, bands.length, 1, THREE.RGBAFormat);
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export const TOON_GRADIENT = makeToonGradient();
+
+// Subtle inverted-hull comic ink outline shader for SkinnedMeshes (Guilty Gear / Wind Waker / Smash 3DS look!)
+function makeOutlineMaterial(thickness = 0.0085) {
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0x090b0f,
+    side: THREE.BackSide,
+  });
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <project_vertex>',
+      `transformed += normalize(objectNormal) * ${thickness.toFixed(4)};\n#include <project_vertex>`,
+    );
+  };
+  return mat;
+}
+
+const OUTLINE_MAT = makeOutlineMaterial(0.0085);
+
+function driveBone(bone, rx, ry, rz, blend) {
+  if (!bone || !bone.userData.restQ) return;
+  const { restQ, worldRestQ, invWorldRestQ } = bone.userData;
+  _e.set(rx, ry, rz, 'YXZ');
+  _qWorld.setFromEuler(_e);
+  _qLocal.copy(invWorldRestQ).multiply(_qWorld).multiply(worldRestQ);
+  _qTarget.copy(restQ).multiply(_qLocal);
+  if (blend >= 0.999) bone.quaternion.copy(_qTarget);
+  else bone.quaternion.slerp(_qTarget, blend);
+}
+
+function driveBoneAxis(bone, ax, ay, az, angle, blend) {
+  if (!bone || !bone.userData.restQ) return;
+  const { restQ, worldRestQ, invWorldRestQ } = bone.userData;
+  _axis.set(ax, ay, az).normalize();
+  _qWorld.setFromAxisAngle(_axis, angle);
+  _qLocal.copy(invWorldRestQ).multiply(_qWorld).multiply(worldRestQ);
+  _qTarget.copy(restQ).multiply(_qLocal);
+  if (blend >= 0.999) bone.quaternion.copy(_qTarget);
+  else bone.quaternion.slerp(_qTarget, blend);
+}
+
+// Expressive 5-finger cartoon hand pose presets using exact inward curl axes
+function driveHand(bones, side, poseName, blend) {
+  const tag = side < 0 ? 'L' : 'R';
+  const PRESETS = {
+    relaxed: [0.22, 0.20, 0.35, 0.32, 0.45, 0.42, 0.55, 0.48],
+    fist:    [0.95, 1.05, 1.48, 1.42, 1.54, 1.48, 1.56, 1.48],
+    grip:    [0.75, 0.85, 1.18, 1.15, 1.28, 1.22, 1.32, 1.24],
+    open:    [-0.16, -0.05, -0.15, -0.08, -0.18, -0.08, -0.20, -0.10],
+    point:   [0.80, 0.72, -0.06, -0.04, 1.50, 1.42, 1.52, 1.44],
+    horns:   [0.88, 0.90, -0.10, -0.05, 1.54, 1.48, -0.14, -0.08], // rock horns \m/
+    pick:    [0.70, 0.65, 0.98, 1.05, 0.42, 0.35, 0.30, 0.25],
+  };
+  const c = PRESETS[poseName] || PRESETS.relaxed;
+  const ax = -0.47;
+  const ay = -side * 0.88;
+  driveBoneAxis(bones[`Thumb1${tag}`],   0.35, -side * 0.92, side * 0.18, c[0], blend);
+  driveBoneAxis(bones[`Thumb2${tag}`],   0.30, -side * 0.94, side * 0.12, c[1], blend);
+  driveBoneAxis(bones[`Index1${tag}`],   ax, ay, 0, c[2], blend);
+  driveBoneAxis(bones[`Index2${tag}`],   ax, ay, 0, c[3], blend);
+  driveBoneAxis(bones[`Fingers1${tag}`], ax, ay, 0, c[4], blend);
+  driveBoneAxis(bones[`Fingers2${tag}`], ax, ay, 0, c[5], blend);
+  driveBoneAxis(bones[`Pinky1${tag}`],   ax, ay, 0, c[6], blend);
+  driveBoneAxis(bones[`Pinky2${tag}`],   ax, ay, 0, c[7], blend);
+}
+
+// Reusable temp math objects for zero-GC 2-Bone Analytical Arm IK
+const _invRootM = new THREE.Matrix4();
+const _invRootQ = new THREE.Quaternion();
+const _parentWQ = new THREE.Quaternion();
+const _parentCharQ = new THREE.Quaternion();
+const _invParentQ = new THREE.Quaternion();
+const _S = new THREE.Vector3();
+const _D = new THREE.Vector3();
+const _dHat = new THREE.Vector3();
+const _pOrtho = new THREE.Vector3();
+const _E = new THREE.Vector3();
+const _dir1 = new THREE.Vector3();
+const _dir2 = new THREE.Vector3();
+const _tDirLocal = new THREE.Vector3();
+const _rDirLocal = new THREE.Vector3();
+const _deltaQ = new THREE.Quaternion();
+const _finalQ = new THREE.Quaternion();
+
+function solveArmIK(rig, side, targetChar, poleChar, handPose, blend, wristRoll = 0) {
+  const tag = side < 0 ? 'L' : 'R';
+  const { root, bones, ik } = rig;
+  const ua = bones[`UpperArm${tag}`];
+  const fa = bones[`Forearm${tag}`];
+  const hd = bones[`Hand${tag}`];
+  const meta = ik?.[tag];
+  if (!ua || !fa || !hd || !meta) return;
+
+  root.updateMatrixWorld(true);
+  _invRootM.copy(root.matrixWorld).invert();
+  root.getWorldQuaternion(_invRootQ).invert();
+  ua.getWorldPosition(_S).applyMatrix4(_invRootM);
+
+  const L1 = meta.len1;
+  const L2 = meta.len2;
+  _D.subVectors(targetChar, _S);
+  const rawD = _D.length();
+  const d = clamp(rawD, 0.06, (L1 + L2) * 0.992);
+  if (rawD > 1e-5) _dHat.copy(_D).divideScalar(rawD);
+  else _dHat.set(side * 0.5, -0.8, 0.2).normalize();
+
+  const cosA = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
+  const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+
+  _pOrtho.copy(poleChar).addScaledVector(_dHat, -poleChar.dot(_dHat));
+  if (_pOrtho.lengthSq() < 1e-4) _pOrtho.set(side * 0.5, -1, -0.5).addScaledVector(_dHat, -(-_dHat.y));
+  _pOrtho.normalize();
+
+  _E.copy(_S).addScaledVector(_dHat, L1 * cosA).addScaledVector(_pOrtho, L1 * sinA);
+  _dir1.subVectors(_E, _S).normalize();
+  _dir2.subVectors(targetChar, _E).normalize();
+
+  ua.parent.getWorldQuaternion(_parentWQ);
+  _parentCharQ.copy(_invRootQ).multiply(_parentWQ);
+  _invParentQ.copy(_parentCharQ).invert();
+  _tDirLocal.copy(_dir1).applyQuaternion(_invParentQ).normalize();
+  _rDirLocal.copy(meta.uaLocalAxis).applyQuaternion(ua.userData.restQ).normalize();
+  _deltaQ.setFromUnitVectors(_rDirLocal, _tDirLocal);
+  _finalQ.copy(_deltaQ).multiply(ua.userData.restQ);
+  if (blend >= 0.99) ua.quaternion.copy(_finalQ);
+  else ua.quaternion.slerp(_finalQ, blend);
+  ua.updateMatrixWorld(true);
+
+  ua.getWorldQuaternion(_parentWQ);
+  _parentCharQ.copy(_invRootQ).multiply(_parentWQ);
+  _invParentQ.copy(_parentCharQ).invert();
+  _tDirLocal.copy(_dir2).applyQuaternion(_invParentQ).normalize();
+  _rDirLocal.copy(meta.faLocalAxis).applyQuaternion(fa.userData.restQ).normalize();
+  _deltaQ.setFromUnitVectors(_rDirLocal, _tDirLocal);
+  _finalQ.copy(_deltaQ).multiply(fa.userData.restQ);
+  if (blend >= 0.99) fa.quaternion.copy(_finalQ);
+  else fa.quaternion.slerp(_finalQ, blend);
+  fa.updateMatrixWorld(true);
+
+  if (wristRoll !== 0) {
+    _deltaQ.setFromAxisAngle(meta.faLocalAxis, wristRoll);
+    _finalQ.copy(hd.userData.restQ).multiply(_deltaQ);
+    hd.quaternion.slerp(_finalQ, 0.45);
+  } else {
+    hd.quaternion.slerp(hd.userData.restQ, 0.35);
+  }
+  driveHand(bones, side, handPose, 0.44);
+}
+
+function weaponSocket(rig, sockLocal, outVec) {
+  const { root, bones } = rig;
+  if (!bones.Weapon) return outVec.set(0, 0.88, 0.35);
+  root.updateMatrixWorld(true);
+  _invRootM.copy(root.matrixWorld).invert();
+  return outVec.copy(sockLocal).applyMatrix4(bones.Weapon.matrixWorld).applyMatrix4(_invRootM);
+}
+
+function createTrailMesh(colorHex) {
+  const SEG = 14;
+  const geom = new THREE.BufferGeometry();
+  const pos = new Float32Array((SEG + 1) * 2 * 3);
+  const col = new Float32Array((SEG + 1) * 2 * 3);
+  const idx = [];
+  for (let i = 0; i < SEG; i += 1) {
+    const a = i * 2;
+    idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+  }
+  geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geom.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geom.setIndex(idx);
+  const mat = new THREE.MeshBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.90,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.frustumCulled = false;
+  mesh.visible = false;
+  const baseC = new THREE.Color(colorHex);
+  const whiteC = new THREE.Color(0xffffff);
+  const tips = [];
+
+  return {
+    mesh,
+    push(tipWorld, nearWorld) {
+      tips.push([tipWorld.clone(), nearWorld.clone()]);
+      if (tips.length > SEG + 1) tips.shift();
+      this.sync();
+    },
+    decay() {
+      if (tips.length) { tips.shift(); this.sync(); }
+    },
+    clear() { tips.length = 0; mesh.visible = false; },
+    sync() {
+      if (tips.length < 2) { mesh.visible = false; return; }
+      mesh.visible = true;
+      const pAttr = geom.attributes.position;
+      const cAttr = geom.attributes.color;
+      const n = tips.length;
+      for (let i = 0; i <= SEG; i += 1) {
+        const src = tips[Math.min(n - 1, Math.floor((i / SEG) * (n - 1)))];
+        const fade = Math.pow(i / SEG, 1.5);
+        pAttr.setXYZ(i * 2, src[0].x, src[0].y, src[0].z);
+        pAttr.setXYZ(i * 2 + 1, src[1].x, src[1].y, src[1].z);
+        const r = mix(baseC.r, whiteC.r, 0.55) * fade;
+        const g = mix(baseC.g, whiteC.g, 0.55) * fade;
+        const b = mix(baseC.b, whiteC.b, 0.55) * fade;
+        cAttr.setXYZ(i * 2, r, g, b);
+        cAttr.setXYZ(i * 2 + 1, baseC.r * fade * 0.25, baseC.g * fade * 0.25, baseC.b * fade * 0.25);
+      }
+      pAttr.needsUpdate = true;
+      cAttr.needsUpdate = true;
+    },
+  };
+}
+
+// Convert character materials to crisp Brawl-Stars / Wind-Waker MeshToonMaterial + attach SkinnedMesh comic outlines!
+function stylizeRig(root, addOutlines = true, isBoss = false) {
+  const toOutline = [];
+  let headMat = null;
+
+  root.traverse((o) => {
+    if (!o.isMesh || o.userData.isOutline) return;
+    o.castShadow = true;
+    o.receiveShadow = true;
+
+    const isGuitar = o.name.includes('Guitar') || o.name.includes('Gtr');
+    const isSmall = o.name.includes('Btn') || o.name.includes('Frog') || o.name.includes('Chain') || o.name.includes('Gazyr') || o.name.includes('Sparks');
+
+    if (isBoss) {
+      // Keep Skull Octopus glossy neon lacquer & Cat-Megatron brushed silver metallic armor crisp & vivid!
+      const fixBossMat = (m) => {
+        if (!m) return m;
+        if (m.name.includes('cat_face') || m.name.includes('black_fur')) {
+          return new THREE.MeshToonMaterial({
+            color: m.color ? m.color.clone() : new THREE.Color(0xffffff),
+            map: m.map || null,
+            gradientMap: TOON_GRADIENT,
+          });
+        }
+        if (m.metalness > 0.5) {
+          // Calibrate brushed silver/gunmetal for dark stage arenas without reflection black-crush
+          m.metalness = 0.48;
+          m.roughness = Math.max(0.28, m.roughness);
+        }
+        return m;
+      };
+      o.material = Array.isArray(o.material) ? o.material.map(fixBossMat) : fixBossMat(o.material);
+      if (addOutlines && o.isSkinnedMesh && !isSmall) toOutline.push(o);
+    } else if (!isGuitar) {
+      const swapToon = (m) => {
+        if (!m || m.metalness > 0.45) return m; // Keep silver/gold hardware shiny metallic!
+        const tm = new THREE.MeshToonMaterial({
+          color: m.color ? m.color.clone() : new THREE.Color(0xffffff),
+          map: m.map || null,
+          gradientMap: TOON_GRADIENT,
+        });
+        tm.name = m.name;
+        if (m.name.includes('Face')) headMat = tm;
+        return tm;
+      };
+      o.material = Array.isArray(o.material) ? o.material.map(swapToon) : swapToon(o.material);
+
+      if (addOutlines && o.isSkinnedMesh && !isSmall) {
+        toOutline.push(o);
+      }
+    }
+  });
+
+  // Add zero-overhead shared-skeleton inverted-hull comic ink outlines on key cartoon parts!
+  for (const m of toOutline) {
+    const om = new THREE.SkinnedMesh(m.geometry, OUTLINE_MAT);
+    om.name = `${m.name}_Outline`;
+    om.userData.isOutline = true;
+    om.frustumCulled = false;
+    om.castShadow = false;
+    om.receiveShadow = false;
+    om.bind(m.skeleton, m.bindMatrix);
+    m.parent?.add(om);
+  }
+  return headMat;
+}
+
+function prepRigData(root, addOutlines = true, isBoss = false) {
+  root.updateMatrixWorld(true);
+  const headMat = stylizeRig(root, addOutlines, isBoss);
+  const bones = {};
+  const mats = [];
+  root.traverse((o) => {
+    if (o.isBone) {
+      bones[o.name] = o;
+      o.userData.restQ = o.quaternion.clone();
+      o.userData.restP = o.position.clone();
+      const wq = new THREE.Quaternion();
+      o.getWorldQuaternion(wq);
+      o.userData.worldRestQ = wq;
+      o.userData.invWorldRestQ = wq.clone().invert();
+    }
+    if (o.isMesh && !o.userData.isOutline) {
+      const mList = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mList) {
+        if (m && !mats.includes(m)) mats.push(m);
+      }
+    }
+  });
+
+  const ik = {};
+  const pS = new THREE.Vector3();
+  const pE = new THREE.Vector3();
+  const pW = new THREE.Vector3();
+  for (const tag of ['L', 'R']) {
+    const ua = bones[`UpperArm${tag}`];
+    const fa = bones[`Forearm${tag}`];
+    const hd = bones[`Hand${tag}`];
+    if (ua && fa && hd) {
+      ua.getWorldPosition(pS);
+      fa.getWorldPosition(pE);
+      hd.getWorldPosition(pW);
+      ik[tag] = {
+        len1: pS.distanceTo(pE),
+        len2: pE.distanceTo(pW),
+        uaLocalAxis: fa.position.clone().normalize(),
+        faLocalAxis: hd.position.clone().normalize(),
+      };
+    }
+  }
+  return { root, bones, mats, ik, headMat, curExpr: 'idle' };
+}
+
+// Offscreen 3D cartoon studio portrait snapshot cache (rendered live from the cartoon GLBs!)
+const portraitCache = {};
+const portraitCallbacks = [];
+export function onPortraitsReady(fn) {
+  if (portraitCache.saad && portraitCache.sharkas) fn();
+  else portraitCallbacks.push(fn);
+}
+export function getPortrait3D(id) { return portraitCache[id] || null; }
+
+function renderPortraitSnapshot(id, model) {
+  const c = document.createElement('canvas');
+  c.width = 160; c.height = 160;
+  const renderer = new THREE.WebGLRenderer({ canvas: c, alpha: true, antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(160, 160, false);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const sc = new THREE.Scene();
+  sc.background = new THREE.Color(id === 'saad' ? 0x0d2124 : 0x24160e);
+
+  const clone = cloneSkinned(model);
+  sc.add(clone);
+  const pRig = prepRigData(clone, true);
+  const isSaad = id === 'saad';
+
+  // Confident Brawl-Stars / Smash Bros character-select bust pose (arms relaxed holding guitar, ZERO A-pose!)
+  driveBone(pRig.bones.Spine, 0.04, isSaad ? 0.14 : -0.14, 0, 1);
+  driveBone(pRig.bones.Chest, 0.04, isSaad ? 0.14 : -0.14, 0, 1);
+  driveBone(pRig.bones.Head, isSaad ? -0.04 : 0.02, isSaad ? -0.16 : 0.16, isSaad ? 0.05 : -0.04, 1);
+  if (pRig.bones.Weapon) {
+    pRig.bones.Weapon.position.set(isSaad ? 0.16 : -0.16, 0.72, 0.28);
+    driveBone(pRig.bones.Weapon, 0.06, isSaad ? 0.15 : -0.15, isSaad ? PI - 0.80 : -0.80, 1);
+  }
+  const poleL = new THREE.Vector3(-0.75, -0.55, -0.45);
+  const poleR = new THREE.Vector3( 0.75, -0.55, -0.45);
+  solveArmIK(pRig, -1, new THREE.Vector3(-0.22, 0.72, 0.18), poleL, isSaad ? 'horns' : 'grip', 1);
+  solveArmIK(pRig,  1, new THREE.Vector3( 0.22, 0.72, 0.18), poleR, 'grip', 1);
+
+  clone.rotation.y = isSaad ? 0.18 : -0.18;
+
+  sc.add(new THREE.HemisphereLight(0xb8dce6, 0x261a14, 0.90));
+  const key = new THREE.DirectionalLight(0xfff2e0, 2.0);
+  key.position.set(isSaad ? 1.6 : -1.6, 2.0, 2.6);
+  sc.add(key);
+  const rim = new THREE.DirectionalLight(TINT_HEX[id], 2.8);
+  rim.position.set(isSaad ? -1.8 : 1.8, 1.8, -1.6);
+  sc.add(rim);
+
+  const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 20);
+  const focusY = isSaad ? 1.20 : 1.25;
+  cam.position.set(0, focusY + 0.03, 1.54);
+  cam.lookAt(0, focusY, 0);
+  renderer.render(sc, cam);
+  renderer.dispose();
+  portraitCache[id] = c;
+}
+
+export function createFighters3D(scene) {
+  const loader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+  const templates = {};
+  const bossTemplates = {};
+  const exprMaps = { saad: {}, sharkas: {} };
+  const rigs = [null, null];
+  const trails = [null, null];
+  const bossTrails = [null, null];
+  const auraLights = [null, null];
+  const each = [0, 1].map(() => ({
+    id: '', t: 0, way: 0, yaw: 0, spin: 0, flip: 0, idle: 0, squash: 0, white: 0,
+    hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0,
+  }));
+
+  // Preload dynamic cartoon expression textures including joyful victory ^ ^ eyes!
+  for (const [id, pref] of [['saad', 'saad'], ['sharkas', 'adam']]) {
+    for (const expr of ['idle', 'attack', 'hurt', 'win']) {
+      texLoader.load(`./assets/${pref}_face_${expr}.png?v=9`, (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.flipY = false;
+        exprMaps[id][expr] = tex;
+      });
+    }
+  }
+
+  function attachBossToRig(rig) {
+    if (!rig || rig.boss || !bossTemplates[rig.id]) return;
+    const bossInst = bossTemplates[rig.id];
+    bossInst.root.visible = false;
+    rig.group.add(bossInst.root);
+    rig.boss = bossInst;
+  }
+
+  function mountSlot(i, id) {
+    if (!templates[id]) return;
+    if (rigs[i]) {
+      if (rigs[i].boss) rigs[i].group.remove(rigs[i].boss.root);
+      scene.remove(rigs[i].group);
+      if (trails[i]) scene.remove(trails[i].mesh);
+      if (bossTrails[i]) scene.remove(bossTrails[i].mesh);
+      if (auraLights[i]) scene.remove(auraLights[i]);
+    }
+    const inst = templates[id];
+    inst.root.visible = true;
+    const group = new THREE.Group();
+    group.add(inst.root);
+    scene.add(group);
+
+    const tr = createTrailMesh(TINT_HEX[id]);
+    scene.add(tr.mesh);
+    trails[i] = tr;
+
+    const btr = createTrailMesh(BOSS_TINT_HEX[id]);
+    scene.add(btr.mesh);
+    bossTrails[i] = btr;
+
+    const pt = new THREE.PointLight(TINT_HEX[id], 0, 7.5, 1.4);
+    scene.add(pt);
+    auraLights[i] = pt;
+
+    rigs[i] = { id, group, boss: null, ...inst };
+    attachBossToRig(rigs[i]);
+    each[i].id = id;
+    each[i].yaw = i === 0 ? PI * 0.36 : -PI * 0.36;
+    each[i].wasSolo = false;
+    each[i].morphPop = 0;
+  }
+
+  let loadedCount = 0;
+  for (const id of ['saad', 'sharkas']) {
+    const file = id === 'saad' ? './assets/saad.glb?v=9' : './assets/adam.glb?v=9';
+    loader.load(file, (gltf) => {
+      try { renderPortraitSnapshot(id, gltf.scene); } catch (e) { console.warn('Portrait snapshot:', e); }
+      templates[id] = prepRigData(gltf.scene, true, false);
+      loadedCount += 1;
+      if (loadedCount === 2) {
+        for (const fn of portraitCallbacks) fn();
+      }
+    }, undefined, (err) => console.error(`Failed to load ${file}:`, err));
+
+    const bossFile = id === 'saad' ? './assets/skull_octopus.glb?v=11' : './assets/cat_megatron.glb?v=11';
+    loader.load(bossFile, (gltf) => {
+      bossTemplates[id] = prepRigData(gltf.scene, true, true);
+      for (const r of rigs) if (r && r.id === id) attachBossToRig(r);
+    }, undefined, (err) => console.error(`Failed to load ${bossFile}:`, err));
+  }
+
+  const _tipV = new THREE.Vector3();
+  const _nearV = new THREE.Vector3();
+  const _wGoal = new THREE.Vector3();
+  const _tL = new THREE.Vector3();
+  const _tR = new THREE.Vector3();
+  const _pL = new THREE.Vector3();
+  const _pR = new THREE.Vector3();
+
+  function poseFighter(rig, s, i, dt, still) {
+    const p = s.p[i];
+    const id = s.who[i];
+    const isSaad = id === 'saad';
+    const me = each[i];
+    const { bones, group, mats } = rig;
+    const live = s.stop ? 0 : dt;
+
+    me.t += live;
+    me.way += Math.abs(p.vx) * live * 60 * 0.14;
+    me.flip = Math.max(0, me.flip - live * 2.9);
+    me.idle = Math.abs(p.vx) < 0.3 && !p.move ? me.idle + dt : 0;
+    me.squash *= Math.exp(-dt * 12);
+    me.white = Math.max(0, me.white - dt);
+    me.hitRecoil *= Math.exp(-dt * 14);
+    me.hairSpring += (clamp(-p.vy * 0.12, -0.5, 0.7) - me.hairSpring) * Math.min(1, dt * 12);
+    me.coatSpring += (clamp(-p.vx * 0.14, -0.75, 0.75) - me.coatSpring) * Math.min(1, dt * 10);
+    if (p.stun && !p.ground) {
+      me.spin -= live * (4.5 + Math.min(9, Math.hypot(p.vx, p.vy)) * 0.85) * Math.sign(p.vx * p.face || -1);
+    }
+
+    // Live cute cartoon expression swap (idle / attack / hurt / happy ^ ^ win)!
+    const isWin = (s.phase === 'over' || s.phase === 'point') && s.won === i;
+    const wantExpr = (p.stun || p.carried || p.root) ? 'hurt' : (isWin ? 'win' : ((p.move || p.solo || p.heavy) ? 'attack' : 'idle'));
+    if (rig.headMat && rig.curExpr !== wantExpr && exprMaps[id][wantExpr]) {
+      rig.headMat.map = exprMaps[id][wantExpr];
+      rig.headMat.needsUpdate = true;
+      rig.curExpr = wantExpr;
+    }
+
+    // Detect Solo Boss Transformation toggle (Saad -> Skull Octopus, Adam -> Megatron of Cats!)
+    const isBossForm = p.solo > 0 && !!rig.boss;
+    if (isBossForm !== me.wasSolo) {
+      me.wasSolo = isBossForm;
+      me.morphPop = 1.0;
+      me.squash = -0.35;
+      trails[i]?.clear();
+      bossTrails[i]?.clear();
+    }
+    me.morphPop = Math.max(0, me.morphPop - dt * 3.4);
+    rig.root.visible = !isBossForm;
+    if (rig.boss) rig.boss.root.visible = isBossForm;
+
+    // Heroic 3/4 Smash yaw angle (shows off crisp cartoon face, outfit, IK hands & guitar — or towering boss!)
+    const shakeX = s.stop && p.stun ? (s.stop % 2 ? 0.07 : -0.07) : 0;
+    const targetYaw = p.carried ? 0 : (p.face > 0 ? PI * 0.34 : -PI * 0.34);
+    me.yaw += (targetYaw - me.yaw) * Math.min(1, dt * 16);
+
+    const wx = toWorldX(p.x) + shakeX;
+    const wy = toWorldY(p.y) + (p.carried ? -0.18 : 0.0);
+    group.position.set(wx, wy, 0);
+    group.rotation.set(0, me.yaw, 0);
+
+    const bossScaleMul = isBossForm ? (isSaad ? 1.38 : 1.24) : 1.0;
+    const popBounce = me.morphPop > 0 ? 1 + Math.sin(me.morphPop * PI) * 0.28 : 1.0;
+    const sy = HERO_SCALE * bossScaleMul * popBounce * (1 - me.squash * 0.45);
+    const sxz = HERO_SCALE * bossScaleMul * popBounce * (1 + me.squash * 0.28);
+    group.scale.set(sxz, sy, sxz);
+
+    const activeMats = isBossForm ? rig.boss.mats : mats;
+    for (const m of activeMats) {
+      if (!m.emissive) continue;
+      if (me.white > 0 || me.morphPop > 0.65) {
+        m.emissive.setHex(0xffffff);
+        m.emissiveIntensity = me.morphPop > 0.65 ? 0.70 : 0.80;
+      } else if (p.solo) {
+        if (m.name?.includes('amber_glow') || m.name?.includes('eye_spark')) continue;
+        m.emissive.setHex(BOSS_TINT_HEX[id]);
+        m.emissiveIntensity = 0.22 + Math.sin(me.t * 16) * 0.08;
+      } else if (p.heavy) {
+        m.emissive.setHex(0xff3b28);
+        m.emissiveIntensity = 0.20 + Math.sin(me.t * 14) * 0.06;
+      } else {
+        m.emissive.setHex(0x000000);
+        m.emissiveIntensity = 0;
+      }
+    }
+    const al = auraLights[i];
+    if (al) {
+      al.position.set(wx, wy + (isBossForm ? 1.35 : 1.0), 1.2);
+      if (p.solo) { al.color.setHex(BOSS_TINT_HEX[id]); al.intensity = 10.5 + Math.sin(me.t * 18) * 2.2; }
+      else if (p.heavy) { al.color.setHex(0xff422a); al.intensity = 5.5; }
+      else { al.intensity = 0; }
+    }
+
+    // ---------- BOSS TRANSFORMATION ANIMATION (SKULL OCTOPUS & MEGATRON OF CATS!) ----------
+    if (isBossForm) {
+      const bb = rig.boss.bones;
+      const t = me.t;
+      const bRate = p.move ? 0.58 : Math.min(1, dt * 15);
+      const fast = Math.abs(p.vx);
+      const atkPulse = p.move ? Math.sin(clamp(p.mt / 10) * PI) : 0;
+      let bossSmear = false;
+
+      if (isSaad) {
+        // SAAD -> SKULL OCTOPUS: floating levitation + liquid writhing tentacles + violent whip-slashes!
+        const hover = 0.14 + Math.sin(t * 5.2) * 0.09;
+        const lean = clamp(p.vx * p.face * 0.07, -0.30, 0.35) + (p.dash ? 0.32 : 0);
+        if (bb.Skull) {
+          bb.Skull.position.y = bb.Skull.userData.restP.y + hover;
+          driveBone(bb.Skull, lean + (p.stun ? -0.45 : atkPulse * 0.25), Math.sin(t * 3.1) * 0.14, Math.sin(t * 4.4) * 0.08, bRate);
+        }
+        const tentNames = ['TentFL', 'TentFR', 'TentML', 'TentMR', 'TentBL', 'TentBR'];
+        for (let ti = 0; ti < tentNames.length; ti += 1) {
+          const tn = tentNames[ti];
+          const ph = t * 6.8 + ti * 1.15;
+          const isFront = ti < 2;
+          const whip = isFront && p.move ? atkPulse * 1.25 : 0;
+          const sgn = ti % 2 === 0 ? -1 : 1;
+          driveBone(bb[`${tn}1`], Math.sin(ph) * 0.26 - whip * 0.95, Math.cos(ph * 0.8) * 0.22 + whip * sgn * 0.45, Math.sin(ph * 0.7) * 0.22, bRate);
+          driveBone(bb[`${tn}2`], Math.sin(ph - 0.8) * 0.34 - whip * 0.65, Math.cos(ph - 0.6) * 0.20, Math.sin(ph - 0.7) * 0.26, bRate);
+          driveBone(bb[`${tn}3`], Math.sin(ph - 1.5) * 0.42 + whip * 0.35, 0, Math.sin(ph - 1.3) * 0.32, bRate);
+        }
+        bossSmear = !!(p.move && p.move !== FIRE && p.mt > 2 && p.mt < 14);
+        if (bossSmear && !still && bb.TentFR3 && bb.TentFR2) {
+          group.updateMatrixWorld(true);
+          bb.TentFR3.getWorldPosition(_tipV);
+          bb.TentFR2.getWorldPosition(_nearV);
+          bossTrails[i]?.push(_tipV, _nearV);
+        } else {
+          bossTrails[i]?.decay();
+        }
+      } else {
+        // ADAM -> MEGATRON OF CATS: stomping G1 cyber-mecha + spinning shoulder cat turrets + Fusion Cannon blast!
+        const a = me.way * 0.85;
+        const go = p.ground ? clamp(fast / 2.6) : 0;
+        const sA = Math.sin(a);
+        const cA = Math.cos(a);
+        const stompY = p.ground ? (go > 0.1 ? Math.abs(cA) * 0.08 * go : Math.abs(Math.sin(t * 3.8)) * 0.03) : 0.05;
+        if (bb.Pelvis) {
+          bb.Pelvis.position.y = bb.Pelvis.userData.restP.y + stompY;
+          driveBone(bb.Pelvis, p.dash ? 0.28 : go * 0.10, sA * 0.16 * go, 0, bRate);
+        }
+        const recoil = p.move === FIRE ? atkPulse : 0;
+        const slash = p.move && p.move !== FIRE ? atkPulse : 0;
+        driveBone(bb.Chest, 0.04 + go * 0.08 - recoil * 0.18 + slash * 0.25, -sA * 0.20 * go + slash * 0.55 - recoil * 0.28, 0, bRate);
+        driveBone(bb.Head, Math.sin(t * 3.8) * 0.05 - recoil * 0.10, Math.sin(t * 2.4) * 0.10, 0, bRate);
+        // Cute shoulder chibi cats bob excitedly & track target!
+        driveBone(bb.CatTurretL, Math.sin(t * 7.2) * 0.10 - recoil * 0.22, Math.sin(t * 4.5) * 0.22, Math.sin(t * 6.0) * 0.08, bRate);
+        driveBone(bb.CatTurretR, Math.cos(t * 7.2) * 0.10 - recoil * 0.22, -Math.sin(t * 4.5) * 0.22, -Math.sin(t * 6.0) * 0.08, bRate);
+        // Right Fusion Cannon arm aims & slams / fires!
+        driveBone(bb.UpperArmR, -0.55 - recoil * 0.45 - slash * 1.15, 0.18 + slash * 0.45, 0.15, bRate);
+        driveBone(bb.ForearmR, -0.35 + recoil * 0.25 + slash * 0.35, 0, 0, bRate);
+        driveBone(bb.Cannon, -recoil * 0.32, 0, 0, bRate);
+        // Left Cat-Paw Gauntlet arm punches / balances!
+        driveBone(bb.UpperArmL, sA * 0.55 * go - slash * 0.90, -0.15, -0.18, bRate);
+        driveBone(bb.ForearmL, -0.45 - slash * 0.35, 0, 0, bRate);
+        // Heavy armored Mecha Legs!
+        if (p.ground) {
+          driveBone(bb.ThighL, -sA * 0.62 * go - 0.08, 0, -0.04, bRate);
+          driveBone(bb.ShinL, Math.max(0.05, (cA * 0.55 + 0.35) * go), 0, 0, bRate);
+          driveBone(bb.ThighR,  sA * 0.62 * go - 0.08, 0,  0.04, bRate);
+          driveBone(bb.ShinR, Math.max(0.05, (-cA * 0.55 + 0.35) * go), 0, 0, bRate);
+        } else {
+          driveBone(bb.ThighL, -0.48, 0, -0.08, bRate); driveBone(bb.ShinL, 0.85, 0, 0, bRate);
+          driveBone(bb.ThighR, -0.22, 0,  0.08, bRate); driveBone(bb.ShinR, 0.55, 0, 0, bRate);
+        }
+        bossSmear = !!(p.move && p.move !== FIRE && p.mt > 2 && p.mt < 15);
+        if (bossSmear && !still && bb.Cannon) {
+          group.updateMatrixWorld(true);
+          _tipV.set(0, 0.55, 0).applyMatrix4(bb.Cannon.matrixWorld);
+          _nearV.set(0, 0.05, 0).applyMatrix4(bb.Cannon.matrixWorld);
+          bossTrails[i]?.push(_tipV, _nearV);
+        } else {
+          bossTrails[i]?.decay();
+        }
+      }
+      trails[i]?.decay();
+      return;
+    }
+    bossTrails[i]?.decay();
+
+    // ---------- POSE & 2-BONE IK TARGET SYNTHESIS (Calibrated to v5 Cute Chibi 1.45m Rig!) ----------
+    const fast = Math.abs(p.vx);
+    const t = me.t;
+    const bRate = p.move ? 0.62 : Math.min(1, dt * 18);
+
+    let pelY = 0; let pelPitch = 0.05; let pelYaw = 0; let pelRoll = 0;
+    let spinePitch = 0.05; let chestYaw = 0.14; let chestPitch = 0.04;
+    let headPitch = -0.04; let headYaw = -0.14; let headRoll = 0;
+    let thL = [-0.20, 0.08, -0.09]; let shL = [0.34, 0, 0]; let ftL = [-0.14, 0, 0];
+    let thR = [ 0.16, -0.08, 0.09]; let shR = [0.20, 0, 0]; let ftR = [-0.12, 0, 0];
+
+    const readyZ = isSaad ? (PI - 0.54) : -0.54;
+    let wPos = [isSaad ? -0.04 : 0.04, 0.72, 0.34];
+    let wRot = [0.08, isSaad ? -0.12 : 0.12, readyZ];
+
+    let modeL = isSaad ? 'body' : 'neck';
+    let modeR = isSaad ? 'neck' : 'body';
+    let handL = isSaad ? 'pick' : 'grip';
+    let handR = isSaad ? 'grip' : 'pick';
+    _pL.set(-0.78, -0.55, -0.45);
+    _pR.set( 0.78, -0.55, -0.45);
+    let smear = false;
+
+    const foe = s.p[1 - i];
+    const dyFoe = clamp((p.y - foe.y) / 140, -0.35, 0.35);
+
+    if (isWin && p.ground) {
+      // Adorable bouncy chibi victory dance with happy ^ ^ eyes and rock horns \m/!
+      const bounce = Math.abs(Math.sin(t * 7.5)) * 0.10;
+      pelY = bounce; chestPitch = -0.10; headPitch = -0.12; headRoll = Math.sin(t * 7.5) * 0.14;
+      wPos = [0.22, 1.24 + bounce, 0.18];
+      wRot = [0.05, 0.25 + Math.sin(t * 7.5) * 0.2, 1.48];
+      modeR = 'neck'; handR = 'grip';
+      modeL = [-0.32, 1.28 + bounce, 0.24]; handL = 'horns';
+      _pL.set(-0.85, -0.3, -0.35); _pR.set(0.85, -0.3, -0.35);
+    } else if (p.carried) {
+      pelY = -0.18; pelPitch = -1.45; pelRoll = Math.sin(t * 14) * 0.24;
+      thL = [-0.3 + Math.sin(t * 18) * 0.45, 0, -0.15]; shL = [0.6, 0, 0];
+      thR = [-0.3 - Math.sin(t * 18) * 0.45, 0,  0.15]; shR = [0.6, 0, 0];
+      wPos = [0.10, 0.66, 0.40]; wRot = [-0.7, 0.3, readyZ];
+      modeL = [-0.38, 1.06 + Math.sin(t * 16) * 0.14, 0.32]; handL = 'open';
+      modeR = 'neck'; handR = 'grip';
+    } else if (p.stun) {
+      pelPitch = p.ground ? -0.35 : me.spin;
+      spinePitch = -0.22; headPitch = -0.26;
+      thL = [-0.55 + Math.sin(t * 20) * 0.25, 0, -0.2]; shL = [0.95, 0, 0];
+      thR = [-0.35 - Math.sin(t * 20) * 0.25, 0,  0.2]; shR = [0.85, 0, 0];
+      wPos = [0.30, 0.94, 0.16]; wRot = [0.3, 0.6, 1.4];
+      modeL = [-0.38, 1.06, 0.18]; handL = 'open';
+      modeR = 'neck'; handR = 'grip';
+    } else if (p.root) {
+      pelY = -0.12; spinePitch = 0.24; chestYaw = Math.sin(t * 30) * 0.30;
+      thL = [-0.45, 0, -0.15]; shL = [0.75, 0, 0];
+      thR = [-0.45, 0,  0.15]; shR = [0.75, 0, 0];
+      wPos = [0.06, 0.64, 0.36]; wRot = [0.15, Math.sin(t * 24) * 0.3, readyZ];
+      modeL = 'neck'; modeR = 'body'; handL = 'grip'; handR = 'grip';
+    } else if (p.move) {
+      const m = MOVES[p.move];
+      const k = CAST[id].pace * (p.quick ? 0.8 : 1);
+      const w = Math.max(1, Math.round(m.wind * k));
+      const wind = clamp(p.mt / w);
+      const open = clamp((p.mt - w) / Math.min(m.open, 7));
+      const rest = clamp((p.mt - w - m.open) / Math.max(1, Math.round(m.rest * k)));
+      const back = rest > 0.45 ? out((rest - 0.45) / 0.55) : 0;
+      const pull = p.mt <= w ? out(wind) : 0;
+      const hit = p.mt > w ? out(open) * (1 - back) : 0;
+
+      if (p.ground) {
+        pelY = -0.06 - hit * 0.04;
+        thL = [-0.44 - hit * 0.20, 0, -0.10]; shL = [0.60, 0, 0];
+        thR = [ 0.32 + hit * 0.22, 0,  0.10]; shR = [0.38, 0, 0];
+      } else {
+        thL = [-0.50, 0, -0.12]; shL = [0.88, 0, 0];
+        thR = [-0.22, 0,  0.12]; shR = [0.60, 0, 0];
+      }
+
+      if (p.move === JAB) {
+        pelYaw = -0.42 * pull + 0.62 * hit;
+        chestYaw = -0.52 * pull + 0.78 * hit;
+        spinePitch = 0.14 + hit * 0.18;
+        wPos = [mix(0.30, -0.12, hit) + pull * 0.10, 0.78, 0.22 + hit * 0.34];
+        wRot = [0.12, mix(-0.85, 1.35, hit) - pull * 0.55, 0.06];
+        modeR = 'neck'; handR = 'grip';
+        modeL = [-0.26, 0.76, 0.16 - hit * 0.20]; handL = 'fist';
+        smear = open < 1 && p.mt > w;
+      } else if (p.move === JAB2) {
+        pelYaw = 0.50 * (1 - hit) - 0.60 * hit;
+        chestYaw = 0.62 * (1 - hit) - 0.74 * hit;
+        spinePitch = 0.14;
+        wPos = [mix(-0.12, 0.30, hit), 0.74 + hit * 0.24, 0.30 + hit * 0.22];
+        wRot = [-0.15, mix(1.25, -0.95, hit), -0.35 + hit * 0.95];
+        modeR = 'neck'; handR = 'grip';
+        modeL = [-0.28, 0.78, 0.20]; handL = 'fist';
+        smear = open < 1 && p.mt > w;
+      } else if (p.move === BIG) {
+        pelYaw = -0.55 * pull + 0.75 * hit;
+        chestYaw = -0.60 * pull + 0.80 * hit;
+        spinePitch = -0.28 * pull + 0.44 * hit;
+        const wyG = 1.18 * pull + (0.78 - hit * 0.30) * (1 - pull);
+        const wzG = 0.08 * pull + (0.28 + hit * 0.32) * (1 - pull);
+        wPos = [0.06 + hit * 0.12, wyG, wzG];
+        wRot = [0.10, -0.55 * pull + 0.75 * hit, 1.45 * pull - 0.65 * hit];
+        modeR = 'neck'; modeL = 'heel'; handR = 'grip'; handL = 'grip';
+        _pL.set(-0.75, 0.35 * pull - 0.4, -0.4); _pR.set(0.75, 0.35 * pull - 0.4, -0.4);
+        smear = open < 1 && p.mt > w;
+      } else if (p.move === LIFT) {
+        pelY = -0.14 * pull + 0.08 * hit;
+        spinePitch = 0.28 * (1 - hit) - 0.22 * hit;
+        chestYaw = -0.35 * pull + 0.50 * hit;
+        wPos = [0.14, 0.54 * pull + (1.14 * hit + 0.68 * (1 - hit)) * (1 - pull), 0.36];
+        wRot = [0.0, 0.45, -1.0 * pull + 1.35 * hit];
+        modeR = 'neck'; handR = 'grip';
+        modeL = [-0.26, 0.78, 0.20]; handL = 'fist';
+        smear = open < 1 && p.mt > w;
+      } else if (p.move === AIR) {
+        pelPitch = hit * 0.36;
+        chestYaw = -0.55 * pull + 0.80 * hit;
+        wPos = [0.16, 0.92 - hit * 0.22, 0.38];
+        wRot = [0.18, -0.75 * pull + 1.15 * hit, 1.15 * pull - 0.65 * hit];
+        modeR = 'neck'; handR = 'grip';
+        modeL = [-0.30, 0.90, 0.16]; handL = 'open';
+        smear = open < 1 && p.mt > w;
+      } else if (p.move === SMASH) {
+        const slam = p.mt > w;
+        spinePitch = slam ? (p.ground ? 0.52 : 0.30) : -0.26;
+        wPos = [0.04, slam ? (p.ground ? 0.38 : 0.58) : 1.22, slam ? 0.44 : 0.14];
+        wRot = [0, 0.18, slam ? -1.25 : 1.48];
+        modeR = 'neck'; modeL = 'heel'; handR = 'grip'; handL = 'grip';
+        smear = slam && !p.ground;
+      } else if (p.move === RUSH) {
+        spinePitch = 0.42; chestYaw = 0.64; pelY = -0.14;
+        wPos = [0.12, 0.74, 0.50]; wRot = [0, 1.42, 0.0];
+        modeR = 'neck'; handR = 'grip';
+        modeL = [-0.30, 0.76, 0.10]; handL = 'open';
+        smear = open < 1 && p.mt > w;
+      } else if (p.move === FIRE) {
+        const cast = p.mt > w ? out(clamp((p.mt - w) / 6)) * (1 - rest) : 0;
+        chestYaw = -0.45 * pull + 0.65 * cast;
+        spinePitch = -0.12 * pull + 0.18 * cast;
+        modeL = [-0.08 + cast * 0.06, 0.86, 0.14 + cast * 0.42];
+        handL = isSaad ? 'point' : 'open';
+        _pL.set(-0.75, -0.55, -0.30);
+        wPos = [0.26, 0.68, 0.04]; wRot = [0.15, -0.55, -0.82];
+        modeR = 'neck'; handR = 'grip';
+      }
+    } else if (p.roll) {
+      const k = 1 - p.roll / 21;
+      pelY = -0.26; pelPitch = k * PI * 2;
+      spinePitch = 0.52;
+      thL = [-1.0, 0, 0]; shL = [1.7, 0, 0]; thR = [-1.0, 0, 0]; shR = [1.7, 0, 0];
+      wPos = [0.0, 0.80, -0.20]; wRot = [0, 0, readyZ];
+      modeL = [-0.20, 0.72, 0.24]; handL = 'fist';
+      modeR = [ 0.20, 0.72, 0.24]; handR = 'grip';
+    } else if (p.low) {
+      pelY = -0.32; spinePitch = 0.40; headPitch = -0.28;
+      thL = [-1.05, 0, -0.14]; shL = [1.52, 0, 0]; ftL = [-0.40, 0, 0];
+      thR = [-0.88, 0,  0.14]; shR = [1.40, 0, 0]; ftR = [-0.40, 0, 0];
+      wPos = [isSaad ? -0.04 : 0.04, 0.46, 0.34]; wRot = [0.12, 0, readyZ];
+    } else if (p.dash) {
+      pelY = -0.12; spinePitch = 0.46; headPitch = -0.34; chestYaw = 0.28;
+      thL = [-0.58, 0, 0]; shL = [0.84, 0, 0]; thR = [0.64, 0, 0]; shR = [0.48, 0, 0];
+      wPos = [0.22, 0.70, -0.06]; wRot = [0.2, -0.9, -0.45];
+      modeR = 'neck'; handR = 'grip';
+      modeL = [-0.22, 0.76, 0.32]; handL = 'open';
+    } else if (!p.ground) {
+      if (p.hang) {
+        const slideVib = p.hang > 26 ? Math.sin(t * 28) * 0.03 : 0;
+        spinePitch = -0.06; headPitch = -0.12;
+        thL = [-0.82, 0, -0.1]; shL = [1.40, 0, 0];
+        thR = [-0.34, 0,  0.1]; shR = [0.82, 0, 0];
+        wPos = [0.0, 0.86, -0.24]; wRot = [0.08, 0, 0.88];
+        modeL = [-0.22, 1.18 + slideVib, 0.30]; handL = 'grip';
+        modeR = [ 0.22, 1.14 - slideVib, 0.30]; handR = 'grip';
+        _pL.set(-0.8, -0.5, -0.3); _pR.set(0.8, -0.5, -0.3);
+      } else if (me.flip > 0) {
+        pelPitch = (1 - me.flip) * PI * 2;
+        thL = [-0.92, 0, 0]; shL = [1.50, 0, 0]; thR = [-0.92, 0, 0]; shR = [1.50, 0, 0];
+        wPos = [isSaad ? -0.04 : 0.04, 0.72, 0.34]; wRot = [0.08, 0, readyZ];
+      } else {
+        const v = clamp((p.vy + 5) / 10);
+        spinePitch = 0.12 + (0.5 - v) * 0.15;
+        thL = [mix(-0.72, -0.24, v), 0, -0.12]; shL = [mix(1.30, 0.44, v), 0, 0];
+        thR = [mix(-0.18, -0.62, v), 0,  0.12]; shR = [mix(0.44, 1.12, v), 0, 0];
+        wPos = [isSaad ? -0.04 : 0.04, 0.76, 0.34]; wRot = [0.08, 0, readyZ + (v - 0.5) * 0.25];
+      }
+    } else if ((p.solo && fast < 0.6) || (me.idle > 1.6 && s.phase !== 'fight')) {
+      const shred = p.solo ? 1 : 0;
+      const strum = Math.sin(t * (shred ? 28 : 13)) * 0.07;
+      pelY = -0.04 + Math.abs(Math.sin(t * (shred ? 14 : 6))) * 0.05;
+      spinePitch = 0.12; headPitch = Math.sin(t * (shred ? 14 : 6)) * (shred ? 0.26 : 0.12);
+      headRoll = Math.sin(t * (shred ? 7 : 3)) * 0.10;
+      thL = [-0.22, 0.10, -0.16]; shL = [0.38, 0, 0];
+      thR = [-0.18, -0.10, 0.16]; shR = [0.34, 0, 0];
+      wPos = [isSaad ? -0.02 : 0.02, 0.72, 0.34];
+      wRot = [0.06, 0, isSaad ? (PI - 0.48) : -0.48];
+      if (isSaad) {
+        modeR = 'neck'; handR = 'grip';
+        modeL = [-0.22, 0.66 + strum, 0.36]; handL = 'pick';
+      } else {
+        modeL = 'neck'; handL = 'grip';
+        modeR = [ 0.22, 0.66 + strum, 0.36]; handR = 'pick';
+      }
+    } else if (fast > 0.5) {
+      // Bouncy jaunty chibi sprint!
+      const a = me.way;
+      const go = clamp(fast / 3.2);
+      const turning = p.vx * p.face < -0.4;
+      if (turning) {
+        spinePitch = -0.20; pelY = -0.09;
+        thL = [-0.52, 0, -0.1]; shL = [0.72, 0, 0]; thR = [0.42, 0, 0.1]; shR = [0.34, 0, 0];
+        wPos = [isSaad ? -0.04 : 0.04, 0.72, 0.32]; wRot = [0.08, 0, readyZ];
+      } else {
+        const sA = Math.sin(a);
+        const cA = Math.cos(a);
+        pelY = -0.06 + Math.abs(cA) * 0.09 * go;
+        pelYaw = sA * 0.24 * go;
+        chestYaw = -sA * 0.30 * go;
+        spinePitch = 0.16 + go * 0.14;
+        headPitch = -0.10;
+        headRoll = sA * 0.08 * go;
+        thL = [-sA * 0.85 * go - 0.14, 0, -0.06];
+        shL = [Math.max(0.08, (cA * 0.7 + 0.6) * go), 0, 0];
+        ftL = [-0.15, 0, 0];
+        thR = [ sA * 0.85 * go - 0.14, 0,  0.06];
+        shR = [Math.max(0.08, (-cA * 0.7 + 0.6) * go), 0, 0];
+        ftR = [-0.15, 0, 0];
+        wPos = [0.20, 0.70 + Math.abs(cA) * 0.06, 0.24 - sA * 0.08];
+        wRot = [0.14, -0.45 + sA * 0.14, -0.62];
+        modeR = 'neck'; handR = 'grip';
+        modeL = [-0.24, 0.72 + Math.abs(cA) * 0.06, 0.18 + sA * 0.24 * go]; handL = 'fist';
+      }
+    } else {
+      // Cute bouncy rock-beat idle bob + expressive head tilt!
+      const br = Math.sin(t * 4.4);
+      pelY = Math.abs(br) * 0.036;
+      spinePitch = 0.05 + br * 0.025;
+      chestYaw = 0.15 + Math.sin(t * 2.2) * 0.05;
+      headYaw = -0.13;
+      headPitch = dyFoe * 0.45 - 0.02 + br * 0.03;
+      headRoll = Math.sin(t * 2.2) * 0.05;
+      wPos = [isSaad ? -0.04 : 0.04, 0.72 + Math.abs(br) * 0.030, 0.34];
+      wRot = [0.08, isSaad ? -0.10 : 0.10, readyZ + br * 0.035];
+    }
+
+    if (bones.Pelvis) {
+      bones.Pelvis.position.y = bones.Pelvis.userData.restP.y + pelY;
+      driveBone(bones.Pelvis, pelPitch, pelYaw, pelRoll, bRate);
+    }
+    driveBone(bones.Spine, spinePitch, chestYaw * 0.45, 0, bRate);
+    driveBone(bones.Chest, chestPitch, chestYaw * 0.55, 0, bRate);
+    driveBone(bones.Neck, headPitch * 0.35, headYaw * 0.4, headRoll * 0.35, bRate);
+    driveBone(bones.Head, headPitch * 0.65 + dyFoe * 0.25, headYaw * 0.6, headRoll * 0.65, bRate);
+
+    if (bones.HairL) driveBone(bones.HairL, me.hairSpring * 0.45, 0, -Math.abs(me.hairSpring) * 0.28, 0.25);
+    if (bones.HairR) driveBone(bones.HairR, me.hairSpring * 0.45, 0,  Math.abs(me.hairSpring) * 0.28, 0.25);
+    if (bones.Pendant) driveBone(bones.Pendant, -Math.abs(me.coatSpring) * 0.35, 0, me.coatSpring * 0.55, 0.25);
+    if (bones.CoatFL) driveBone(bones.CoatFL, Math.min(0, thL[0]) * 0.60 - 0.06, 0, -0.05 + me.coatSpring * 0.22, 0.3);
+    if (bones.CoatFR) driveBone(bones.CoatFR, Math.min(0, thR[0]) * 0.60 - 0.06, 0,  0.05 + me.coatSpring * 0.22, 0.3);
+    if (bones.CoatB)  driveBone(bones.CoatB,  Math.max(0.06, Math.abs(me.coatSpring) * 0.50 + Math.max(0, -me.hairSpring) * 0.35), 0, 0, 0.25);
+
+    driveBone(bones.ThighL, ...thL, bRate);
+    driveBone(bones.ShinL,  ...shL, bRate);
+    driveBone(bones.FootL,  ...ftL, bRate);
+    driveBone(bones.ThighR, ...thR, bRate);
+    driveBone(bones.ShinR,  ...shR, bRate);
+    driveBone(bones.FootR,  ...ftR, bRate);
+
+    if (bones.Weapon) {
+      _wGoal.set(wPos[0], wPos[1], wPos[2]);
+      bones.Weapon.position.lerp(_wGoal, bRate);
+      driveBone(bones.Weapon, wRot[0], wRot[1], wRot[2], bRate);
+    }
+
+    const resolveTarget = (mode, outV) => {
+      if (mode === 'neck') return weaponSocket(rig, SOCK_NECK, outV);
+      if (mode === 'heel') return weaponSocket(rig, SOCK_HEEL, outV);
+      if (mode === 'body') return weaponSocket(rig, SOCK_BODY, outV);
+      return outV.set(mode[0], mode[1], mode[2]);
+    };
+    resolveTarget(modeL, _tL);
+    resolveTarget(modeR, _tR);
+    const ikBlendL = typeof modeL === 'string' ? 1.0 : Math.min(1, bRate * 1.4);
+    const ikBlendR = typeof modeR === 'string' ? 1.0 : Math.min(1, bRate * 1.4);
+    solveArmIK(rig, -1, _tL, _pL, handL, ikBlendL);
+    solveArmIK(rig,  1, _tR, _pR, handR, ikBlendR);
+
+    if (bones.Weapon) {
+      if (smear && !still) {
+        group.updateMatrixWorld(true);
+        _tipV.set(0.64, 0, 0).applyMatrix4(bones.Weapon.matrixWorld);
+        _nearV.set(0.18, 0, 0).applyMatrix4(bones.Weapon.matrixWorld);
+        trails[i].push(_tipV, _nearV);
+      } else {
+        trails[i].decay();
+      }
+    }
+  }
+
+  return {
+    event(what, i, k) {
+      const me = each[i];
+      if (!me) return;
+      if (what === 'flip') me.flip = 1;
+      if (what === 'jump' || what === 'throw') { me.squash = -0.22; me.flip = what === 'throw' ? 1 : 0; }
+      if (what === 'land') { me.squash = 0.14 + k * 0.07; me.hairSpring = 0.65; }
+      if (what === 'hurt') { me.white = 0.08; me.squash = 0.20; me.spin = 0; me.hitRecoil = 1; }
+      if (what === 'grab') me.white = 0.06;
+    },
+    clear() {
+      for (let i = 0; i < 2; i += 1) {
+        Object.assign(each[i], { flip: 0, squash: 0, white: 0, hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0 });
+        trails[i]?.clear();
+        bossTrails[i]?.clear();
+      }
+    },
+    update(s, dt, still) {
+      for (let i = 0; i < 2; i += 1) {
+        const id = s.who[i];
+        if (!rigs[i] || rigs[i].id !== id) mountSlot(i, id);
+        if (rigs[i]) poseFighter(rigs[i], s, i, dt, still);
+      }
+    },
+  };
+}

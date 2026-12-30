@@ -4,16 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Fight a friend on a stage that falls apart. Your fans throw you back up, theirs carry you out.">
-  <meta name="theme-color" content="#080b0a">
+  <meta name="theme-color" content="#070b0d">
   <meta name="darkreader-lock">
   <meta property="og:title" content="Stage Dive">
   <meta property="og:description" content="Fight me. Your fans throw you back up, mine carry you out.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://mafium.com/stage-dive/share.jpg?v=3">
+  <meta property="og:image" content="https://mafium.com/stage-dive/share.jpg?v=4">
   <meta name="twitter:card" content="summary_large_image">
   <title>Stage Dive</title>
   <link rel="icon" href="../images/brand/favicon-32.png?v=8" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="../images/brand/apple-touch-icon.png?v=8" sizes="180x180">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Lexend:wght@500;700;800&display=swap" rel="stylesheet">
   <script>
     // Some phones open a page as a "desktop site": as wide as a computer, then shrunk to fit. --k undoes that.
     function fitPage() {
@@ -24,16 +27,47 @@
     }
     fitPage();
   </script>
-  <link rel="stylesheet" href="./stage-dive.css?v=3">
-  <script type="module" src="./main.js?v=3"></script>
+  <link rel="stylesheet" href="./stage-dive.css?v=6">
+  <script type="module" src="./main.js?v=12"></script>
   <script src="../js/analytics.js?v=1" defer fetchpriority="low"></script>
 </head>
 <body>
-  <header><a href="../">mafium.com</a><span></span><button type="button" id="sound">Mute</button><button type="button" id="leave" hidden>Leave</button></header>
+  <header>
+    <a href="../" class="brand">mafium.com</a>
+    <span></span>
+    <button type="button" id="venue">New venue</button>
+    <button type="button" id="sound">Mute</button>
+    <button type="button" id="leave" hidden>Leave</button>
+  </header>
   <main id="room">
     <div id="screen">
       <canvas id="view" aria-hidden="true"></canvas><canvas id="words" aria-hidden="true"></canvas>
-      <div id="hud" aria-hidden="true" hidden><div class="side"><canvas width="28" height="28"></canvas><b></b><span class="won"><i></i><i></i><i></i></span><span class="hurt"><i></i></span><span class="solo"><i></i></span><span class="shots"><i></i><i></i><i></i></span><span class="got"></span></div><div class="side"><canvas width="28" height="28"></canvas><b></b><span class="won"><i></i><i></i><i></i></span><span class="hurt"><i></i></span><span class="solo"><i></i></span><span class="shots"><i></i><i></i><i></i></span><span class="got"></span></div></div>
+      <div id="hud" aria-hidden="true" hidden>
+        <div class="side">
+          <canvas class="face" width="128" height="128"></canvas>
+          <b class="name"></b>
+          <span class="won"><i></i><i></i><i></i></span>
+          <span class="pct" data-heat="0">0%</span>
+          <span class="meters">
+            <span class="hurt"><i></i></span>
+            <span class="solo"><i></i></span>
+          </span>
+          <span class="shots"><i></i><i></i><i></i></span>
+          <span class="got"></span>
+        </div>
+        <div class="side">
+          <canvas class="face" width="128" height="128"></canvas>
+          <b class="name"></b>
+          <span class="won"><i></i><i></i><i></i></span>
+          <span class="pct" data-heat="0">0%</span>
+          <span class="meters">
+            <span class="hurt"><i></i></span>
+            <span class="solo"><i></i></span>
+          </span>
+          <span class="shots"><i></i><i></i><i></i></span>
+          <span class="got"></span>
+        </div>
+      </div>
       <div id="call" aria-live="polite"><b id="big"></b><span id="small"></span></div>
       <p id="keys" hidden></p>
       <button type="button" class="go" id="again" hidden>Play again</button>
@@ -41,16 +75,27 @@
     <section id="home">
       <h1>Stage Dive</h1>
       <p>Knock your friend off the stage. Your own fans throw you back up, theirs carry you out. Catch the gear that falls.</p>
-      <div id="who" role="group" aria-label="Who are you?"><button type="button" data-who="saad"><span>Saad</span><small>Fast and light</small></button><button type="button" data-who="sharkas"><span>Adam</span><small>Slow and heavy</small></button></div>
+      <div id="who" role="group" aria-label="Who are you?">
+        <button type="button" data-who="saad"><span>Saad</span><small>Hair dye · Skull Octopus</small></button>
+        <button type="button" data-who="sharkas"><span>Adam</span><small>Kittens · Cat-Megatron</small></button>
+      </div>
       <button type="button" class="go" id="online">Play a friend online</button>
       <button type="button" id="pair">Two of us on this keyboard</button>
     </section>
-    <section id="note" hidden><b id="note-title"></b><p id="note-text"></p><output id="address" hidden></output><button type="button" class="go" id="note-go"></button></section>
+    <section id="note" hidden>
+      <b id="note-title"></b>
+      <p id="note-text"></p>
+      <output id="address" hidden></output>
+      <button type="button" class="go" id="note-go"></button>
+    </section>
   </main>
   <div id="pad" hidden>
-    <button type="button" id="solo">Solo</button>
+    <button type="button" id="solo">Boss</button>
     <div id="walk" aria-label="Left, right and down"><i class="left"></i><i class="right"></i><i class="down"></i></div>
-    <button type="button" id="shoot">Shoot</button><button type="button" id="dash">Dash</button><button type="button" id="hit">Hit</button><button type="button" id="jump">Jump</button>
+    <button type="button" id="shoot">Shoot</button>
+    <button type="button" id="dash">Dash</button>
+    <button type="button" id="hit">Hit</button>
+    <button type="button" id="jump">Jump</button>
   </div>
 </body>
 </html>
