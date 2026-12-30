@@ -6,8 +6,16 @@ import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 
 // The light each one brings, and the light behind it.
-export const GLOW = { saad: 0xdf2b68, sharkas: 0xffa622, clem: 0xd8103c, adi: 0x8fcaf5, jassmin: 0xb8e05a };
-export const BEHIND = { saad: 0x5c3ab8, sharkas: 0xf0a830, clem: 0x7a0a1e, adi: 0x2a5f96, jassmin: 0x7a4a24 };
+export const GLOW = { saad: 0xdf2b68, sharkas: 0xffa622, clem: 0xd8103c, adi: 0x8fcaf5, jassmin: 0xff5a38 };
+export const BEHIND = { saad: 0x5c3ab8, sharkas: 0xf0a830, clem: 0x7a0a1e, adi: 0x2a5f96, jassmin: 0x8c2a14 };
+
+// A soft round light, worked out point by point. stops: [how far from the middle, [red, green, blue, how solid]]. Safari sprinkles
+// noise over everything that is drawn on a canvas (so that nobody can be tracked by it), and in something this faint the noise shows as specks.
+export function softDisc(stops, size = 64) {
+  const d = new Uint8Array(size * size * 4); const half = size / 2;
+  for (let i = 0; i < size * size; i += 1) { const k = Math.min(1, Math.hypot(i % size + 0.5 - half, Math.floor(i / size) + 0.5 - half) / half); let n = 1; while (n < stops.length - 1 && stops[n][0] < k) n += 1; const [[k0, a], [k1, b]] = [stops[n - 1], stops[n]]; const t = Math.max(0, (k - k0) / (k1 - k0)); for (let c = 0; c < 4; c += 1) d[i * 4 + c] = Math.round(a[c] + (b[c] - a[c]) * t); }
+  const tex = new THREE.DataTexture(d, size, size); tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.needsUpdate = true; return tex;
+}
 
 const clock = { value: 0 };
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -121,7 +129,7 @@ function logoArms(hurt) {
         if (go) d.addScaledVector(ahead, -go * 0.48 * k);
         if (w) d.addScaledVector(ahead, -w * 0.48 * flex).addScaledVector(up.set(0, 1, 0), w * 0.46 * flex);
         if (h) { const reach = Math.min(1, h * flex * (0.45 + k * 2.3)); d.lerp(up.set(0, -0.10 + Math.sin(k * 5 - 1) * 0.09, 0).add(ahead), reach); }
-        d.normalize(); c.addScaledVector(d, m.long * (1 + h * 0.12));
+        d.normalize(); c.addScaledVector(d, m.long * (1 + h * 0.66)); // an arm that strikes gets longer, as far as it really hits
       }
       n.set(0, 0, 1); for (let i = 0; i <= STEPS; i += 1) {
         const k = i / STEPS; d.copy(path[Math.min(STEPS, i + 1)]).sub(path[Math.max(0, i - 1)]).normalize(); n.addScaledVector(d, -n.dot(d)).normalize(); b.crossVectors(d, n); const r = m.thick(k); const base = (a * (STEPS + 1) + i) * ring * 3;

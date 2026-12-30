@@ -2,7 +2,7 @@
 // are down, so the same buttons must always give the same fight, to the last bit: no Math.random, no
 // sines, no clock, no page. Sixty steps are one second.
 
-export const VERSION = 9; // both players need the same rules
+export const VERSION = 10; // both players need the same rules
 export const W = 960; export const H = 420; export const FLOOR = 290; export const PIT = 342; // the boards, and the hands of the crowd
 export const LEFT = 1; export const RIGHT = 2; export const JUMP = 4; export const HIT = 8; export const AGAIN = 16; export const DOWN = 32; export const SHOOT = 64; export const DASH = 128; export const SOLO = 256;
 export const COL = 20; export const COLS = W / COL; export const FULL = 1000; export const WIN = 3; export const AMMO = 3; export const MAX_HP = 100;
@@ -11,24 +11,25 @@ export const FALLS = [1500, 2280, 3060, 3840]; export const WARN = 120; export c
 
 export const CAST = {
   // Quick and light, shoots hair color dye. Transforms into the Skull Octopus.
-  saad: { run: 3.25, jump: 6.7, dash: 7.2, pace: 1, power: 1, reach: 0, gives: 1.04 },
+  saad: { run: 3.25, jump: 6.7, dash: 7.2, pace: 0.93, power: 1.12, reach: 5, gives: 1.04 },
   // Slower and heavy, shoots kittens. Transforms into Megatron of Cats.
-  sharkas: { run: 2.75, jump: 6.4, dash: 6.4, pace: 1.14, power: 1.3, reach: 8, gives: 0.84 },
+  sharkas: { run: 2.75, jump: 6.4, dash: 6.4, pace: 1.14, power: 1.36, reach: 8, gives: 0.84 },
   // Nimble dark artist & vocalist, shoots framed art. Transforms into the Dark & Evil Pain Canvas.
-  clem: { run: 3.05, jump: 6.85, dash: 6.9, pace: 1.04, power: 1.12, reach: 5, gives: 0.94 },
+  clem: { run: 3.05, jump: 6.85, dash: 6.9, pace: 1.04, power: 1.05, reach: 5, gives: 0.94 },
   // A runner with a tennis racket: the fastest, with the longest reach. His ball bounces, and he returns everything. Transforms into the Moose.
   adi: { run: 3.5, jump: 6.6, dash: 7.5, pace: 1.03, power: 0.88, reach: 12, gives: 1 },
   // The secret one. Tall and light, with the brush of a nail polish bottle. Her peppers set people on fire, and she eats them. Transforms into the Street Cat.
   jassmin: { run: 3.15, jump: 6.8, dash: 7.0, pace: 1, power: 0.94, reach: 9, gives: 1.05 },
 };
-// Shared defaults. Tune each boss against the same opponent and stage.
+// Shared defaults. Every boss has something only it can do, and all five are equally hard to beat: measured with the computer
+// on both sides, each pairing from both ends, the same fights every time. Megatron hits hardest, so he is no harder to push than the rest.
 const boss = (own = {}) => ({ time: 480, power: 1.95, kick: 1.42, reach: 2.1, firm: 0.34, run: 1.18, ...own });
 export const BOSS = {
-  saad: boss({ run: 1.38, power: 2.35, kick: 1.48, firm: 0.34, reach: 2.35 }),
-  sharkas: boss({ power: 2.15, kick: 1.52, firm: 0.30 }),
-  clem: boss({ run: 1.20, power: 1.85, kick: 1.44, firm: 0.42 }),
-  adi: boss({ run: 1.42, power: 2.05, kick: 1.46, firm: 0.36 }),
-  jassmin: boss({ run: 1.46, power: 2.0, kick: 1.45, firm: 0.38 }),
+  saad: boss({ run: 1.38, power: 1.96, kick: 1.48, firm: 0.34, reach: 2.09 }),
+  sharkas: boss({ power: 1.82, kick: 1.52, firm: 0.42 }),
+  clem: boss({ run: 1.20, power: 2.26, kick: 1.44, firm: 0.42 }),
+  adi: boss({ run: 1.42, power: 2.36, kick: 1.46, firm: 0.36 }),
+  jassmin: boss({ run: 1.46, power: 2.12, kick: 1.45, firm: 0.38 }),
 };
 for (const who of Object.keys(CAST)) BOSS[who] ||= boss();
 const strong = (s, i) => (s.p[i].solo ? BOSS[s.who[i]].power : 1); const long = (s, i) => (s.p[i].solo ? BOSS[s.who[i]].reach : 1);
@@ -280,17 +281,17 @@ function move(s, i, b, down, say) {
   if (p.stun > 0) {
     p.stun -= 1; p.low = 0; p.vx = p.vx * (p.ground ? 0.86 : Math.abs(p.vx) > 5.5 ? 0.965 : 0.984) + dir * 0.05;
   } else if (p.rush > 0) {
-    p.rush -= 1; p.vx = p.aim * 11.5 * (p.sticky > 0 ? 0.78 : 1); p.vy = 0; p.low = p.wantHit = p.wantShoot = p.wantDash = 0;
+    p.rush -= 1; p.vx = p.aim * CHARGE * dyed(p); p.vy = 0; p.low = p.wantHit = p.wantShoot = p.wantDash = 0;
     smashPlatforms(s, i, p.x - 16, p.x + p.aim * 46, p.y - 46, p.y + 8, say);
     const o = s.p[1 - i];
-    if (!p.did && !o.safe && !o.carried && Math.abs(o.x - (p.x + p.aim * 14)) < 32 && o.y > p.y - 42 && o.y - height(o) < p.y + 4) {
+    if (!p.did && !o.safe && !o.carried && Math.abs(o.x - (p.x + p.aim * HORNS[0])) < HORNS[1] && o.y > p.y - 42 && o.y - height(o) < p.y + 4) {
       p.did = 1; p.rush = 0; p.recover = 14; p.vx = p.aim * 2.5;
       hurt(s, 1 - i, i, p.aim, { hurt: 19, far: 8.6, high: 6.8, stun: 34 }, say);
       convince(s, i, o.x, 2, say); s.stop = 10; say('stampede', i, o.x, o.y - 26, 1);
     } else if (p.rush === 0) { p.recover = 18; p.vx *= 0.35; }
   } else if (p.leap > 0) { // the cat is in the air, claws first
-    p.leap -= 1; p.vx = p.aim * 6.6 * (p.sticky > 0 ? 0.78 : 1); p.low = p.wantHit = p.wantShoot = p.wantDash = 0; const o = s.p[1 - i];
-    if (p.ground) { p.leap = 0; p.vx = 0; p.recover = 16; smashPlatforms(s, i, p.x - 60, p.x + 60, p.y - 14, p.y + 14, say); } else if (!o.safe && !o.carried && Math.abs(o.x - (p.x + p.aim * 16)) < 38 && o.y > p.y - 56 && o.y - height(o) < p.y + 26) {
+    p.leap -= 1; p.vx = p.aim * LEAP * dyed(p); p.low = p.wantHit = p.wantShoot = p.wantDash = 0; const o = s.p[1 - i];
+    if (p.ground) { p.leap = 0; p.vx = 0; p.recover = 16; smashPlatforms(s, i, p.x - 60, p.x + 60, p.y - 14, p.y + 14, say); } else if (!o.safe && !o.carried && Math.abs(o.x - (p.x + p.aim * CLAWS[0])) < CLAWS[1] && o.y > p.y - 56 && o.y - height(o) < p.y + 26) {
       p.leap = 0;
       if (hurt(s, 1 - i, i, p.aim, { hurt: 3, far: 0, high: 0, stun: 40 }, say)) { p.rake = RAKE; p.vx = 0; Object.assign(o, { vx: 0, vy: 0, stun: RAKE + 6 }); } else { p.recover = 24; p.vx = -p.aim * 3; p.vy = -2.6; } // a guard throws it off
     } else if (!p.leap) p.recover = 10;
@@ -339,13 +340,13 @@ function move(s, i, b, down, say) {
       }
     }
     if (who === 'jassmin' && p.wantShoot && free && p.ground && b & DOWN && !p.solo && !p.fed && !p.roll && p.ammo > 0) { if (!p.triple) p.ammo -= 1; Object.assign(p, { wantShoot: 0, eat: MEAL, fed: FULL_UP, move: 0, low: 0 }); } // she likes them hot
-    if (p.wantShoot && free && p.ammo > 0 && !(p.solo && (who === 'clem' || (p.shells && who !== 'saad')))) { p.wantShoot = 0; p.low = 0; if (dir) p.face = dir; p.move = FIRE; p.mt = 0; p.did = 0; p.way = b & DOWN && !p.ground ? 1 : 0; }
+    if (p.wantShoot && free && p.ammo > 0 && !(p.solo && (who === 'clem' || loaded(p, who)))) { p.wantShoot = 0; p.low = 0; if (dir) p.face = dir; p.move = FIRE; p.mt = 0; p.did = 0; p.way = b & DOWN && !p.ground ? 1 : 0; }
   }
   if (p.move) {
     p.mt += 1; const [w, o, r] = times(p, c); if (p.stun) p.move = 0; else if (p.move === FIRE && p.mt === w + 1) shoot(s, i, say); else if (p.move === SMASH && p.mt > w && p.mt <= o) { if (p.ground) { p.mt = o + 1; quake(s, i, say); } else { p.vy = 10; p.vx *= 0.8; } } else if (p.mt > r) p.move = 0;
   }
   // Up slowly, a moment of rest at the top, then down fast. Faster still with down held.
-  if (!p.dash && !p.hang && !p.rush) { const g = p.stun ? 0.3 : p.vy < -1.3 ? 0.31 : p.vy < 1.1 ? 0.2 : 0.42; if (p.move !== SMASH || part === 0) p.vy = Math.min(7.4, p.vy + g); if (b & DOWN && !p.stun && !p.move && !p.ground && p.vy > -1 && p.vy < 8.6) p.vy = 8.6; }
+  if (!p.dash && !p.hang && !p.rush) { if (p.move !== SMASH || part === 0) p.vy = sink(p); if (b & DOWN && !p.stun && !p.move && !p.ground && p.vy > -1 && p.vy < 8.6) p.vy = 8.6; }
   if (p.vy >= 0) p.hop = 0; const wasX = p.x; const was = p.y; p.x += p.vx; p.y += p.vy; if (p.y < 20) { p.y = 20; p.vy = Math.max(0, p.vy); }
   const [a, z] = edges(s); let side = 0;
   // Grounded Moose stampede skids to a stop at the stage cliff so you never accidentally charge to your own KO
@@ -489,7 +490,7 @@ function flying(s, say) {
         // Every fighter's signature projectile applies a distinct tactical status effect!
         if (q.kind === 0) { o.sticky = 210; say('dye', q.of, o.x, o.y - 26, v); } // Saad: Sticky & Slow hair dye
         else if (q.kind === 1) { o.bleed = 210; o.bleedTick = 50; o.bleedBy = q.of; say('bleed', q.of, o.x, o.y - 26, v); } // Adam: Kitten scratch & bleed
-        else if (q.kind === 2) { o.daze = 2; o.dazeTime = 240; say('daze', q.of, o.x, o.y - 26, v); } // Clem: Ink daze (next 2 hits whiff!)
+        else if (q.kind === 2) { o.daze = 2; o.dazeTime = 120; say('daze', q.of, o.x, o.y - 26, v); } // Clem: Ink daze (next 2 hits whiff!)
         else if (q.kind === 4) { if (!o.hot) o.hotTick = SEAR; o.hot = BURN; o.hotBy = q.of; say('hot', q.of, o.x, o.y - 26, v); } // Jassmin: on fire until it is over, or until they roll
         else if (q.kind === 3) { o.bruise = 240; say('bruise', q.of, o.x, o.y - 26, v); } // Adi: Bruised (+35% dmg & +25% knockback!)
       }
@@ -566,10 +567,28 @@ export const SCREAM_WIND = 22;
 export const STAMPEDE_WIND = 18;
 export const STAMPEDE_RUN = 15;
 export const POUNCE_WIND = 20;
-export const POUNCE_RANGE = 214;
 const RAKE = 28;
 export const HOOK_RANGE = 206;
-export const STAMPEDE_RANGE = 188;
+// What has to be left of a boss's time for a special to begin. With less, Shoot is an ordinary shot again.
+const NEEDS = { sharkas: CANNON_WIND, adi: STAMPEDE_WIND + 4, jassmin: POUNCE_WIND + 64 }; const WIND = { sharkas: CANNON_WIND, adi: STAMPEDE_WIND, jassmin: POUNCE_WIND };
+export const loaded = (p, who) => (p.solo > (NEEDS[who] ?? Infinity) ? p.shells : 0); // how many specials there still are. The fight, the page and the computer all ask here
+// Two of them throw themselves forward. The fight moves them with these numbers and the warning is drawn with them, so it shows who will really be hit.
+const LEAP = 6.6; const CHARGE = 11.5; const CLAWS = [16, 38]; const HORNS = [14, 32]; // speed; and where the claws and the antlers are, and how far they reach from there
+const dyed = (p) => (p.sticky > 0 ? 0.78 : 1); const sink = (p) => Math.min(7.4, p.vy + (p.stun ? 0.3 : p.vy < -1.3 ? 0.31 : p.vy < 1.1 ? 0.2 : 0.42));
+export function course(s, i) { // for somebody who is winding up: every place on the way, the last place where a still opponent is hit, and how high the ground is there
+  const p = { ...s.p[i] }; const cat = s.who[i] === 'jassmin'; const [a, z] = edges(s); const ground = floors(s); const dye = s.puddles.filter((q) => q.of !== i); const [ahead, wide] = cat ? CLAWS : HORNS; const places = []; let to = p.x;
+  const go = () => {
+    const wasX = p.x; const was = p.y; if (!p.rush) p.vy = sink(p); p.x += p.vx; p.y += p.vy; const over = (p.aim < 0 && p.x < a + 6 && wasX >= a + 6) || (p.aim > 0 && p.x > z - 6 && wasX <= z - 6);
+    if (over && z > a && (p.rush ? p.ground : p.leap && was <= FLOOR)) { p.x = p.aim < 0 ? a + 6 : z - 6; p.rush = 0; }
+    p.ground = 0; if (p.vy >= 0) for (const [l, r, y] of ground) if (p.x >= l - 8 && p.x <= r + 8 && was <= y + 4.5 && p.y >= y - 1.5) { p.y = y; p.vy = 0; p.ground = 1; if (dye.some((q) => Math.abs(p.x - q.x) < 28 && Math.abs(y - q.y) < 5)) p.sticky = Math.max(p.sticky, 45); break; }
+    if (p.sticky > 0) p.sticky -= 1;
+  };
+  if (p.sticky > 0) p.sticky -= 1;
+  for (; p.cast > 0; p.cast -= 1) { p.vx *= p.ground ? 0.83 : 0.95; go(); }
+  if (cat) { p.leap = 40; p.vy = -4.6; p.ground = 0; } else { p.rush = STAMPEDE_RUN; p.vy = 0; } places.push([p.x, p.y]);
+  while (cat ? p.leap > 0 && !p.ground : p.rush > 0) { if (cat) p.leap -= 1; else p.rush -= 1; p.vx = p.aim * (cat ? LEAP : CHARGE) * dyed(p); to = p.x + p.aim * (ahead + wide); if (!cat && !p.rush) break; go(); places.push([p.x, p.y]); }
+  return { places, to, y: p.y };
+}
 const direction = (b) => Number(!!(b & RIGHT)) - Number(!!(b & LEFT));
 export const escapeLeft = (p) => Math.min(6, 2 + p.trips) - p.free;
 const myFrames = (s, i) => s.notes.filter((n) => n.of === i);
@@ -595,16 +614,8 @@ function special(s, i, b, say) {
     return;
   }
   if (p.move || p.cool) return;
-  if (who === 'sharkas' && p.wantShoot && p.shells && p.solo > CANNON_WIND) {
-    p.cast = CANNON_WIND; p.aim = direction(b) || p.face; p.face = p.aim; p.wantShoot = p.wantHit = 0; p.low = 0;
-    return;
-  }
-  if (who === 'adi' && p.wantShoot && p.shells && p.solo > STAMPEDE_WIND + 4) {
-    p.cast = STAMPEDE_WIND; p.aim = direction(b) || p.face; p.face = p.aim; p.wantShoot = p.wantHit = 0; p.low = 0;
-    return;
-  }
-  if (who === 'jassmin' && p.wantShoot && p.shells && p.solo > POUNCE_WIND + 64) {
-    p.cast = POUNCE_WIND; p.aim = direction(b) || p.face; p.face = p.aim; p.wantShoot = p.wantHit = 0; p.low = 0;
+  if (p.wantShoot && loaded(p, who)) {
+    p.cast = WIND[who]; p.aim = direction(b) || p.face; p.face = p.aim; p.wantShoot = p.wantHit = 0; p.low = 0;
     return;
   }
   if (who !== 'clem') return;
@@ -628,7 +639,7 @@ function firePower(s, i, say) {
   const p = s.p[i]; const o = s.p[1 - i]; const who = s.who[i];
   if (who === 'adi') {
     p.shells -= 1; p.rush = STAMPEDE_RUN; p.did = 0; p.fx = STAMPEDE_RUN + 4;
-    p.origin = p.x; p.level = p.y - 26; p.end = p.x + p.aim * STAMPEDE_RANGE;
+    p.origin = p.x; p.level = p.y - 26; p.end = p.x + p.aim * CHARGE * STAMPEDE_RUN;
     p.cool = 42;
     say('stampede', i, p.x, p.y - 26, 0);
     return;
@@ -716,6 +727,8 @@ function solos(s, say) {
   });
 }
 
+// How quickly the computer reaches for its special when the distance is right. Each boss should show what only it can do.
+const EAGER = { sharkas: 0.18, clem: 0.6, adi: 0.22, jassmin: 0.24 };
 // Somebody to warm up with while a friend is on the way. `mind` is a small object of its own.
 export function computer(s, i, mind, sharp = 0.6) {
   const p = s.p[i]; const o = s.p[1 - i]; const roll = () => { mind.r = Math.imul(mind.r | 1, 1103515245) + 12345 | 0; return (mind.r >>> 8 & 65535) / 65536; }; const dice = roll(); let b = 0; const [a, z] = edges(s);
@@ -731,13 +744,13 @@ export function computer(s, i, mind, sharp = 0.6) {
       if (p.coil) return aim;
       if (!p.cool && (p.held >= 1 || (aligned && range > 82 && range < 185 && dice < sharp * 0.3))) return aim | HIT;
     }
-    if (s.who[i] === 'sharkas' && p.shells && aligned && !o.low && (o.root || (range > 100 && range < 320 && dice < 0.045 * sharp))) return aim | SHOOT;
-    if (s.who[i] === 'adi' && p.shells && !p.cool && aligned && range > 65 && range < 210 && dice < 0.055 * sharp) return aim | SHOOT;
-    if (s.who[i] === 'jassmin' && p.shells && !p.cool && aligned && range > 90 && range < 230 && dice < 0.06 * sharp) return aim | SHOOT;
+    if (s.who[i] === 'sharkas' && loaded(p, 'sharkas') && aligned && !o.low && (o.root || (range > 100 && range < 320 && dice < EAGER.sharkas * sharp))) return aim | SHOOT;
+    if (s.who[i] === 'adi' && loaded(p, 'adi') && !p.cool && aligned && range > 65 && range < 205 && dice < EAGER.adi * sharp) return aim | SHOOT;
+    if (s.who[i] === 'jassmin' && loaded(p, 'jassmin') && !p.cool && aligned && range > 90 && range < 250 && dice < EAGER.jassmin * sharp) return aim | SHOOT;
     if (s.who[i] === 'clem' && !p.cool) {
       const n = myFrames(s, i).length;
       if (n === 2 && dice < sharp * 0.5) return aim | HIT;
-      if (n < 2 && aligned && range < 220 && dice < sharp * 0.25) return aim | SHOOT;
+      if (n < 2 && aligned && range < 220 && dice < EAGER.clem * sharp) return aim | SHOOT;
     }
   }
   if (p.ground && !p.root && dice < sharp * 0.22) {

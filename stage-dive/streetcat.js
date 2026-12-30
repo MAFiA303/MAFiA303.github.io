@@ -1,96 +1,81 @@
-// The Street Cat, Jassmin's boss: one of the black cats nobody owns. Matted coat, dust and dry mud, a torn ear, one eye that
-// never opened again, a kink in the tail, and flies. It is made of a cat only: it frightens by its size, by how low it
-// goes before it jumps, and by its claws.
+// The Street Cat, Jassmin's boss: one of the black cats nobody owns. It never stands up straight: chin low between its
+// shoulders, one gold eye on you, and Jassmin's red polish on its claws. Dust, a torn ear, a scar where the other eye was.
+// It frightens by how low it goes before it jumps, and by how long it gets when it does.
 
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 import { strand } from './jassmin.js?v=1';
+import { fetchBeast, makeLeg, keepUp, footfall, glowDot, mix, clamp } from './beast.js?v=1';
 
-const PI = Math.PI; const v3 = (x, y, z) => new THREE.Vector3(x, y, z); const mix = (a, b, k) => a + (b - a) * k; const clamp = (v) => Math.max(0, Math.min(1, v)); const out = (k) => 1 - (1 - k) ** 3;
-const [COAT, DUST, MUD, NOSE, PAD, GUM, CLAW, SCAR, EYE] = [0x17151b, 0x5a5048, 0x3b3027, 0x4a3034, 0x5d3c40, 0x9c2c38, 0xe8dfc8, 0x8f5f5c, 0xcfe95a].map((c) => new THREE.Color(c));
-// The same dirt every time: a number from 0 to 1 for every place.
-const grain = (x, y, z) => { const s = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453; return s - Math.floor(s); };
-const blot = (x, y, z) => (Math.sin(x * 7.3 + 1.3) + Math.sin(y * 6.1 - z * 3.7 + 0.4) + Math.sin(z * 8.9 + x * 4.1)) / 3;
-// Colours every point: black fur, dust where it lies on the ground at night, mud towards the paws.
-function coat(g, { low = -0.24, dirty = 1, tone = null } = {}) {
-  const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (k !== 'position' && k !== 'normal') n.deleteAttribute(k); const p = n.attributes.position; const col = new Float32Array(p.count * 3); const c = new THREE.Color();
-  for (let i = 0; i < p.count; i += 1) { const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)]; if (tone) c.copy(tone); else { c.copy(COAT).multiplyScalar(0.8 + grain(Math.round(x * 30), Math.round(y * 30), Math.round(z * 30)) * 0.5); c.lerp(DUST, clamp((blot(x, y, z) - 0.36) * 4) * 0.5 * dirty); c.lerp(MUD, clamp((low - y) * 6) * 0.75 * dirty); } col.set([c.r, c.g, c.b], i * 3); }
-  n.setAttribute('color', new THREE.BufferAttribute(col, 3)); return n;
-}
-const weld = (...l) => mergeGeometries(l.flat()); const egg = (x, y, z, a, b, c, o) => coat(new THREE.SphereGeometry(1, 22, 16).scale(a, b, c).translate(x, y, z), o); const bar = (points, r, o) => coat(strand(points, r, r, { n: 12, steps: 14, face: v3(1, 0, 0.01) }), o);
-// Matted tufts: clumps of fur that stand off the body, all lying towards the tail.
-function tufts(list, count, [cx, cy, cz], [a, b, c], long, seed, o) {
-  for (let i = 0; i < count; i += 1) {
-    const [q, w, e] = [grain(i, seed, 1), grain(i, seed, 2), grain(i, seed, 3)]; const f = q * PI * 2; const y = w * 1.7 - 0.75; const r = Math.sqrt(Math.max(0, 1 - y * y)); const n = v3(Math.cos(f) * r / a, y / b, Math.sin(f) * r / c).normalize(); const lie = n.clone().multiplyScalar(0.55).add(v3(0, -0.35, -0.75)).normalize();
-    const g = new THREE.ConeGeometry(0.045 + e * 0.035, long * (0.6 + e * 0.8), 5).scale(1, 1, 0.55); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(v3(0, 1, 0), lie)); g.translate(cx + Math.cos(f) * r * a * 0.96, cy + y * b * 0.96, cz + Math.sin(f) * r * c * 0.96); list.push(coat(g, o));
-  } return list;
-}
+const PI = Math.PI; const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const [NOSE, PINK, GUM, BONE, SCAR, POLISH, EAR, LID] = [0x2a1c22, 0x7a2a34, 0x8e1f2e, 0xe9dcbc, 0xa03a42, 0xd00e2c, 0x1b1722, 0x231e2c];
+const plain = (g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (k !== 'position' && k !== 'normal') n.deleteAttribute(k); return n; }; const weld = (...l) => mergeGeometries(l.flat().map(plain));
+const horn = (points, r, n = 9) => strand(points, r, r, { n, steps: 10, face: v3(1, 0, 0.02) });
 
-export function makeStreetCat(steps) {
-  const ink = new THREE.MeshBasicMaterial({ color: 0x07090b, side: THREE.BackSide }); ink.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', 'transformed += normalize(normal) * 0.012;\n#include <project_vertex>'); };
-  const fur = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: steps, emissive: 0x2a2630, emissiveIntensity: 0.55 });
-  const put = (to, g, look = fur, line = true) => { const m = new THREE.Mesh(g, look); m.castShadow = true; m.frustumCulled = false; to.add(m); if (line) { const o = new THREE.Mesh(g, ink); o.userData.isOutline = true; o.frustumCulled = false; to.add(o); } return m; };
-  const at = (to, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); to.add(g); return g; };
-  const root = new THREE.Group(); root.name = 'StreetCat'; const body = at(root, 0, 1.0, -0.25);
+export async function makeStreetCat(steps) {
+  const beast = await fetchBeast('./assets/streetcat.glb?v=1', steps, { shine: 0x574d80, behind: 0.3 }); const { root, den, bones, home, bristle, put, toon, flash } = beast; const wet = new THREE.MeshPhongMaterial({ color: POLISH, emissive: POLISH, emissiveIntensity: 0.4, specular: 0x8a5a60, shininess: 90 });
+  const P = (x, y, z) => [x * 1.2, 0.95 + (y - 0.95) * 1.2, 0.79 + (z - 0.92) * 1.2]; // the measure the head was sculpted in
 
-  // Thin, long, with the shoulder blades and the hips showing
-  put(body, weld(egg(0, 0, 0.42, 0.29, 0.36, 0.42), egg(0, 0.02, -0.02, 0.24, 0.29, 0.5), egg(0, 0.02, -0.5, 0.27, 0.34, 0.36), egg(-0.17, 0.24, 0.42, 0.09, 0.17, 0.17), egg(0.17, 0.24, 0.42, 0.09, 0.17, 0.17), ...[-0.28, -0.12, 0.04, 0.2].map((z) => egg(0, 0.02, z, 0.252, 0.27, 0.035)), tufts([], 46, [0, 0.02, 0.38], [0.29, 0.35, 0.42], 0.2, 3), tufts([], 40, [0, 0.02, -0.48], [0.27, 0.33, 0.36], 0.2, 7), tufts([], 26, [0, -0.06, -0.05], [0.22, 0.24, 0.45], 0.22, 11)));
-  const spine = []; for (let i = 0; i < 13; i += 1) { const z = 0.7 - i * 0.115; const g = new THREE.ConeGeometry(0.055, 0.2 + grain(i, 5, 5) * 0.14, 5).rotateX(-0.75).translate((grain(i, 1, 9) - 0.5) * 0.05, 0.34 - Math.abs(z + 0.05) * 0.03, z); spine.push(coat(g)); } const ridge = at(body, 0, 0, 0); put(ridge, weld(spine)); // stands up when it is angry
+  // One whole ear, and one that lost a fight. They lie back when it is angry
+  const ears = [-1, 1].map((s) => {
+    const shape = new THREE.Shape(); if (s < 0) { shape.moveTo(-0.15, -0.06); shape.quadraticCurveTo(-0.14, 0.17, -0.03, 0.38); shape.quadraticCurveTo(0.09, 0.2, 0.15, -0.06); } else { shape.moveTo(-0.15, -0.06); shape.quadraticCurveTo(-0.13, 0.12, -0.06, 0.29); shape.lineTo(-0.02, 0.17); shape.lineTo(0.035, 0.27); shape.lineTo(0.05, 0.12); shape.lineTo(0.12, 0.13); shape.lineTo(0.15, -0.06); }
+    const cup = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i += 1) p.setZ(i, p.getZ(i) - Math.abs(p.getX(i)) ** 1.5 * 0.9 - Math.max(0, p.getY(i)) ** 2 * 0.5); g.computeVertexNormals(); return g.translate(home.Head.x, home.Head.y, home.Head.z); }; const e = new THREE.Group(); e.position.set(...P(s * 0.17, 1.115, 1.02)).sub(home.Head); e.rotation.order = 'ZYX'; bones.Head.add(e);
+    for (const m of [put('Head', cup(new THREE.ExtrudeGeometry(shape, { depth: 0.035, bevelSize: 0.012, bevelThickness: 0.014, bevelSegments: 2, curveSegments: 9 })), toon(EAR, 0.3)), put('Head', cup(new THREE.ShapeGeometry(shape, 9).scale(0.66, 0.74, 1).translate(0, 0.012, 0.062)), toon(PINK, 0.3), false)]) { const o = m.parent.children[m.parent.children.indexOf(m) + 1]; e.add(m); if (o?.userData.isOutline) e.add(o); } e.userData.s = s; return e;
+  });
 
-  // Legs: a top, a shank and a paw with its claws
-  const leg = (x, z, front) => {
-    const top = at(body, x, front ? 0.0 : 0.02, z); put(top, front ? weld(bar([[0, 0.14, 0], [0, -0.12, 0.02], [0, -0.42, -0.02]], [0.13, 0.1, 0.075], { low: -9 })) : weld(egg(0, -0.06, 0.02, 0.135, 0.25, 0.22), bar([[0, -0.1, 0.08], [0, -0.28, 0.1], [0, -0.42, 0.04]], [0.11, 0.09, 0.072])));
-    const low = at(top, 0, -0.42, front ? -0.02 : 0.04); put(low, bar(front ? [[0, 0.03, 0], [0, -0.2, 0.01], [0, -0.45, 0.03]] : [[0, 0.03, 0], [0, -0.16, -0.12], [0, -0.45, -0.02]], [0.076, 0.062, 0.066], { low: -0.26 }));
-    const paw = at(low, 0, -0.49, front ? 0.04 : 0.0); const toes = [-0.068, -0.023, 0.023, 0.068]; put(paw, weld(egg(0, 0.02, 0.03, 0.105, 0.075, 0.13, { low: 0.06 }), ...toes.map((t) => egg(t, 0, 0.125 - Math.abs(t) * 0.3, 0.036, 0.045, 0.055, { low: 0.06 }))));
-    const claws = put(paw, weld(toes.map((t) => coat(strand([[t, 0.012, 0.15 - Math.abs(t) * 0.3], [t * 1.15, 0.022, 0.24 - Math.abs(t) * 0.3], [t * 1.25, -0.035, 0.32 - Math.abs(t) * 0.3]], [0.017, 0.014, 0.002], [0.02, 0.016, 0.002], { n: 7, steps: 6, face: v3(1, 0, 0) }), { tone: CLAW }))), fur, false);
-    return { top, low, paw, claws, front, side: Math.sign(x) };
+  // The eye that works: gold, a slit, and the brow cuts off the top of it
+  const gold = new THREE.MeshBasicMaterial({ color: 0xffb21e, toneMapped: false }); const black = new THREE.MeshBasicMaterial({ color: 0x050304 }); const eye = new THREE.Group(); eye.position.set(...P(-0.14, 0.96, 1.315)).sub(home.Head); eye.rotation.set(-0.05, -0.42, 0.3); bones.Head.add(eye);
+  const lens = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12).scale(0.13, 0.088, 0.055), gold); const slit = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 10).scale(0.021, 0.08, 0.02).translate(0.012, -0.004, 0.045), black); const rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.13, 8, 26).scale(0.132, 0.09, 0.05), black); const lid = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 8, 0, PI * 2, 0, PI * 0.5).scale(0.15, 0.108, 0.082), toon(LID, 0.3)); eye.add(lens, slit, rim, lid);
+  const glare = glowDot(0xff9a1a, 0.5); glare.position.z = 0.09; eye.add(glare);
+  // The eye that does not: shut for good, two cuts across it
+  put('Head', horn([P(0.05, 0.955, 1.375), P(0.13, 0.938, 1.352), P(0.215, 0.968, 1.27)], [0.006, 0.013, 0.005], 7), black, false); put('Head', weld(horn([P(0.085, 1.075, 1.33), P(0.13, 0.985, 1.375), P(0.175, 0.885, 1.33)], [0.005, 0.014, 0.004], 7), horn([P(0.2, 1.05, 1.27), P(0.14, 0.98, 1.362), P(0.075, 0.9, 1.395)], [0.004, 0.012, 0.004], 7)), toon(SCAR, 0.4), false);
+
+  // Mouth: gums, fangs above and below, whiskers with one broken
+  put('Head', plain(new THREE.SphereGeometry(1, 14, 8).scale(0.115, 0.045, 0.17).translate(...P(0, 0.822, 1.3))), toon(GUM, 0.3), false); put('Head', weld(...[-1, 1].map((s) => horn([P(s * 0.062, 0.835, 1.405), P(s * 0.066, 0.79, 1.415), P(s * 0.06, 0.735, 1.398)], [0.022, 0.017, 0.002])), ...[-0.03, -0.01, 0.01, 0.03].map((x) => horn([P(x, 0.835, 1.43), P(x, 0.815, 1.435)], [0.009, 0.004], 6))), toon(BONE, 0.35), false);
+  put('Jaw', weld(...[-1, 1].map((s) => horn([P(s * 0.05, 0.785, 1.37), P(s * 0.053, 0.815, 1.382), P(s * 0.05, 0.85, 1.376)], [0.016, 0.012, 0.002]))), toon(BONE, 0.35), false); put('Jaw', plain(new THREE.SphereGeometry(1, 12, 8).scale(0.058, 0.018, 0.13).translate(...P(0, 0.803, 1.25))), toon(PINK, 0.35), false);
+  put('Head', plain(new THREE.SphereGeometry(1, 12, 8).scale(0.045, 0.03, 0.026).translate(...P(0, 0.915, 1.468))), toon(NOSE, 0.3), false);
+  put('Head', weld(...[-1, 1].flatMap((s) => [0, 1, 2].map((i) => horn([P(s * 0.1, 0.872 - i * 0.018, 1.4), P(s * 0.26, 0.9 - i * 0.045 + (s > 0 && i === 1 ? 0.07 : 0), 1.4), P(s * (s > 0 && i === 1 ? 0.3 : 0.46), 0.86 - i * 0.075 - (s > 0 && i === 1 ? 0.09 : 0), 1.3)], [0.0055, 0.004, 0.001], 4)))), new THREE.MeshBasicMaterial({ color: 0x8f8898 }), false);
+
+  // Claws in her red
+  const claws = {}; for (const [n, s] of [['L', -1], ['R', 1]]) {
+    const front = [[-0.145, 0.735], [-0.05, 0.81], [0.05, 0.81], [0.145, 0.735]].map(([t, z]) => horn([[s * 0.32 + t, 0.115, z - 0.03], [s * 0.32 + t * 1.12, 0.165, z + 0.1], [s * 0.32 + t * 1.2, 0.125, z + 0.2], [s * 0.32 + t * 1.24, 0.012, z + 0.255]], [0.046, 0.043, 0.03, 0.003])); const back = [-0.075, 0, 0.075].map((t) => horn([[s * 0.265 + t, 0.075, -0.385 - Math.abs(t) * 0.5], [s * 0.265 + t * 1.1, 0.1, -0.3 - Math.abs(t) * 0.5], [s * 0.265 + t * 1.15, 0.012, -0.21 - Math.abs(t) * 0.5]], [0.032, 0.027, 0.003]));
+    claws[n] = put(`Paw${n}`, weld(front), wet); put(`Hock${n}`, weld(back), wet);
+  }
+
+  /* ---------- How it moves ---------- */
+
+  const legs = {}; for (const [n, s] of [['L', -1], ['R', 1]]) { legs[`F${n}`] = makeLeg(beast, [`Arm${n}`, `Fore${n}`, `Paw${n}`], [s * 0.31, 0, 0.72], -1); legs[`B${n}`] = makeLeg(beast, [`Thigh${n}`, `Shin${n}`, `Hock${n}`], [s * 0.265, 0, -0.34], 1); }
+  const snout = v3(0, -0.24, 0.5); const now = { low: 0, air: 0, rake: 0, roar: 0, run: 0 }; const ends = [v3(), v3()]; let last = 0;
+  const update = (t, { jaw = 0, hit = 0, how = {} } = {}) => {
+    const { pull: drawn = 0, blow = 0, which = 0, big = false, wind = 0, go = 0, stride = 0, roar = 0, leap = false, rake = 0, air = false, vy = 0, stun = 0, face = 1, still = false } = how || {}; const pull = wind ? 0 : drawn; const beat = still ? 0 : t; const dt = clamp(t - last, 0, 0.1); last = t; const soon = (k, want, fast) => { now[k] += (want - now[k]) * (still ? 1 : 1 - Math.exp(-dt * fast)); return now[k]; };
+    flash(hit); const low = soon('low', wind, 26); const fly = soon('air', leap ? 1 : 0, 30); const hang = soon('rake', rake ? 1 : 0, 26); const hiss = soon('roar', roar, 14); const run = soon('run', air || leap ? 0 : go * (1 - blow), 16); const up = big ? pull * (1 - blow) : 0; const down = big ? blow : 0; const swipe = big ? 0 : blow; const near = face > 0 ? 'L' : 'R'; const side = which < 0 ? (near === 'L' ? 'R' : 'L') : near; const sgn = side === 'L' ? -1 : 1;
+    const stalk = 1 - Math.max(low, up, down, swipe, hang, fly, hiss * 0.4, run * 0.5); // nothing to do yet but look at you: the head goes low, one paw is already on its way
+    const breath = Math.sin(beat * 2.1); const wag = low * Math.sin(beat * 25) * 0.055; const bound = Math.sin(stride + 0.6) * run; const nose = air || leap ? clamp(vy * 0.055, -0.3, 0.42) : 0;
+    // The body: sinks before it jumps, gets long when it does, rears up for the heavy blows
+    bones.Body.position.set(home.Body.x + wag + Math.sin(beat * 0.9) * 0.025 * (1 - run), home.Body.y - low * 0.42 + up * 0.34 + hang * 0.42 + hiss * 0.1 - down * 0.2 - swipe * 0.12 + Math.abs(bound) * 0.07 + breath * 0.012 + fly * 0.08, home.Body.z - low * 0.36 - pull * 0.2 * (1 - blow) + swipe * (side === near ? 0.52 : 0.86) + down * 0.9 + hang * 0.1 + fly * 0.1);
+    bones.Body.rotation.set(low * 0.05 - up * 0.72 - hang * 0.86 + down * 0.2 + swipe * 0.05 + nose + bound * 0.12 - stun * 0.22, wag * 0.6 + sgn * swipe * -0.1, 0);
+    bones.Chest.rotation.set(-low * 0.06 + hiss * 0.34 - fly * 0.12 - bound * 0.16 + breath * 0.008, sgn * (pull * 0.3 * (1 - blow) - swipe * 0.42) * (big ? 0 : 1), sgn * swipe * 0.1); bones.Hips.rotation.set(-low * 0.2 - hiss * 0.42 + fly * 0.2 + bound * 0.26, wag * 1.6, wag * 1.4);
+    bones.Neck.rotation.set(stalk * 0.2 + low * 0.06 + up * 0.55 + hang * 0.62 - down * 0.18 - fly * 0.28 - nose * 0.7 + hiss * 0.02 + swipe * 0.1 + breath * 0.02 + stun * 0.3, Math.sin(beat * 0.7) * 0.1 * (1 - low) * (1 - blow) * (1 - fly) - sgn * swipe * 0.22, 0); bones.Head.rotation.set(stalk * -0.14 + up * 0.3 + hang * 0.34 - fly * 0.12 - swipe * 0.06 + hiss * -0.1 + low * -0.06, sgn * swipe * 0.12 + stun * 0.4, Math.sin(beat * 0.55) * 0.05 + stun * 0.25);
+    bones.Jaw.rotation.x = 0.14 + jaw * 0.62 + hiss * 0.12; bristle.value = 0.02 + breath * 0.006 + hiss * 0.13 + low * 0.05 + pull * 0.05 + fly * 0.03;
+    const flat = Math.max(low, hiss, blow * 0.8, fly); for (const e of ears) { const s = e.userData.s; e.rotation.set(-0.32 - flat * 0.55, s * (0.36 + flat * 0.35), -s * (0.42 + flat * 0.42) + (Math.sin(beat * 1.6 + s) > 0.97 ? s * 0.2 : 0)); }
+    slit.scale.x = 1 + (low + hiss) * 1.7; lid.rotation.x = -0.42 + low * 0.16 - hiss * 0.3; const glow = 0.3 + breath * 0.04 + Math.max(low, blow, hiss, fly) * 0.45; glare.material.opacity = glow; glare.scale.setScalar(0.4 + Math.max(low, blow, hiss, fly) * 0.45);
+    den.updateMatrixWorld(true); if (!air && !leap) keepUp(beast, snout, 0.34);
+
+    // The paws: planted, running, tucked up, stretched out, or on their way to somebody
+    for (const [name, leg] of Object.entries(legs)) {
+      const front = name[0] === 'F'; const s = name[1] === 'L' ? -1 : 1; const [x0, , z0] = leg.toe; let [x, y, z, p] = [x0 * (1 + low * 0.12 + hiss * 0.3), 0, z0 + (front ? low * 0.02 + hiss * 0.12 + stalk * (s === (near === 'L' ? -1 : 1) ? 0.16 : -0.08) : low * 0.16 + (swipe * 0.5 + down * 0.62)), front ? 0 : swipe * 0.8 + down * 0.85 + low * 0.1];
+      if (run > 0.01) { const [fz, fy, fp] = footfall(stride / (PI * 2) + (front ? 0.52 : 0) + (s > 0 ? 0.12 : 0), front ? 0.44 : 0.46, front ? 0.3 : 0.24); z = mix(z, z0 + fz, run); y = mix(y, fy, run); p = mix(p, fp, run); }
+      const tuck = air && !leap && !blow ? 1 : 0; if (tuck) { y = front ? 0.42 : 0.3; z = z0 + (front ? 0.02 : 0.08); p = 0.7; }
+      if (fly > 0.01) { const [a, b, c, d] = front ? [s * 0.24, 1.02 - nose * 0.5 + (s < 0 ? 0.1 : 0), 1.62, -0.35] : [s * 0.22, 0.52 + nose * 1.1, -1.62, 1.35]; x = mix(x, a, fly); y = mix(y, b, fly); z = mix(z, c, fly); p = mix(p, d, fly); }
+      if (front && hang > 0.01) { const c = Math.sin((rake / 8) * PI * 2) * s; x = mix(x, s * 0.2, hang); y = mix(y, 1.42 + c * 0.42, hang); z = mix(z, 1.02 - Math.abs(c) * 0.06 + (c < 0 ? 0.12 : 0), hang); p = mix(p, 0.2 - c * 0.5, hang); }
+      if (front && big) { x = mix(x, s * 0.36, Math.max(up, down)); y = mix(mix(y, 1.72, up), 0.02, down); z = mix(mix(z, 0.62, up), 2.3, down); p = mix(mix(p, -0.5, up), 0.12, down); }
+      if (front && !big && s === sgn && (pull || blow)) { const k = pull * (1 - blow); x = mix(mix(x, s * 0.62, k), s * (side === near ? -0.06 : 0.26), blow); y = mix(mix(y, 1.36, k), 0.8 + Math.sin(blow * PI) * 0.45, blow); z = mix(mix(z, 0.5, k), 2.1, blow); p = mix(mix(p, -0.7, k), 0.35, blow); }
+      leg.place(x, y, z, p);
+    }
+    const spread = Math.max(low * 0.5, pull * 0.7, blow, hiss, fly, hang); for (const n of ['L', 'R']) claws[n].scale.set(1, 1, 1 + spread * 0.16);
+    // The tail says what it is up to
+    for (let i = 1; i <= 6; i += 1) { const k = i / 6; bones[`Tail${i}`].rotation.set((i > 1 ? -0.1 : 0.05) * low - (i > 2 ? 0.36 : 0.12) * Math.max(fly, blow * 0.7, run * 0.55) + Math.sin(beat * 1.3 - i * 0.6) * 0.05 + hiss * (i < 3 ? -0.3 : 0.06), Math.sin(beat * (1.5 + low * 7) - i * 0.75) * (0.07 + k * 0.17 + low * k * 0.2) * (1 - fly * 0.7), 0); bones[`Tail${i}`].scale.setScalar(i === 1 ? 1 + hiss * 0.35 : 1); }
+    root.updateMatrixWorld(true); const paw = bones[`Paw${side}`]; ends[0].set(0, -0.05, 0.62).applyMatrix4(paw.matrixWorld); ends[1].set(0, 0.05, -0.1).applyMatrix4(paw.matrixWorld);
   };
-  const legs = [leg(-0.17, 0.52, true), leg(0.17, 0.52, true), leg(-0.17, -0.52, false), leg(0.17, -0.52, false)];
-
-  // The tail, broken once and healed crooked
-  const tail = []; let to = at(body, 0, 0.16, -0.8); for (let i = 0; i < 6; i += 1) { const r = [0.082, 0.078, 0.072, 0.07, 0.06, 0.048][i]; const len = 0.25; put(to, weld(bar([[0, 0, 0.03], [0, 0, -len * 0.5], [0, 0, -len - 0.02]], [r, r * 1.05, r * 0.95]), tufts([], 9, [0, 0, -len * 0.5], [r, r, len * 0.5], 0.13, 20 + i))); tail.push(to); to = at(to, 0, 0, -len); }
-
-  const neck = at(body, 0, 0.18, 0.7); put(neck, weld(bar([[0, -0.12, -0.12], [0, 0.03, 0.06], [0, 0.14, 0.18]], [0.24, 0.21, 0.18]), tufts([], 30, [0, 0.0, 0.06], [0.24, 0.24, 0.22], 0.24, 31)));
-  const head = at(neck, 0, 0.2, 0.26); put(head, weld(egg(0, 0.05, 0, 0.29, 0.25, 0.25), egg(-0.19, -0.03, 0.06, 0.13, 0.12, 0.14), egg(0.19, -0.03, 0.06, 0.13, 0.12, 0.14), egg(0, -0.05, 0.2, 0.13, 0.095, 0.11), tufts([], 14, [-0.24, -0.06, 0.0], [0.12, 0.14, 0.12], 0.2, 41), tufts([], 14, [0.24, -0.06, 0.0], [0.12, 0.14, 0.12], 0.2, 43)));
-  put(head, coat(new THREE.SphereGeometry(1, 10, 8).scale(0.036, 0.024, 0.025).translate(0, -0.005, 0.305), { tone: NOSE }));
-  // One good ear, and one that lost a fight
-  const ears = [-1, 1].map((s) => { const e = at(head, s * 0.17, 0.22, -0.02); const shape = new THREE.Shape(); if (s < 0) { shape.moveTo(-0.12, -0.05); shape.quadraticCurveTo(-0.1, 0.14, -0.05, 0.3); shape.quadraticCurveTo(0.06, 0.16, 0.12, -0.05); } else { shape.moveTo(-0.12, -0.05); shape.quadraticCurveTo(-0.08, 0.1, -0.02, 0.19); shape.lineTo(0.0, 0.1); shape.lineTo(0.045, 0.15); shape.lineTo(0.055, 0.06); shape.lineTo(0.1, 0.07); shape.lineTo(0.12, -0.05); } const g = new THREE.ExtrudeGeometry(shape, { depth: 0.03, bevelSize: 0.014, bevelThickness: 0.016, bevelSegments: 2, curveSegments: 8 }); put(e, coat(g)); put(e, coat(new THREE.ShapeGeometry(shape, 8).scale(0.62, 0.68, 1).translate(0, 0.01, 0.05), { tone: PAD }), fur, false); e.userData.s = s; return e; });
-  // The eyes: one that shines like a cat's in a headlight, one shut behind a scar
-  const shine = new THREE.MeshBasicMaterial({ color: EYE, toneMapped: false }); const dark = new THREE.MeshBasicMaterial({ color: 0x050403 }); const eye = at(head, -0.115, 0.07, 0.212); eye.rotation.set(-0.12, -0.42, 0.22); put(eye, new THREE.SphereGeometry(1, 16, 10).scale(0.078, 0.056, 0.03), shine); const slit = put(eye, new THREE.SphereGeometry(1, 10, 10).scale(0.015, 0.052, 0.012).translate(0, 0, 0.026), dark, false); const lid = put(eye, coat(new THREE.SphereGeometry(1, 16, 8, 0, PI * 2, 0, PI * 0.5).scale(0.09, 0.066, 0.045))); lid.position.y = 0.014;
-  const shut = at(head, 0.118, 0.065, 0.215); shut.rotation.set(-0.12, 0.42, -0.22); put(shut, coat(new THREE.SphereGeometry(1, 14, 10).scale(0.076, 0.045, 0.026)), fur, false); put(shut, coat(strand([[-0.075, 0.012, 0.018], [0, -0.02, 0.032], [0.075, 0.004, 0.018]], [0.006, 0.011, 0.005], [0.006, 0.011, 0.005], { n: 6, steps: 10 }), { tone: new THREE.Color(0x060405) }), fur, false); put(shut, coat(strand([[-0.02, 0.13, 0.012], [0.004, 0.05, 0.034], [0.02, -0.04, 0.034], [0.05, -0.13, 0.005]], [0.005, 0.013, 0.013, 0.004], [0.005, 0.012, 0.012, 0.004], { n: 6, steps: 12 }), { tone: SCAR }), fur, false);
-  // Jaw, tongue, teeth, whiskers
-  put(head, weld([-0.062, 0.062].map((x) => coat(new THREE.ConeGeometry(0.02, 0.1, 7).rotateX(PI).translate(x, -0.135, 0.245), { tone: CLAW }))), fur, false); put(head, coat(new THREE.SphereGeometry(1, 12, 8).scale(0.1, 0.035, 0.09).translate(0, -0.105, 0.17), { tone: GUM }), fur, false);
-  const jaw = at(head, 0, -0.1, 0.06); put(jaw, egg(0, -0.025, 0.12, 0.105, 0.045, 0.125)); put(jaw, coat(new THREE.SphereGeometry(1, 12, 8).scale(0.06, 0.018, 0.1).translate(0, 0.014, 0.13), { tone: GUM }), fur, false); put(jaw, weld([-0.055, 0.055].map((x) => coat(new THREE.ConeGeometry(0.014, 0.06, 6).translate(x, 0.035, 0.205), { tone: CLAW }))), fur, false);
-  put(head, weld([-1, 1].flatMap((s) => [0, 1, 2].map((i) => coat(strand([[s * 0.09, -0.03 - i * 0.022, 0.26], [s * 0.26, 0.02 - i * 0.05 + (s > 0 && i === 1 ? 0.07 : 0), 0.25], [s * (s > 0 && i === 1 ? 0.3 : 0.44), -0.02 - i * 0.07 - (s > 0 && i === 1 ? 0.09 : 0), 0.18]], [0.005, 0.004, 0.001], [0.005, 0.004, 0.001], { n: 4, steps: 8 }), { tone: new THREE.Color(0xb9b2a4) })))), fur, false);
-
-  // Flies. They never leave it alone.
-  const fly = new THREE.SphereGeometry(0.026, 6, 5).scale(1, 0.8, 1.4); const wing = new THREE.MeshBasicMaterial({ color: 0xc8d2d6, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }); const wings = new THREE.PlaneGeometry(0.11, 0.035).rotateX(-PI / 2).translate(0, 0.022, -0.01); const flies = Array.from({ length: 5 }, (_, i) => { const g = at(root, 0, 0, 0); g.add(new THREE.Mesh(fly, dark), new THREE.Mesh(wings, wing)); g.userData.k = i; return g; });
-  const soft = document.createElement('canvas'); soft.width = 64; soft.height = 64; const sg = soft.getContext('2d'); const rg = sg.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [k, a] of [[0, 1], [0.3, 0.4], [1, 0]]) rg.addColorStop(k, `rgba(255,255,255,${a})`); sg.fillStyle = rg; sg.fillRect(0, 0, 64, 64); const glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(soft), color: EYE, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); glare.position.set(0, 0, 0.06); eye.add(glare);
-
-  let was = 0; const ends = [v3(), v3()]; let low = 0; let air = 0;
-  return { root, bones: {}, mats: [], look: {
-    tip: (a, b) => { a.copy(ends[0]); b.copy(ends[1]); },
-    update(t, { jaw: open = 0, hit = 0, how = {} } = {}) {
-      const { pull = 0, blow = 0, which = 0, big = false, go = 0, stride = 0, roar = 0, wind = 0, leap = false, rake = 0, still = false } = how || {}; const beat = still ? 0 : t;
-      if (hit !== was) { was = hit; fur.emissive.setHex(hit ? 0xffffff : 0x2a2630); fur.emissiveIntensity = hit ? 0.8 : 0.55; }
-      low += (wind - low) * 0.3; air += ((leap ? 1 : 0) - air) * 0.4; const breath = Math.sin(beat * 2.2); const claw = rake ? Math.sin((rake / 8) * PI * 2) : 0; const up = big ? pull * (1 - blow * 0.9) : 0; const wag = low * Math.sin(beat * 23) * 0.09; // it wiggles before it jumps, like all of them
-      const rear = up * 0.62 + (rake ? 0.5 : 0) + roar * 0.12;
-      body.position.set(wag, 1.0 - low * 0.3 + rear * 0.44 + air * 0.12 + Math.abs(Math.sin(stride)) * 0.05 * go + breath * 0.01, -0.25 + blow * (big ? 0.1 : 0.22) + air * 0.2 - low * 0.16); body.rotation.set(-rear + low * 0.12 - air * 0.12 + blow * (big ? 0.24 : 0.04), wag * 0.8 + (which ? -which * (pull * 0.12 - blow * 0.2) : 0), 0); body.scale.set(1, 1 + roar * 0.1, 1 + air * 0.14 - low * 0.05);
-      ridge.scale.set(1, 1 + (roar + pull * 0.4 + blow * 0.3) * 0.8, 1); ridge.position.y = -(roar + pull * 0.4 + blow * 0.3) * 0.22;
-      neck.rotation.set(-low * 0.36 + rear * 0.55 + go * 0.1 + air * 0.08 - roar * 0.1, wag * -0.8, 0); head.rotation.set(0.1 - low * 0.05 + rear * 0.4 - roar * 0.2 + blow * 0.12 + breath * 0.02, Math.sin(beat * 0.8) * 0.16 * (1 - low) * (1 - blow) * (1 - air), Math.sin(beat * 0.6) * 0.06);
-      jaw.rotation.x = 0.03 + open * 0.62; const flat = Math.max(low, roar, blow * 0.7, air); for (const e of ears) { const s = e.userData.s; e.rotation.set(-0.1 - flat * 0.75, s * (0.1 + flat * 0.5), -s * (0.2 + flat * 0.75) + (Math.sin(beat * 1.7 + s) > 0.96 ? s * 0.25 : 0)); }
-      slit.scale.set(1 + (low + roar) * 2.4, 1, 1); lid.rotation.x = -0.35 + (1 - Math.max(low, blow, roar)) * 0.34; glare.material.opacity = 0.34 + breath * 0.05 + (low + blow + roar + air) * 0.35; glare.scale.setScalar(0.42 + (low + blow + roar + air) * 0.34);
-      for (const l of legs) {
-        const f = stride + (l.front ? 0 : PI * 0.55) + (l.side > 0 ? PI : 0); let [a, b, side] = [-Math.sin(f) * 0.62 * go, Math.max(0, Math.cos(f)) * 0.95 * go, 0]; let paw = 0;
-        if (l.front) {
-          const mine = big || rake ? 1 : which === 0 ? 0 : which === (l.side < 0 ? 1 : -1) ? 1 : 0; const swipe = rake ? claw * l.side : 0;
-          a += -low * 1.02 - mine * (pull * 1.5 + blow * 1.15) - (rake ? 1.35 + swipe * 0.65 : 0) - air * 1.35; b += low * 1.74 + mine * (pull * 1.3 * (1 - blow)) + (rake ? 0.55 - swipe * 0.5 : 0) + air * 0.25; side = l.side * (-mine * blow * 0.34 + pull * mine * 0.3); paw = -mine * blow * 0.5 - air * 0.4 - (rake ? 0.4 : 0) - low * 0.4;
-        } else { a += -low * 0.95 + rear * 1.05 + air * 0.95 + blow * 0.12; b += low * 1.35 - rear * 0.12 - air * 0.3; paw = -low * 0.4; }
-        l.top.rotation.set(a, 0, side); l.low.rotation.x = b + 0.04; l.paw.rotation.x = paw - (a + b) * 0.4 * (1 - air); const c = Math.max(low * 0.4, pull * 0.6, blow, roar, air, rake ? 1 : 0); l.claws.scale.set(1, 1, 0.8 + c * 0.45); l.claws.position.z = -0.02 * (1 - c) - c * 0.04;
-      }
-      tail.forEach((q, i) => { const k = i / 5; q.rotation.set((i ? 0.2 : 0.62) * (1 - air * 0.8) - low * 0.24 + roar * 0.3 + (i === 3 ? -0.85 : 0), Math.sin(beat * (1.6 + low * 5) - i * 0.7) * (0.12 + k * 0.24 + low * 0.1), i === 3 ? 0.6 : 0); q.scale.setScalar(i ? 1 : 1 + roar * 0.6); });
-      for (const q of flies) { const k = q.userData.k; const f = beat * (2.3 + k * 0.37) + k * 2.1; q.position.set(Math.sin(f) * (0.45 + (k % 3) * 0.16), 1.55 + (k % 2) * 0.28 + Math.sin(f * 2.7 + k) * 0.16, (k < 3 ? 0.65 : -0.35) + Math.cos(f * 1.3) * 0.42); q.rotation.y = -f + Math.sin(beat * 9 + k); }
-      root.updateMatrixWorld(true); const l = legs[which === -1 ? 1 : 0]; ends[0].set(0, 0, 0.3).applyMatrix4(l.paw.matrixWorld); ends[1].set(0, 0.1, -0.1).applyMatrix4(l.low.matrixWorld);
-    },
-  } };
+  return { root, bones: {}, mats: [], look: { update, tip: (a, c) => { a.copy(ends[0]); c.copy(ends[1]); } } };
 }

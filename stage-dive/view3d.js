@@ -6,12 +6,12 @@
 // - High-DPI 2D overlay for floating combat callouts & Smash-style off-screen recovery badges.
 
 import * as THREE from './lib/three.module.js';
-import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, CUT, GEAR, PAW_WARN, SLIDE, edges, fallen, floors, walls, springs, venueLayout, rigAt } from './sim.js?v=14';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=27';
-import { pictures, catPaw, GLOW, BEHIND } from './bosses.js?v=7';
-import { drawCues } from './power-cues.js?v=6';
+import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, CUT, GEAR, PAW_WARN, SLIDE, edges, fallen, floors, walls, springs, venueLayout, rigAt } from './sim.js?v=15';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=28';
+import { pictures, catPaw, GLOW, BEHIND, softDisc } from './bosses.js?v=8';
+import { drawCues } from './power-cues.js?v=7';
 import { createGear } from './gear3d.js?v=1';
-import { mapleLeaf } from './moose.js?v=2';
+import { mapleLeaf } from './moose.js?v=3';
 import { createAdiFans } from './geese.js?v=1';
 import { createJassminFans } from './salon.js?v=1';
 import { chili, chiliLook } from './jassmin.js?v=1';
@@ -257,21 +257,7 @@ function makeDyeDripTex() {
 }
 
 // Soft radial glow sprite for Ori embers & sparks
-function makeGlowSprite() {
-  const c = document.createElement('canvas');
-  c.width = 64; c.height = 64;
-  const g = c.getContext('2d');
-  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gr.addColorStop(0, 'rgba(255,255,255,1)');
-  gr.addColorStop(0.28, 'rgba(255,236,180,0.72)');
-  gr.addColorStop(0.65, 'rgba(255,180,80,0.18)');
-  gr.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = gr;
-  g.fillRect(0, 0, 64, 64);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
+const makeGlowSprite = () => softDisc([[0, [255, 255, 255, 255]], [0.28, [255, 236, 180, 184]], [0.65, [255, 180, 80, 46]], [1, [0, 0, 0, 0]]]);
 
 // Glowing Orphic emblem texture for center stage medallion & background moon
 function makeOrphicEmblemTex(darkBg = true) {
@@ -1032,14 +1018,7 @@ export function createView(canvas, sharp, still = () => false) {
   const capR = makeCapMesh();
 
   // Live soft ground contact shadows projected directly beneath each fighter onto the platform below them!
-  const shadowTex = makeCanvasTex(64, 64, (g) => {
-    const gr = g.createRadialGradient(32, 32, 4, 32, 32, 30);
-    gr.addColorStop(0, 'rgba(0,0,0,0.72)');
-    gr.addColorStop(0.55, 'rgba(0,0,0,0.34)');
-    gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr;
-    g.fillRect(0, 0, 64, 64);
-  }, 1, 1, false);
+  const shadowTex = softDisc([[0.125, [0, 0, 0, 184]], [0.57, [0, 0, 0, 87]], [0.94, [0, 0, 0, 0]], [1, [0, 0, 0, 0]]]);
   const shadows = [0, 1].map(() => {
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(1.55, 0.78).rotateX(-Math.PI * 0.5),
@@ -1766,26 +1745,7 @@ export function createView(canvas, sharp, still = () => false) {
     hookTip.visible = false;
     grp.add(hookMesh, hookTip);
 
-    // 4. Adi's 3D Moose Antler Stampede Mach Shock-Cone (translucent frost aura + leading impact ring)
-    const coneGrp = new THREE.Group();
-    const coneShell = new THREE.Mesh(
-      new THREE.ConeGeometry(1.12, 3.0, 18, 1, true).rotateZ(-Math.PI * 0.5),
-      new THREE.MeshBasicMaterial({ color: 0x82dcff, transparent: true, opacity: 0.44, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }),
-    );
-    const coneCore = new THREE.Mesh(
-      new THREE.ConeGeometry(0.64, 2.2, 14, 1, true).rotateZ(-Math.PI * 0.5),
-      new THREE.MeshBasicMaterial({ color: 0xebfaff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }),
-    );
-    const coneRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.95, 0.06, 8, 22).rotateY(Math.PI * 0.5),
-      new THREE.MeshBasicMaterial({ color: 0xc2f0ff, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
-    );
-    coneRing.position.x = -0.35;
-    coneGrp.add(coneShell, coneCore, coneRing);
-    coneGrp.visible = false;
-    grp.add(coneGrp);
-
-    return { beamGrp, beamCore, beamOuter, beamMuzzle, riftMesh, riftMat, riftRingA, riftRingB, riftFlareMat, hookMesh, hookGeo, hookTip, coneGrp, coneShell, coneCore, coneRing };
+    return { beamGrp, beamCore, beamOuter, beamMuzzle, riftMesh, riftMat, riftRingA, riftRingB, riftFlareMat, hookMesh, hookGeo, hookTip };
   }
   const bossFx = [makeBossFxSlot(), makeBossFxSlot()];
   const _hx = new THREE.Vector3(); const _hy = new THREE.Vector3(); const _ht = new THREE.Vector3(); const _hn = new THREE.Vector3(); const _hb = new THREE.Vector3();
@@ -2821,23 +2781,9 @@ export function createView(canvas, sharp, still = () => false) {
           fx.hookTip.scale.setScalar(0.8 + k * 0.65);
           fx.hookTip.material.opacity = 0.95 * k;
         }
-
-        // 4. Adi 3D Moose Antler Stampede Mach Shock-Cone
-        const showCone = id === 'adi' && (p.rush > 0 || p.fx > 0);
-        fx.coneGrp.visible = showCone;
-        if (showCone) {
-          const k = p.rush > 0 ? 1 : Math.min(1, p.fx / 6);
-          const dir = p.aim || p.face || 1;
-          fx.coneGrp.position.set(toWorldX(p.x) + dir * 0.65, toWorldY(p.y - 30), 0.84);
-          fx.coneGrp.scale.set(dir * (0.9 + k * 0.35), 0.85 + k * 0.25 + Math.sin(t * 48) * 0.08, 0.85 + k * 0.25);
-          fx.coneShell.rotation.x = t * 8;
-          fx.coneShell.material.opacity = 0.44 * k;
-          fx.coneCore.material.opacity = 0.55 * k;
-          fx.coneRing.material.opacity = 0.78 * k;
-        }
       }
       // Light behind the boss, as on a record sleeve
-      s.p.forEach((p, i) => { const h = behind[i]; const want = p.solo ? 0.5 + Math.sin(t * 2.33) * 0.06 : 0; h.material.opacity += (want - h.material.opacity) * Math.min(1, dt * 9); h.visible = h.material.opacity > 0.01; h.material.color.setHex(BEHIND[s.who[i]] ?? 0xffffff); h.position.set(toWorldX(p.x), toWorldY(p.y) + 1.9, -1.1); });
+      s.p.forEach((p, i) => { const h = behind[i]; const want = p.solo ? 0.5 + Math.sin(t * 2.33) * 0.06 : 0; h.material.opacity += (want - h.material.opacity) * Math.min(1, dt * 9); h.visible = h.material.opacity > 0.01; h.material.color.setHex(BEHIND[s.who[i]] ?? 0xffffff); h.position.set(toWorldX(p.x), toWorldY(p.y) + 1.9, s.who[i] === 'jassmin' || s.who[i] === 'adi' ? -3.5 : -1.1); }); // the two animals are long: it must stay behind the tail too
       paws.forEach((m, i) => {
         const h = s.hands.filter((q) => q.k >= 22)[i]; m.visible = !!h; if (!h) return;
         const k = Math.min(1, (h.k - 22) / 4) * (h.k > 74 ? (84 - h.k) / 10 : 1); m.position.set(toWorldX(h.x), toWorldY(h.y) - 1.5 * (1 - k), 0.52); m.rotation.y = h.x > s.p[h.of].x ? -0.5 : 0.5;
@@ -2860,10 +2806,11 @@ export function createView(canvas, sharp, still = () => false) {
       });
       if (!still()) {
         s.p.forEach((p, i) => {
-          if (!p.dash || s.stop) return;
+          if (!(p.dash || p.rush || p.leap) || s.stop) return; const way = p.dash ? p.way : p.aim; const high = p.dash ? 1.95 : 3; const tint = p.dash ? TINT_HEX[s.who[i]] : GLOW[s.who[i]];
+          if (p.rush && p.ground) for (let n = 0; n < 2; n += 1) spawnSparks(toWorldX(p.x) - way * rand(0.6, 2), toWorldY(p.y) + 0.06, 1, 0x8f8577, 3, 0.45, 1.5); // what the hooves kick up
           // Two lines for every step since the last picture, so a slow phone leaves no gaps in the trail.
           const steps = Math.max(1, Math.min(4, Math.round(dt * 60)));
-          for (let n = 0; n < steps * 2; n += 1) spawnRush(toWorldX(p.x - p.vx * (n >> 1)), toWorldY(p.y) + rand(0.15, 1.95), p.way, n % 2 ? 0xffffff : TINT_HEX[s.who[i]]);
+          for (let n = 0; n < steps * 2; n += 1) spawnRush(toWorldX(p.x - p.vx * (n >> 1)), toWorldY(p.y) + rand(0.15, high), way, n % 2 ? 0xffffff : tint);
         });
       }
       rushes = rushes.filter((r) => {

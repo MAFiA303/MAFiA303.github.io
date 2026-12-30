@@ -1,9 +1,9 @@
-import * as R from './sim.js?v=14';
-import { createView, describeVenue } from './view3d.js?v=29';
-import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=27';
-import { createDuel } from './duel.js?v=14';
+import * as R from './sim.js?v=15';
+import { createView, describeVenue } from './view3d.js?v=30';
+import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=28';
+import { createDuel } from './duel.js?v=15';
 import { connect, newCode, isCode } from './link.js?v=4';
-import { createButtons } from './buttons.js?v=1';
+import { createButtons, createSteps, STEP } from './buttons.js?v=2';
 import { icon } from '../kvlt/draw.js?v=29';
 import { WORLDS } from '../kvlt/bands.js?v=29';
 import { play, wake, hush, setSound, setTune } from '../kvlt/sound.js?v=29';
@@ -36,8 +36,10 @@ let minds = [{ r: 5 }, { r: 9 }]; let stuck = 0; let wantsMore = false; let solo
 const L = R.LEFT; const Q = R.RIGHT; const J = R.JUMP; const B = R.DOWN; const [X, F, G, Z] = [R.HIT, R.SHOOT, R.DASH, R.SOLO];
 const ALONE = { ArrowLeft: L, ArrowRight: Q, ArrowUp: J, ArrowDown: B, KeyA: L, KeyD: Q, KeyW: J, KeyS: B, Space: J, KeyJ: X, KeyK: F, KeyL: G, KeyI: Z, KeyZ: X, KeyX: F, KeyC: G, KeyV: Z, ShiftLeft: G, ShiftRight: G };
 const PAIR = [{ KeyA: L, KeyD: Q, KeyW: J, KeyS: B, KeyF: X, KeyG: F, KeyH: G, KeyT: Z }, { ArrowLeft: L, ArrowRight: Q, ArrowUp: J, ArrowDown: B, KeyK: X, KeyL: F, Semicolon: G, KeyO: Z }];
-const buttons = createButtons(L | Q);
-const own = () => buttons.keys(ALONE) | buttons.glass | (wantsMore ? R.AGAIN : 0);
+const buttons = createButtons((code) => (mode === 'pair' ? PAIR[0][code] | PAIR[1][code] << 16 : ALONE[code])); // the second player's are sixteen places up
+const own = () => buttons.bits | (wantsMore ? R.AGAIN : 0);
+// When it happened, not when a busy phone got round to telling us. Where a browser counts from somewhere else, now has to do.
+const when = (e) => { const now = performance.now(); return e.timeStamp <= now && e.timeStamp > now - 2000 ? e.timeStamp : now; };
 const allUp = () => { buttons.clear(); letGo(); light(); };
 
 addEventListener('keydown', (e) => {
@@ -45,10 +47,10 @@ addEventListener('keydown', (e) => {
   if (!known || mode === 'home' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, output')) return;
   if (e.target.closest?.('button, a') && e.code !== 'Enter' && e.code !== 'Space') e.target.blur?.();
   else if (e.target.closest?.('button, a')) return;
-  e.preventDefault(); wake(); buttons.keyDown(e.code);
+  e.preventDefault(); wake(); buttons.keyDown(e.code, when(e));
 });
 $('screen').addEventListener('pointerdown', () => { if (document.activeElement?.closest?.('button, a')) document.activeElement.blur(); });
-addEventListener('keyup', (e) => { buttons.keyUp(e.code); });
+addEventListener('keyup', (e) => { buttons.keyUp(e.code, when(e)); });
 addEventListener('blur', allUp);
 addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat) $('sound').click(); });
 
@@ -57,15 +59,16 @@ let page = fitPage();
 // Where a touch or a box is on the page as the player sees it, also when the page lies on its side.
 const spot = (x, y) => (page.turned ? [y, innerWidth - x] : [x, y]);
 const boxOf = (n) => { const r = n.getBoundingClientRect(); return page.turned ? { left: r.top, top: innerWidth - r.right, right: r.bottom, bottom: innerWidth - r.left, width: r.height, height: r.width } : r; };
+let lit = 0;
 const light = () => {
-  const b = buttons.glass;
+  const b = buttons.glass; if (b === lit) return; lit = b;
   for (const id in PADS) $(id).classList.toggle('on', !!(b & PADS[id]));
 };
 // The round buttons: a thumb takes the nearest one, also when it lands a little beside it.
 const touched = (e, how = 'slide') => {
   const [x, y] = spot(e.clientX, e.clientY); let best = 1.35; let bit = 0;
   for (const id in PADS) { const r = boxOf($(id)); const far = Math.hypot(x - (r.left + r.right) / 2, y - (r.top + r.bottom) / 2) / (r.width / 2); if (far < best) { best = far; bit = PADS[id]; } }
-  buttons[how](e.pointerId, bit); light();
+  buttons[how](e.pointerId, bit, when(e)); light();
 };
 // The stick comes to wherever the thumb goes down, and follows a thumb that goes further than its rim.
 const REACH = 46; const base = $('stick').querySelector('.base'); const knob = base.firstElementChild; let thumb = null;
@@ -77,7 +80,7 @@ const steer = (e) => {
   const zone = boxOf($('stick'));
   base.style.left = `${(thumb.x - zone.left) / k}px`; base.style.top = `${(thumb.y - zone.top) / k}px`; knob.style.transform = `translate(${dx}px, ${dy}px)`;
   const side = Math.abs(dx) > Math.max(10, Math.abs(dy) * 0.45) ? (dx < 0 ? L : Q) : 0;
-  buttons.slide(e.pointerId, side | (dy > Math.max(20, Math.abs(dx) * 0.75) ? B : 0));
+  buttons.slide(e.pointerId, side | (dy > Math.max(20, Math.abs(dx) * 0.75) ? B : 0), when(e));
   $('stick').classList.add('held');
 };
 const letGo = () => { thumb = null; $('stick').classList.remove('held'); for (const n of [base, knob]) n.removeAttribute('style'); };
@@ -86,7 +89,7 @@ $('pad').addEventListener('pointerdown', (e) => {
   if (!e.target.closest('#stick')) touched(e, 'tap'); else if (!thumb) steer(e);
 });
 addEventListener('pointermove', (e) => { if (thumb?.id === e.pointerId) steer(e); else if (buttons.has(e.pointerId)) touched(e); });
-for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { if (thumb?.id === e.pointerId) letGo(); if (buttons.lift(e.pointerId)) light(); });
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { if (thumb?.id === e.pointerId) letGo(); if (buttons.lift(e.pointerId, when(e))) light(); });
 // Fast clicking with two fingers must not zoom the page: a pinch arrives as a wheel turn with Ctrl held.
 for (const on of [window, root]) on.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 for (const type of ['contextmenu', 'gesturestart', 'dblclick']) addEventListener(type, (e) => { if (!e.target.closest?.('output')) e.preventDefault(); }, { passive: false });
@@ -162,6 +165,7 @@ function happened(what, who, x, y, k) {
 /* ---------- Words & Hybrid Bottom Battle HUD ---------- */
 
 const CROWD = { saad: 'The goth girls are yours', sharkas: 'Mums, trees, cats and the dead are yours', clem: 'The dark artists & choir are yours', adi: 'The geese and the running club are yours' };
+const SPECIAL = { sharkas: 'Cannon', adi: 'Stampede', jassmin: 'Pounce' };
 const BOSS_NAME = { saad: 'Skull Octopus', sharkas: 'Megatron of Cats', clem: 'Pain Canvas', adi: 'The Moose', jassmin: 'Street Cat' };
 const KEYNAMES = {
   warm: [[['WASD', 'move'], ['S', 'block'], ['S+J', 'slide'], ['J', 'hit'], ['K', 'shoot'], ['L', 'dash'], ['I', 'boss']]],
@@ -180,9 +184,7 @@ function fightHint() {
       messages.push(`${prefix}Tap ${keys} ×${R.escapeLeft(p)}`);
     } else if (p.solo && !s.stop) {
       if (id === 'saad' && (!p.cool || p.reel)) messages.push(prefix + (p.reel ? 'Aim the throw' : p.coil ? 'Release to hook' : p.cool ? '' : `Hold ${hit} to hook`));
-      if (id === 'sharkas' && p.shells) messages.push(`${prefix}${shoot} · Cannon ×${p.shells}`);
-      if (id === 'adi' && p.shells) messages.push(`${prefix}${shoot} · Stampede ×${p.shells}`);
-      if (id === 'jassmin' && p.shells) messages.push(`${prefix}${shoot} · Pounce ×${p.shells}`);
+      const specials = R.loaded(p, id); if (specials) messages.push(`${prefix}${shoot} · ${SPECIAL[id]} ×${specials}`);
       if (id === 'clem' && !p.cast) {
         const frames = s.notes.filter((n) => n.of === i).length;
         messages.push(prefix + (frames === 2 ? `${hit} · Scream` : `${shoot} · Place frame ${frames + 1}/2`));
@@ -285,7 +287,7 @@ function bars() {
       if (n.k !== k) { n.k = k; n.style.transform = `scaleX(${k})`; }
     }
     q.row.classList.toggle('full', p.charge >= R.FULL || p.solo > 0);
-    const shots = p.solo && !['saad', 'clem'].includes(id) && p.shells ? p.shells : p.solo && id === 'clem' ? s.notes.filter((n) => n.of === i).length : p.ammo;
+    const shots = R.loaded(p, id) || (p.solo && id === 'clem' ? s.notes.filter((n) => n.of === i).length : p.ammo);
     q.shots.forEach((n, k) => n.classList.toggle('on', shots > k));
 
     // Active status debuff badges (Sticky, Bleed, Bruised, Ink-Miss Daze, Guard Break)
@@ -513,12 +515,12 @@ function advance() {
   if (mode === 'home') R.step(s, [R.computer(s, 0, minds[0], 0.7), R.computer(s, 1, minds[1], 0.7)], happened);
   else if (mode === 'cpu') { R.step(s, [own(), R.computer(s, 1, minds[1], 0.58)], happened); if (s.phase === 'ready') wantsMore = false; }
   else if (mode === 'warm') { R.step(s, [own(), sent ? R.computer(s, 1, minds[1], 0.45) : 0], happened); if (s.phase === 'ready') wantsMore = false; }
-  else if (mode === 'pair') { const more = wantsMore ? R.AGAIN : 0; R.step(s, [buttons.keys(PAIR[0]) | more, buttons.keys(PAIR[1]) | more], happened); if (s.phase === 'ready') wantsMore = false; }
+  else if (mode === 'pair') { const more = wantsMore ? R.AGAIN : 0; R.step(s, [buttons.bits & 0xffff | more, buttons.bits >> 16 | more], happened); if (s.phase === 'ready') wantsMore = false; }
   else if (duel) { const moved = duel.tick(own()); stuck = moved ? 0 : stuck + 1; s = duel.state; if (s.phase === 'ready') wantsMore = false; return moved; }
   return true;
 }
 
-let lastLobby = 0; let before = 0; let owed = 0; const STEP = 1 / 60;
+let lastLobby = 0; let before = 0; const steps = createSteps();
 function frame(now) {
   requestAnimationFrame(frame);
   if (mode === 'home') {
@@ -530,9 +532,8 @@ function frame(now) {
   before = now;
   if (mode !== 'home') view.keepUp(took);
   if (Math.abs(dt - STEP) < 0.0025) dt = STEP;
-  owed = Math.min(owed + dt, STEP * 6);
-  let used = false; while (owed > STEP - 1e-6) { owed -= STEP; used = advance() || used; }
-  if (used && buttons.looked()) light();
+  steps(now, dt, (at) => { buttons.look(at); if (advance()) buttons.looked(); });
+  light();
   view.draw(s, dt, me);
   words();
 }

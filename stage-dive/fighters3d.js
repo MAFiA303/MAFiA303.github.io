@@ -10,12 +10,12 @@
 import * as THREE from './lib/three.module.js';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { clone as cloneSkinned } from './lib/SkeletonUtils.js';
-import { dressBoss, GLOW } from './bosses.js?v=7';
+import { dressBoss, GLOW } from './bosses.js?v=8';
 import { buildAdi, adiPose } from './adi.js?v=2';
-import { makeMoose } from './moose.js?v=2';
+import { makeMoose } from './moose.js?v=3';
 import { buildJassmin, jassminPose } from './jassmin.js?v=1';
-import { makeStreetCat } from './streetcat.js?v=1';
-import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, MEAL, STAMPEDE_WIND, POUNCE_WIND } from './sim.js?v=14';
+import { makeStreetCat } from './streetcat.js?v=2';
+import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, MEAL, STAMPEDE_WIND, POUNCE_WIND } from './sim.js?v=15';
 
 export const TINT = { saad: '#35e0c0', sharkas: '#ff9234', clem: '#e64878', adi: '#d4e83a', jassmin: '#ff6f5e' };
 const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, adi: 0xd4e83a, jassmin: 0xff6f5e };
@@ -600,7 +600,7 @@ export function createFighters3D(scene, warm = () => {}) { // warm: gets somebod
     const bossInst = bossTemplates[rig.id];
     bossInst.root.visible = false;
     rig.group.add(bossInst.root);
-    rig.boss = bossInst;
+    rig.boss = bossInst; if (!bossInst.warm) { bossInst.warm = true; warm(bossInst.root); } // so that the first transformation does not stutter
   }
 
   function mountSlot(i, id) {
@@ -664,8 +664,7 @@ export function createFighters3D(scene, warm = () => {}) { // warm: gets somebod
     requested.add(id);
     const build = { adi: makeMoose, jassmin: makeStreetCat }[id];
     if (build) {
-      bossTemplates[id] = build(TOON_GRADIENT);
-      for (const r of rigs) if (r?.id === id) attachBossToRig(r);
+      Promise.resolve(build(TOON_GRADIENT)).then((made) => { bossTemplates[id] = made; for (const r of rigs) if (r?.id === id) attachBossToRig(r); }).catch((err) => console.error(`Failed to build the boss of ${id}:`, err));
       return;
     }
     const bossFile = ROSTER_FILES.find((f) => f[0] === id)?.[2];
@@ -765,7 +764,7 @@ export function createFighters3D(scene, warm = () => {}) { // warm: gets somebod
 
     // A boss climbs out of the floor, a little too big at first, while everybody else stands still.
     me.rise = Math.min(1, me.rise + dt / 0.62);
-    const bossScaleMul = isBossForm ? ({ saad: 1.38, clem: 1.26, sharkas: 1.35, adi: 1.22, jassmin: 1.2 }[id] || 1.24) : 1.0;
+    const bossScaleMul = isBossForm ? ({ saad: 1.38, clem: 1.26, sharkas: 1.35, adi: 1.22, jassmin: 1.36 }[id] || 1.24) : 1.0;
     const popBounce = me.morphPop > 0 ? 1 + Math.sin(me.morphPop * PI) * 0.28 : 1.0;
     const sy = HERO_SCALE * bossScaleMul * popBounce * (1 - me.squash * 0.45);
     const sxz = HERO_SCALE * bossScaleMul * popBounce * (1 + me.squash * 0.28);
@@ -814,7 +813,7 @@ export function createFighters3D(scene, warm = () => {}) { // warm: gets somebod
     const al = auraLights[i];
     if (al) {
       al.position.set(wx, wy + (isBossForm ? 0.7 : 1.0), isBossForm ? 2.2 : 1.2);
-      if (p.solo) { al.color.setHex(GLOW[id]); al.intensity = id === 'jassmin' ? 1.4 + me.jaw * 1.6 : (id === 'sharkas' ? 5 : 15) + Math.sin(me.t * 7) * 2 + me.jaw * 6; }
+      if (p.solo) { al.color.setHex(GLOW[id]); al.intensity = id === 'jassmin' || id === 'adi' ? 1.4 + me.jaw * 1.6 : (id === 'sharkas' ? 5 : 15) + Math.sin(me.t * 7) * 2 + me.jaw * 6; }
       else if (p.heavy) { al.color.setHex(0xff422a); al.intensity = 5.5; }
       else { al.intensity = 0; }
     }
@@ -835,16 +834,16 @@ export function createFighters3D(scene, warm = () => {}) { // warm: gets somebod
       if (id === 'saad') {
         // The logo's own slow swim: each arm uncurls upward, then sweeps back, the tip last. Then it lashes out.
         const swell = Math.sin(t * 2.33 - 0.9); how = { pull, blow, which: p.coil || p.fx ? 1 : p.move === JAB ? 1 : p.move === JAB2 ? -1 : 0, open: climb, go, face: p.face, still };
-        if (bb.Skull) { const r = bb.Skull.userData.restP; bb.Skull.position.set(r.x, r.y + 0.045 - swell * 0.028 + pull * 0.24 - blow * 0.2, r.z + blow * 0.2 - pull * 0.12); driveBone(bb.Skull, go * 0.12 - pull * 0.4 + blow * 0.3 - flinch, Math.sin(t * 0.7) * 0.07, Math.sin(t * 1.1) * 0.035, b); }
+        if (bb.Skull) { const r = bb.Skull.userData.restP; bb.Skull.position.set(r.x, r.y + 0.045 - swell * 0.028 + pull * 0.24 - blow * 0.06, r.z + blow * 0.2 - pull * 0.12); driveBone(bb.Skull, go * 0.12 - pull * 0.4 + blow * 0.3 - flinch, Math.sin(t * 0.7) * 0.07, Math.sin(t * 1.1) * 0.035, b); }
       } else if (id === 'adi') { // moose.js moves all of it
-        how = { pull, blow, big: p.move > 2 && !shot, go: p.rush ? 1 : go, stride: me.way * (p.rush ? 1.5 : 0.8), roar, wind: p.cast ? 1 - p.cast / STAMPEDE_WIND : 0, charge: p.rush ? 1 : 0, still };
+        how = { pull, blow, which: p.move === JAB ? 1 : p.move === JAB2 ? -1 : 0, big: p.move > 2 && !shot, go: p.rush ? 1 : go, stride: me.way * 0.7, roar, wind: p.cast ? 1 - p.cast / STAMPEDE_WIND : 0, charge: p.rush ? 1 : 0, air: !p.ground, vy: p.vy, stun: p.stun ? 1 : 0, face: p.face, still };
       } else if (id === 'jassmin') { // streetcat.js moves all of it
-        how = { pull, blow, which: p.move === JAB ? 1 : p.move === JAB2 ? -1 : 0, big: p.move > 2 && !shot, go, stride: me.way * 0.7, roar, wind: p.cast ? 1 - p.cast / POUNCE_WIND : 0, leap: p.leap > 0, rake: p.rake, air: !p.ground, still };
+        how = { pull, blow, which: p.move === JAB ? 1 : p.move === JAB2 ? -1 : 0, big: p.move > 2 && !shot, go, stride: me.way * 0.7, roar, wind: p.cast ? 1 - p.cast / POUNCE_WIND : 0, leap: p.leap > 0, rake: p.rake, air: !p.ground, vy: p.vy, stun: p.stun ? 1 : 0, face: p.face, still };
       } else if (id === 'clem') {
         // It hangs in the air, dead still, and then everything in it wants out at once.
         if (bb.Frame) { const r = bb.Frame.userData.restP; bb.Frame.position.set(r.x, r.y + 0.2 + Math.sin(t * 1.3) * 0.06 + pull * 0.12 - blow * 0.16, r.z); driveBone(bb.Frame, go * 0.12 - pull * 0.42 + blow * 0.44 - roar * 0.22 - flinch, Math.sin(t * 0.7) * 0.1, Math.sin(t * 1.1) * 0.05 + (roar && !still ? Math.sin(t * 40) * 0.03 : 0), b); }
         for (const [n, side] of [['L', -1], ['R', 1]]) {
-          const lag = Math.sin(t * 1.6 + side) * 0.1; driveBone(bb[`Arm${n}1`], lag - pull * 0.82 - blow * 0.24 - roar * 0.7, side * (pull * 0.55 - blow * 0.28 + roar * 0.7) + p.face * blow * 0.43, side * lag, b); driveBone(bb[`Arm${n}2`], lag * 1.4 - pull * 0.6 + blow * 0.2 - roar * 0.5, -side * blow * 0.2, 0, b); bb[`Arm${n}1`]?.scale.set(0.79, 1 + blow * 1.0, 0.79);
+          const lag = Math.sin(t * 1.6 + side) * 0.1; driveBone(bb[`Arm${n}1`], lag - pull * 0.82 - blow * 0.24 - roar * 0.7, side * (pull * 0.55 - blow * 0.28 + roar * 0.7) + p.face * blow * 0.43, side * lag, b); driveBone(bb[`Arm${n}2`], lag * 1.4 - pull * 0.6 + blow * 0.2 - roar * 0.5, -side * blow * 0.2, 0, b); bb[`Arm${n}1`]?.scale.set(0.79, 1 + blow * (p.move === BIG ? 0.62 : 0.3), 0.79); // as long as the blow reaches
         }
         driveBone(bb.Crown, 0, 0, Math.sin(t * 1.1) * 0.03, b); ['L', 'C', 'R'].forEach((n, k) => driveBone(bb[`Drip${n}`], Math.sin(t * 2.2 + k * 1.4) * 0.16 + go * 0.4, 0, Math.cos(t * 1.8 + k) * 0.12, b));
       } else {
@@ -856,7 +855,7 @@ export function createFighters3D(scene, warm = () => {}) { // warm: gets somebod
         driveBone(bb.CatTurretL, roar * -0.4 - kick * 0.2, Math.sin(t * 1.1) * 0.35, 0, b); driveBone(bb.CatTurretR, roar * -0.4 - kick * 0.2, -Math.sin(t * 1.3) * 0.35, 0, b);
         driveBone(bb.UpperArmR, -0.08 - s1 * 0.2 * go - kick * 0.5 - right * (pull * 2.1 + blow * 0.95) - roar * 0.6, 0.12 + roar * 0.4, 0.15 + roar * 0.7, b); driveBone(bb.ForearmR, -0.10 + right * blow * 0.4, 0, 0, b); driveBone(bb.Cannon, 0.16 - kick * 0.24, 0, 0, b);
         driveBone(bb.UpperArmL, s1 * 0.5 * go - left * (pull * 2.3 + blow * 1.75) - roar * 0.6, -0.12 - roar * 0.4, -0.18 - roar * 0.7, b); driveBone(bb.ForearmL, -0.08 + left * blow * 0.4 - roar * 0.5, 0, 0, b);
-        bb.UpperArmR?.scale.setScalar(1 + right * blow * 0.55); bb.UpperArmL?.scale.setScalar(1 + left * blow * (p.move === JAB ? 1.2 : 0.45));
+        bb.UpperArmR?.scale.setScalar(1 + right * blow * 0.1); bb.UpperArmL?.scale.setScalar(1 + left * blow * 0.12); // no longer than it reaches
         for (const [n, s2, c2, side] of [['L', s1, c1, -1], ['R', -s1, -c1, 1]]) { driveBone(bb[`Thigh${n}`], p.ground ? -s2 * 0.66 * go - 0.08 - blow * 0.2 : side < 0 ? -0.6 : -0.2, 0, side * 0.05, b); driveBone(bb[`Shin${n}`], p.ground ? Math.max(0.05, (c2 * 0.6 + 0.4) * go) + blow * 0.3 : 0.75, 0, 0, b); }
       }
       rig.boss.look.update(t, { jaw: me.jaw, hit: me.white > 0 ? 1 : 0, how });

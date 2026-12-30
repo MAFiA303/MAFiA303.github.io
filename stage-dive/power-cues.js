@@ -1,7 +1,7 @@
-import { PAW_WARN, CANNON_WIND, SCREAM_WIND, STAMPEDE_WIND, HOOK_RANGE, STAMPEDE_RANGE, POUNCE_WIND, POUNCE_RANGE } from './sim.js?v=14';
+import { PAW_WARN, CANNON_WIND, SCREAM_WIND, STAMPEDE_WIND, HOOK_RANGE, POUNCE_WIND, FLOOR, course, edges } from './sim.js?v=15';
 
 // Crisp stage-anchored combat telegraphs (windup warnings & aiming lanes).
-// Active beams, scream rifts, hooks, and stampede cones render as true 3D volumetric meshes in view3d.js.
+// Active beams, scream rifts and hooks render as true 3D volumetric meshes in view3d.js.
 export function drawCues(g, s, project, dpr) {
   const line = (a, b, color, width, dotted = false) => {
     g.beginPath();
@@ -83,37 +83,18 @@ export function drawCues(g, s, project, dpr) {
       }
     }
 
-    // 5. Adi Moose Antler Stampede frost lane + chevron arrows during windup (jumpable!)
-    if (id === 'adi' && p.cast) {
-      const progress = 1 - p.cast / STAMPEDE_WIND;
-      const yMid = p.y - 20;
-      const start = project(p.x + p.aim * 22, yMid);
-      const end = project(p.x + p.aim * STAMPEDE_RANGE, yMid);
-      line(start, end, 'rgba(18, 52, 82, 0.7)', 5.2);
-      line(start, end, progress > 0.7 ? '#eef9ff' : '#74d2ff', 2.0 + progress * 1.4, true);
-      g.setLineDash([]);
-      g.strokeStyle = progress > 0.7 ? '#ffffff' : '#9ee2ff';
-      g.lineWidth = 2.2 * dpr;
-      for (let k = 1; k <= 3; k += 1) {
-        const frac = (k * 0.28 + progress * 0.22) % 0.96;
-        const [cx, cy] = project(p.x + p.aim * (22 + (STAMPEDE_RANGE - 22) * frac), yMid);
-        const dir = p.aim * (end[0] >= start[0] ? 1 : -1) * p.aim;
-        const sgn = end[0] >= start[0] ? 1 : -1;
-        const sz = 6.5 * dpr;
-        g.beginPath();
-        g.moveTo(cx - sgn * sz, cy - sz);
-        g.lineTo(cx + sgn * sz * 0.6, cy);
-        g.lineTo(cx - sgn * sz, cy + sz);
-        g.stroke();
-        void dir;
-      }
-    }
-
-    // 6. Where the street cat is about to land: the way through the air, and three claws at the end of it
-    if (id === 'jassmin' && p.cast) {
-      const k = 1 - p.cast / POUNCE_WIND; const color = k > 0.7 ? '#fff3df' : '#ff8a6a'; const hop = (q) => project(p.x + p.aim * POUNCE_RANGE * q, p.y - 22 - Math.sin(q * Math.PI) * 38);
-      for (const [c, w, dots] of [['rgba(52, 14, 10, 0.72)', 4.6, []], [color, 1.8 + k * 1.2, [6 * dpr, 5 * dpr]]]) { g.setLineDash(dots); g.lineWidth = w * dpr; g.strokeStyle = c; g.beginPath(); for (let q = 0; q <= 16; q += 1) g[q ? 'lineTo' : 'moveTo'](...hop(q / 16)); g.stroke(); }
-      const [x, y] = project(p.x + p.aim * POUNCE_RANGE, p.y - 24); const size = (9 + k * 7) * dpr; for (let q = -1; q <= 1; q += 1) line([x + (q * 0.55 + 0.35) * size, y - size], [x + (q * 0.55 - 0.35) * size, y + size], color, 2 + k);
+    // 5. The Moose and the street cat throw themselves forward. The boards they are going to sweep light up, as far as anybody
+    //    can be hit, and fill until it starts. All of it comes from the rules of the fight, so it is also right in dye and at an edge.
+    if ((id === 'adi' || id === 'jassmin') && p.cast) {
+      const cat = id === 'jassmin'; const k = 1 - p.cast / (cat ? POUNCE_WIND : STAMPEDE_WIND); const { places, to, y } = course(s, i); const [a, z] = edges(s);
+      const end = y === FLOOR && z > a ? Math.max(a, Math.min(z, to)) : to; const [glow, bright] = cat ? ['255, 74, 40', '#fff0dc'] : ['96, 200, 255', '#f0faff'];
+      const strip = (from, till, deep, fill, edge) => { const [x0, y0] = project(from, y); const [x1, y1] = project(till, y); const d = deep * dpr; const r = Math.sign(x1 - x0) * d * 1.6; g.setLineDash([]); g.beginPath(); g.moveTo(x0, y0 - d * 0.45); g.lineTo(x1 - r, y1 - d); g.quadraticCurveTo(x1, y1 - d, x1, y1); g.quadraticCurveTo(x1, y1 + d, x1 - r, y1 + d); g.lineTo(x0, y0 + d * 0.45); g.closePath(); g.fillStyle = fill; g.fill(); if (edge) { g.lineWidth = 1.8 * dpr; g.strokeStyle = edge; g.stroke(); } };
+      strip(p.x, end, 10, 'rgba(8, 6, 8, 0.62)', null); strip(p.x, end, 8, `rgba(${glow}, 0.3)`, `rgba(${glow}, 0.95)`); strip(p.x, p.x + (end - p.x) * Math.min(1, k * 1.08), 6.5, `rgba(${glow}, ${(0.5 + k * 0.35).toFixed(2)})`, null);
+      const color = k > 0.7 ? bright : `rgb(${glow})`; const [ex, ey] = project(end, y); const way = Math.sign(project(end + p.aim, y)[0] - ex) || 1;
+      if (cat) { // the way through the air, and three claws where it comes down
+        g.beginPath(); places.forEach(([x, h], n) => g[n ? 'lineTo' : 'moveTo'](...project(x + p.aim * 16, h - 26))); for (const [c, w, dots] of [['rgba(8, 6, 8, 0.7)', 4.4, []], [color, 1.8 + k, [6 * dpr, 5 * dpr]]]) { g.setLineDash(dots); g.lineWidth = w * dpr; g.strokeStyle = c; g.stroke(); }
+        const size = (11 + k * 7) * dpr; for (const [c, w] of [['rgba(8, 6, 8, 0.8)', 6], [color, 2.6 + k * 1.2]]) for (let q = 0; q < 3; q += 1) { const x = ex - way * (9 + q * 9) * dpr; line([x + way * size * 0.35, ey - size * 1.9], [x - way * size * 0.35, ey - size * 0.35], c, w); }
+      } else for (const [c, w] of [['rgba(8, 6, 8, 0.8)', 5.6], [color, 2.4 + k]]) { g.setLineDash([]); g.lineWidth = w * dpr; g.strokeStyle = c; g.beginPath(); for (let q = 0; q < 3; q += 1) { const x = ex - way * (4 + q * 12) * dpr; const size = (8 + k * 3) * dpr; g.moveTo(x - way * size, ey - size * 2.9); g.lineTo(x, ey - size * 1.7); g.lineTo(x - way * size, ey - size * 0.5); } g.stroke(); }
     }
   }
 

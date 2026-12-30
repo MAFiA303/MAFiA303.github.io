@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import * as R from './sim.js';
 import { createDuel } from './duel.js';
-import { createButtons } from './buttons.js';
+import { createButtons, createSteps } from './buttons.js';
 
 function arena(id = 'saad', boss = true, foe = null) {
   const other = foe || (id === 'saad' ? 'clem' : 'saad');
@@ -638,53 +638,174 @@ test('Jassmin stays a secret until she is unlocked', () => {
   assert.match(text('main.js'), /const ROSTER = \['saad', 'sharkas', 'clem', 'adi'\];/);
 });
 
-// A tap of 55 ms, begun at many different moments, on a phone that looks at its buttons every `look` ms. Says how often the game sees it begin.
-function tapsSeen(look, how) {
-  const seen = [];
-  for (let start = 1; start < 340; start += 13) {
-    const b = createButtons(R.LEFT | R.RIGHT); const map = { KeyK: R.SHOOT };
-    const todo = [[start, () => (how === 'key' ? b.keyDown('KeyK') : b.tap(7, R.SHOOT))], [start + 55, () => (how === 'key' ? b.keyUp('KeyK') : b.lift(7))]];
-    let count = 0; let was = 0;
-    for (let t = 0; t < 900; t += look) {
-      while (todo.length && todo[0][0] <= t) todo.shift()[1]();
-      const now = (b.keys(map) | b.glass) & R.SHOOT; if (now && !was) count += 1; was = now; b.looked();
-    }
-    seen.push(count);
+// The loop of the page itself, with a screen that draws `fps` times a second and hears of its buttons just before it draws.
+// todo: [when, 'down' or 'up', button]. Says what the fight saw of a button: how often it went down, and its longest hold in steps.
+function playAt(fps, todo, { how = 'key', ms = 1500, s = arena('saad', false, 'clem'), watch = R.HIT, each = () => {} } = {}) {
+  const codes = { KeyJ: R.HIT, KeyK: R.SHOOT, KeyW: R.JUMP, KeyS: R.DOWN, KeyA: R.LEFT, KeyD: R.RIGHT, KeyI: R.SOLO }; const b = createButtons((code) => codes[code]); const steps = createSteps();
+  const list = [...todo].sort((x, y) => x[0] - y[0]); let presses = 0; let hold = 0; let longest = 0; let before = 0;
+  for (let now = 0; now <= ms; now += 1000 / fps) {
+    while (list.length && list[0][0] <= now) { const [at, what, code] = list.shift(); if (how === 'key') b[what === 'down' ? 'keyDown' : 'keyUp'](code, at); else if (what === 'down') b.tap(codes[code], codes[code], at); else b.lift(codes[code], at); }
+    steps(now, Math.min(0.1, (now - before) / 1000), (at) => { b.look(at); const bits = b.bits; if (bits & ~s.last[0] & watch) presses += 1; hold = bits & watch ? hold + 1 : 0; longest = Math.max(longest, hold); R.step(s, [bits, 0]); b.looked(); each(s, bits); }); before = now;
   }
-  return seen;
+  return { presses, longest, s };
 }
+const press = (at, ms = 45, code = 'KeyJ') => [[at, 'down', code], [at + ms, 'up', code]];
+const SCREENS = [120, 60, 30, 20, 10, 6];
 
 test('a short tap arrives exactly once, however slowly a phone draws', () => {
-  for (const [look, name] of [[1000 / 120, '120'], [1000 / 60, '60'], [50, '20'], [100, '10'], [170, '6']]) for (const how of ['key', 'finger']) {
-    const seen = tapsSeen(look, how);
-    assert.deepEqual([...new Set(seen)], [1], `at ${name} pictures a second, by ${how}: ${seen.filter((n) => n === 0).length} of ${seen.length} taps lost, ${seen.filter((n) => n > 1).length} seen twice`);
+  for (const fps of SCREENS) for (const how of ['key', 'finger']) for (let at = 1; at < 340; at += 13) {
+    assert.equal(playAt(fps, press(at, 55), { how, ms: 900 }).presses, 1, `a tap at ${at} ms, ${fps} pictures a second, by ${how}`);
   }
 });
 
-test('a tap waits until the game has used it, and no longer', () => {
-  const b = createButtons(R.LEFT | R.RIGHT);
-  b.tap(1, R.HIT); b.lift(1);
-  assert.equal(b.glass, R.HIT);
-  assert.equal(b.glass, R.HIT, 'reading alone does not use it up: online the fight may have to wait for a friend');
-  b.looked();
-  assert.equal(b.glass, 0);
-  b.keyDown('KeyJ'); b.looked();
-  assert.equal(b.keys({ KeyJ: R.HIT }), R.HIT, 'a key that is held stays down');
-  b.keyUp('KeyJ');
-  assert.equal(b.keys({ KeyJ: R.HIT }), 0, 'and is up as soon as it is let go');
-  b.tap(2, R.JUMP); b.keyDown('KeyK'); b.clear();
-  assert.equal(b.glass | b.keys({ KeyK: R.SHOOT }), 0);
+test('two quick taps of the same button stay two, however slowly a phone draws', () => {
+  for (const fps of SCREENS) for (const how of ['key', 'finger']) for (let at = 200; at < 320; at += 7) {
+    assert.equal(playAt(fps, [...press(at, 30), ...press(at + 55, 30)], { how }).presses, 2, `two taps within 100 ms from ${at} ms, ${fps} pictures a second, by ${how}`);
+    assert.equal(playAt(fps, [...press(at, 40), ...press(at + 120, 40)], { how }).presses, 2, `two taps in neighbouring pictures from ${at} ms, ${fps} pictures a second, by ${how}`);
+  }
+});
+
+test('tapping fast is never taken for holding, so the boss does not start by itself', () => {
+  for (const fps of [60, 30, 10]) {
+    const s = arena('saad', false, 'clem'); s.p[0].charge = R.FULL; s.p[1].x = 760;
+    const { presses, longest } = playAt(fps, Array.from({ length: 14 }, (_, n) => press(205 + n * 120, 60)).flat(), { ms: 2200, s });
+    assert.equal(presses, 14, `${fps} pictures a second`);
+    assert.ok(longest <= 5, `a tap of 60 ms was taken for ${longest} steps at ${fps} pictures a second`);
+    assert.equal(s.p[0].solo, 0);
+  }
+});
+
+test('a hold is one press and lasts as long as it is held', () => {
+  for (const fps of [60, 30, 10]) {
+    const s = arena('saad', false, 'clem'); s.p[0].charge = R.FULL; s.p[1].x = 760; let started = 0;
+    const { presses, longest } = playAt(fps, press(210, 600), { ms: 1100, s, each: (q) => { if (q.p[0].solo) started = 1; } });
+    assert.equal(presses, 1);
+    assert.ok(Math.abs(longest - 36) <= 1, `600 ms are 36 steps, not ${longest}, at ${fps} pictures a second`);
+    assert.equal(started, 1, 'holding Hit still calls the boss');
+  }
+});
+
+test('every escape tap counts that comes after the short wait between two of them', () => {
+  for (const fps of [60, 30, 10]) for (const how of ['key', 'finger']) {
+    const s = arena('saad', false, 'clem'); s.fans.fill(1); Object.assign(s.p[0], { carried: 1, trips: 3, x: 480, y: R.PIT }); let free = 0;
+    playAt(fps, [0, 1, 2, 3, 4].flatMap((n) => press(205 + n * 90, 45, 'KeyW')), { how, ms: 760, s, watch: R.JUMP, each: (q) => { if (!q.p[0].carried) free ||= q.round; } });
+    assert.ok(free > 0, `five taps should be enough at ${fps} pictures a second, by ${how}`);
+  }
+});
+
+test('buttons that go down together arrive together', () => {
+  for (const fps of [60, 10]) { const both = []; playAt(fps, [[211, 'down', 'KeyS'], [213, 'down', 'KeyJ'], [260, 'up', 'KeyJ'], [262, 'up', 'KeyS']], { ms: 500, each: (s, bits) => { if (bits) both.push(bits); } }); assert.ok(both.includes(R.DOWN | R.HIT)); assert.ok(!both.includes(R.HIT), 'never the hit without the down'); }
+  const b = createButtons((code) => ({ KeyD: R.RIGHT, KeyL: R.DASH }[code])); b.keyDown('KeyD', 5); b.keyDown('KeyL', 6); b.look(); assert.equal(b.bits, R.RIGHT | R.DASH, 'in one and the same step');
+});
+
+test('while an online match waits, a tap waits too, and a whole storm of taps does not go off afterwards', () => {
+  for (const [taps, count] of [[1, 1], [2, 2], [9, 3]]) { // of nine: the one that was already on its way, and the last two
+    const s = arena('saad', false, 'clem'); s.phase = 'fight'; const b = createButtons(() => R.HIT); let hits = 0; let last = 0; const sent = []; const duel = createDuel({ state: s, me: 0, send: (m) => sent.push(m) }); let friend = 0;
+    const step = () => { b.look(); const bits = b.bits; const moved = duel.tick(bits); if (moved) { if (bits & ~last & R.HIT) hits += 1; last = bits; b.looked(); } return moved; };
+    while (step()) { /* until the friend is too far behind */ }
+    for (let n = 0; n < taps; n += 1) { b.keyDown('KeyJ', n * 60); b.keyUp('KeyJ', n * 60 + 40); step(); }
+    assert.equal(hits, 0, 'nothing counts while the match stands still');
+    for (let n = 0; n < 40; n += 1) { friend += 1; duel.hear({ t: duel.step, lead: 0, have: duel.step, from: friend + 1, list: [0], sums: [] }); step(); }
+    assert.equal(hits, count, `${taps} taps while waiting`);
+  }
+});
+
+test('while a match stands still, taps of one finger never undo the hold of another', () => {
+  const b = createButtons(); b.tap(1, R.HIT, 0); for (const at of [10, 30, 50]) { b.tap(2, R.HIT, at); b.lift(2, at + 8); } // nobody looks in the meantime
+  const got = []; for (let n = 0; n < 12; n += 1) { b.look(); got.push(b.bits); b.looked(); } assert.equal(got.at(-1), R.HIT, 'the first finger is still down');
+  b.lift(1, 90); b.look(); b.looked(); assert.equal(b.bits, 0, 'and when it goes, nothing stays behind'); assert.equal(b.glass, 0);
 });
 
 test('a finger that slides or steers over something does not tap it', () => {
-  const b = createButtons(R.LEFT | R.RIGHT);
-  b.tap(1, R.HIT); b.looked();
-  b.slide(1, R.JUMP); b.slide(1, R.SHOOT);
-  assert.equal(b.glass, R.SHOOT);
+  const b = createButtons();
+  b.tap(1, R.HIT); b.look(); b.looked();
+  b.slide(1, R.JUMP); b.slide(1, R.SHOOT); b.look();
+  assert.equal(b.bits, R.SHOOT);
+  b.lift(1); b.look(); b.looked(); b.slide(2, R.JUMP); b.lift(2); b.look();
+  assert.equal(b.bits, 0);
 });
 
-test('the side still held wins over a tap to the other side', () => {
-  const b = createButtons(R.LEFT | R.RIGHT); const map = { KeyA: R.LEFT, KeyD: R.RIGHT, KeyJ: R.HIT };
-  b.keyDown('KeyA'); b.keyUp('KeyA'); b.keyDown('KeyJ'); b.keyUp('KeyJ'); b.keyDown('KeyD');
-  assert.equal(b.keys(map), R.RIGHT | R.HIT);
+test('a tap to one side, then the other side held: first the one, then the other, never both', () => {
+  for (const fps of [60, 10]) { const seen = []; playAt(fps, [...press(205, 40, 'KeyA'), [250, 'down', 'KeyD']], { ms: 420, each: (s, bits) => { if (bits !== seen.at(-1)) seen.push(bits); } }); assert.deepEqual(seen.filter(Boolean), [R.LEFT, R.RIGHT]); }
+});
+
+test('what is pressed on the glass is lit at once, and everything is forgotten when the page loses its focus', () => {
+  const b = createButtons(() => R.JUMP);
+  b.tap(1, R.HIT); b.lift(1);
+  assert.equal(b.glass, R.HIT, 'also a tap that is over before the fight has seen it');
+  b.look(); b.looked(); b.look(); assert.equal(b.glass, 0);
+  b.tap(2, R.SHOOT); b.keyDown('KeyW'); b.clear(); b.look();
+  assert.equal(b.glass | b.bits, 0);
+});
+
+test('when too little time is left for a special, Shoot is an ordinary shot again', () => {
+  const tryAt = (who, left, own = {}) => {
+    const s = arena(who, true, who === 'saad' ? 'clem' : 'saad'); Object.assign(s.p[0], { solo: left, shells: 1, ...own }); s.p[1].x = 790; const offered = R.loaded(s.p[0], who); let shot = 0; let cast = 0;
+    for (let n = 0; n < 8; n += 1) { R.step(s, [n ? 0 : R.SHOOT, 0], (what) => { if (what === 'shoot') shot = 1; }); if (s.p[0].cast) cast = 1; }
+    return { did: cast ? 'special' : shot ? 'shot' : 'nothing', shells: s.p[0].shells, offered };
+  };
+  for (const [who, last] of [['jassmin', 85], ['sharkas', 19], ['adi', 23]]) {
+    assert.deepEqual(tryAt(who, last), { did: 'special', shells: 1, offered: 1 }, `${who} with ${last} steps left`);
+    for (const left of [last - 1, last - 2, 12]) assert.deepEqual(tryAt(who, left), { did: 'shot', shells: 1, offered: 0 }, `${who} with ${left} steps left`);
+    assert.equal(tryAt(who, last - 1, { ammo: 0 }).did, 'nothing', 'no ammo, no shot');
+    assert.deepEqual(tryAt(who, 300, { shells: 0 }), { did: 'shot', shells: 0, offered: 0 }, 'no special left');
+    assert.equal(tryAt(who, 300, { cool: 30 }).did, 'nothing', 'a short rest after a special stays a rest');
+  }
+  assert.doesNotMatch(text('main.js'), /p\.shells/, 'what the page offers comes from the same rule');
+});
+
+test('the warning before a pounce or a stampede ends where somebody standing still is last hit', () => {
+  const places = { 'open ground': {}, 'in dye': { me: { sticky: 210 } }, 'in dye that wears off on the way': { me: { sticky: 34 } }, 'near an edge': { near: 120 }, 'out of a run': { me: { vx: 3 } }, 'out of a jump': { me: { y: R.FLOOR - 60, vy: -2, ground: 0 } } };
+  for (const [who, wind] of [['jassmin', R.POUNCE_WIND], ['adi', R.STAMPEDE_WIND]]) for (const way of [1, -1]) for (const [name, { me = {}, near }] of Object.entries(places)) {
+    const from = near ? (way > 0 ? R.TO - near : R.FROM + near) : 480 - way * 200;
+    const run = (foe) => {
+      const s = arena(who, true, 'saad'); s.puddles = []; Object.assign(s.p[0], { x: from, face: way, solo: 400, ...me, vx: (me.vx || 0) * way }); Object.assign(s.p[1], { x: foe, stun: 0 }); let said = null; let hit = false;
+      for (let n = 0; n < 80 && !hit; n += 1) { const still = s.p[1]; R.step(s, [n ? 0 : R.SHOOT, 0]); if (s.p[0].cast === wind - 1) said = R.course(s, 0); if (still.hp < 100) hit = true; } return { said, hit, end: s.p[0].x };
+    };
+    const { said } = run(way > 0 ? R.FROM + 6 : R.TO - 6); assert.ok(said, `${who} winds up ${name}`);
+    const last = Math.max(R.FROM, Math.min(R.TO, said.to)); // nobody stands beside the stage
+    assert.ok(run(last - way * 2).hit, `${who} ${name}, ${way > 0 ? 'right' : 'left'}: somebody just inside the warning is hit`);
+    if (last === said.to) assert.ok(!run(last + way * 2).hit, `${who} ${name}, ${way > 0 ? 'right' : 'left'}: somebody just outside is not`);
+    else assert.ok(near, 'only near an edge does it reach past the stage');
+  }
+});
+
+test('the way drawn for a pounce is the way it takes, also down from a platform', () => {
+  for (const seed of [12, 7, 9, 10, 11]) for (const way of [1, -1]) {
+    const s = R.create(seed, ['jassmin', 'saad']); s.phase = 'fight'; s.next = 9999; const [l, r, y] = R.floors(s)[1]; Object.assign(s.p[0], { x: (l + r) / 2, y, face: way, solo: 400 }); Object.assign(s.p[1], { x: way > 0 ? 170 : 790 }); let said = null; const went = [];
+    for (let n = 0; n < 90; n += 1) { R.step(s, [n ? 0 : R.SHOOT, 0]); if (s.p[0].cast === R.POUNCE_WIND - 1) said = R.course(s, 0).places; if (s.p[0].leap) went.push([s.p[0].x, s.p[0].y]); }
+    assert.ok(went.length > 10); went.forEach(([x, h], n) => { const [px, ph] = said[n]; assert.ok(Math.hypot(px - x, ph - h) < 1.5, `venue ${seed}, step ${n}: drawn at ${px.toFixed(0)}, ${ph.toFixed(0)}, really at ${x.toFixed(0)}, ${h.toFixed(0)}`); });
+  }
+});
+
+/* ---------- Equal bosses, and the two sculpted animals ---------- */
+
+test('no boss is much stronger than the others when both sides have one ready', () => {
+  const ids = Object.keys(R.CAST); const won = {}; const of = {}; const seeds = 40; // the computer plays both sides, each pairing from both ends of the stage. Nothing is random: the same rules always give the same numbers
+  for (const id of ids) { won[id] = 0; of[id] = 0; }
+  for (let x = 0; x < ids.length; x += 1) for (let y = x + 1; y < ids.length; y += 1) for (let n = 0; n < seeds; n += 1) for (const who of [[ids[x], ids[y]], [ids[y], ids[x]]]) {
+    const s = R.create(500 + n * 97, who); s.p.forEach((p) => { p.charge = R.FULL; }); const mind = [{ r: 5 + n * 31 }, { r: 9 + n * 17 }]; const sharp = 0.58 + (n % 3) * 0.08;
+    for (let t = 0; t < 7200 && !(s.score[0] + s.score[1]); t += 1) R.step(s, [R.computer(s, 0, mind[0], sharp), R.computer(s, 1, mind[1], sharp)]);
+    of[who[0]] += 1; of[who[1]] += 1; if (s.score[0] + s.score[1]) won[who[s.won]] += 1;
+  }
+  for (const id of ids) { const part = won[id] / of[id]; assert.ok(part > 0.42 && part < 0.58, `${id} wins ${Math.round(part * 100)}% of ${of[id]} fights with a boss on both sides. Chance alone moves this by 3: play some thousand before changing a number, and then only one at a time`); }
+});
+
+test('the Street Cat and the Moose have every bone the game moves, and stay small enough for a phone', () => {
+  const both = ['Arm', 'Fore', 'Paw', 'Thigh', 'Shin', 'Hock'].flatMap((b) => [`${b}L`, `${b}R`]).concat('Body', 'Chest', 'Hips', 'Neck', 'Head', 'Jaw', 'Tail1');
+  for (const [file, code, more] of [['streetcat.glb', 'streetcat.js', ['Tail2', 'Tail3', 'Tail4', 'Tail5', 'Tail6']], ['moose.glb', 'moose.js', ['Bell']]]) {
+    const b = readFileSync(new URL(`./assets/${file}`, import.meta.url)); assert.equal(b.toString('latin1', 0, 4), 'glTF'); const size = b.readUInt32LE(12); const g = JSON.parse(b.toString('utf8', 20, 20 + size)); const bin = b.subarray(28 + size);
+    const names = g.skins[0].joints.map((i) => g.nodes[i].name); for (const n of [...both, ...more]) assert.ok(names.includes(n), `${file} has no bone ${n}`);
+    for (const [, n] of text(code).matchAll(/bones\.([A-Z]\w*)/g)) assert.ok(names.includes(n), `${code} moves ${n}, which ${file} does not have`);
+    const part = g.meshes[0].primitives[0]; const view = (a) => { const v = g.bufferViews[g.accessors[a].bufferView]; return bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength); }; const [joints, weights] = [view(part.attributes.JOINTS_0), view(part.attributes.WEIGHTS_0)];
+    for (let i = 0; i < weights.length; i += 4) { assert.equal(weights[i] + weights[i + 1] + weights[i + 2] + weights[i + 3], 255, `${file}, point ${i / 4}: its bones pull it apart`); assert.ok(Math.max(joints[i], joints[i + 1], joints[i + 2], joints[i + 3]) < names.length); }
+    assert.ok(g.accessors[part.indices].count / 3 < 36000 && b.length < 800 * 1024, `${file} got too heavy`);
+  }
+});
+
+test('every file the page loads is asked for under one address, so that nobody loads it twice', () => {
+  const tags = {}; const read = new Set(); const todo = ['index.html']; // from the page on to everything it asks for. The old flat version (view.js, fighters.js) is still in the folder, but no page asks for it
+  while (todo.length) { const file = todo.pop(); if (read.has(file)) continue; read.add(file); for (const [, name, tag] of text(file).matchAll(/['"](?:\.\/)?((?:assets\/)?[\w-]+\.(?:js|css|glb))(\?v=\d+)?['"]/g)) { (tags[name] ||= new Set()).add(tag || 'none'); if (/\.js$/.test(name) && existsSync(new URL(`./${name}`, import.meta.url))) todo.push(name); } }
+  for (const must of ['main.js', 'sim.js', 'view3d.js', 'streetcat.js', 'moose.js', 'beast.js', 'assets/streetcat.glb', 'assets/moose.glb']) assert.ok(tags[must], `${must} is part of the page`);
+  for (const [name, all] of Object.entries(tags)) assert.equal(all.size, 1, `${name} is asked for as ${[...all].join(' and ')}`);
 });
