@@ -14,21 +14,28 @@
   <title>Stage Dive</title>
   <link rel="icon" href="../images/brand/favicon-32.png?v=8" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="../images/brand/apple-touch-icon.png?v=8" sizes="180x180">
+  <link rel="manifest" href="./app.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Lexend:wght@500;700;800&display=swap" rel="stylesheet">
+  <!-- "print" first, so a slow or silent font server never holds up the page or the game. -->
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Lexend:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <script>
     // Some phones open a page as a "desktop site": as wide as a computer, then shrunk to fit. --k undoes that.
     function fitPage() {
       const v = window.visualViewport; const shrunk = v ? innerWidth / (v.width * v.scale) : 1; const k = shrunk > 1.3 ? shrunk : 1;
-      const w = innerWidth / k; const h = innerHeight / k; const { classList, style } = document.documentElement;
-      const touch = matchMedia('(pointer: coarse)').matches; classList.toggle('touch', touch); classList.toggle('sideways', touch && h <= 500 && w > h); classList.toggle('upright', touch && h > w * 1.15);
-      style.setProperty('--k', k); style.setProperty('--w', `${w}px`); style.setProperty('--h', `${h}px`); return { k, w, h };
+      let w = innerWidth / k; let h = innerHeight / k; const { classList, style } = document.documentElement;
+      // On a phone the game always lies on its side, also where the browser cannot turn the screen itself.
+      const touch = matchMedia('(pointer: coarse)').matches; const turned = touch && h > w; if (turned) [w, h] = [h, w];
+      classList.toggle('touch', touch); classList.toggle('turned', turned); classList.toggle('low', touch && h <= 500);
+      style.setProperty('--k', k); style.setProperty('--w', `${w}px`); style.setProperty('--h', `${h}px`); return { k, w, h, turned };
     }
     fitPage();
   </script>
-  <link rel="stylesheet" href="./stage-dive.css?v=7">
-  <script type="module" src="./main.js?v=13"></script>
+  <link rel="stylesheet" href="./stage-dive.css?v=9">
+  <script type="module" src="./main.js?v=15"></script>
   <script src="../js/analytics.js?v=1" defer fetchpriority="low"></script>
 </head>
 <body>
@@ -97,12 +104,14 @@
     </section>
   </main>
   <div id="pad" hidden>
-    <button type="button" id="solo">Boss</button>
-    <div id="walk" aria-label="Left, right and down"><i class="left"></i><i class="right"></i><i class="down"></i></div>
-    <button type="button" id="shoot">Shoot</button>
-    <button type="button" id="dash">Dash</button>
-    <button type="button" id="hit">Hit</button>
-    <button type="button" id="jump">Jump</button>
+    <div id="stick" aria-label="Move"><i class="base"><b>Move</b></i></div>
+    <div id="buttons">
+      <button type="button" id="solo">Boss</button>
+      <button type="button" id="shoot">Shoot</button>
+      <button type="button" id="hit">Hit</button>
+      <button type="button" id="dash">Dash</button>
+      <button type="button" id="jump">Jump</button>
+    </div>
   </div>
 </body>
 </html>

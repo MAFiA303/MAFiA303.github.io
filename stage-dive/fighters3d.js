@@ -275,10 +275,28 @@ function createTrailMesh(colorHex) {
   };
 }
 
+// Half of Saad's hair is green: the left half as the crowd sees it, the same green as in Kvlt Following.
+// The split is made on the model at rest, so it stays in the middle of the head however the hair swings.
+function halfGreenHair() {
+  const mat = new THREE.MeshToonMaterial({ color: new THREE.Color(0.020, 0.015, 0.014), gradientMap: TOON_GRADIENT });
+  mat.name = 'Saad_HairHalf';
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.green = { value: new THREE.Color('#10754e') }; // the stage lights brighten it to Kvlt's #128a5c
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vSide;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSide = position.x;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vSide;\nuniform vec3 green;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nif (vSide < 0.0) diffuseColor.rgb = green;');
+  };
+  return mat;
+}
+
 // Convert character materials to crisp Brawl-Stars / Wind-Waker MeshToonMaterial + attach SkinnedMesh comic outlines!
 function stylizeRig(root, addOutlines = true, isBoss = false) {
   const toOutline = [];
   let headMat = null;
+  let hair = null;
 
   root.traverse((o) => {
     if (!o.isMesh || o.userData.isOutline) return;
@@ -311,6 +329,7 @@ function stylizeRig(root, addOutlines = true, isBoss = false) {
     } else if (!isGuitar) {
       const swapToon = (m) => {
         if (!m || m.metalness > 0.45) return m; // Keep silver/gold hardware shiny metallic!
+        if (m.name.startsWith('Saad_Hair')) return hair ||= halfGreenHair();
         const tm = new THREE.MeshToonMaterial({
           color: m.color ? m.color.clone() : new THREE.Color(0xffffff),
           map: m.map || null,
@@ -419,12 +438,12 @@ function renderPortraitSnapshot(id, model) {
   driveBone(pRig.bones.Chest, 0.04, isSaad ? 0.14 : -0.14, 0, 1);
   driveBone(pRig.bones.Head, isSaad ? -0.04 : 0.02, isSaad ? -0.16 : 0.16, isSaad ? 0.05 : -0.04, 1);
   if (pRig.bones.Weapon) {
-    pRig.bones.Weapon.position.set(isSaad ? 0.16 : -0.16, 0.72, 0.28);
-    driveBone(pRig.bones.Weapon, 0.06, isSaad ? 0.15 : -0.15, isSaad ? PI - 0.80 : -0.80, 1);
+    pRig.bones.Weapon.position.set(-0.16, 0.72, 0.28);
+    driveBone(pRig.bones.Weapon, 0.06, -0.15, -0.80, 1);
   }
   const poleL = new THREE.Vector3(-0.75, -0.55, -0.45);
   const poleR = new THREE.Vector3( 0.75, -0.55, -0.45);
-  solveArmIK(pRig, -1, new THREE.Vector3(-0.22, 0.72, 0.18), poleL, isSaad ? 'horns' : 'grip', 1);
+  solveArmIK(pRig, -1, new THREE.Vector3(-0.22, 0.72, 0.18), poleL, 'grip', 1);
   solveArmIK(pRig,  1, new THREE.Vector3( 0.22, 0.72, 0.18), poleR, 'grip', 1);
 
   clone.rotation.y = isSaad ? 0.18 : -0.18;
@@ -458,7 +477,7 @@ export function createFighters3D(scene) {
   const auraLights = [null, null];
   const each = [0, 1].map(() => ({
     id: '', t: 0, way: 0, yaw: 0, spin: 0, flip: 0, idle: 0, squash: 0, white: 0,
-    hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0,
+    hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0, rush: 0,
   }));
 
   // Preload dynamic cartoon expression textures including joyful victory ^ ^ eyes!
@@ -600,7 +619,8 @@ export function createFighters3D(scene) {
     const popBounce = me.morphPop > 0 ? 1 + Math.sin(me.morphPop * PI) * 0.28 : 1.0;
     const sy = HERO_SCALE * bossScaleMul * popBounce * (1 - me.squash * 0.45);
     const sxz = HERO_SCALE * bossScaleMul * popBounce * (1 + me.squash * 0.28);
-    group.scale.set(sxz, sy, sxz);
+    me.rush += ((p.dash ? 1 : 0) - me.rush) * Math.min(1, dt * 22);
+    group.scale.set(sxz, sy * (1 - me.rush * 0.07), sxz * (1 + me.rush * 0.20)); // stretched the way it flies
 
     const activeMats = isBossForm ? rig.boss.mats : mats;
     for (const m of activeMats) {
@@ -749,7 +769,7 @@ export function createFighters3D(scene) {
     // ---------- POSE & 2-BONE IK TARGET SYNTHESIS (Calibrated to v5 Cute Chibi 1.45m Rig!) ----------
     const fast = Math.abs(p.vx);
     const t = me.t;
-    const bRate = p.move ? 0.62 : Math.min(1, dt * 18);
+    const bRate = p.move ? 0.62 : Math.min(1, dt * (p.dash ? 34 : 18)); // a dash is over in a fifth of a second
 
     let pelY = 0; let pelPitch = 0.05; let pelYaw = 0; let pelRoll = 0;
     let spinePitch = 0.05; let chestYaw = 0.14; let chestPitch = 0.04;
@@ -757,14 +777,16 @@ export function createFighters3D(scene) {
     let thL = [-0.20, 0.08, -0.09]; let shL = [0.34, 0, 0]; let ftL = [-0.14, 0, 0];
     let thR = [ 0.16, -0.08, 0.09]; let shR = [0.20, 0, 0]; let ftR = [-0.12, 0, 0];
 
-    const readyZ = isSaad ? (PI - 0.54) : -0.54;
-    let wPos = [isSaad ? -0.04 : 0.04, 0.72, 0.34];
-    let wRot = [0.08, isSaad ? -0.12 : 0.12, readyZ];
+    // The models hold the neck to the left, seen from the crowd, and a little up. Saad is left-handed, so
+    // that is right as it is: turning the guitar round makes a right-hander with the neck at the floor.
+    const readyZ = -0.54;
+    let wPos = [0.04, 0.72, 0.34];
+    let wRot = [0.08, 0.12, readyZ];
 
-    let modeL = isSaad ? 'body' : 'neck';
-    let modeR = isSaad ? 'neck' : 'body';
-    let handL = isSaad ? 'pick' : 'grip';
-    let handR = isSaad ? 'grip' : 'pick';
+    let modeL = 'neck';
+    let modeR = 'body';
+    let handL = 'grip';
+    let handR = 'pick';
     _pL.set(-0.78, -0.55, -0.45);
     _pR.set( 0.78, -0.55, -0.45);
     let smear = false;
@@ -903,13 +925,14 @@ export function createFighters3D(scene) {
       pelY = -0.32; spinePitch = 0.40; headPitch = -0.28;
       thL = [-1.05, 0, -0.14]; shL = [1.52, 0, 0]; ftL = [-0.40, 0, 0];
       thR = [-0.88, 0,  0.14]; shR = [1.40, 0, 0]; ftR = [-0.40, 0, 0];
-      wPos = [isSaad ? -0.04 : 0.04, 0.46, 0.34]; wRot = [0.12, 0, readyZ];
+      wPos = [0.04, 0.46, 0.34]; wRot = [0.12, 0, readyZ];
     } else if (p.dash) {
-      pelY = -0.12; spinePitch = 0.46; headPitch = -0.34; chestYaw = 0.28;
-      thL = [-0.58, 0, 0]; shL = [0.84, 0, 0]; thR = [0.64, 0, 0]; shR = [0.48, 0, 0];
-      wPos = [0.22, 0.70, -0.06]; wRot = [0.2, -0.9, -0.45];
+      // Shot forward like a sprinter: low, one leg reaching, the other stretched out behind, arms swept back.
+      pelY = -0.20; pelPitch = 0.52; spinePitch = 0.30; headPitch = -0.62; chestYaw = 0.10;
+      thL = [-1.25, 0, -0.06]; shL = [1.05, 0, 0]; thR = [0.62, 0, 0.06]; shR = [0.22, 0, 0]; ftR = [0.5, 0, 0];
+      wPos = [0.26, 0.74, -0.20]; wRot = [0.25, -1.15, -0.30];
       modeR = 'neck'; handR = 'grip';
-      modeL = [-0.22, 0.76, 0.32]; handL = 'open';
+      modeL = [-0.36, 0.70, -0.30]; handL = 'fist';
     } else if (!p.ground) {
       if (p.hang) {
         const slideVib = p.hang > 26 ? Math.sin(t * 28) * 0.03 : 0;
@@ -923,13 +946,13 @@ export function createFighters3D(scene) {
       } else if (me.flip > 0) {
         pelPitch = (1 - me.flip) * PI * 2;
         thL = [-0.92, 0, 0]; shL = [1.50, 0, 0]; thR = [-0.92, 0, 0]; shR = [1.50, 0, 0];
-        wPos = [isSaad ? -0.04 : 0.04, 0.72, 0.34]; wRot = [0.08, 0, readyZ];
+        wPos = [0.04, 0.72, 0.34]; wRot = [0.08, 0, readyZ];
       } else {
         const v = clamp((p.vy + 5) / 10);
         spinePitch = 0.12 + (0.5 - v) * 0.15;
         thL = [mix(-0.72, -0.24, v), 0, -0.12]; shL = [mix(1.30, 0.44, v), 0, 0];
         thR = [mix(-0.18, -0.62, v), 0,  0.12]; shR = [mix(0.44, 1.12, v), 0, 0];
-        wPos = [isSaad ? -0.04 : 0.04, 0.76, 0.34]; wRot = [0.08, 0, readyZ + (v - 0.5) * 0.25];
+        wPos = [0.04, 0.76, 0.34]; wRot = [0.08, 0, readyZ + (v - 0.5) * 0.25];
       }
     } else if ((p.solo && fast < 0.6) || (me.idle > 1.6 && s.phase !== 'fight')) {
       const shred = p.solo ? 1 : 0;
@@ -939,15 +962,10 @@ export function createFighters3D(scene) {
       headRoll = Math.sin(t * (shred ? 7 : 3)) * 0.10;
       thL = [-0.22, 0.10, -0.16]; shL = [0.38, 0, 0];
       thR = [-0.18, -0.10, 0.16]; shR = [0.34, 0, 0];
-      wPos = [isSaad ? -0.02 : 0.02, 0.72, 0.34];
-      wRot = [0.06, 0, isSaad ? (PI - 0.48) : -0.48];
-      if (isSaad) {
-        modeR = 'neck'; handR = 'grip';
-        modeL = [-0.22, 0.66 + strum, 0.36]; handL = 'pick';
-      } else {
-        modeL = 'neck'; handL = 'grip';
-        modeR = [ 0.22, 0.66 + strum, 0.36]; handR = 'pick';
-      }
+      wPos = [0.02, 0.72, 0.34];
+      wRot = [0.06, 0, -0.48];
+      modeL = 'neck'; handL = 'grip';
+      modeR = [0.22, 0.66 + strum, 0.36]; handR = 'pick';
     } else if (fast > 0.5) {
       // Bouncy jaunty chibi sprint!
       const a = me.way;
@@ -956,7 +974,7 @@ export function createFighters3D(scene) {
       if (turning) {
         spinePitch = -0.20; pelY = -0.09;
         thL = [-0.52, 0, -0.1]; shL = [0.72, 0, 0]; thR = [0.42, 0, 0.1]; shR = [0.34, 0, 0];
-        wPos = [isSaad ? -0.04 : 0.04, 0.72, 0.32]; wRot = [0.08, 0, readyZ];
+        wPos = [0.04, 0.72, 0.32]; wRot = [0.08, 0, readyZ];
       } else {
         const sA = Math.sin(a);
         const cA = Math.cos(a);
@@ -986,8 +1004,8 @@ export function createFighters3D(scene) {
       headYaw = -0.13;
       headPitch = dyFoe * 0.45 - 0.02 + br * 0.03;
       headRoll = Math.sin(t * 2.2) * 0.05;
-      wPos = [isSaad ? -0.04 : 0.04, 0.72 + Math.abs(br) * 0.030, 0.34];
-      wRot = [0.08, isSaad ? -0.10 : 0.10, readyZ + br * 0.035];
+      wPos = [0.04, 0.72 + Math.abs(br) * 0.030, 0.34];
+      wRot = [0.08, 0.10, readyZ + br * 0.035];
     }
 
     if (bones.Pelvis) {

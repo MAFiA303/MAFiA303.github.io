@@ -1,6 +1,6 @@
 import * as R from './sim.js?v=6';
-import { createView, describeVenue } from './view3d.js?v=13';
-import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=13';
+import { createView, describeVenue } from './view3d.js?v=15';
+import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=15';
 import { createDuel } from './duel.js?v=6';
 import { connect, newCode, isCode } from './link.js?v=3';
 import { icon } from '../kvlt/draw.js?v=29';
@@ -44,30 +44,44 @@ addEventListener('keydown', (e) => {
 });
 $('screen').addEventListener('pointerdown', () => { if (document.activeElement?.closest?.('button, a')) document.activeElement.blur(); });
 addEventListener('keyup', (e) => { down.delete(e.code); });
-addEventListener('blur', () => { down.clear(); fingers.clear(); });
+addEventListener('blur', () => { down.clear(); fingers.clear(); letGo(); });
 addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat) $('sound').click(); });
 
 const PADS = { hit: X, jump: J, shoot: F, dash: G, solo: Z };
+let page = fitPage();
+// Where a touch or a box is on the page as the player sees it, also when the page lies on its side.
+const spot = (x, y) => (page.turned ? [y, innerWidth - x] : [x, y]);
+const boxOf = (n) => { const r = n.getBoundingClientRect(); return page.turned ? { left: r.top, top: innerWidth - r.right, right: r.bottom, bottom: innerWidth - r.left, width: r.height, height: r.width } : r; };
 const light = () => {
   let b = 0; for (const f of fingers.values()) b |= f;
-  for (const [n, bit] of [[$('walk').children[0], L], [$('walk').children[1], Q], [$('walk').children[2], B], ...Object.entries(PADS).map(([id, bit]) => [$(id), bit])]) {
-    n.classList.toggle('on', !!(b & bit));
-  }
+  for (const id in PADS) $(id).classList.toggle('on', !!(b & PADS[id]));
 };
+// The round buttons: a thumb takes the nearest one, also when it lands a little beside it.
 const touched = (e) => {
-  const at = document.elementFromPoint(e.clientX, e.clientY)?.closest('#walk, #pad button');
-  let bit = 0;
-  if (at?.id === 'walk') {
-    const r = at.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    bit = (Math.abs(x) > 0.12 ? (x < 0 ? L : Q) : 0) | (y > 0.18 ? B : 0);
-  } else if (at) bit = PADS[at.id];
+  const [x, y] = spot(e.clientX, e.clientY); let best = 1.35; let bit = 0;
+  for (const id in PADS) { const r = boxOf($(id)); const far = Math.hypot(x - (r.left + r.right) / 2, y - (r.top + r.bottom) / 2) / (r.width / 2); if (far < best) { best = far; bit = PADS[id]; } }
   fingers.set(e.pointerId, bit); light();
 };
-$('pad').addEventListener('pointerdown', (e) => { e.preventDefault(); wake(); try { e.target.releasePointerCapture(e.pointerId); } catch { /* none */ } touched(e); });
-addEventListener('pointermove', (e) => { if (fingers.has(e.pointerId)) touched(e); });
-for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { if (fingers.delete(e.pointerId)) light(); });
+// The stick comes to wherever the thumb goes down, and follows a thumb that goes further than its rim.
+const REACH = 46; const base = $('stick').querySelector('.base'); const knob = base.firstElementChild; let thumb = null;
+const steer = (e) => {
+  const [x, y] = spot(e.clientX, e.clientY); const { k } = page;
+  if (!thumb) thumb = { id: e.pointerId, x, y };
+  let dx = (x - thumb.x) / k; let dy = (y - thumb.y) / k; const far = Math.hypot(dx, dy);
+  if (far > REACH) { const over = 1 - REACH / far; thumb.x += dx * over * k; thumb.y += dy * over * k; dx *= 1 - over; dy *= 1 - over; }
+  const zone = boxOf($('stick'));
+  base.style.left = `${(thumb.x - zone.left) / k}px`; base.style.top = `${(thumb.y - zone.top) / k}px`; knob.style.transform = `translate(${dx}px, ${dy}px)`;
+  const side = Math.abs(dx) > Math.max(10, Math.abs(dy) * 0.45) ? (dx < 0 ? L : Q) : 0;
+  fingers.set(e.pointerId, side | (dy > Math.max(20, Math.abs(dx) * 0.75) ? B : 0));
+  $('stick').classList.add('held');
+};
+const letGo = () => { thumb = null; $('stick').classList.remove('held'); for (const n of [base, knob]) n.removeAttribute('style'); };
+$('pad').addEventListener('pointerdown', (e) => {
+  e.preventDefault(); wake(); try { e.target.releasePointerCapture(e.pointerId); } catch { /* none */ }
+  if (!e.target.closest('#stick')) touched(e); else if (!thumb) steer(e);
+});
+addEventListener('pointermove', (e) => { if (thumb?.id === e.pointerId) steer(e); else if (fingers.has(e.pointerId)) touched(e); });
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { if (thumb?.id === e.pointerId) letGo(); if (fingers.delete(e.pointerId)) light(); });
 for (const type of ['contextmenu', 'gesturestart', 'dblclick']) addEventListener(type, (e) => { if (!e.target.closest?.('output')) e.preventDefault(); }, { passive: false });
 
 /* ---------- Sound ---------- */
@@ -183,7 +197,7 @@ const sides = [0, 1].map((i) => {
 });
 
 function bars() {
-  if ($('hud').hidden === (mode !== 'home')) $('hud').hidden = mode === 'home';
+  if ($('hud').hidden === (mode !== 'home')) { $('hud').hidden = mode === 'home'; clearHud(); }
   if (mode === 'home') return;
   sides.forEach((q, i) => {
     const p = s.p[i];
@@ -232,7 +246,11 @@ function bars() {
       }));
     }
   });
-  $('solo').classList.toggle('full', me >= 0 && s.p[me].charge >= R.FULL);
+  if (me >= 0) {
+    const full = Math.floor((s.p[me].solo ? s.p[me].solo / R.CAST[s.who[me]].solo : s.p[me].charge / R.FULL) * 50) / 50;
+    if ($('solo').k !== full) { $('solo').k = full; $('solo').style.setProperty('--full', full); $('solo').classList.toggle('full', full >= 1); }
+  }
+  $('pad').classList.toggle('off', s.phase === 'over');
 }
 
 $('again').addEventListener('click', () => { wantsMore = true; wake(); $('again').blur(); });
@@ -287,11 +305,13 @@ $('venue').addEventListener('click', () => {
   $('venue').blur();
 });
 
+// Phones: the whole screen, on its side, like an app. A browser only allows it while somebody touches the page, so every
+// touch asks again until it is so. Not the one that opens the phone's own sharing sheet: a touch pays for one of the two.
 const fill = () => {
-  if (touch.matches && Math.min(screen.width, screen.height) < 500 && !document.fullscreenElement) {
-    root.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
-  }
+  if (!touch.matches || document.fullscreenElement) return;
+  Promise.resolve(root.requestFullscreen?.({ navigationUI: 'hide' })).then(() => screen.orientation?.lock?.('landscape')).catch(() => { /* an iPhone: the page turns itself */ });
 };
+addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse' && !e.target.closest?.('a, #note-go')) fill(); });
 
 // Crisp 128x128 real 3D-rendered portraits inside character select cards (live-swapped once GLBs finish loading)
 const whoCanvases = [];
@@ -414,12 +434,18 @@ function frame(now) {
 
 setInterval(() => { if (document.hidden && duel) duel.again(); }, 400);
 addEventListener('pagehide', () => line?.bye());
-document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); down.clear(); fingers.clear(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); down.clear(); fingers.clear(); letGo(); } });
 
+// The score boxes lie over the lower edge of the picture. The camera keeps the fighters above them.
+function clearHud() {
+  const hud = $('hud'); const shown = !hud.hidden && !hud.classList.contains('off');
+  view.keepClear(shown ? boxOf($('room')).bottom - boxOf(hud).top : 0);
+}
 function fit() {
-  fitPage();
-  const r = $('room').getBoundingClientRect();
+  page = fitPage();
+  const r = boxOf($('room'));
   view.size(r.width, r.height, Math.min(2, devicePixelRatio || 1));
+  clearHud();
 }
 new ResizeObserver(fit).observe($('room'));
 for (const on of [window, window.visualViewport]) on?.addEventListener('resize', fit);

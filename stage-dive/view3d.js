@@ -7,7 +7,7 @@
 
 import * as THREE from './lib/three.module.js';
 import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, CUT, GEAR, edges, fallen, floors, walls, venueLayout, rigAt } from './sim.js?v=6';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=13';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=15';
 
 export { TINT };
 
@@ -1393,6 +1393,7 @@ export function createView(canvas, sharp, still = () => false) {
   const fireGeo = new THREE.SphereGeometry(0.24, 12, 10);
   const noteGeo = new THREE.OctahedronGeometry(0.18, 0);
   const ringGeo = new THREE.TorusGeometry(1.0, 0.055, 8, 28);
+  const rushGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0.5, 0, 0, -0.5, 0, -1, 0, 0], 3));
   const sparkGeo = new THREE.BoxGeometry(0.08, 0.08, 0.08);
   const handGeo = new THREE.CylinderGeometry(0.09, 0.11, 0.68, 8);
 
@@ -1415,6 +1416,7 @@ export function createView(canvas, sharp, still = () => false) {
   const dips = { balL: 0, balR: 0, rig: 0, ampPulse: 0 };
   let sparks = [];
   let rings = [];
+  let rushes = [];
   let falling = [];
   let props3d = []; // Tossed roses & floating hearts from Saad's goths!
   let words = [];
@@ -1428,7 +1430,8 @@ export function createView(canvas, sharp, still = () => false) {
   let bang = { x: 0, y: 0, left: 0, col: 0xffe0a0, k: 0 };
   let dots = 1;
   let inked = false;
-  const camState = { x: 0, y: 2.2, z: 24 };
+  const camState = { x: 0, y: 2.2, z: 24, covered: 0 };
+  let covered = 0;
   const _proj = new THREE.Vector3();
 
   // Cute 3D heart & tossed-rose meshes for Saad's goth fans (kvlt/goths.js!)
@@ -1568,6 +1571,17 @@ export function createView(canvas, sharp, still = () => false) {
     rings.push({ m, left: 0.34, max: 0.34, flat });
   }
 
+  // One thin line left hanging in the air behind somebody who dashes: thick at the front, a point at the back.
+  function spawnRush(wx, wy, way, hex) {
+    const mat = new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const m = new THREE.Mesh(rushGeo, mat);
+    m.userData.rush = true;
+    m.position.set(wx - way * rand(0.35, 0.8), wy, rand(-0.35, 0.45));
+    m.scale.set(way * rand(1.0, 2.1), rand(0.05, 0.12), 1);
+    fxGroup.add(m);
+    rushes.push({ m, left: 0.2, max: 0.2 });
+  }
+
   function word(x, y, text, c, size = 16, life = 1.0) {
     words.push({ x, y, text, c, size, life, full: life });
     if (words.length > 8) words.shift();
@@ -1600,6 +1614,7 @@ export function createView(canvas, sharp, still = () => false) {
     get fine() { return 1; },
     keepUp() { return false; }, // Three.js hardware PBR handles native 60fps directly
     get cam() { return camState; },
+    keepClear(px) { covered = px; }, // how much of the lower edge lies under the score boxes
 
     event(what, who, x, y, s, k = 0) {
       fighters.event(what, who, k);
@@ -1632,7 +1647,7 @@ export function createView(canvas, sharp, still = () => false) {
       }
       if (what === 'flip') { spawnRing(wx, wy, tintHex, true); spawnSparks(wx, wy, 7, tintHex, 2.8, 0.35); }
       if (what === 'roll') spawnSparks(wx, wy, 8, 0xa89f8c, 2.8, 0.4);
-      if (what === 'dash') { spawnSparks(wx, wy + 0.5, 10, tintHex, 3.6, 0.4); spawnRing(wx, wy + 0.7, tintHex, false); }
+      if (what === 'dash' && s.p[who].ground) spawnSparks(wx - s.p[who].way * 0.4, wy + 0.05, 9, 0xa89f8c, 2.6, 0.4, 0.9); // dust where the foot pushed off
       if (what === 'hurt') {
         spawnSparks(wx, wy, 10 + k * 2, foeHex, 5.2 + k * 0.3, 0.55, k > 8 ? 1.5 : 1.0);
         spawnSparks(wx, wy, 6, 0xffffff, 4.5, 0.35, 1.1);
@@ -2089,6 +2104,20 @@ export function createView(canvas, sharp, still = () => false) {
         if (sp.life <= 0) { fxGroup.remove(sp.m); return false; }
         return true;
       });
+      if (!still()) {
+        s.p.forEach((p, i) => {
+          if (!p.dash || s.stop) return;
+          // Two lines for every step since the last picture, so a slow phone leaves no gaps in the trail.
+          const steps = Math.max(1, Math.min(4, Math.round(dt * 60)));
+          for (let n = 0; n < steps * 2; n += 1) spawnRush(toWorldX(p.x - p.vx * (n >> 1)), toWorldY(p.y) + rand(0.15, 1.95), p.way, n % 2 ? 0xffffff : TINT_HEX[s.who[i]]);
+        });
+      }
+      rushes = rushes.filter((r) => {
+        r.left -= dt;
+        r.m.material.opacity = Math.max(0, r.left / r.max) * 0.85;
+        if (r.left <= 0) { fxGroup.remove(r.m); r.m.material.dispose(); return false; }
+        return true;
+      });
       rings = rings.filter((r) => {
         r.left -= dt;
         const f = 1 - r.left / r.max;
@@ -2127,10 +2156,12 @@ export function createView(canvas, sharp, still = () => false) {
       const spanX = Math.abs(x0 - x1) + 5.2;
       const spanY = Math.abs(y0 - y1) + 3.6;
       const vFovRad = THREE.MathUtils.degToRad(camera.fov);
-      const distY = (spanY * 0.5) / Math.tan(vFovRad * 0.5);
+      // Only the part above the score boxes counts, so nobody stands behind them.
+      const free = Math.max(0.5, 1 - (camState.covered * dots) / sharp.height);
+      const distY = (spanY * 0.5) / Math.tan(vFovRad * 0.5) / free;
       const distX = (spanX * 0.5) / (Math.tan(vFovRad * 0.5) * camera.aspect);
       const maxZ = camera.aspect < 1 ? Math.min(48, 23.5 / Math.max(0.42, camera.aspect * 0.95)) : 23.5;
-      let tz = Math.max(9.8, Math.min(maxZ, Math.max(distX, distY)));
+      let tz = Math.max(9.8, Math.min(maxZ, Math.max(distX, distY)), Math.min(maxZ / free, distY));
 
       if (s.phase === 'ready') {
         tx = 0; ty = 1.65; tz = Math.min(maxZ, (s.wait < 40 ? 23.0 : 16.5) * (camera.aspect < 1 ? 1.55 : 1));
@@ -2147,12 +2178,15 @@ export function createView(canvas, sharp, still = () => false) {
       camState.x += (tx - camState.x) * kCam;
       camState.y += (ty - camState.y) * kCam;
       camState.z += (tz - camState.z) * kCam;
+      camState.covered += (covered - camState.covered) * kCam;
 
       const jx = still() ? 0 : rand(-shake, shake) * 0.5;
       const jy = still() ? 0 : rand(-shake, shake) * 0.5;
       // Subtle heroic Smash angle framing both fighters, timber stage & pit crowd cleanly!
       camera.position.set(camState.x + jx, camState.y + 0.88 + jy, camState.z);
       camera.lookAt(camState.x, camState.y - 0.12, 0);
+      const [fullW, fullH] = [sharp.width / dots, sharp.height / dots];
+      camera.setViewOffset(fullW, fullH, 0, camState.covered * 0.5, fullW, fullH);
 
       renderer.render(scene, camera);
 
@@ -2174,6 +2208,7 @@ export function createView(canvas, sharp, still = () => false) {
         screen.clearRect(0, 0, cw, ch);
       }
       inked = talk;
+      const taken = []; // boxes already written on, so no two words land on each other
 
       for (const [i, sx, sy] of offscreen) {
         const margin = 32 * dots;
@@ -2182,6 +2217,7 @@ export function createView(canvas, sharp, still = () => false) {
         const ang = Math.atan2(sy - by, sx - bx);
         const r = 19 * dots;
         const tint = TINT[s.who[i]];
+        taken.push([bx - r, by - r, bx + r, by + r]);
         screen.save();
         screen.translate(bx, by);
         screen.save();
@@ -2211,42 +2247,55 @@ export function createView(canvas, sharp, still = () => false) {
         screen.restore();
       }
 
+      // Writes a word whole: smaller when it is wider than the picture, moved in from the edge by its own
+      // width, above the score boxes. Says false, and writes nothing, where another word already is.
+      const floor = ch - camState.covered * dots;
       const write = (text, simX, simY, size, c, alpha = 1) => {
         const [sx, sy] = projectToScreen(toWorldX(simX), toWorldY(simY), 0.4);
+        const font = (px) => { screen.font = `800 ${px}px 'Lexend', 'Segoe UI', system-ui, sans-serif`; return screen.measureText(text).width; };
+        const edge = 10 * dots;
+        let px = Math.round(size * dots);
+        let wide = font(px);
+        if (wide > cw - edge * 2) { px = Math.floor((px * (cw - edge * 2)) / wide); wide = font(px); }
+        const x = Math.max(edge + wide / 2, Math.min(cw - edge - wide / 2, sx));
+        const y = Math.max(edge + px * 0.8, Math.min(floor - edge, sy));
+        const box = [x - wide / 2, y - px * 0.8, x + wide / 2, y + px * 0.15];
+        if (taken.some((q) => box[0] < q[2] && q[0] < box[2] && box[1] < q[3] && q[1] < box[3])) return false;
+        taken.push(box);
         screen.globalAlpha = alpha;
-        screen.font = `800 ${Math.round(size * dots)}px 'Lexend', 'Segoe UI', system-ui, sans-serif`;
         screen.textAlign = 'center';
         screen.lineJoin = 'round';
-        screen.lineWidth = Math.max(3, size * 0.24) * dots;
+        screen.lineWidth = Math.max(3 * dots, px * 0.24);
         screen.strokeStyle = '#07090b';
-        const px = Math.max(88 * dots, Math.min(cw - 88 * dots, sx));
-        screen.strokeText(text, px, sy);
+        screen.strokeText(text, x, y);
         screen.fillStyle = c;
-        screen.fillText(text, px, sy);
+        screen.fillText(text, x, y);
         screen.globalAlpha = 1;
+        return true;
       };
       if (me >= 0 && s.phase !== 'point' && (s.phase === 'ready' || s.round < 150)) {
         write('YOU', s.p[me].x, s.p[me].y - 84, 13, TINT[s.who[me]]);
       }
-      words = words.filter((o) => {
+      // The biggest word first, then the newest. One that finds its place taken is dropped for good.
+      for (const o of [...words].reverse().sort((p, q) => q.size - p.size)) {
         o.life -= dt;
         const k = 1 - o.life / o.full;
-        if (o.life > 0) write(o.text, o.x, o.y - k * 16, o.size * (k < 0.12 ? 0.6 + k * 4 : 1.06), o.c, Math.min(1, o.life * 4));
-        return o.life > 0;
-      });
+        if (o.life > 0 && !write(o.text, o.x, o.y - k * 16, o.size * (k < 0.12 ? 0.6 + k * 4 : 1.06), o.c, Math.min(1, o.life * 4))) o.life = 0;
+      }
+      words = words.filter((o) => o.life > 0);
     },
 
     clear() {
       for (const sp of sparks) fxGroup.remove(sp.m);
-      for (const r of rings) { fxGroup.remove(r.m); r.m.material.dispose(); }
+      for (const r of [...rings, ...rushes]) { fxGroup.remove(r.m); r.m.material.dispose(); }
       for (const fl of falling) fxGroup.remove(fl.m);
       for (const pr of props3d) fxGroup.remove(pr.m);
-      sparks = []; rings = []; falling = []; props3d = []; words = [];
+      sparks = []; rings = []; rushes = []; falling = []; props3d = []; words = [];
       pops.fill(0); hops.fill(0);
       dips.balL = 0; dips.balR = 0; dips.rig = 0; dips.ampPulse = 0;
       dark = 0; slow = 0;
       fighters.clear();
-      Object.assign(camState, { x: 0, y: 2.2, z: 24 });
+      Object.assign(camState, { x: 0, y: 2.2, z: 24, covered });
     },
   };
 }
