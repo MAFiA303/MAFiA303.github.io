@@ -1,13 +1,13 @@
-import * as R from './sim.js?v=2';
-import { createView } from './view.js?v=2';
-import { createDuel } from './duel.js?v=2';
-import { connect, newCode, isCode } from './link.js?v=2';
+import * as R from './sim.js?v=3';
+import { createView } from './view.js?v=3';
+import { createDuel } from './duel.js?v=3';
+import { connect, newCode, isCode } from './link.js?v=3';
 import { portrait, icon } from '../kvlt/draw.js?v=29';
 import { WORLDS } from '../kvlt/bands.js?v=29';
 import { play, wake, hush, setSound, setTune } from '../kvlt/sound.js?v=29';
 
 const $ = (id) => document.getElementById(id); const root = document.documentElement; const touch = matchMedia('(pointer: coarse)'); const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const view = createView($('view'), () => calm.matches); const NAME = { saad: 'Saad', sharkas: 'Adam' }; const other = (who) => (who === 'saad' ? 'sharkas' : 'saad'); const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
+const view = createView($('view'), $('words'), () => calm.matches, (() => { try { return sessionStorage.getItem('stage-dive-plain') === '1'; } catch { return false; } })()); const NAME = { saad: 'Saad', sharkas: 'Adam' }; const other = (who) => (who === 'saad' ? 'sharkas' : 'saad'); const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
 const put = (n, words) => { if (n.textContent !== words) n.textContent = words; }; const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { /* private window */ } return null; };
 
 // home: two computers fight in the background · warm: you and a computer, until your friend is here · pair: two people, one keyboard · online
@@ -47,7 +47,7 @@ function happened(what, who, x, y, k) { view.event(what, who, x, y, s, k); if (m
 
 /* ---------- Words over the fight ---------- */
 
-const CROWD = { saad: 'The goths are yours', sharkas: 'The mums and the dead are yours' }; const KEYNAMES = { warm: [[['W A S D', 'move'], ['J', 'hit'], ['K', 'shoot'], ['L', 'dash'], ['I', 'solo']]], pair: [[['W A S D', 'move'], ['F', 'hit'], ['G', 'shoot'], ['H', 'dash'], ['T', 'solo']], [['Arrows', 'move'], ['K', 'hit'], ['L', 'shoot'], [';', 'dash'], ['O', 'solo']]] };
+const CROWD = { saad: 'The goths are yours', sharkas: 'The mums and the dead are yours' }; const KEYNAMES = { warm: [[['W A S D', 'move'], ['S', 'duck'], ['J', 'hit'], ['K', 'shoot'], ['L', 'dash'], ['I', 'solo']]], pair: [[['W A S D', 'move'], ['F', 'hit'], ['G', 'shoot'], ['H', 'dash'], ['T', 'solo']], [['Arrows', 'move'], ['K', 'hit'], ['L', 'shoot'], [';', 'dash'], ['O', 'solo']]] };
 function words() {
   const [A, C] = [s.who[0], s.who[1]].map((w) => NAME[w]); let big = ''; let small = ''; const you = me >= 0 ? s.who[me] : null; const win = s.won >= 0 ? NAME[s.who[s.won]] : ''; const first = !(s.score[0] + s.score[1]);
   if (mode !== 'home') {
@@ -66,7 +66,7 @@ const sides = [0, 1].map((i) => { const n = $('hud').children[i]; const c = n.qu
 function bars() {
   if ($('hud').hidden === (mode !== 'home')) $('hud').hidden = mode === 'home'; if (mode === 'home') return;
   sides.forEach((q, i) => {
-    const p = s.p[i]; const id = s.who[i]; if (q.id !== id) { q.id = id; const g = q.c.getContext('2d'); g.clearRect(0, 0, 28, 28); g.drawImage(portrait(id), 0, 0); q.n.dataset.who = id; put(q.n.querySelector('b'), NAME[id]); } q.picks.forEach((n, k) => n.classList.toggle('on', s.score[i] > k)); q.hurt.style.width = `${Math.min(100, p.wear / 1.4)}%`; q.solo.style.width = `${p.solo ? (p.solo / R.CAST[id].solo) * 100 : p.charge / 10}%`; q.row.classList.toggle('full', p.charge >= R.FULL || p.solo > 0); q.shots.forEach((n, k) => n.classList.toggle('on', p.ammo > k));
+    const p = s.p[i]; const id = s.who[i]; if (q.id !== id) { q.id = id; const g = q.c.getContext('2d'); g.clearRect(0, 0, 28, 28); g.drawImage(portrait(id), 0, 0); q.n.dataset.who = id; put(q.n.querySelector('b'), NAME[id]); } q.picks.forEach((n, k) => n.classList.toggle('on', s.score[i] > k)); for (const [n, v] of [[q.hurt, p.wear / 140], [q.solo, p.solo ? p.solo / R.CAST[id].solo : p.charge / R.FULL]]) { const k = Math.round(Math.min(1, v) * 100) / 100; if (n.k !== k) { n.k = k; n.style.transform = `scaleX(${k})`; } } q.row.classList.toggle('full', p.charge >= R.FULL || p.solo > 0); q.shots.forEach((n, k) => n.classList.toggle('on', p.ammo > k));
     const has = [['pedal', p.heavy], ['string', p.triple], ['coffee', p.quick]].filter((x) => x[1] > 0 && (x[1] > 90 || x[1] % 20 < 12)).map((x) => x[0]).join(' '); if (has !== q.had) { q.had = has; q.got.replaceChildren(...has.split(' ').filter(Boolean).map((k) => { const c = document.createElement('canvas'); c.width = 24; c.height = 24; if (k === 'coffee') { const g = c.getContext('2d'); g.fillStyle = '#f2ead6'; g.fillRect(5, 8, 12, 13); g.fillRect(17, 11, 3, 6); g.fillStyle = '#5a3420'; g.fillRect(6, 9, 10, 3); } else c.getContext('2d').drawImage(icon(k), 0, 0, 24, 24); return c; })); }
   }); $('solo').classList.toggle('full', me >= 0 && s.p[me].charge >= R.FULL);
 }
@@ -125,16 +125,16 @@ function advance() {
 }
 let before = 0; let owed = 0; const STEP = 1 / 60;
 function frame(now) {
-  requestAnimationFrame(frame); let dt = Math.min(0.1, Math.max(0, (now - before) / 1000)); before = now; if (Math.abs(dt - STEP) < 0.0025) dt = STEP; // a screen's sixtieth is never quite one
+  requestAnimationFrame(frame); const took = (now - before) / 1000; let dt = Math.min(0.1, Math.max(0, took)); before = now; if (view.keepUp(took) && mode === 'home') { try { sessionStorage.setItem('stage-dive-plain', '1'); location.reload(); } catch { /* then it stays as it is */ } } if (Math.abs(dt - STEP) < 0.0025) dt = STEP; // a screen's sixtieth is never quite one
   owed = Math.min(owed + dt, STEP * 6); while (owed > STEP - 1e-6) { owed -= STEP; advance(); }
   view.draw(s, dt, me); words();
 }
 // A page nobody sees gets no pictures. Its friend is told that it is still there.
-setInterval(() => { if (document.hidden && duel) duel.again(); }, 400); document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); down.clear(); fingers.clear(); } });
+setInterval(() => { if (document.hidden && duel) duel.again(); }, 400); addEventListener('pagehide', () => line?.bye()); document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); down.clear(); fingers.clear(); } });
 
-function fit() { const { k } = fitPage(); const r = $('room').getBoundingClientRect(); view.size(r.width, r.height, Math.min(2, (devicePixelRatio || 1) * (k > 1 ? 1 : 1))); }
+function fit() { fitPage(); const r = $('room').getBoundingClientRect(); view.size(r.width, r.height, Math.min(2, devicePixelRatio || 1)); }
 new ResizeObserver(fit).observe($('room')); for (const on of [window, window.visualViewport]) on?.addEventListener('resize', fit);
 
 if (isCode(location.hash.slice(1))) { code = location.hash.slice(1); show({ note: { title: 'Your friend wants to fight', text: 'Your own fans throw you back up. Theirs carry you out.', go: 'Fight', act: join, middle: true } }); } else show({ home: true });
 requestAnimationFrame((now) => { before = now; requestAnimationFrame(frame); });
-if (['localhost', '127.0.0.1'].includes(location.hostname)) window.stageDive = { get s() { return s; }, get duel() { return duel; }, get mode() { return mode; }, get link() { return address(); }, R }; // for tests
+if (['localhost', '127.0.0.1'].includes(location.hostname)) window.stageDive = { get s() { return s; }, get duel() { return duel; }, get mode() { return mode; }, get link() { return address(); }, view, R }; // for tests
