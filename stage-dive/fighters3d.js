@@ -10,11 +10,13 @@
 import * as THREE from './lib/three.module.js';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { clone as cloneSkinned } from './lib/SkeletonUtils.js';
-import { dressBoss, GLOW } from './bosses.js?v=3';
-import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, MOVES } from './sim.js?v=7';
+import { dressBoss, GLOW } from './bosses.js?v=4';
+import { buildAdi, adiPose } from './adi.js?v=1';
+import { makeMoose } from './moose.js?v=1';
+import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, MOVES } from './sim.js?v=8';
 
-export const TINT = { saad: '#35e0c0', sharkas: '#ff9234', clem: '#e64878' };
-const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878 };
+export const TINT = { saad: '#35e0c0', sharkas: '#ff9234', clem: '#e64878', adi: '#d4e83a' };
+const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, adi: 0xd4e83a };
 
 // 1 sim pixel = 0.032 Three.js meters; hero scale 1.18x gives bold Smash/Brawl-Stars fighter presence while feet stay at y=0
 export const PX = 0.032;
@@ -299,7 +301,7 @@ function stylizeRig(root, addOutlines = true, isBoss = false) {
   let hair = null;
 
   root.traverse((o) => {
-    if (!o.isMesh || o.userData.isOutline) return;
+    if (!o.isMesh || o.userData.isOutline || o.userData.bare) return;
     o.castShadow = true;
     o.receiveShadow = true;
 
@@ -411,7 +413,7 @@ function prepRigData(root, addOutlines = true, isBoss = false) {
 const portraitCache = {};
 const portraitCallbacks = [];
 export function onPortraitsReady(fn) {
-  if (portraitCache.saad && portraitCache.sharkas && portraitCache.clem) fn();
+  if (Object.keys(TINT).every((id) => portraitCache[id])) fn();
   else portraitCallbacks.push(fn);
 }
 export function getPortrait3D(id) { return portraitCache[id] || null; }
@@ -426,7 +428,7 @@ function renderPortraitSnapshot(id, model) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const sc = new THREE.Scene();
-  sc.background = new THREE.Color(id === 'saad' ? 0x0d2124 : (id === 'clem' ? 0x240c16 : 0x24160e));
+  sc.background = new THREE.Color({ saad: 0x0d2124, clem: 0x240c16, adi: 0x122038 }[id] || 0x24160e);
 
   const clone = cloneSkinned(model);
   sc.add(clone);
@@ -452,7 +454,7 @@ function renderPortraitSnapshot(id, model) {
   const key = new THREE.DirectionalLight(0xfff2e0, 2.0);
   key.position.set(isSaad ? 1.6 : -1.6, 2.0, 2.6);
   sc.add(key);
-  const rim = new THREE.DirectionalLight(TINT_HEX[id], 2.8);
+  const rim = new THREE.DirectionalLight(id === 'adi' ? 0x9cc4ff : TINT_HEX[id], 2.8);
   rim.position.set(isSaad ? -1.8 : 1.8, 1.8, -1.6);
   sc.add(rim);
 
@@ -470,7 +472,7 @@ export function createFighters3D(scene) {
   const texLoader = new THREE.TextureLoader();
   const templates = {};
   const bossTemplates = {};
-  const exprMaps = { saad: {}, sharkas: {}, clem: {} };
+  const exprMaps = { saad: {}, sharkas: {}, clem: {}, adi: {} };
   const rigs = [null, null];
   const trails = [null, null];
   const bossTrails = [null, null];
@@ -481,7 +483,7 @@ export function createFighters3D(scene) {
   }));
 
   // Preload dynamic cartoon expression textures including joyful victory ^ ^ eyes!
-  for (const [id, pref, ver] of [['saad', 'saad', 9], ['sharkas', 'adam', 9], ['clem', 'clem', 13]]) {
+  for (const [id, pref, ver] of [['saad', 'saad', 9], ['sharkas', 'adam', 9], ['clem', 'clem', 13], ['adi', 'adi', 2]]) {
     for (const expr of ['idle', 'attack', 'hurt', 'win']) {
       texLoader.load(`./assets/${pref}_face_${expr}.png?v=${ver}`, (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
@@ -542,6 +544,7 @@ export function createFighters3D(scene) {
   let loadedCount = 0;
   for (const [id, file, bossFile] of ROSTER_FILES) {
     loader.load(file, (gltf) => {
+      if (id === 'saad') makeAdi(cloneSkinned(gltf.scene)); // before this one is dressed
       try { renderPortraitSnapshot(id, gltf.scene); } catch (e) { console.warn('Portrait snapshot:', e); }
       templates[id] = prepRigData(gltf.scene, true, false);
       loadedCount += 1;
@@ -552,6 +555,15 @@ export function createFighters3D(scene) {
       const rig = prepRigData(gltf.scene, true, true); rig.look = dressBoss(id, rig.root, rig.bones); bossTemplates[id] = rig;
       for (const r of rigs) if (r && r.id === id) attachBossToRig(r);
     }, undefined, (err) => console.error(`Failed to load ${bossFile}:`, err));
+  }
+
+  // Adi stands on the same skeleton, with a face and everything else of his own.
+  function makeAdi(body) {
+    texLoader.load('./assets/adi_face_idle.png?v=2', (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; const scene3 = buildAdi(body); scene3.traverse((o) => { if (o.isMesh && /Head$/.test(o.name)) { o.material = o.material.clone(); o.material.map = tex; } });
+      try { renderPortraitSnapshot('adi', scene3); } catch (e) { console.warn('Portrait snapshot:', e); }
+      templates.adi = prepRigData(scene3, true, false); bossTemplates.adi = makeMoose(TOON_GRADIENT); for (const r of rigs) if (r?.id === 'adi') attachBossToRig(r); for (const fn of portraitCallbacks) fn();
+    });
   }
 
   const _tipV = new THREE.Vector3();
@@ -618,12 +630,13 @@ export function createFighters3D(scene) {
 
     // A boss climbs out of the floor, a little too big at first, while everybody else stands still.
     me.rise = Math.min(1, me.rise + dt / 0.62);
-    const bossScaleMul = isBossForm ? (isSaad ? 1.38 : (id === 'clem' ? 1.26 : 1.24)) : 1.0;
+    const bossScaleMul = isBossForm ? ({ saad: 1.38, clem: 1.26, adi: 1.2 }[id] || 1.24) : 1.0;
     const popBounce = me.morphPop > 0 ? 1 + Math.sin(me.morphPop * PI) * 0.28 : 1.0;
     const sy = HERO_SCALE * bossScaleMul * popBounce * (1 - me.squash * 0.45);
     const sxz = HERO_SCALE * bossScaleMul * popBounce * (1 + me.squash * 0.28);
     me.rush += ((p.dash ? 1 : 0) - me.rush) * Math.min(1, dt * 22);
-    group.scale.set(sxz, sy * (1 - me.rush * 0.07), sxz * (1 + me.rush * 0.20)); // stretched the way it flies
+    const tall = id === 'adi' && !isBossForm ? 1.14 : 1;
+    group.scale.set(sxz * (tall > 1 ? 1.02 : 1), sy * tall * (1 - me.rush * 0.07), sxz * (1 + me.rush * 0.20)); // stretched the way it flies
 
     const activeMats = isBossForm ? rig.boss.mats : mats;
     for (const m of activeMats) {
@@ -655,7 +668,7 @@ export function createFighters3D(scene) {
       const pull = m && p.mt <= w ? out(clamp((p.mt + 1) / w)) : 0; // drawn back
       const hit = m && p.mt > w ? out(clamp((p.mt - w) / 2)) * (1 - clamp((p.mt - w - m.open) / Math.max(5, m.rest * pace * 0.8))) : 0; // thrown forward
       const blow = shot ? 0 : hit; const coming = me.rise < 1 ? 1 - me.rise : 0; const roar = me.rise < 1 ? 1 : 0; const b = p.move ? 0.62 : Math.min(1, dt * 9); const flinch = p.stun ? 0.35 : 0; const reach = 1 + blow * 0.75;
-      const climb = out(me.rise); group.position.y += (climb - 1) * 3.4; group.position.z = 0.55; // in front of the amps group.position.x += p.face * (blow * 0.6 - pull * 0.18) + (coming && !still ? Math.sin(t * 90) * 0.05 * coming : 0);
+      const climb = out(me.rise); group.position.y += (climb - 1) * 3.4; group.position.z = 0.55; // in front of the amps group.position.x += p.face * (blow * (id === 'adi' ? 0.05 : 0.6) - pull * 0.18) + (coming && !still ? Math.sin(t * 90) * 0.05 * coming : 0);
       group.scale.multiplyScalar(0.55 + climb * 0.45 + Math.sin(climb * PI) * 0.14);
       const jaw = Math.max(roar, hit, pull * 0.6, 0.12 + breath * 0.08); me.jaw += (jaw - me.jaw) * Math.min(1, dt * 26);
 
@@ -664,6 +677,8 @@ export function createFighters3D(scene) {
         // The logo's own slow swim: each arm uncurls upward, then sweeps back, the tip last. Then it lashes out.
         const swell = Math.sin(t * 2.33 - 0.9); how = { pull, blow, which: p.move === JAB ? 1 : p.move === JAB2 ? -1 : 0, open: climb, go, face: p.face, still };
         if (bb.Skull) { const r = bb.Skull.userData.restP; bb.Skull.position.set(r.x, r.y + 0.12 - swell * 0.06 + pull * 0.24 - blow * 0.2, r.z + blow * 0.2 - pull * 0.12); driveBone(bb.Skull, go * 0.12 - pull * 0.4 + blow * 0.3 - flinch, Math.sin(t * 0.7) * 0.07, Math.sin(t * 1.1) * 0.035, b); }
+      } else if (id === 'adi') { // moose.js moves all of it
+        how = { pull, blow, big: p.move > 2 && !shot, go, stride: me.way * 0.8, roar, still };
       } else if (id === 'clem') {
         // It hangs in the air, dead still, and then everything in it wants out at once.
         if (bb.Frame) { const r = bb.Frame.userData.restP; bb.Frame.position.set(r.x, r.y + 0.2 + Math.sin(t * 1.3) * 0.06 + pull * 0.12 - blow * 0.16, r.z); driveBone(bb.Frame, go * 0.12 - pull * 0.42 + blow * 0.44 - roar * 0.22 - flinch, Math.sin(t * 0.7) * 0.1, Math.sin(t * 1.1) * 0.05 + (roar && !still ? Math.sin(t * 40) * 0.03 : 0), b); }
@@ -931,6 +946,11 @@ export function createFighters3D(scene) {
       headRoll = Math.sin(t * 2.2) * 0.05;
       wPos = [0.04, 0.72 + Math.abs(br) * 0.030, 0.34];
       wRot = [0.08, 0.10, readyZ + br * 0.035];
+    }
+
+    if (id === 'adi') {
+      const o = adiPose(p, { way: me.way, t, fast, win: isWin && p.ground, M: MOVES, cast: CAST.adi });
+      if (o) ({ pelY = pelY, pelPitch = pelPitch, pelYaw = pelYaw, spinePitch = spinePitch, chestYaw = chestYaw, chestPitch = chestPitch, headPitch = headPitch, headRoll = headRoll, thL = thL, shL = shL, ftL = ftL, thR = thR, shR = shR, ftR = ftR, wPos = wPos, wRot = wRot, modeL = modeL, modeR = modeR, handL = handL, handR = handR, smear = smear } = o);
     }
 
     if (bones.Pelvis) {

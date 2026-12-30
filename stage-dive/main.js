@@ -1,7 +1,7 @@
-import * as R from './sim.js?v=7';
-import { createView, describeVenue } from './view3d.js?v=17';
-import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=17';
-import { createDuel } from './duel.js?v=7';
+import * as R from './sim.js?v=8';
+import { createView, describeVenue } from './view3d.js?v=18';
+import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=18';
+import { createDuel } from './duel.js?v=8';
 import { connect, newCode, isCode } from './link.js?v=4';
 import { icon } from '../kvlt/draw.js?v=29';
 import { WORLDS } from '../kvlt/bands.js?v=29';
@@ -12,8 +12,8 @@ const root = document.documentElement;
 const touch = matchMedia('(pointer: coarse)');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const view = createView($('view'), $('words'), () => calm.matches, (() => { try { return sessionStorage.getItem('stage-dive-plain') === '1'; } catch { return false; } })());
-const ROSTER = ['saad', 'sharkas', 'clem'];
-const NAME = { saad: 'Saad', sharkas: 'Adam', clem: 'Clem' };
+const ROSTER = ['saad', 'sharkas', 'clem', 'adi'];
+const NAME = { saad: 'Saad', sharkas: 'Adam', clem: 'Clem', adi: 'Adi' };
 const other = (who) => ROSTER[(ROSTER.indexOf(who) + 1) % ROSTER.length];
 const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
 const put = (n, words) => { if (n.textContent !== words) n.textContent = words; };
@@ -102,7 +102,7 @@ const NOISE = {
     else if (id === 'clem') { play('glass'); play('solo', 'clem'); }
     else play('drop');
   },
-  grab: () => play('drop'), crack: () => play('buy'), fall: () => play('drop'), point: () => play('drop'), over: () => play('trophy'),
+  grab: () => play('drop'), crack: () => play('buy'), fall: () => play('drop'), point: () => play('drop'), over: () => play('trophy'), bounce: () => play('tap'),
 };
 const GONE = {
   saad: [
@@ -126,6 +126,13 @@ const GONE = {
     'The gallery critics carried Clem out',
     'Every dog in town asked for Clem’s setlist',
   ],
+  adi: [
+    'Adi is outside, still running',
+    'Adi said sorry and left',
+    'Adi went to get his ball back',
+    'Adi is explaining tie-breaks to security',
+    'Adi ran home. It is in Canada',
+  ],
 };
 let joke = '';
 function happened(what, who, x, y, k) {
@@ -137,8 +144,8 @@ function happened(what, who, x, y, k) {
 
 /* ---------- Words & Hybrid Bottom Battle HUD ---------- */
 
-const CROWD = { saad: 'The goth girls are yours', sharkas: 'Mums, trees, cats and the dead are yours', clem: 'The dark artists & choir are yours' };
-const BOSS_NAME = { saad: 'Skull Octopus', sharkas: 'Megatron of Cats', clem: 'Pain Canvas' };
+const CROWD = { saad: 'The goth girls are yours', sharkas: 'Mums, trees, cats and the dead are yours', clem: 'The dark artists & choir are yours', adi: 'The geese and the running club are yours' };
+const BOSS_NAME = { saad: 'Skull Octopus', sharkas: 'Megatron of Cats', clem: 'Pain Canvas', adi: 'The Moose' };
 const KEYNAMES = {
   warm: [[['WASD', 'move'], ['S', 'duck'], ['J', 'hit'], ['K', 'shoot'], ['L', 'dash'], ['I', 'boss']]],
   pair: [[['WASD', 'move'], ['F', 'hit'], ['G', 'shoot'], ['H', 'dash'], ['T', 'boss']], [['Arrows', 'move'], ['K', 'hit'], ['L', 'shoot'], [';', 'dash'], ['O', 'boss']]],
@@ -160,11 +167,11 @@ function words() {
     if (mode === 'online' && stuck > 50) small = 'Waiting for your friend’s device';
   }
   put($('big'), big); put($('small'), small);
-  $('big').style.color = win && (s.phase === 'point' || s.phase === 'over') ? `var(--${s.who[s.won] === 'saad' ? 'saad' : (s.who[s.won] === 'clem' ? 'clem' : 'adam')})` : '';
+  $('big').style.color = win && (s.phase === 'point' || s.phase === 'over') ? `var(--${{ sharkas: 'adam' }[s.who[s.won]] || s.who[s.won]})` : '';
   const again = s.phase === 'over' && mode !== 'home' && !wantsMore;
   if ($('again').hidden === again) $('again').hidden = !again;
   const keys = !touch.matches && mode !== 'home' && (mode === 'warm' || first);
-  if ($('keys').hidden === keys) $('keys').hidden = !keys;
+  if ($('keys').hidden === keys) { $('keys').hidden = !keys; clearHud(); }
   bars();
 }
 
@@ -175,7 +182,7 @@ function paintPortraitInto(canvas, id) {
   if (src) {
     g.drawImage(src, 0, 0, canvas.width, canvas.height);
   } else {
-    g.fillStyle = id === 'saad' ? '#0d2124' : (id === 'clem' ? '#240c16' : '#24160e');
+    g.fillStyle = { saad: '#0d2124', clem: '#240c16', adi: '#122038' }[id] || '#24160e';
     g.fillRect(0, 0, canvas.width, canvas.height);
   }
 }
@@ -439,7 +446,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { hus
 // The score boxes lie over the lower edge of the picture. The camera keeps the fighters above them.
 function clearHud() {
   const hud = $('hud'); const shown = !hud.hidden && !hud.classList.contains('off');
-  view.keepClear(shown ? boxOf($('room')).bottom - boxOf(hud).top : 0);
+  const room = boxOf($('room')); const above = [document.querySelector('header'), $('keys')].filter((n) => n.getClientRects().length).map((n) => boxOf(n).bottom - room.top);
+  view.keepClear(shown ? room.bottom - boxOf(hud).top : 0, Math.max(0, ...above));
 }
 function fit() {
   page = fitPage();

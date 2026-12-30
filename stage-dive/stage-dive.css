@@ -12,6 +12,7 @@
   --saad: #35e0c0;
   --adam: #ff9234;
   --clem: #e64878;
+  --adi: #d4e83a;
   --head: 'Lexend', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
   --font: 'Lexend', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
@@ -167,6 +168,7 @@ kbd {
 }
 .side[data-who=sharkas] { --c: var(--adam); }
 .side[data-who=clem] { --c: var(--clem); }
+.side[data-who=adi] { --c: var(--adi); }
 
 .side > .face {
   grid-area: face;
@@ -296,7 +298,7 @@ section {
   display: grid;
   justify-items: center;
   gap: 13px;
-  width: min(510px, 100% - 24px);
+  width: min(580px, 100% - 24px);
   padding: 22px 20px 18px;
   background: rgba(9, 13, 16, 0.82);
   border: 1px solid var(--line-strong);
@@ -311,7 +313,7 @@ h1 {
 }
 section p { color: var(--dim); font-size: 14px; text-wrap: balance; }
 
-#who { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; width: 100%; }
+#who { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; }
 #who button {
   display: grid;
   justify-items: center;
@@ -335,6 +337,7 @@ section p { color: var(--dim); font-size: 14px; text-wrap: balance; }
 #who [data-who=saad][aria-pressed=true] { border-color: var(--saad); background: rgba(53, 224, 192, 0.11); }
 #who [data-who=sharkas][aria-pressed=true] { border-color: var(--adam); background: rgba(255, 146, 52, 0.12); }
 #who [data-who=clem][aria-pressed=true] { border-color: var(--clem); background: rgba(230, 72, 120, 0.14); }
+#who [data-who=adi][aria-pressed=true] { border-color: var(--adi); background: rgba(212, 232, 58, 0.11); }
 #who [aria-pressed=true] small { color: var(--ink); }
 
 #vs { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: var(--dim); }
@@ -351,6 +354,7 @@ section p { color: var(--dim); font-size: 14px; text-wrap: balance; }
 #vs [data-who=saad][aria-pressed=true] { border-color: var(--saad); color: var(--saad); background: rgba(53, 224, 192, 0.12); }
 #vs [data-who=sharkas][aria-pressed=true] { border-color: var(--adam); color: var(--adam); background: rgba(255, 146, 52, 0.12); }
 #vs [data-who=clem][aria-pressed=true] { border-color: var(--clem); color: var(--clem); background: rgba(230, 72, 120, 0.14); }
+#vs [data-who=adi][aria-pressed=true] { border-color: var(--adi); color: var(--adi); background: rgba(212, 232, 58, 0.11); }
 
 #online { width: 100%; }
 #pair {

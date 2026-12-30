@@ -1,13 +1,13 @@
 // How a boss looks. Every boss is the fighter's own symbol grown huge, in its own colours:
-// Saad's is the mafium logo come alive, Adam's belongs to the black cats, Clem's is the painting.
+// Saad's is the mafium logo come alive, Adam's belongs to the black cats, Clem's is the painting, Adi's is the Moose (moose.js).
 // They frighten by size, darkness, movement and staging, like a metal show. Nothing is bolted on to them.
 
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 
 // The light each one brings, and the light behind it.
-export const GLOW = { saad: 0xdf2b68, sharkas: 0xffa622, clem: 0xd8103c };
-export const BEHIND = { saad: 0x5c3ab8, sharkas: 0xf0a830, clem: 0x7a0a1e };
+export const GLOW = { saad: 0xdf2b68, sharkas: 0xffa622, clem: 0xd8103c, adi: 0x8fcaf5 };
+export const BEHIND = { saad: 0x5c3ab8, sharkas: 0xf0a830, clem: 0x7a0a1e, adi: 0x2a5f96 };
 
 const clock = { value: 0 };
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -155,8 +155,8 @@ export function dressBoss(id, root, bones) {
 /* ---------- What a boss leaves behind, and what comes out of the floor ---------- */
 
 // Flat pictures hanging in the air: small mafium marks for Saad, small paintings for Clem.
-export function pictures(url, most = 48) {
-  const map = new THREE.TextureLoader().load(url); map.colorSpace = THREE.SRGBColorSpace;
+export function pictures(url, most = 48) { // a file, or a picture already made
+  const map = typeof url === 'string' ? new THREE.TextureLoader().load(url) : url; map.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }), most); m.frustumCulled = false; m.count = 0; return m;
 }
 // A black cat's paw, as big as a person, with its claws out.
