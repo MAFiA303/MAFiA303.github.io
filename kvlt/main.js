@@ -267,20 +267,23 @@ function checkClimb() {
 const OFFER_TIME = 14; // seconds to answer somebody
 const DEAD = 40; // how many dead have to wake for the full multiplier
 const BANNER = 1.5; // seconds a solo's banner stays up, as in kvlt.css
+const MOST = 90; // notes that Saad really strikes in one run
+const whole = (n) => n.toLocaleString('en-US');
 const minutes = (m) => now().plain * 60 * m + now().plainClick * 12 * m;
 const POWERS = {
-  // The band hits one slow note; then a run of 5, 7, 9… notes has to fit before the next.
-  // The multiplier is the number of notes in the run. The run itself counts like one pick.
+  // The band hits one slow note; then a run of 5, 7, 9… notes has to fit before the next, longer every time for as
+  // long as he plays. The multiplier is the number of notes in the run, and nothing stops it. The run itself counts like
+  // one pick, and past MOST notes each one that is really struck stands for several.
   saad: {
-    start(a) { a.beat = 0; a.run = 0; a.done = 0; a.count = 0; a.from = s.all; show.goths(2); },
+    start(a) { a.beat = 0; a.run = 0; a.hits = 0; a.done = 0; a.count = 0; a.before = 0; a.from = s.all; show.goths(2); },
     step(a) {
       show.effect('notes', a.left);
       const beat = Math.floor(a.t / 2) + 1;
-      if (beat !== a.beat) { a.beat = beat; a.run = Math.round(3 + (Math.min(beat, 8) * (a.power - 3)) / 8); a.done = 0; a.ups = a.run; change(); show.shake(8); show.goths(2 + beat); if (beat === 8) { show.flash(); show.shake(16); show.effect('pyro', 6); shout('THE DOOM CAN’T COPE', `Everything ×${a.ups}`); } else cry('DOOOM', { dy: -24, size: Math.min(30, show.size.W / 16), life: 1.9, rise: 30 }); }
-      const due = Math.min(a.run, Math.floor(((a.t % 2) - 0.25) / (1.6 / a.run)) + 1);
-      while (a.done < due) { a.done += 1; a.count += 1; strike({ auto: true, worth: heatX() / a.run }); play('note'); if (a.done === a.run) { const { W, H } = show.size; const how = { size: 18 + Math.min(a.beat, 15) * 2, color: skin().acc }; if (show.lane) climb(0, `${a.run}/8!`, how); else show.float(beside(W / 2 + rand(-60, 60)), H * 0.42 + 34, `${a.run}/8!`, { ...how, life: 1.3, rise: 36 }); } }
+      if (beat !== a.beat) { a.beat = beat; a.run = Math.round(3 + (beat * (a.power - 3)) / 8); a.hits = Math.min(a.run, MOST); a.before = a.count; a.done = 0; a.ups = a.run; change(); show.shake(8); show.goths(2 + beat); if (beat % 8 === 0) { show.flash(); show.shake(16); show.effect('pyro', 6); shout('THE DOOM CAN’T COPE', `Everything ×${whole(a.ups)}`); } else cry('DOOOM', { dy: -24, size: Math.min(30, show.size.W / 16), life: 1.9, rise: 30 }); }
+      const due = Math.min(a.hits, Math.floor(((a.t % 2) - 0.25) / (1.6 / a.hits)) + 1);
+      while (a.done < due) { a.done += 1; a.count = a.before + Math.round((a.run * a.done) / a.hits); strike({ auto: true, worth: heatX() / a.hits }); play('note'); if (a.done === a.hits) { const { W, H } = show.size; const how = { size: 18 + Math.min(a.beat, 15) * 2, color: skin().acc }; if (show.lane) climb(0, `${whole(a.run)}/8!`, how); else show.float(beside(W / 2 + rand(-60, 60)), H * 0.42 + 34, `${whole(a.run)}/8!`, { ...how, life: 1.3, rise: 36 }); } }
     },
-    end(a) { shout(`${a.count} NOTES. THE BAND PLAYED ${a.beat}`, `+${fans(s.all - a.from)}`, 3); },
+    end(a) { shout(`${whole(a.count)} NOTES. THE BAND PLAYED ${a.beat}`, `+${fans(s.all - a.from)}`, 3); },
   },
   // Lights out. Every pick wakes one of the dead, and each slow hit from the band wakes three.
   sharkas: {
@@ -401,8 +404,8 @@ const SLOTS = ['solo', 'home', 'break', 'pit', 'drums', 'lucky'].map((id) => {
   n.append(pic, face, el('i'), em); $('slots').append(n); return { id, n, pic, face, em };
 });
 let stacked = 0; let shownFace = null;
-// The six lights are small on a phone, where only whole numbers fit.
-const inCell = (x) => (x === 1 ? '' : x === 0.5 ? '×½' : `×${E.short(show.lane ? Math.round(x) : x)}`);
+// The six lights are small on a phone, where only whole numbers fit. Thousands get a K, or they would not fit anywhere.
+const inCell = (x) => (x === 1 ? '' : x === 0.5 ? '×½' : x >= 1000 ? `×${show.lane || x >= 1e4 ? Math.floor(x / 1000) : (Math.floor(x / 100) / 10).toFixed(1)}K` : `×${E.short(show.lane ? Math.round(x) : x)}`);
 const times = (x) => `×${x < 10 ? x.toFixed(1) : E.short(x)}`;
 const drawTotal = () => { const x = total(); put($('total'), times(x)); flag($('total'), 'big', x >= 50); put($('heavy'), `Heavy ${times(heatX())}`); };
 function drawCombo() {
