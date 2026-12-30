@@ -6,8 +6,11 @@
 // - High-DPI 2D overlay for floating combat callouts & Smash-style off-screen recovery badges.
 
 import * as THREE from './lib/three.module.js';
-import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, CUT, GEAR, edges, fallen, floors, walls, venueLayout, rigAt } from './sim.js?v=6';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=15';
+import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, CUT, GEAR, edges, fallen, floors, walls, venueLayout, rigAt } from './sim.js?v=7';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=17';
+import { pictures, catPaw, GLOW, BEHIND } from './bosses.js?v=3';
+import { createGear } from './gear3d.js?v=1';
+import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 
 export { TINT };
 
@@ -730,6 +733,7 @@ function buildProceduralVenue(venueSeed, glowTex) {
   };
 }
 
+const clamp1 = (k) => Math.max(-1, Math.min(1, k));
 export function createView(canvas, sharp, still = () => false) {
   const screen = sharp.getContext('2d');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -1401,12 +1405,8 @@ export function createView(canvas, sharp, still = () => false) {
   const fireOuterMat = new THREE.MeshBasicMaterial({ color: 0xff4c12, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending });
   const noteMat = new THREE.MeshBasicMaterial({ color: 0x35e0c0 });
   const handMat = new THREE.MeshStandardMaterial({ color: 0xaab892, emissive: 0x455236, emissiveIntensity: 0.35, roughness: 0.65 });
-  const chuteCanopyGeo = new THREE.SphereGeometry(0.62, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.52);
-  const chuteMat = new THREE.MeshStandardMaterial({ color: 0xf2ece0, roughness: 0.6, side: THREE.DoubleSide });
-  const chuteStripeMat = new THREE.MeshStandardMaterial({ color: 0xd42636, roughness: 0.6 });
 
-  const gearGroup = new THREE.Group();
-  scene.add(gearGroup);
+  const drawGear = createGear(scene, { glow: glowTex, emblem: makeOrphicEmblemTex(false) });
   const shotGroup = new THREE.Group();
   scene.add(shotGroup);
 
@@ -1426,6 +1426,15 @@ export function createView(canvas, sharp, still = () => false) {
   let shake = 0;
   let flash = 0;
   let dark = 0;
+  const css = (hex) => `#${hex.toString(16).padStart(6, '0')}`;
+  const marks = { saad: pictures('./assets/mafium-logo.webp?v=1'), clem: pictures('./assets/art_shot_1.png?v=13') }; for (const id in marks) scene.add(marks[id]); const markAt = new THREE.Object3D();
+  const behind = [0, 1].map(() => { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); h.scale.set(8.5, 7, 1); scene.add(h); return h; }); const tone = new THREE.Color();
+  const paws = Array.from({ length: 6 }, () => { const m = catPaw(); m.visible = false; scene.add(m); return m; });
+  const strides = [0, 0]; // how far each boss has walked since its last footfall
+  // Embers rise around a boss for as long as it is there. All of them are one drawing.
+  const EMBERS = 70; const emberGeo = new THREE.BufferGeometry(); emberGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(EMBERS * 3).fill(-99), 3)); emberGeo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(EMBERS * 3), 3));
+  const embers = Array.from({ length: EMBERS }, () => ({ left: 0, full: 1, x: 0, y: -99, z: 0, vx: 0, vy: 0, hex: 0 })); const emberCloud = new THREE.Points(emberGeo, new THREE.PointsMaterial({ size: 0.13, map: glowTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); emberCloud.frustumCulled = false; scene.add(emberCloud);
+  const ember = (x, y, hex, up = 1) => { const e = embers.find((q) => q.left <= 0); if (e) Object.assign(e, { left: rand(0.7, 1.6), x: x + rand(-1.5, 1.5), y: y + rand(0, 1.2), z: rand(-0.8, 1.2), vx: rand(-0.4, 0.4), vy: rand(1.2, 3) * up, hex }), e.full = e.left; };
   let slow = 0;
   let bang = { x: 0, y: 0, left: 0, col: 0xffe0a0, k: 0 };
   let dots = 1;
@@ -1508,22 +1517,14 @@ export function createView(canvas, sharp, still = () => false) {
   const artFrameMat = new THREE.MeshStandardMaterial({ color: 0xd4a23e, roughness: 0.28, metalness: 0.72 });
   const artFaceMats = texArts.map((tx) => new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide }));
   const artHaloMat = new THREE.MeshBasicMaterial({ color: 0xe62052, transparent: true, opacity: 0.40, blending: THREE.AdditiveBlending });
-  const painMiniHaloMat = new THREE.MeshBasicMaterial({ color: 0xd8103c, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending });
 
-  // 4. Boss Solo Hazards: Mini Neon Skull-Octopus Orbs (Saad) & Giant Armored Mecha-Cat Paws (Adam)!
-  const octoOrbGeo = new THREE.SphereGeometry(0.20, 12, 10);
-  const octoTentGeo = new THREE.ConeGeometry(0.055, 0.24, 6);
-  const octoOrbMat = new THREE.MeshBasicMaterial({ color: 0xff2688 });
-  const octoOrbGlowMat = new THREE.MeshBasicMaterial({ color: 0x8a28ff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending });
-  const mechaPawGeo = new THREE.BoxGeometry(0.32, 0.52, 0.24);
-  const mechaClawGeo = new THREE.ConeGeometry(0.055, 0.22, 5);
-  const mechaPawMat = new THREE.MeshStandardMaterial({ color: 0x8892a0, roughness: 0.34, metalness: 0.55 });
-  const mechaClawMat = new THREE.MeshBasicMaterial({ color: 0xffb830 });
-
-  const roseStemGeo = new THREE.CylinderGeometry(0.015, 0.015, 0.36, 5);
-  const roseBudGeo = new THREE.DodecahedronGeometry(0.095, 0);
-  const roseStemMat = new THREE.MeshBasicMaterial({ color: 0x4ca848 });
-  const roseBudMats = [new THREE.MeshBasicMaterial({ color: 0xe21f4a }), new THREE.MeshBasicMaterial({ color: 0x9a6ad0 })];
+  const chunkGeo = new THREE.BoxGeometry(0.42, 0.12, 0.2);
+  // A rose: petals wrapped round each other, a stem with thorns and two leaves.
+  const petal = (r, tilt, turn, y) => new THREE.SphereGeometry(r, 7, 6, 0, Math.PI * 0.95, 0, Math.PI * 0.62).rotateX(Math.PI + tilt).rotateY(turn).translate(0, y, 0);
+  const roseBudGeo = mergeGeometries([...[0, 2.1, 4.2].map((a) => petal(0.09, 0.05, a, 0.02)), ...[0.9, 2.5, 4.0, 5.5].map((a) => petal(0.135, 0.38, a, 0))]);
+  const roseStemGeo = mergeGeometries([new THREE.CylinderGeometry(0.014, 0.018, 0.5, 5).translate(0, -0.1, 0), ...[-0.2, -0.02].map((y, k) => new THREE.ConeGeometry(0.012, 0.05, 4).rotateZ(k ? 1.4 : -1.4).translate(k ? -0.03 : 0.03, y, 0)), ...[-1, 1].map((d) => new THREE.SphereGeometry(0.075, 6, 5).scale(1.35, 0.18, 0.62).rotateZ(d * 0.55).translate(d * 0.1, -0.12 + d * 0.05, 0))]);
+  const roseStemMat = new THREE.MeshToonMaterial({ color: 0x2f5a2c, gradientMap: TOON_GRADIENT });
+  const roseBudMats = [0x8e0f1e, 0x6d0a18].map((color) => new THREE.MeshToonMaterial({ color, gradientMap: TOON_GRADIENT, emissive: color, emissiveIntensity: 0.25, side: THREE.DoubleSide }));
 
   function spawnHeart(wx, wy) {
     if (still() || props3d.length > 48) return;
@@ -1539,7 +1540,7 @@ export function createView(canvas, sharp, still = () => false) {
     const g = new THREE.Group();
     const stem = new THREE.Mesh(roseStemGeo, roseStemMat);
     const bud = new THREE.Mesh(roseBudGeo, pickOne(roseBudMats));
-    bud.position.y = 0.20;
+    bud.position.y = 0.16; g.scale.setScalar(1.5);
     g.add(stem, bud);
     g.position.set(fromX, toWorldY(PIT) - 0.1, rand(0.2, 1.0));
     fxGroup.add(g);
@@ -1724,22 +1725,15 @@ export function createView(canvas, sharp, still = () => false) {
       }
       if (what === 'solo') {
         const id = who >= 0 ? s.who[who] : 'saad';
-        const isS = id === 'saad';
-        const isC = id === 'clem';
-        const bossHex = isS ? 0xff2688 : (isC ? 0xd8103c : 0xffa622);
-        flash = 0.55; shake = 0.68; dips.ampPulse = 1.35;
-        spawnSparks(wx, wy + 0.9, 38, bossHex, 7.8, 0.95, 1.6);
-        spawnRing(wx, wy + 0.9, bossHex, false);
-        word(x, y - 82, isS ? 'THE SKULL OCTOPUS!' : (isC ? 'THE PAIN CANVAS!' : 'MEGATRON OF CATS!'), isS ? '#ff5cb8' : (isC ? '#ff3b6e' : '#ffb838'), 24, 1.6);
-        word(who === 0 ? 145 : W - 145, PIT - 42, isS ? 'THE SKULL OCTOPUS RISES!' : (isC ? 'ART IS PAIN!' : 'ALL HAIL MEGATRON OF CATS!'), isS ? '#ff8ab8' : (isC ? '#ff6a98' : '#ffd878'), 15, 1.8);
-        if (isS) {
-          for (let r = 0; r < 5; r += 1) spawnRose(toWorldX(rand(60, 190)), wx + rand(-1.5, 1.5));
-          for (let h = 0; h < 6; h += 1) spawnHeart(toWorldX(rand(60, 190)), toWorldY(PIT) + 0.4);
-        } else if (isC) {
-          for (let s2 = 0; s2 < 16; s2 += 1) spawnSparks(wx + rand(-1.2, 1.2), wy + rand(0.3, 1.6), 2, s2 % 2 ? 0xd8103c : 0xf2c85c, 4.6, 0.95, 1.2);
-        } else {
-          for (let s2 = 0; s2 < 14; s2 += 1) spawnSparks(toWorldX(rand(W - 190, W - 60)), toWorldY(PIT) + 0.4, 2, 0xffd26a, 3.6, 0.9, 1.1);
-        }
+        const isS = id === 'saad'; const isC = id === 'clem'; const hex = GLOW[id];
+        // The floor breaks open under it.
+        flash = still() ? 0 : 0.5; shake = 0.9; dips.ampPulse = 1.35;
+        for (const r of [0, 1]) spawnRing(wx, wy + 0.05 + r * 0.02, hex, true);
+        spawnSparks(wx, wy + 0.3, 26, hex, 8.5, 0.9, 1.3); spawnSparks(wx, wy + 0.1, 22, 0x6b6157, 6.5, 0.8, 2.2);
+        if (!still()) for (let q = 0; q < 26; q += 1) ember(wx, wy, hex, 1.6);
+        if (!still()) for (let q = 0; q < 7; q += 1) { const block = new THREE.Mesh(chunkGeo, mats.woodDeck); block.position.set(wx + rand(-1.3, 1.3), wy + 0.1, rand(0.2, 1.3)); block.scale.setScalar(rand(0.6, 1.5)); fxGroup.add(block); falling.push({ m: block, vx: rand(-4.5, 4.5), vy: rand(5, 10), rx: rand(-9, 9), rz: rand(-9, 9) }); }
+        word(x, y - 100, isS ? 'THE SKULL OCTOPUS!' : (isC ? 'THE PAIN CANVAS!' : 'MEGATRON OF CATS!'), css(hex), 24, 1.6);
+        word(who === 0 ? 145 : W - 145, PIT - 42, isS ? 'THE SKULL OCTOPUS RISES!' : (isC ? 'ART IS PAIN!' : 'ALL HAIL MEGATRON OF CATS!'), css(hex), 15, 1.8);
       }
       if (what === 'grab') { shake = 0.25; spawnSparks(wx, wy, 14, 0xb8c9a0, 3.5, 0.5); }
       if (what === 'hand') spawnSparks(wx, wy, 9, 0xa89f8c, 3.0, 0.45);
@@ -1792,19 +1786,18 @@ export function createView(canvas, sharp, still = () => false) {
 
       // Adam lights-out Solo atmosphere dimming
       const lampIdx = s.p.findIndex((p, i) => p.solo && s.who[i] === 'sharkas');
-      dark += ((lampIdx >= 0 ? 1 : 0) - dark) * Math.min(1, dt * 6);
-      hemi.intensity = 0.56 * (1 - dark * 0.82);
-      keyLight.intensity = 2.05 * (1 - dark * 0.85) + flash * 1.4;
-      gateLight.intensity = 26 * (1 - dark * 0.90);
+      const bossUp = s.p.some((p) => p.solo); // Adam's lantern puts out every other lamp, the others only dim them
+      dark += ((lampIdx >= 0 ? 1 : bossUp ? 0.7 : 0) - dark) * Math.min(1, dt * (bossUp ? 16 : 4));
+      hemi.intensity = 0.56 * (1 - dark * 0.62);
+      keyLight.intensity = 2.05 * (1 - dark * 0.8) + flash * 1.4;
+      gateLight.intensity = 26 * (1 - dark * 0.8);
       oriEnv.update(still() ? 0 : t, dark);
 
       // Tracking team spotlights
       for (let i = 0; i < 2; i += 1) {
         const p = s.p[i];
         spots[i].sl.color.setHex(TINT_HEX[s.who[i]]);
-        spots[i].sl.intensity = dark > 0.1
-          ? (s.who[i] === 'sharkas' ? 24 : 12)
-          : 15;
+        spots[i].sl.intensity = 15 + dark * (p.solo ? -9 : 14);
         spots[i].tgt.position.set(toWorldX(p.x), toWorldY(p.y) + 0.9, 0);
       }
       if (bang.left > 0) {
@@ -1911,27 +1904,17 @@ export function createView(canvas, sharp, still = () => false) {
       if (soloFxCD <= 0 && !still()) {
         const sIdx = s.p.findIndex((p, i) => p.solo && s.who[i] === 'saad');
         const cIdx = s.p.findIndex((p, i) => p.solo && s.who[i] === 'clem');
-        if (sIdx >= 0) {
-          soloFxCD = 0.55;
-          spawnRose(toWorldX(rand(60, 185)), toWorldX(s.p[sIdx].x) + rand(-1.5, 1.5));
-          spawnHeart(toWorldX(rand(60, 185)), toWorldY(PIT) + 0.4);
-          if (cryCD <= 0) {
-            cryCD = 1.8;
-            word(sIdx === 0 ? 140 : W - 140, PIT - 42, pickOne(SAAD_CRIES), '#ff8ab8', 14, 1.4);
-          }
-        } else if (cIdx >= 0) {
-          soloFxCD = 0.65;
-          spawnSparks(toWorldX(s.p[cIdx].x) + rand(-1.0, 1.0), toWorldY(s.p[cIdx].y) + rand(0.5, 1.8), 3, 0xd8103c, 3.0, 0.6, 1.0);
-          if (cryCD <= 0) {
-            cryCD = 1.8;
-            word(cIdx === 0 ? 140 : W - 140, PIT - 42, pickOne(CLEM_CRIES), '#ff6a98', 14, 1.4);
-          }
-        } else if (lampIdx >= 0 && cryCD <= 0) {
-          soloFxCD = 0.8;
-          cryCD = 2.0;
-          word(lampIdx === 0 ? 140 : W - 140, PIT - 42, pickOne(ADAM_CRIES), '#ffd878', 14, 1.4);
+        const up = [sIdx, cIdx, lampIdx].find((q) => q >= 0);
+        if (up !== undefined) {
+          soloFxCD = 0.05; ember(toWorldX(s.p[up].x), toWorldY(s.p[up].y), rand(0, 1) < 0.5 ? GLOW[s.who[up]] : BEHIND[s.who[up]]);
+          if (cryCD <= 0) { cryCD = 1.9; word(up === 0 ? 140 : W - 140, PIT - 42, pickOne({ saad: SAAD_CRIES, clem: CLEM_CRIES }[s.who[up]] || ADAM_CRIES), css(GLOW[s.who[up]]), 14, 1.4); }
         }
       }
+      // Every step of a boss is felt.
+      s.p.forEach((p, i) => { if (!p.solo || !p.ground || s.stop) return; strides[i] += Math.abs(p.vx) * dt * 60; if (strides[i] < 62) return; strides[i] = 0; shake = Math.max(shake, 0.16); dips.ampPulse = Math.max(dips.ampPulse, 0.7); spawnSparks(toWorldX(p.x), toWorldY(p.y) + 0.05, 7, 0x8a8072, 2.8, 0.4, 1.2); });
+      const [ep, ec] = [emberGeo.attributes.position, emberGeo.attributes.color];
+      embers.forEach((e, i) => { if (e.left > 0) { e.left -= dt; e.x += (e.vx + Math.sin(t * 5 + i) * 0.5) * dt; e.y += e.vy * dt; } ep.setXYZ(i, e.x, e.left > 0 ? e.y : -99, e.z); tone.setHex(e.hex).multiplyScalar(Math.max(0, e.left / e.full)); ec.setXYZ(i, tone.r, tone.g, tone.b); });
+      ep.needsUpdate = true; ec.needsUpdate = true;
 
       // Update tossed 3D roses & floating hearts
       props3d = props3d.filter((pr) => {
@@ -2017,80 +2000,21 @@ export function createView(canvas, sharp, still = () => false) {
         fg.add(puff, kit);
         shotGroup.add(fg);
       }
-      for (const o of s.notes) {
-        if (s.who[o.of] === 'clem') {
-          // Clem's Pain Canvas solo trail: eerie floating cursed miniature gold-framed paintings!
-          const cg = new THREE.Group();
-          cg.position.set(toWorldX(o.x), toWorldY(o.y) + Math.sin(t * 7 + o.x) * 0.12, 0.16);
-          const fr = new THREE.Mesh(artFrameGeo, artFrameMat);
-          const face = new THREE.Mesh(artFaceGeo, artFaceMats[1]);
-          face.position.z = 0.04;
-          const halo = new THREE.Mesh(octoOrbGeo, painMiniHaloMat);
-          halo.scale.setScalar(1.85 + Math.sin(t * 14 + o.x) * 0.2);
-          cg.add(fr, face, halo);
-          cg.scale.setScalar(0.82);
-          cg.rotation.y = Math.sin(t * 4.5 + o.x) * 0.55;
-          cg.rotation.z = Math.cos(t * 5.2 + o.x) * 0.18;
-          shotGroup.add(cg);
-        } else {
-          // Skull Octopus solo trail: glowing neon hot-magenta mini skull-octopus orbs!
-          const og = new THREE.Group();
-          og.position.set(toWorldX(o.x), toWorldY(o.y) + Math.sin(t * 8 + o.x) * 0.10, 0.16);
-          const head = new THREE.Mesh(octoOrbGeo, octoOrbMat);
-          const halo = new THREE.Mesh(octoOrbGeo, octoOrbGlowMat);
-          halo.scale.setScalar(1.55 + Math.sin(t * 16 + o.x) * 0.18);
-          og.add(head, halo);
-          for (let k = 0; k < 4; k += 1) {
-            const a = (k / 4) * Math.PI * 2 + t * 5;
-            const tn = new THREE.Mesh(octoTentGeo, octoOrbMat);
-            tn.position.set(Math.cos(a) * 0.14, -0.18, Math.sin(a) * 0.14);
-            tn.rotation.z = Math.cos(a) * 0.55;
-            og.add(tn);
-          }
-          shotGroup.add(og);
-        }
+      // What a boss leaves in the air: Saad's is small mafium marks that swim, Clem's small paintings.
+      for (const id in marks) {
+        const m = marks[id]; const list = s.notes.filter((o) => s.who[o.of] === id).slice(-48); m.count = list.length;
+        list.forEach((o, i) => { const k = Math.min(1, o.left / 14); const flap = Math.sin(t * 4.65 + o.x); markAt.position.set(toWorldX(o.x), toWorldY(o.y) + flap * 0.07, 0.3); markAt.rotation.set(0, id === 'clem' ? Math.sin(t * 2 + o.x) * 0.5 : 0, Math.sin(t * 1.7 + o.x) * 0.16); markAt.scale.set((0.82 - flap * 0.05) * k, (0.82 + flap * 0.05) * k, 1); markAt.updateMatrix(); m.setMatrixAt(i, markAt.matrix); });
+        m.instanceMatrix.needsUpdate = true;
       }
-      for (const h of s.hands) {
-        if (h.k < 22) continue;
-        // Megatron of Cats solo hazard: Giant armored silver Mecha-Cat Paws with glowing golden claws!
-        const k = Math.min(1, (h.k - 22) / 5) * (h.k > 76 ? (84 - h.k) / 8 : 1);
-        for (const dx of [-0.26, 0.26]) {
-          const pg = new THREE.Group();
-          pg.position.set(toWorldX(h.x) + dx, toWorldY(h.y) + 0.32 * k, 0.14);
-          pg.rotation.z = dx > 0 ? 0.18 : -0.18;
-          pg.add(new THREE.Mesh(mechaPawGeo, mechaPawMat));
-          for (const cx of [-0.10, 0, 0.10]) {
-            const cl = new THREE.Mesh(mechaClawGeo, mechaClawMat);
-            cl.position.set(cx, 0.34, 0);
-            pg.add(cl);
-          }
-          shotGroup.add(pg);
-        }
-      }
+      // Light behind the boss, as on a record sleeve
+      s.p.forEach((p, i) => { const h = behind[i]; const want = p.solo ? 0.5 + Math.sin(t * 2.33) * 0.06 : 0; h.material.opacity += (want - h.material.opacity) * Math.min(1, dt * 9); h.visible = h.material.opacity > 0.01; h.material.color.setHex(BEHIND[s.who[i]] ?? 0xffffff); h.position.set(toWorldX(p.x), toWorldY(p.y) + 1.9, -1.1); });
+      paws.forEach((m, i) => {
+        const h = s.hands.filter((q) => q.k >= 22)[i]; m.visible = !!h; if (!h) return;
+        const k = Math.min(1, (h.k - 22) / 4) * (h.k > 74 ? (84 - h.k) / 10 : 1); m.position.set(toWorldX(h.x), toWorldY(h.y) - 1.5 * (1 - k), 0.25); m.rotation.y = h.x > s.p[h.of].x ? -0.5 : 0.5;
+      });
 
       // Sync 3D Parachute Gear drops!
-      while (gearGroup.children.length) gearGroup.remove(gearGroup.children[0]);
-      for (const o of s.gear) {
-        if (o.left < 120 && o.left % 16 < 7) continue;
-        const gg = new THREE.Group();
-        const sway = o.down ? 0 : Math.sin(t * 2.6 + o.x) * 0.16;
-        gg.position.set(toWorldX(o.x) + sway, toWorldY(o.y) + 0.45 + (o.down ? Math.abs(Math.sin(t * 4)) * 0.10 : 0), 0.1);
-        // Spinning beveled 3D gold medallion
-        const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 18), mats.goldRail);
-        coin.rotation.x = Math.PI * 0.5;
-        coin.rotation.z = t * 2.2;
-        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), mats.lampEmissive);
-        gem.rotation.y = t * 3.5;
-        gg.add(coin, gem);
-        if (!o.down) {
-          const canopy = new THREE.Mesh(chuteCanopyGeo, chuteMat);
-          canopy.position.y = 0.92;
-          const stripe = new THREE.Mesh(new THREE.SphereGeometry(0.63, 12, 8, -0.45, 0.9, 0, Math.PI * 0.52), chuteStripeMat);
-          stripe.position.y = 0.92;
-          gg.add(canopy, stripe);
-        }
-        gearGroup.add(gg);
-      }
+      drawGear(s.gear, GEAR, t, toWorldX, toWorldY);
 
       // Update dynamic particles, rings & tumbling 3D falling stage chunks
       sparks = sparks.filter((sp) => {
@@ -2128,7 +2052,7 @@ export function createView(canvas, sharp, still = () => false) {
       });
       falling = falling.filter((fl) => {
         fl.vy -= 16 * dt;
-        fl.m.position.y += fl.vy * dt;
+        fl.m.position.y += fl.vy * dt; fl.m.position.x += (fl.vx || 0) * dt;
         fl.m.rotation.x += fl.rx * dt;
         fl.m.rotation.z += fl.rz * dt;
         if (fl.m.position.y < -10) { fxGroup.remove(fl.m); return false; }
@@ -2140,7 +2064,7 @@ export function createView(canvas, sharp, still = () => false) {
         const mp = s.p[me];
         meArrow.visible = true;
         meArrow.material.color.setHex(TINT_HEX[s.who[me]]);
-        meArrow.position.set(toWorldX(mp.x), toWorldY(mp.y) + 2.38 + Math.sin(t * 5) * 0.08, 0.1);
+        meArrow.position.set(toWorldX(mp.x), toWorldY(mp.y) + (mp.solo ? 5.1 : 2.38) + Math.sin(t * 5) * 0.08, 0.1);
         meArrow.rotation.y = t * 2.5;
       } else {
         meArrow.visible = false;
@@ -2150,11 +2074,12 @@ export function createView(canvas, sharp, still = () => false) {
       const [p0, p1] = s.p;
       const clampedX = (m) => toWorldX(Math.max(-20, Math.min(W + 20, m.x)));
       const x0 = clampedX(p0); const x1 = clampedX(p1);
-      const y0 = toWorldY(p0.y) + 1.05; const y1 = toWorldY(p1.y) + 1.05;
+      // A boss is more than twice as tall, and all of it should be seen.
+      const tall = (p) => (p.solo ? 1.15 : 0); const y0 = toWorldY(p0.y) + 1.05 + tall(p0); const y1 = toWorldY(p1.y) + 1.05 + tall(p1);
       let tx = (x0 + x1) * 0.5;
       let ty = (y0 + y1) * 0.5 + 0.52;
-      const spanX = Math.abs(x0 - x1) + 5.2;
-      const spanY = Math.abs(y0 - y1) + 3.6;
+      const spanX = Math.abs(x0 - x1) + 5.2 + tall(p0) + tall(p1);
+      const spanY = Math.abs(y0 - y1) + 3.6 + Math.max(tall(p0), tall(p1)) * 2.2;
       const vFovRad = THREE.MathUtils.degToRad(camera.fov);
       // Only the part above the score boxes counts, so nobody stands behind them.
       const free = Math.max(0.5, 1 - (camState.covered * dots) / sharp.height);
@@ -2274,7 +2199,7 @@ export function createView(canvas, sharp, still = () => false) {
         return true;
       };
       if (me >= 0 && s.phase !== 'point' && (s.phase === 'ready' || s.round < 150)) {
-        write('YOU', s.p[me].x, s.p[me].y - 84, 13, TINT[s.who[me]]);
+        write('YOU', s.p[me].x, s.p[me].y - (s.p[me].solo ? 170 : 84), 13, TINT[s.who[me]]);
       }
       // The biggest word first, then the newest. One that finds its place taken is dropped for good.
       for (const o of [...words].reverse().sort((p, q) => q.size - p.size)) {

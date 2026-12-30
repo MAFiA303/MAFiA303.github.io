@@ -10,11 +10,11 @@
 import * as THREE from './lib/three.module.js';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { clone as cloneSkinned } from './lib/SkeletonUtils.js';
-import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, MOVES } from './sim.js?v=6';
+import { dressBoss, GLOW } from './bosses.js?v=3';
+import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, MOVES } from './sim.js?v=7';
 
 export const TINT = { saad: '#35e0c0', sharkas: '#ff9234', clem: '#e64878' };
 const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878 };
-const BOSS_TINT_HEX = { saad: 0xff2288, sharkas: 0xffa622, clem: 0xd8103c };
 
 // 1 sim pixel = 0.032 Three.js meters; hero scale 1.18x gives bold Smash/Brawl-Stars fighter presence while feet stay at y=0
 export const PX = 0.032;
@@ -477,7 +477,7 @@ export function createFighters3D(scene) {
   const auraLights = [null, null];
   const each = [0, 1].map(() => ({
     id: '', t: 0, way: 0, yaw: 0, spin: 0, flip: 0, idle: 0, squash: 0, white: 0,
-    hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0, rush: 0,
+    hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0, rush: 0, rise: 1, jaw: 0,
   }));
 
   // Preload dynamic cartoon expression textures including joyful victory ^ ^ eyes!
@@ -518,7 +518,7 @@ export function createFighters3D(scene) {
     scene.add(tr.mesh);
     trails[i] = tr;
 
-    const btr = createTrailMesh(BOSS_TINT_HEX[id]);
+    const btr = createTrailMesh(GLOW[id]);
     scene.add(btr.mesh);
     bossTrails[i] = btr;
 
@@ -549,7 +549,7 @@ export function createFighters3D(scene) {
     }, undefined, (err) => console.error(`Failed to load ${file}:`, err));
 
     loader.load(bossFile, (gltf) => {
-      bossTemplates[id] = prepRigData(gltf.scene, true, true);
+      const rig = prepRigData(gltf.scene, true, true); rig.look = dressBoss(id, rig.root, rig.bones); bossTemplates[id] = rig;
       for (const r of rigs) if (r && r.id === id) attachBossToRig(r);
     }, undefined, (err) => console.error(`Failed to load ${bossFile}:`, err));
   }
@@ -596,8 +596,7 @@ export function createFighters3D(scene) {
     const isBossForm = p.solo > 0 && !!rig.boss;
     if (isBossForm !== me.wasSolo) {
       me.wasSolo = isBossForm;
-      me.morphPop = 1.0;
-      me.squash = -0.35;
+      if (isBossForm) me.rise = 0; else { me.morphPop = 1.0; me.squash = -0.35; }
       trails[i]?.clear();
       bossTrails[i]?.clear();
     }
@@ -607,7 +606,9 @@ export function createFighters3D(scene) {
 
     // Heroic 3/4 Smash yaw angle (shows off crisp cartoon face, outfit, IK hands & guitar — or towering boss!)
     const shakeX = s.stop && p.stun ? (s.stop % 2 ? 0.07 : -0.07) : 0;
-    const targetYaw = p.carried ? 0 : (p.face > 0 ? PI * 0.34 : -PI * 0.34);
+    // A boss first faces the crowd, then stands so that you see its face, and turns to the other fighter to strike.
+    const turn = !p.solo ? 0.34 : me.rise < 1 ? 0 : p.move ? 0.32 : 0.17;
+    const targetYaw = p.carried ? 0 : p.face * PI * turn;
     me.yaw += (targetYaw - me.yaw) * Math.min(1, dt * 16);
 
     const wx = toWorldX(p.x) + shakeX;
@@ -615,6 +616,8 @@ export function createFighters3D(scene) {
     group.position.set(wx, wy, 0);
     group.rotation.set(0, me.yaw, 0);
 
+    // A boss climbs out of the floor, a little too big at first, while everybody else stands still.
+    me.rise = Math.min(1, me.rise + dt / 0.62);
     const bossScaleMul = isBossForm ? (isSaad ? 1.38 : (id === 'clem' ? 1.26 : 1.24)) : 1.0;
     const popBounce = me.morphPop > 0 ? 1 + Math.sin(me.morphPop * PI) * 0.28 : 1.0;
     const sy = HERO_SCALE * bossScaleMul * popBounce * (1 - me.squash * 0.45);
@@ -625,13 +628,10 @@ export function createFighters3D(scene) {
     const activeMats = isBossForm ? rig.boss.mats : mats;
     for (const m of activeMats) {
       if (!m.emissive) continue;
+      if (isBossForm) break;
       if (me.white > 0 || me.morphPop > 0.65) {
         m.emissive.setHex(0xffffff);
         m.emissiveIntensity = me.morphPop > 0.65 ? 0.70 : 0.80;
-      } else if (p.solo) {
-        if (m.name?.includes('amber_glow') || m.name?.includes('eye_spark') || m.name?.includes('pain_canvas_oil') || m.name?.includes('pain_crimson') || m.name?.includes('pain_eye')) continue;
-        m.emissive.setHex(BOSS_TINT_HEX[id]);
-        m.emissiveIntensity = 0.22 + Math.sin(me.t * 16) * 0.08;
       } else if (p.heavy) {
         m.emissive.setHex(0xff3b28);
         m.emissiveIntensity = 0.20 + Math.sin(me.t * 14) * 0.06;
@@ -642,128 +642,53 @@ export function createFighters3D(scene) {
     }
     const al = auraLights[i];
     if (al) {
-      al.position.set(wx, wy + (isBossForm ? 1.35 : 1.0), 1.2);
-      if (p.solo) { al.color.setHex(BOSS_TINT_HEX[id]); al.intensity = 10.5 + Math.sin(me.t * 18) * 2.2; }
+      al.position.set(wx, wy + (isBossForm ? 0.7 : 1.0), isBossForm ? 2.2 : 1.2);
+      if (p.solo) { al.color.setHex(GLOW[id]); al.intensity = (id === 'sharkas' ? 5 : 15) + Math.sin(me.t * 7) * 2 + me.jaw * 6; }
       else if (p.heavy) { al.color.setHex(0xff422a); al.intensity = 5.5; }
       else { al.intensity = 0; }
     }
 
-    // ---------- BOSS TRANSFORMATION ANIMATION (SKULL OCTOPUS, MEGATRON OF CATS & DARK PAIN CANVAS!) ----------
+    // ---------- BOSSES: slow and heavy until they strike ----------
     if (isBossForm) {
-      const bb = rig.boss.bones;
-      const t = me.t;
-      const bRate = p.move ? 0.58 : Math.min(1, dt * 15);
-      const fast = Math.abs(p.vx);
-      const atkPulse = p.move ? Math.sin(clamp(p.mt / 10) * PI) : 0;
-      let bossSmear = false;
+      const bb = rig.boss.bones; const t = me.t; const go = p.ground ? clamp(Math.abs(p.vx) / 2.6) : 0; const stride = me.way * 0.55; const breath = Math.sin(t * 1.9);
+      const m = p.move ? MOVES[p.move] : null; const pace = CAST[id].pace * (p.quick ? 0.8 : 1); const w = m ? Math.max(1, Math.round(m.wind * pace)) : 1; const shot = p.move === FIRE;
+      const pull = m && p.mt <= w ? out(clamp((p.mt + 1) / w)) : 0; // drawn back
+      const hit = m && p.mt > w ? out(clamp((p.mt - w) / 2)) * (1 - clamp((p.mt - w - m.open) / Math.max(5, m.rest * pace * 0.8))) : 0; // thrown forward
+      const blow = shot ? 0 : hit; const coming = me.rise < 1 ? 1 - me.rise : 0; const roar = me.rise < 1 ? 1 : 0; const b = p.move ? 0.62 : Math.min(1, dt * 9); const flinch = p.stun ? 0.35 : 0; const reach = 1 + blow * 0.75;
+      const climb = out(me.rise); group.position.y += (climb - 1) * 3.4; group.position.z = 0.55; // in front of the amps group.position.x += p.face * (blow * 0.6 - pull * 0.18) + (coming && !still ? Math.sin(t * 90) * 0.05 * coming : 0);
+      group.scale.multiplyScalar(0.55 + climb * 0.45 + Math.sin(climb * PI) * 0.14);
+      const jaw = Math.max(roar, hit, pull * 0.6, 0.12 + breath * 0.08); me.jaw += (jaw - me.jaw) * Math.min(1, dt * 26);
 
-      if (isSaad) {
-        // SAAD -> SKULL OCTOPUS: floating levitation + liquid writhing tentacles + violent whip-slashes!
-        const hover = 0.14 + Math.sin(t * 5.2) * 0.09;
-        const lean = clamp(p.vx * p.face * 0.07, -0.30, 0.35) + (p.dash ? 0.32 : 0);
-        if (bb.Skull) {
-          bb.Skull.position.y = bb.Skull.userData.restP.y + hover;
-          driveBone(bb.Skull, lean + (p.stun ? -0.45 : atkPulse * 0.25), Math.sin(t * 3.1) * 0.14, Math.sin(t * 4.4) * 0.08, bRate);
-        }
-        const tentNames = ['TentFL', 'TentFR', 'TentML', 'TentMR', 'TentBL', 'TentBR'];
-        for (let ti = 0; ti < tentNames.length; ti += 1) {
-          const tn = tentNames[ti];
-          const ph = t * 6.8 + ti * 1.15;
-          const isFront = ti < 2;
-          const whip = isFront && p.move ? atkPulse * 1.25 : 0;
-          const sgn = ti % 2 === 0 ? -1 : 1;
-          driveBone(bb[`${tn}1`], Math.sin(ph) * 0.26 - whip * 0.95, Math.cos(ph * 0.8) * 0.22 + whip * sgn * 0.45, Math.sin(ph * 0.7) * 0.22, bRate);
-          driveBone(bb[`${tn}2`], Math.sin(ph - 0.8) * 0.34 - whip * 0.65, Math.cos(ph - 0.6) * 0.20, Math.sin(ph - 0.7) * 0.26, bRate);
-          driveBone(bb[`${tn}3`], Math.sin(ph - 1.5) * 0.42 + whip * 0.35, 0, Math.sin(ph - 1.3) * 0.32, bRate);
-        }
-        bossSmear = !!(p.move && p.move !== FIRE && p.mt > 2 && p.mt < 14);
-        if (bossSmear && !still && bb.TentFR3 && bb.TentFR2) {
-          group.updateMatrixWorld(true);
-          bb.TentFR3.getWorldPosition(_tipV);
-          bb.TentFR2.getWorldPosition(_nearV);
-          bossTrails[i]?.push(_tipV, _nearV);
-        } else {
-          bossTrails[i]?.decay();
-        }
+      let how = null; group.updateMatrixWorld(true);
+      if (id === 'saad') {
+        // The logo's own slow swim: each arm uncurls upward, then sweeps back, the tip last. Then it lashes out.
+        const swell = Math.sin(t * 2.33 - 0.9); how = { pull, blow, which: p.move === JAB ? 1 : p.move === JAB2 ? -1 : 0, open: climb, go, face: p.face, still };
+        if (bb.Skull) { const r = bb.Skull.userData.restP; bb.Skull.position.set(r.x, r.y + 0.12 - swell * 0.06 + pull * 0.24 - blow * 0.2, r.z + blow * 0.2 - pull * 0.12); driveBone(bb.Skull, go * 0.12 - pull * 0.4 + blow * 0.3 - flinch, Math.sin(t * 0.7) * 0.07, Math.sin(t * 1.1) * 0.035, b); }
       } else if (id === 'clem') {
-        // CLEM -> DARK & EVIL PAIN CANVAS: ominous levitating Baroque painting + slashing shadow-paint demon claws!
-        const hover = 0.16 + Math.sin(t * 4.2) * 0.10;
-        const lean = clamp(p.vx * p.face * 0.06, -0.25, 0.28) + (p.dash ? 0.30 : 0);
-        const slash = p.move ? atkPulse : 0;
-        if (bb.Frame) {
-          bb.Frame.position.y = bb.Frame.userData.restP.y + hover;
-          driveBone(bb.Frame, lean + (p.stun ? -0.40 : slash * 0.22), Math.sin(t * 2.8) * 0.16 + slash * 0.25, Math.sin(t * 3.6) * 0.08, bRate);
+        // It hangs in the air, dead still, and then everything in it wants out at once.
+        if (bb.Frame) { const r = bb.Frame.userData.restP; bb.Frame.position.set(r.x, r.y + 0.2 + Math.sin(t * 1.3) * 0.06 + pull * 0.12 - blow * 0.16, r.z); driveBone(bb.Frame, go * 0.12 - pull * 0.42 + blow * 0.44 - roar * 0.22 - flinch, Math.sin(t * 0.7) * 0.1, Math.sin(t * 1.1) * 0.05 + (roar && !still ? Math.sin(t * 40) * 0.03 : 0), b); }
+        for (const [n, side] of [['L', -1], ['R', 1]]) {
+          const lag = Math.sin(t * 1.6 + side) * 0.1; driveBone(bb[`Arm${n}1`], lag - pull * 1.25 - blow * 0.42 - roar * 0.7, side * (pull * 0.55 - blow * 0.42 + roar * 0.7), side * lag, b); driveBone(bb[`Arm${n}2`], lag * 1.4 - pull * 0.6 + blow * 0.2 - roar * 0.5, -side * blow * 0.2, 0, b); bb[`Arm${n}1`]?.scale.setScalar(1 + blow * (p.move > 2 ? 1.25 : 0.8));
         }
-        if (bb.Crown) {
-          driveBone(bb.Crown, Math.sin(t * 5.0) * 0.10, t * 0.8 % (PI * 2), Math.cos(t * 4.2) * 0.10, bRate);
-        }
-        // Colossal Shadow-Paint Demon Claw Arms reaching & slashing violently!
-        driveBone(bb.ArmL1, Math.sin(t * 4.8) * 0.22 - slash * 0.85, Math.cos(t * 3.6) * 0.20 + slash * 0.45, Math.sin(t * 4.0) * 0.18, bRate);
-        driveBone(bb.ArmL2, Math.sin(t * 5.6 - 0.6) * 0.28 - slash * 0.65, 0, Math.cos(t * 4.5) * 0.16, bRate);
-        driveBone(bb.ArmR1, Math.cos(t * 4.8) * 0.22 - slash * 1.15, -Math.sin(t * 3.6) * 0.20 - slash * 0.55, -Math.sin(t * 4.0) * 0.18, bRate);
-        driveBone(bb.ArmR2, Math.cos(t * 5.6 - 0.6) * 0.28 - slash * 0.75, 0, -Math.cos(t * 4.5) * 0.16, bRate);
-        // Writhing dripping paint ribbons beneath frame
-        driveBone(bb.DripL, Math.sin(t * 6.2) * 0.28, 0, Math.cos(t * 5.0) * 0.24, bRate);
-        driveBone(bb.DripC, Math.sin(t * 6.2 + 1.4) * 0.32, 0, Math.sin(t * 5.0 + 1.2) * 0.20, bRate);
-        driveBone(bb.DripR, Math.sin(t * 6.2 + 2.8) * 0.28, 0, -Math.cos(t * 5.0) * 0.24, bRate);
-
-        bossSmear = !!(p.move && p.move !== FIRE && p.mt > 2 && p.mt < 15);
-        if (bossSmear && !still && bb.ArmR2 && bb.ArmR1) {
-          group.updateMatrixWorld(true);
-          _tipV.set(0, 0.52, 0).applyMatrix4(bb.ArmR2.matrixWorld);
-          bb.ArmR1.getWorldPosition(_nearV);
-          bossTrails[i]?.push(_tipV, _nearV);
-        } else {
-          bossTrails[i]?.decay();
-        }
+        driveBone(bb.Crown, 0, 0, Math.sin(t * 1.1) * 0.03, b); ['L', 'C', 'R'].forEach((n, k) => driveBone(bb[`Drip${n}`], Math.sin(t * 2.2 + k * 1.4) * 0.16 + go * 0.4, 0, Math.cos(t * 1.8 + k) * 0.12, b));
       } else {
-        // ADAM -> MEGATRON OF CATS: stomping G1 cyber-mecha + spinning shoulder cat turrets + Fusion Cannon blast!
-        const a = me.way * 0.85;
-        const go = p.ground ? clamp(fast / 2.6) : 0;
-        const sA = Math.sin(a);
-        const cA = Math.cos(a);
-        const stompY = p.ground ? (go > 0.1 ? Math.abs(cA) * 0.08 * go : Math.abs(Math.sin(t * 3.8)) * 0.03) : 0.05;
-        if (bb.Pelvis) {
-          bb.Pelvis.position.y = bb.Pelvis.userData.restP.y + stompY;
-          driveBone(bb.Pelvis, p.dash ? 0.28 : go * 0.10, sA * 0.16 * go, 0, bRate);
-        }
-        const recoil = p.move === FIRE ? atkPulse : 0;
-        const slash = p.move && p.move !== FIRE ? atkPulse : 0;
-        driveBone(bb.Chest, 0.04 + go * 0.08 - recoil * 0.18 + slash * 0.25, -sA * 0.20 * go + slash * 0.55 - recoil * 0.28, 0, bRate);
-        driveBone(bb.Head, Math.sin(t * 3.8) * 0.05 - recoil * 0.10, Math.sin(t * 2.4) * 0.10, 0, bRate);
-        // Cute shoulder chibi cats bob excitedly & track target!
-        driveBone(bb.CatTurretL, Math.sin(t * 7.2) * 0.10 - recoil * 0.22, Math.sin(t * 4.5) * 0.22, Math.sin(t * 6.0) * 0.08, bRate);
-        driveBone(bb.CatTurretR, Math.cos(t * 7.2) * 0.10 - recoil * 0.22, -Math.sin(t * 4.5) * 0.22, -Math.sin(t * 6.0) * 0.08, bRate);
-        // Right Fusion Cannon arm aims & slams / fires!
-        driveBone(bb.UpperArmR, -0.55 - recoil * 0.45 - slash * 1.15, 0.18 + slash * 0.45, 0.15, bRate);
-        driveBone(bb.ForearmR, -0.35 + recoil * 0.25 + slash * 0.35, 0, 0, bRate);
-        driveBone(bb.Cannon, -recoil * 0.32, 0, 0, bRate);
-        // Left Cat-Paw Gauntlet arm punches / balances!
-        driveBone(bb.UpperArmL, sA * 0.55 * go - slash * 0.90, -0.15, -0.18, bRate);
-        driveBone(bb.ForearmL, -0.45 - slash * 0.35, 0, 0, bRate);
-        // Heavy armored Mecha Legs!
-        if (p.ground) {
-          driveBone(bb.ThighL, -sA * 0.62 * go - 0.08, 0, -0.04, bRate);
-          driveBone(bb.ShinL, Math.max(0.05, (cA * 0.55 + 0.35) * go), 0, 0, bRate);
-          driveBone(bb.ThighR,  sA * 0.62 * go - 0.08, 0,  0.04, bRate);
-          driveBone(bb.ShinR, Math.max(0.05, (-cA * 0.55 + 0.35) * go), 0, 0, bRate);
-        } else {
-          driveBone(bb.ThighL, -0.48, 0, -0.08, bRate); driveBone(bb.ShinL, 0.85, 0, 0, bRate);
-          driveBone(bb.ThighR, -0.22, 0,  0.08, bRate); driveBone(bb.ShinR, 0.55, 0, 0, bRate);
-        }
-        bossSmear = !!(p.move && p.move !== FIRE && p.mt > 2 && p.mt < 15);
-        if (bossSmear && !still && bb.Cannon) {
-          group.updateMatrixWorld(true);
-          _tipV.set(0, 0.55, 0).applyMatrix4(bb.Cannon.matrixWorld);
-          _nearV.set(0, 0.05, 0).applyMatrix4(bb.Cannon.matrixWorld);
-          bossTrails[i]?.push(_tipV, _nearV);
-        } else {
-          bossTrails[i]?.decay();
-        }
+        // Every step lands. The claw arm for the quick blows, both arms overhead for the big ones.
+        const [s1, c1] = [Math.sin(stride), Math.cos(stride)]; const both = p.move > 2 && !shot; const left = p.move === JAB || both ? 1 : 0; const right = p.move === JAB2 || both ? 1 : 0; const kick = shot ? hit : 0;
+        if (bb.Pelvis) { bb.Pelvis.position.y = bb.Pelvis.userData.restP.y + Math.abs(c1) * 0.1 * go - blow * 0.03 + breath * 0.012; driveBone(bb.Pelvis, go * 0.12 + blow * 0.18 - flinch * 0.5, s1 * 0.2 * go, c1 * 0.06 * go, b); }
+        driveBone(bb.Chest, 0.05 + go * 0.08 - pull * 0.34 + blow * 0.46 - kick * 0.24 - roar * 0.3, -s1 * 0.22 * go + (right - left) * (pull * 0.5 - blow * 0.75), 0, b); driveBone(bb.Head, 0.08 - roar * 0.45 - pull * 0.1 + breath * 0.02, Math.sin(t * 0.9) * 0.14, 0, b);
+        driveBone(bb.CatTurretL, roar * -0.4 - kick * 0.2, Math.sin(t * 1.1) * 0.35, 0, b); driveBone(bb.CatTurretR, roar * -0.4 - kick * 0.2, -Math.sin(t * 1.3) * 0.35, 0, b);
+        driveBone(bb.UpperArmR, -0.5 - s1 * 0.2 * go - kick * 0.5 - right * (pull * 2.1 + blow * 0.95) - roar * 0.6, 0.12 + roar * 0.4, 0.15 + roar * 0.7, b); driveBone(bb.ForearmR, -0.4 + right * blow * 0.4, 0, 0, b); driveBone(bb.Cannon, -kick * 0.34, 0, 0, b);
+        driveBone(bb.UpperArmL, s1 * 0.5 * go - left * (pull * 2.3 + blow * 1.75) - roar * 0.6, -0.12 - roar * 0.4, -0.18 - roar * 0.7, b); driveBone(bb.ForearmL, -0.45 + left * blow * 0.4 - roar * 0.5, 0, 0, b);
+        bb.UpperArmR?.scale.setScalar(1 + right * blow * 0.55); bb.UpperArmL?.scale.setScalar(1 + left * blow * (p.move === JAB ? 1.2 : 0.45));
+        for (const [n, s2, c2, side] of [['L', s1, c1, -1], ['R', -s1, -c1, 1]]) { driveBone(bb[`Thigh${n}`], p.ground ? -s2 * 0.66 * go - 0.08 - blow * 0.2 : side < 0 ? -0.6 : -0.2, 0, side * 0.05, b); driveBone(bb[`Shin${n}`], p.ground ? Math.max(0.05, (c2 * 0.6 + 0.4) * go) + blow * 0.3 : 0.75, 0, 0, b); }
       }
+      rig.boss.look.update(t, { jaw: me.jaw, hit: me.white > 0 ? 1 : 0, how });
+      const tips = { clem: ['ArmR2', 'ArmR1'], sharkas: p.move === JAB ? ['ForearmL', 'UpperArmL'] : ['Cannon', 'ForearmR'] }[id];
+      if (blow > 0.2 && !still && rig.boss.look.tip) { rig.boss.look.tip(_tipV, _nearV); bossTrails[i]?.push(_tipV, _nearV); } else if (blow > 0.2 && !still && tips && bb[tips[0]]) { group.updateMatrixWorld(true); bb[tips[0]].getWorldPosition(_tipV); bb[tips[1]].getWorldPosition(_nearV); _tipV.addScaledVector(_tipV.clone().sub(_nearV), 0.8); bossTrails[i]?.push(_tipV, _nearV); } else bossTrails[i]?.decay();
       trails[i]?.decay();
       return;
     }
+    me.jaw = 0;
     bossTrails[i]?.decay();
 
     // ---------- POSE & 2-BONE IK TARGET SYNTHESIS (Calibrated to v5 Cute Chibi 1.45m Rig!) ----------
@@ -1074,7 +999,7 @@ export function createFighters3D(scene) {
     },
     clear() {
       for (let i = 0; i < 2; i += 1) {
-        Object.assign(each[i], { flip: 0, squash: 0, white: 0, hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0 });
+        Object.assign(each[i], { flip: 0, squash: 0, white: 0, hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0, rise: 1, jaw: 0 });
         trails[i]?.clear();
         bossTrails[i]?.clear();
       }

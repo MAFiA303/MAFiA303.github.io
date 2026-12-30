@@ -1,7 +1,7 @@
-import * as R from './sim.js?v=6';
-import { createView, describeVenue } from './view3d.js?v=15';
-import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=15';
-import { createDuel } from './duel.js?v=6';
+import * as R from './sim.js?v=7';
+import { createView, describeVenue } from './view3d.js?v=17';
+import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=17';
+import { createDuel } from './duel.js?v=7';
 import { connect, newCode, isCode } from './link.js?v=3';
 import { icon } from '../kvlt/draw.js?v=29';
 import { WORLDS } from '../kvlt/bands.js?v=29';
@@ -223,7 +223,7 @@ function bars() {
       q.pct.dataset.heat = pctVal >= 110 ? '3' : pctVal >= 75 ? '2' : pctVal >= 35 ? '1' : '0';
     }
 
-    for (const [n, v] of [[q.hurt, p.wear / 140], [q.solo, p.solo ? p.solo / R.CAST[id].solo : p.charge / R.FULL]]) {
+    for (const [n, v] of [[q.hurt, p.wear / 140], [q.solo, p.solo ? p.solo / R.BOSS[id].time : p.charge / R.FULL]]) {
       const k = Math.round(Math.min(1, v) * 100) / 100;
       if (n.k !== k) { n.k = k; n.style.transform = `scaleX(${k})`; }
     }
@@ -247,7 +247,7 @@ function bars() {
     }
   });
   if (me >= 0) {
-    const full = Math.floor((s.p[me].solo ? s.p[me].solo / R.CAST[s.who[me]].solo : s.p[me].charge / R.FULL) * 50) / 50;
+    const full = Math.floor((s.p[me].solo ? s.p[me].solo / R.BOSS[s.who[me]].time : s.p[me].charge / R.FULL) * 50) / 50;
     if ($('solo').k !== full) { $('solo').k = full; $('solo').style.setProperty('--full', full); $('solo').classList.toggle('full', full >= 1); }
   }
   $('pad').classList.toggle('off', s.phase === 'over');
