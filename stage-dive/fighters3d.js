@@ -569,8 +569,13 @@ function renderPortraitSnapshot(id, model) {
   portraitCache[id] = c;
 }
 
-export function createFighters3D(scene, warm = () => {}) { // warm: gets somebody's looks ready on the graphics chip before they are first seen
-  const loader = new GLTFLoader();
+// A phone on the move loses a file now and then. It is asked for again, after a pause that grows, before anybody gives up on it.
+export const insist = (ask, { tries = 3, pause = 1500, later = setTimeout } = {}) => new Promise((ok, no) => {
+  const go = (left, wait) => ask().then(ok, (err) => { if (left > 1) later(() => go(left - 1, wait * 2), wait); else no(err); }); go(tries, pause);
+});
+
+export function createFighters3D(scene, warm = () => {}, fetchModel = null) { // warm: gets somebody's looks ready on the graphics chip before they are first seen. fetchModel: for tests
+  const loader = new GLTFLoader(); const model = fetchModel || ((file) => insist(() => loader.loadAsync(file)));
   const texLoader = new THREE.TextureLoader();
   const templates = {};
   const bossTemplates = {};
@@ -649,39 +654,40 @@ export function createFighters3D(scene, warm = () => {}) { // warm: gets somebod
     ['clem', './assets/clem.glb?v=13', './assets/pain_canvas.glb?v=13'],
   ];
   const requested = new Set(); let slim = null; let secret = false; let wanted = false;
+  const gone = new Set(); const STANDS_ON = { saad: ['saad', 'adi'], sharkas: ['sharkas'], clem: ['clem', 'jassmin'] }; // whose body never came: two of them stand on somebody else's
   for (const [id, file] of ROSTER_FILES) {
-    loader.load(file, (gltf) => {
+    model(file).then((gltf) => {
       if (id === 'saad') makeAdi(cloneSkinned(gltf.scene)); // before this one is dressed
       if (id === 'clem') { slim = cloneSkinned(gltf.scene); cleanClem(gltf.scene); if (wanted) makeJassmin(); } // before this one is dressed, too
       try { renderPortraitSnapshot(id, gltf.scene); } catch (e) { console.warn('Portrait snapshot:', e); }
       if (id === 'sharkas' || id === 'clem') mirrorWeaponX(gltf.scene); // ONLY Saad Mafia is lefty!
       templates[id] = prepRigData(gltf.scene, true, false);
       for (const fn of portraitCallbacks) fn();
-    }, undefined, (err) => console.error(`Failed to load ${file}:`, err));
+    }).catch((err) => { for (const who of STANDS_ON[id]) gone.add(who); console.error(`Failed to load ${file}:`, err); });
   }
   function loadBoss(id) {
     if (requested.has(id)) return;
     requested.add(id);
     const build = { adi: makeMoose, jassmin: makeStreetCat }[id];
     if (build) {
-      Promise.resolve(build(TOON_GRADIENT)).then((made) => { bossTemplates[id] = made; for (const r of rigs) if (r?.id === id) attachBossToRig(r); }).catch((err) => console.error(`Failed to build the boss of ${id}:`, err));
+      insist(() => build(TOON_GRADIENT)).then((made) => { bossTemplates[id] = made; for (const r of rigs) if (r?.id === id) attachBossToRig(r); }).catch((err) => console.error(`Failed to build the boss of ${id}:`, err));
       return;
     }
     const bossFile = ROSTER_FILES.find((f) => f[0] === id)?.[2];
     if (!bossFile) return;
-    loader.load(bossFile, (gltf) => {
+    model(bossFile).then((gltf) => {
       const rig = prepRigData(gltf.scene, true, true); rig.look = dressBoss(id, rig.root, rig.bones); bossTemplates[id] = rig;
       for (const r of rigs) if (r && r.id === id) attachBossToRig(r);
-    }, undefined, (err) => console.error(`Failed to load ${bossFile}:`, err));
+    }).catch((err) => console.error(`Failed to load ${bossFile}:`, err));
   }
 
   // Adi stands on the same skeleton, with a face and everything else of his own.
   function makeAdi(body) {
-    texLoader.load('./assets/adi_face_idle.png?v=2', (tex) => {
+    insist(() => texLoader.loadAsync('./assets/adi_face_idle.png?v=2')).then((tex) => {
       tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; const scene3 = buildAdi(body); scene3.traverse((o) => { if (o.isMesh && /Head$/.test(o.name)) { o.material = o.material.clone(); o.material.map = tex; } });
       try { renderPortraitSnapshot('adi', scene3); } catch (e) { console.warn('Portrait snapshot:', e); }
       templates.adi = prepRigData(scene3, true, false); for (const fn of portraitCallbacks) fn();
-    });
+    }).catch((err) => { gone.add('adi'); console.error('Failed to load Adi:', err); });
   }
 
   // Jassmin is only loaded once somebody has found her, or plays against somebody who has.
@@ -1206,6 +1212,8 @@ export function createFighters3D(scene, warm = () => {}) { // warm: gets somebod
       if (what === 'grab') me.white = 0.06;
     },
     meet: makeJassmin,
+    ready: (who) => who.every((id) => !!templates[id]), // can they go on stage?
+    lost: (who) => who.some((id) => gone.has(id) && !templates[id]), // or will one of them never come?
     clear() {
       for (let i = 0; i < 2; i += 1) {
         Object.assign(each[i], { flip: 0, squash: 0, white: 0, dyed: 0, hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0, rise: 1, jaw: 0 });
@@ -1219,7 +1227,8 @@ export function createFighters3D(scene, warm = () => {}) { // warm: gets somebod
         if (id === 'jassmin' && !templates.jassmin) makeJassmin();
         if (templates[id]) loadBoss(id);
         if (!rigs[i] || rigs[i].id !== id) mountSlot(i, id);
-        if (rigs[i]) poseFighter(rigs[i], s, i, dt, still);
+        if (!rigs[i]) continue; const right = rigs[i].id === id; rigs[i].group.visible = right; // nobody stands in for a figure that is still on its way
+        if (right) poseFighter(rigs[i], s, i, dt, still);
       }
     },
   };

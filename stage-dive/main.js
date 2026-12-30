@@ -1,6 +1,6 @@
 import * as R from './sim.js?v=15';
-import { createView, describeVenue } from './view3d.js?v=30';
-import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=28';
+import { createView, describeVenue } from './view3d.js?v=31';
+import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=29';
 import { createDuel } from './duel.js?v=15';
 import { connect, newCode, isCode } from './link.js?v=4';
 import { createButtons, createSteps, STEP } from './buttons.js?v=2';
@@ -29,7 +29,7 @@ if (found) { ROSTER.push(SECRET); view.meet(); }
 const savedWho = store('stage-dive-who');
 let mine = ROSTER.includes(savedWho) ? savedWho : 'saad';
 let rival = other(mine);
-let minds = [{ r: 5 }, { r: 9 }]; let stuck = 0; let wantsMore = false; let solos = 0; let rolls = 0; let meals = 0; // how often this player has done it, so that the hints can stop
+let minds = [{ r: 5 }, { r: 9 }]; let stuck = 0; let wantsMore = false; let sorry = false; let solos = 0; let rolls = 0; let meals = 0; // how often this player has done it, so that the hints can stop
 
 /* ---------- Buttons ---------- */
 
@@ -214,6 +214,7 @@ function words() {
     if (s.phase === 'fight') small = fightHint();
     if (s.phase === 'over') { big = `${win} wins`; small = wantsMore ? 'Waiting for your friend' : mode === 'online' && s.again[1 - me] ? 'Your friend wants to play again' : ''; }
     if (mode === 'online' && stuck > 50) small = 'Waiting for your friend’s device';
+    if (!view.ready(s.who)) small = 'Loading'; if (view.lost(s.who)) big = small = ''; // then a note says so
   }
   put($('big'), big); put($('small'), small);
   $('big').style.color = win && (s.phase === 'point' || s.phase === 'over') ? `var(--${{ sharkas: 'adam' }[s.who[s.won]] || s.who[s.won]})` : '';
@@ -365,7 +366,7 @@ function show({ home = false, note = null }) {
 function begin(next, who, seat, seed = Math.random() * 2 ** 31) {
   allUp();
   mode = next; me = seat; duel = null; s = R.create(seed, who);
-  wantsMore = false; stuck = 0; solos = 0; joke = '';
+  wantsMore = false; stuck = 0; solos = 0; joke = ''; sorry = false;
   view.clear();
   minds = [{ r: 5 + (seed | 0) }, { r: 9 + (seed | 0) }];
 }
@@ -512,6 +513,7 @@ function join() {
 
 // One sixtieth of a second. Says whether the fight used the buttons: online it sometimes has to wait for the friend.
 function advance() {
+  if (!view.ready(s.who)) return true; // nobody fights before both figures are on stage: on a slow line they come some seconds after the page. What is pressed meanwhile is dropped
   if (mode === 'home') R.step(s, [R.computer(s, 0, minds[0], 0.7), R.computer(s, 1, minds[1], 0.7)], happened);
   else if (mode === 'cpu') { R.step(s, [own(), R.computer(s, 1, minds[1], 0.58)], happened); if (s.phase === 'ready') wantsMore = false; }
   else if (mode === 'warm') { R.step(s, [own(), sent ? R.computer(s, 1, minds[1], 0.45) : 0], happened); if (s.phase === 'ready') wantsMore = false; }
@@ -536,6 +538,7 @@ function frame(now) {
   light();
   view.draw(s, dt, me);
   words();
+  if (mode !== 'home' && !sorry && view.lost(s.who)) { sorry = true; show({ note: { title: 'A fighter did not load', text: 'This happens when the connection is weak.', go: 'Reload', act: () => location.reload(), middle: true } }); }
 }
 
 setInterval(() => { if (document.hidden && duel) duel.again(); }, 400);

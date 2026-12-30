@@ -809,3 +809,33 @@ test('every file the page loads is asked for under one address, so that nobody l
   for (const must of ['main.js', 'sim.js', 'view3d.js', 'streetcat.js', 'moose.js', 'beast.js', 'assets/streetcat.glb', 'assets/moose.glb']) assert.ok(tags[must], `${must} is part of the page`);
   for (const [name, all] of Object.entries(tags)) assert.equal(all.size, 1, `${name} is asked for as ${[...all].join(' and ')}`);
 });
+
+/* ---------- Nobody fights before both figures are on stage ---------- */
+
+test('no fight takes a step before both figures are on stage, in any mode', () => {
+  const main = text('main.js'); const step = main.slice(main.indexOf('function advance()'), main.indexOf('let lastLobby')); const first = step.indexOf('R.step('); const wait = step.indexOf('if (!view.ready(s.who)) return true;');
+  assert.ok(wait > 0 && wait < first, 'advance() asks the stage before anything else, and what is pressed meanwhile is dropped'); assert.match(main, /view\.lost\(s\.who\)/, 'a figure that never comes is not waited for in silence');
+});
+
+test('a figure is there when its file is, and a file that does not come is asked for again before anybody gives up', async () => {
+  const { insist } = await import('./fighters3d.js'); const pauses = []; const later = (go, ms) => { pauses.push(ms); go(); };
+  let asked = 0; assert.equal(await insist(() => { asked += 1; return asked < 3 ? Promise.reject(new Error('no line')) : Promise.resolve('here'); }, { later }), 'here'); assert.equal(asked, 3); assert.ok(pauses[1] > pauses[0], 'every pause is longer than the last');
+  asked = 0; await assert.rejects(insist(() => { asked += 1; return Promise.reject(new Error('no line')); }, { later }), /no line/); assert.equal(asked, 3, 'three times, then it is over');
+});
+
+test('whoever stands on a body that never comes is known to be missing, the others are not', async () => {
+  const { createFighters3D } = await import('./fighters3d.js'); const { error } = console; console.error = () => {}; globalThis.document = { createElementNS: () => ({ addEventListener() {}, removeEventListener() {} }) }; // pictures that never load
+  try {
+    const f = createFighters3D({ add() {}, remove() {} }, undefined, (file) => (/saad/.test(file) ? Promise.reject(new Error('no line')) : new Promise(() => {}))); assert.equal(f.ready(['saad', 'clem']), false); assert.equal(f.lost(['saad', 'clem']), false, 'not given up yet');
+    await new Promise((ok) => setTimeout(ok, 5)); assert.equal(f.lost(['saad', 'clem']), true); assert.equal(f.lost(['sharkas', 'adi']), true, 'Adi stands on the same body'); assert.equal(f.lost(['sharkas', 'jassmin']), false, 'these two are still on their way'); assert.equal(f.ready(['sharkas', 'jassmin']), false);
+  } finally { console.error = error; delete globalThis.document; }
+});
+
+test('while the figures of one player still load, the other one waits inside the countdown and nobody can be hit', () => {
+  const start = () => R.create(77, ['saad', 'jassmin']); const post = [[], []]; const duel = [0, 1].map((me) => createDuel({ state: start(), me, send: (m) => post[1 - me].push(structuredClone(m)) })); const from = [0, 400]; // the second one takes 400 steps longer to load, which is more than six seconds
+  for (let n = 0; n < 600; n += 1) {
+    for (const i of [0, 1]) { for (const m of post[i].splice(0)) duel[i].hear(m); if (n >= from[i]) duel[i].tick(n % 50 < 4 ? R.HIT : R.RIGHT * (i ? 0 : 1)); }
+    if (n === 399) { assert.equal(duel[0].state.phase, 'ready', 'still counting down'); assert.ok(duel[0].step < 20); assert.equal(duel[1].step, 0); }
+  }
+  assert.deepEqual(duel.map((d) => d.state.phase), ['fight', 'fight']); assert.ok(Math.abs(duel[0].step - duel[1].step) <= 10, `${duel[0].step} and ${duel[1].step}: close together again`); assert.equal(duel[0].off + duel[1].off, 0, 'and they never disagree');
+});

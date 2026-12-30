@@ -7,7 +7,7 @@
 
 import * as THREE from './lib/three.module.js';
 import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, CUT, GEAR, PAW_WARN, SLIDE, edges, fallen, floors, walls, springs, venueLayout, rigAt } from './sim.js?v=15';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=28';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=29';
 import { pictures, catPaw, GLOW, BEHIND, softDisc } from './bosses.js?v=8';
 import { drawCues } from './power-cues.js?v=7';
 import { createGear } from './gear3d.js?v=1';
@@ -2022,7 +2022,7 @@ export function createView(canvas, sharp, still = () => false) {
     get fine() { return renderer.getPixelRatio(); },
     get stats() { return { ...renderer.info.memory, ...renderer.info.render, tier }; },
     keepUp,
-    meet: fighters.meet,
+    meet: fighters.meet, ready: fighters.ready, lost: fighters.lost,
     get cam() { return camState; },
     // how much of the lower edge lies under the score boxes, of the upper edge under the menu bar, of the right side under the round buttons
     keepClear(px, top = 0, right = 0, pad = false) { covered = px; barred = top; beside = right; if (touchPad !== pad) { touchPad = pad; applyQuality(); } },
@@ -2408,7 +2408,7 @@ export function createView(canvas, sharp, still = () => false) {
       for (let i = 0; i < 2; i += 1) {
         const fp = s.p[i];
         const sh = shadows[i];
-        if (fp.carried || fp.y >= PIT - 2) { sh.visible = false; continue; }
+        if (fp.carried || fp.y >= PIT - 2 || !fighters.ready([s.who[i]])) { sh.visible = false; continue; }
         let bestY = null;
         for (const [fl, fr, fy] of curFloors) {
           if (fp.x >= fl - 12 && fp.x <= fr + 12 && fy >= fp.y - 3 && (bestY === null || fy < bestY)) bestY = fy;
@@ -2838,7 +2838,8 @@ export function createView(canvas, sharp, still = () => false) {
       });
 
       // Player indicator floating above own character (hidden once transformed into a towering boss)
-      if (me >= 0 && s.phase !== 'point' && !s.p[me].solo) {
+      const seen = me >= 0 && fighters.ready([s.who[me]]); // no arrow over an empty place
+      if (seen && s.phase !== 'point' && !s.p[me].solo) {
         const mp = s.p[me];
         meArrow.visible = true;
         meArrow.material.color.setHex(TINT_HEX[s.who[me]]);
@@ -2914,7 +2915,7 @@ export function createView(canvas, sharp, still = () => false) {
         }
       }
       const cues = s.hands.some((h) => h.k <= PAW_WARN) || s.notes.length > 0 || s.p.some((p) => p.cast || p.coil);
-      const talk = cues || words.length > 0 || offscreen.length > 0 || (me >= 0 && s.phase !== 'point' && (s.phase === 'ready' || s.round < 150));
+      const talk = cues || words.length > 0 || offscreen.length > 0 || (seen && s.phase !== 'point' && (s.phase === 'ready' || s.round < 150));
       if (talk || inked) {
         screen.setTransform(1, 0, 0, 1, 0, 0);
         screen.clearRect(0, 0, cw, ch);
@@ -2986,7 +2987,7 @@ export function createView(canvas, sharp, still = () => false) {
         screen.globalAlpha = 1;
         return true;
       };
-      if (me >= 0 && s.phase !== 'point' && (s.phase === 'ready' || s.round < 150)) {
+      if (seen && s.phase !== 'point' && (s.phase === 'ready' || s.round < 150)) {
         write('YOU', s.p[me].x, s.p[me].y - (s.p[me].solo ? 170 : 84), 13, TINT[s.who[me]]);
       }
       // The biggest word first, then the newest. One that finds its place taken is dropped for good.
