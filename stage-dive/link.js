@@ -6,7 +6,8 @@ const local = ['localhost', '127.0.0.1'].includes(location.hostname); const aske
 const MEET = asked || 'wss://0.peerjs.com/peerjs'; const ICE = asked ? [] : [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789'; // none that look alike
 const random = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => LETTERS[x % LETTERS.length]).join('');
-const letter = (type, sdp, connectionId) => ({ sdp: { type, sdp }, type: 'data', connectionId, label: connectionId, reliable: false, serialization: 'binary', browser: 'chrome' });
+// The same fields as PeerJS 1.5.4 and no others: an answer with more than these is refused (code 1008).
+const letter = (type, sdp, connectionId) => ({ sdp: { type, sdp }, type: 'data', connectionId, ...(type === 'offer' && { label: connectionId, reliable: false, serialization: 'binary' }) });
 export const newCode = () => random(7); export const isCode = (c) => new RegExp(`^[${LETTERS}]{7}$`).test(c);
 
 // on: { open(), hear(message, sure), gone(), stuck(), busy() }
