@@ -16549,6 +16549,100 @@
       "automated": true,
       "verified": false,
       "edited": true
+    },
+    {
+      "id": "feed-e7b41b047f354117",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "SinhalaSafe: A Human-Verified Benchmark of Language Model Safety in Formal and Romanized Sinhala",
+      "shortTitle": "SinhalaSafe: A Human-…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Safety alignment of large language models (LLMs) is evaluated mainly in English, and its transfer to low-resource languages remains poorly measured.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.48917"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-561b229bfefdece7",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "Anthropic Also Faced Cyberattack Similar to One That Led to Google’s Gemini 4 Code Theft",
+      "shortTitle": "Anthropic Also Faced…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Artificial intelligence (AI) company Anthropic was unsuccessfully targeted by a cyber attack similar to a recent incident disclosed by Google this week.",
+      "details": [
+        "The AI behemoth detected and successfully blocked attempts to breach its systems, Reuters reported, citing a person familiar with the matter."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/anthropic-also-faced-cyberattack.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-31ef4a9a04c132ab",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "CISA Flags 8 Actively Exploited Flaws in Trellix HX, VMware vCenter, and PaperCut",
+      "shortTitle": "CISA Flags 8 Actively…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Wednesday added eight security flaws impacting Trellix HX Console, Broadcom VMware vCenter, and PaperCut NG and MF to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation.…",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/cisa-flags-8-actively-exploited-flaws.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-1bbd46d3c8145f3f",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "Google Rolls Out Post-Quantum TLS Protection for Supported Android 12 and Newer Devices",
+      "shortTitle": "Google Rolls Out Post-…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Google has announced that it's upgrading Android's network stack to be quantum-resistant to combat the threat posed by the advent of a future quantum computer.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/google-rolls-out-post-quantum-tls.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
