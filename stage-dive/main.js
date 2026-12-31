@@ -1,9 +1,9 @@
-import * as R from './sim.js?v=16';
-import { createView, describeVenue } from './view3d.js?v=32';
-import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=30';
-import { createDuel, unpack } from './duel.js?v=16';
-import { connect, newCode, isCode } from './link.js?v=5';
-import { createButtons, createSteps } from './buttons.js?v=3';
+import * as R from './sim.js?v=17';
+import { createView, describeVenue } from './view3d.js?v=33';
+import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=31';
+import { createDuel, goOn } from './duel.js?v=17';
+import { connect, newCode, isCode } from './link.js?v=6';
+import { createButtons, createSteps } from './buttons.js?v=4';
 import { icon } from '../kvlt/draw.js?v=29';
 import { WORLDS } from '../kvlt/bands.js?v=29';
 import { play, wake, hush, setSound, setTune } from '../kvlt/sound.js?v=29';
@@ -34,7 +34,7 @@ const savedDiff = store('stage-dive-diff');
 let diff = DIFF_IDS.includes(savedDiff) ? savedDiff : 'easy';
 const DUMMIES = [['stand', 'Dummy: Stand'], ['block', 'Dummy: Block'], ['attack', 'Dummy: Attack']];
 let dummyIdx = 0;
-let minds = [{ r: 5 }, { r: 9 }]; let stuck = 0; let wantsMore = false; let sorry = false; let solos = 0; let rolls = 0; let meals = 0;
+let minds = [{ r: 5 }, { r: 9 }]; let stuck = 0; let wantsMore = false; let sorry = false; let solos = 0; let rolls = 0; let meals = 0; let backs = 0; let away = false;
 let matchId = 0; let reserved = null; let reserveTimer = 0; let hostWaitPick = 0; let netRtt = null; let dailyRun = null;
 
 /* ---------- Daily Soundcheck (deterministic seeded daily challenge, shareable via #daily-YYYYMMDD) ---------- */
@@ -50,18 +50,18 @@ function dailySpec(tag) {
   const p1 = pub[(seed + 1 + ((seed >>> 3) % 3)) % pub.length];
   const diffs = ['normal', 'hard', 'hard', 'normal', 'expert', 'normal'];
   const tasks = [
-    { id: 'win', title: 'Win the set cleanly', check: (st) => st.phase === 'over' && st.won === 0 },
-    { id: 'boss', title: 'Finish a round as a Boss', check: (st, m) => m.bossWin },
-    { id: 'clean', title: 'Win a round without dropping below 50 HP', check: (st, m) => m.highHpWin },
-    { id: 'rescue', title: 'Get thrown back by your fans & win the round', check: (st, m) => m.rescueWin },
-    { id: 'dye', title: 'Pop Dye Hard or a status KO and win', check: (st, m) => m.statusWin },
+    { id: 'win', title: 'Win the match', check: (st) => st.phase === 'over' && st.won === 0 },
+    { id: 'boss', title: 'Win a round as the boss', check: (st, m) => m.bossWin },
+    { id: 'clean', title: 'Win a round with half your health left', check: (st, m) => m.highHpWin },
+    { id: 'rescue', title: 'Fall into the crowd, come back and win the round', check: (st, m) => m.rescueWin },
+    { id: 'dye', title: 'Hit them with a shot, then win the round', check: (st, m) => m.statusWin },
     { id: 'sweep', title: 'Win two rounds in a row', check: (st, m) => m.streak >= 2 },
   ];
   const pick = tasks[(seed >>> 6) % tasks.length];
   return { tag, seed, who: [p0, p1], diff: diffs[(seed >>> 10) % diffs.length], ...pick };
 }
 function loadDailyLog(tag) {
-  try { return JSON.parse(store(`stage-dive-${tag}`) || 'null') || { tries: 0, bestMs: 0 }; } catch { return { tries: 0, bestMs: 0 }; }
+  try { return JSON.parse(store(`stage-dive-${tag}`) || 'null') || { bestMs: 0 }; } catch { return { bestMs: 0 }; }
 }
 function saveDailyLog(tag, data) { store(`stage-dive-${tag}`, JSON.stringify(data)); }
 
@@ -135,7 +135,7 @@ setTune(WORLDS.orphic.tune);
 $('sound').addEventListener('click', () => { loud = !loud; store('stage-dive-mute', loud ? '0' : '1'); drawSound(); wake(); $('sound').blur(); });
 
 const NOISE = {
-  frame: () => play('tap'), shatter: () => play('glass'), blast: () => play('drop'), scream: () => play('glass'), stampede: () => play('drop'), splat: () => play('tap'), dye: () => play('buy'), dyePop: () => play('gear'), empty: () => play('tap'), spring: () => play('tap', true), smash: () => play('drop'), block: () => play('tap', true), break: () => play('glass'), ko: () => play('drop'), miss: () => play('tap'), hot: () => play('buy'), sear: () => play('tap'), douse: () => play('tap', true), chili: () => play('tap'), eat: () => play('gear'), paint: () => play('tap', true), pounce: () => play('drop'), claw: () => play('buy'), bleed: () => play('buy'), scratch: () => play('tap'), bruise: () => play('buy'), daze: () => play('glass'),
+  frame: () => play('tap'), shatter: () => play('glass'), blast: () => play('drop'), scream: () => play('glass'), stampede: () => play('drop'), splat: () => play('tap'), dye: () => play('buy'), dyePop: () => play('gear'), empty: () => play('tap'), spring: () => play('tap', true), smash: () => play('drop'), chip: () => play('drop'), block: () => play('tap', true), break: () => play('glass'), ko: () => play('drop'), miss: () => play('tap'), hot: () => play('buy'), sear: () => play('tap'), douse: () => play('tap', true), chili: () => play('tap'), eat: () => play('gear'), paint: () => play('tap', true), pounce: () => play('drop'), claw: () => play('buy'), bleed: () => play('buy'), scratch: () => play('tap'), bruise: () => play('buy'), daze: () => play('glass'),
   swing: (who, k) => { if (k !== R.JAB2) play('tap'); }, shoot: () => play('tap'), tug: () => play('tap'),
   hurt: (who, k) => play(k > 7 ? 'drop' : 'buy'), bat: () => play('tap', true), clash: () => { play('tap', true); play('buy'); },
   throw: () => play('tap', true), caught: () => play('buy'), quake: () => play('drop'), take: () => play('gear'),
@@ -198,36 +198,31 @@ function happened(what, who, x, y, k) {
         if (dailyRun.rescued) dailyRun.rescueWin = true;
         if (dailyRun.didStatus) dailyRun.statusWin = true;
       } else dailyRun.streak = 0;
-      dailyRun.rescued = false;
+      dailyRun.rescued = dailyRun.didStatus = false;
       checkDailyComplete();
     }
   }
   if (what === 'throw' && who === 0 && dailyRun) dailyRun.rescued = true;
-  if ((what === 'dyePop' || what === 'bleed' || what === 'daze' || what === 'bruise' || what === 'hot') && who === 0 && dailyRun) dailyRun.didStatus = true;
-  if (what === 'over' && dailyRun && mode === 'daily') checkDailyComplete();
+  if (what === 'fight' && dailyRun?.done) show({}); // the next round is on, and nothing lies over it
+  if ((what === 'dye' || what === 'bleed' || what === 'daze' || what === 'bruise' || what === 'hot') && who === 0 && dailyRun) dailyRun.didStatus = true;
+  if (what === 'over' && dailyRun && mode === 'daily') { if (dailyRun.done) dailyDone(); else checkDailyComplete(); }
   if (what === 'solo' && who === me) solos += 1;
   if (what === 'douse' && who === me) rolls += 1;
   if (what === 'eat' && who === me) meals += 1;
+  if (who === me && me >= 0) { if (offStage(s.p[me])) away = true; else if (what === 'land' && away) { away = false; backs += 1; } }
 }
 
 function checkDailyComplete() {
   if (!dailyRun || dailyRun.done) return;
   if (!dailyRun.spec.check(s, dailyRun)) return;
   dailyRun.done = true;
-  const ms = Math.max(100, Math.round(performance.now() - dailyRun.startedAt));
-  const log = loadDailyLog(dailyRun.spec.tag);
-  if (!log.bestMs || ms < log.bestMs) log.bestMs = ms;
-  saveDailyLog(dailyRun.spec.tag, log);
-  play('trophy');
-  show({
-    note: {
-      title: `Daily Soundcheck cleared (${(ms / 1000).toFixed(1)}s)`,
-      text: `${dailyRun.spec.title} · Best ${(log.bestMs / 1000).toFixed(1)}s · Attempts ${log.tries}`,
-      go: 'Share challenge',
-      act: () => shareDaily(dailyRun.spec.tag),
-      line: true,
-    },
-  });
+  const { tag } = dailyRun.spec; const log = loadDailyLog(tag); dailyRun.ms = Math.round(s.t * R.SECOND * 1000); // counted in steps of the fight, so waiting for a figure to load costs nobody anything
+  if (!log.bestMs || dailyRun.ms <= log.bestMs) { log.bestMs = dailyRun.ms; saveDailyLog(tag, log); } dailyRun.best = log.bestMs;
+  play('trophy'); dailyDone();
+}
+function dailyDone() {
+  const { ms, best, spec } = dailyRun; const sec = (v) => (v / 1000).toFixed(1);
+  show({ note: { title: ms === best ? `Done in ${sec(ms)} seconds, your best today` : `Done in ${sec(ms)} seconds. Your best today: ${sec(best)}`, line: true, go: 'Send to a friend', act: () => shareDaily(spec.tag) } });
 }
 
 /* ---------- Words & Hybrid Bottom Battle HUD ---------- */
@@ -240,6 +235,8 @@ const KEYNAMES = {
   pair: [[['WASD', 'move'], ['S', 'block'], ['F', 'hit'], ['G', 'shoot'], ['H', 'dash'], ['T', 'boss']], [['Arrows', 'move'], ['↓', 'block'], ['K', 'hit'], ['L', 'shoot'], [';', 'dash'], ['O', 'boss']]],
 };
 
+// In the air beside the boards, with nothing under the feet but the crowd. From there one can still come back.
+function offStage(p) { const [a, z] = R.edges(s); return !p.ground && !p.carried && !p.stun && z > a && p.y > 200 && (p.x < a - 12 || p.x > z + 12); }
 function fightHint() {
   const who = me < 0 ? [0, 1] : [me];
   const messages = [];
@@ -250,6 +247,9 @@ function fightHint() {
     if (p.carried) {
       const keys = touch.matches ? 'Jump or Dash' : me >= 0 ? 'W or L' : i ? '↑ or ;' : 'W or H';
       messages.push(`${prefix}Tap ${keys} ×${R.escapeLeft(p)}`);
+    } else if (backs < 2 && offStage(p)) {
+      const [jump, dash] = touch.matches ? ['Jump', 'Dash'] : me >= 0 ? ['W', 'L'] : i ? ['↑', ';'] : ['W', 'H'];
+      messages.push(prefix + (p.hang ? `${touch.matches ? 'Hold on and tap' : 'Hold on and press'} ${jump} to climb up` : `Come back: ${jump}, then ${dash}`));
     } else if (p.solo && !s.stop) {
       if (id === 'saad' && (!p.cool || p.reel)) messages.push(prefix + (p.reel ? 'Aim the throw' : p.coil ? 'Release to hook' : p.cool ? '' : `Hold ${hit} to hook`));
       const specials = R.loaded(p, id); if (specials && !p.cool && !p.cast && !p.rush && !p.leap && !p.rake) messages.push(`${prefix}${shoot} · ${SPECIAL[id]} ×${specials}`);
@@ -276,13 +276,14 @@ function words() {
   const win = s.won >= 0 ? NAME[s.who[s.won]] : '';
   const first = !(s.score[0] + s.score[1]);
   if (mode !== 'home') {
-    const sub = mode === 'daily' && dailyRun ? `Daily · ${dailyRun.spec.title}` : mode === 'cpu' ? `${R.DIFFICULTIES[diff].name} (${R.DIFFICULTIES[diff].short})` : mode === 'practice' ? 'Practice' : '';
-    if (s.phase === 'ready') { big = s.wait < 64 ? (first ? `${A} vs ${C}` : 'Next round') : ''; small = [describeVenue(s.venue), sub, first && you ? `You are ${NAME[you]}` : ''].filter(Boolean).join(' · '); }
+    const sub = mode === 'daily' && dailyRun ? dailyRun.spec.title : mode === 'cpu' ? R.DIFFICULTIES[diff].short : mode === 'practice' ? 'Practice' : '';
+    if (s.phase === 'ready') { big = s.wait < 64 ? (first ? `${A} vs ${C}` : 'Next round') : ''; small = [describeVenue(s.venue), sub, first && you ? (mode === 'online' && you !== mine ? `${NAME[mine]} is taken, you are ${NAME[you]}` : `You are ${NAME[you]}`) : ''].filter(Boolean).join(' · '); }
     if (s.phase === 'fight' && s.round < 40) big = 'Fight';
     if (s.phase === 'point') { big = `${win} wins the round`; small = joke; }
-    if (s.phase === 'fight') small = fightHint();
+    if (s.phase === 'fight') small = fightHint() || (dailyRun && first && s.round < 260 ? dailyRun.spec.title : ''); // what the daily one is about stays a little longer
     if (s.phase === 'over') { big = `${win} wins`; small = wantsMore ? 'Waiting for your friend' : mode === 'online' && s.again[1 - me] ? 'Your friend wants to play again' : ''; }
     if (mode === 'online' && stuck > 50) small = 'Waiting for your friend’s device';
+    if (dailyRun?.done && !$('note').hidden) big = ''; // the note is where the big words are
     if (!view.ready(s.who)) small = 'Loading'; if (view.lost(s.who)) big = small = '';
   }
   put($('big'), big); put($('small'), small);
@@ -320,7 +321,6 @@ const sides = [0, 1].map((i) => {
     hpBar: n.querySelector('.hurt i'),
     solo: n.querySelector('.solo i'),
     row: n.querySelector('.solo'),
-    readyTag: n.querySelector('.ready-tag'),
     shots: [...n.querySelectorAll('.shots i')],
     got: n.querySelector('.got'),
     had: '',
@@ -364,7 +364,6 @@ function bars() {
     const isActive = p.solo > 0;
     q.row.classList.toggle('banked', isBanked);
     q.row.classList.toggle('active', isActive);
-    if (q.readyTag) put(q.readyTag, isActive ? 'BOSS' : isBanked ? 'READY' : '');
 
     const shots = R.loaded(p, id) || (p.solo && id === 'clem' ? s.notes.filter((n) => n.of === i).length : p.ammo);
     q.shots.forEach((n, k) => n.classList.toggle('on', shots > k));
@@ -482,10 +481,7 @@ function home() {
 $('leave').addEventListener('click', home);
 $('venue').addEventListener('click', () => {
   if (mode === 'online' || mode === 'daily') return;
-  const cur = (s.venue >>> 0) || 1;
-  const nextArch = (cur + 1) % 6;
-  const nextBiome = (Math.floor(cur / 6) + 1) % 5;
-  s.venue = ((Math.floor(Math.random() * 50000) * 30) + nextBiome * 6 + nextArch) || 1;
+  R.newPlace(s);
   $('venue').blur();
 });
 
@@ -562,16 +558,15 @@ $('pair').addEventListener('click', () => { wake(); $('pair').blur(); begin('pai
 
 function startDaily(tag = todayTag()) {
   const spec = dailySpec(tag);
-  const log = loadDailyLog(tag);
-  log.tries += 1;
-  saveDailyLog(tag, log);
-  dailyRun = { spec, startedAt: performance.now(), done: false, bossWin: false, highHpWin: false, rescueWin: false, statusWin: false, rescued: false, didStatus: false, streak: 0 };
+  clearReserve(); line?.close(true); line = null; // one cannot do this and wait for a friend at the same time
+  dailyRun = { spec, done: false, bossWin: false, highHpWin: false, rescueWin: false, statusWin: false, rescued: false, didStatus: false, streak: 0 };
   wake();
   begin('daily', spec.who, 0, spec.seed);
-  show({ note: { title: `Daily Soundcheck · ${spec.title}`, text: `${NAME[spec.who[0]]} vs ${NAME[spec.who[1]]} (${R.DIFFICULTIES[spec.diff].short})`, go: 'Share', act: () => shareDaily(tag), line: true } });
+  show({});
 }
 async function shareDaily(tag) {
-  const url = `${location.origin}${location.pathname}${location.search}#${tag}`;
+  const url = `${location.origin}${location.pathname}${location.search}#${tag}`; $('note-go').blur();
+  if (shares()) { try { await navigator.share({ title: 'Stage Dive', text: 'Today’s Soundcheck in Stage Dive', url }); } catch { /* changed their mind */ } return; }
   try { await navigator.clipboard.writeText(url); put($('note-go'), 'Copied!'); } catch { put($('note-go'), 'Link ready'); }
 }
 $('daily').addEventListener('click', () => { $('daily').blur(); startDaily(todayTag()); });
@@ -598,11 +593,7 @@ function start(seed, who, seat, mid = 0, resumed = null) {
   if (who.includes(SECRET)) view.meet();
   begin('online', who, seat, seed);
   matchId = mid || Math.floor(Math.random() * 2 ** 30) || 1;
-  if (resumed) {
-    s = unpack(resumed.state);
-    s.phase = 'ready';
-    s.wait = 45; // short 0.75s countdown preserving exact HP, score, banked boss meter, venue & crowd!
-  }
+  if (resumed) s = goOn(resumed.state);
   duel = createDuel({ state: s, me: seat, matchId, send: (m, sure) => line?.send(m, !!sure), say: happened });
   show({});
 }
@@ -633,8 +624,7 @@ $('online').addEventListener('click', () => {
           return;
         }
         clearReserve();
-        // Give the guest 350ms to deliver their fighter choice before falling back to host's default rival
-        hostWaitPick = setTimeout(() => launchFresh(null), 350);
+        hostWaitPick = setTimeout(() => launchFresh(null), 2500); // their choice is on its way. On a slow line that can take a moment
       },
       hear(m, sure) {
         if (sure && m.pick !== undefined) {
@@ -691,6 +681,7 @@ function join() {
         begin('home', ['saad', 'sharkas'], -1); hush();
         show({ note: { title: voluntary ? 'Your friend left the match' : 'Connection dropped', text: voluntary ? '' : 'Your seat is held for 15 seconds if they are still open.', go: 'Reconnect', act: join, middle: true } });
       },
+      slow() { waiting('No answer yet. Ask them to open the game again.'); },
       stuck() { show({ note: { title: 'You cannot reach each other', text: 'Some mobile networks block direct links. Try again or switch one device to Wi-Fi.', go: 'Try again', act: join, middle: true } }); },
       busy() { line?.close(true); line = null; show({ note: { title: 'Two people are already playing here', text: '', go: 'Start my own', act: home, middle: true } }); },
     },

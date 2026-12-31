@@ -6,16 +6,18 @@
 // - High-DPI 2D overlay for floating combat callouts & Smash-style off-screen recovery badges.
 
 import * as THREE from './lib/three.module.js';
-import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, CUT, GEAR, PAW_WARN, SLIDE, edges, fallen, floors, walls, springs, venueLayout, rigAt } from './sim.js?v=16';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=30';
+import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, GEAR, PAW_WARN, SLIDE, BIT, edges, exits, fallen, floors, walls, whole, springs, venueLayout, rigAt, world } from './sim.js?v=17';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=31';
 import { pictures, catPaw, GLOW, BEHIND, softDisc } from './bosses.js?v=8';
-import { drawCues } from './power-cues.js?v=8';
+import { drawCues } from './power-cues.js?v=9';
 import { createGear } from './gear3d.js?v=1';
 import { mapleLeaf } from './moose.js?v=3';
 import { createAdiFans } from './geese.js?v=1';
 import { createJassminFans } from './salon.js?v=1';
 import { chili, chiliLook } from './jassmin.js?v=1';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
+import { createPlaces, PLACES } from './places.js?v=1';
+import { GROUND } from './land.js?v=1';
 
 export { TINT };
 
@@ -26,72 +28,8 @@ const LASTING = { pedal: 'Heavy hits', string: 'Triple shots', coffee: 'Double c
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
 
-// Deterministic seeded PRNG (Mulberry32) for procedural 3D venues
-function makeRng(seed) {
-  let a = (seed >>> 0) || 1;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-// 5 Procedural 3D Venue Biomes inspired by Ori + Kvlt worlds!
-const VENUE_BIOMES = [
-  {
-    id: 'forest', name: 'Orphic Spirit Forest',
-    sky: ['#04090d', '#0a1c22', '#13312e', '#0c1c1a', '#040709'],
-    bgHex: 0x060d10, fogHex: 0x071316, fogDensity: 0.0155,
-    hemiTop: 0x6da0b0, hemiBot: 0x16100c, gateHex: 0xffb44c,
-    portalCore: [1.0, 0.92, 0.72], portalWarm: [0.92, 0.56, 0.16], portalMist: [0.10, 0.48, 0.44],
-    deckTint: 0xffffff, railCol: 0xf4c868, railEmis: 0xd48e24,
-    pColA: 0xffd67a, pColB: 0x52f2d2, pDir: 1,
-  },
-  {
-    id: 'volcano', name: 'Volcano Doom Cavern',
-    sky: ['#0b0405', '#1d0808', '#3c120a', '#240b08', '#090304'],
-    bgHex: 0x0d0405, fogHex: 0x190707, fogDensity: 0.0165,
-    hemiTop: 0xc27058, hemiBot: 0x260c06, gateHex: 0xff5a18,
-    portalCore: [1.0, 0.88, 0.42], portalWarm: [1.0, 0.30, 0.06], portalMist: [0.58, 0.10, 0.08],
-    deckTint: 0xb29086, railCol: 0xff9238, railEmis: 0xe64810,
-    pColA: 0xff7828, pColB: 0xffd250, pDir: 1.45,
-  },
-  {
-    id: 'valhalla', name: 'Valhalla Fjord Hall',
-    sky: ['#040814', '#08172b', '#0d2e3d', '#0b202b', '#040910'],
-    bgHex: 0x050b16, fogHex: 0x081524, fogDensity: 0.0150,
-    hemiTop: 0x7cb8e0, hemiBot: 0x141d28, gateHex: 0x42f0d4,
-    portalCore: [0.85, 1.0, 0.96], portalWarm: [0.16, 0.88, 0.72], portalMist: [0.14, 0.34, 0.78],
-    deckTint: 0xc8d8e4, railCol: 0x7ef2e2, railEmis: 0x18a69e,
-    pColA: 0xd8f4ff, pColB: 0x52f5d8, pDir: -0.75, // Gently falling northern snow!
-  },
-  {
-    id: 'cathedral', name: 'Blood Moon Cathedral',
-    sky: ['#090410', '#180924', '#2c0d28', '#17081a', '#07030b'],
-    bgHex: 0x0a0410, fogHex: 0x14081c, fogDensity: 0.0160,
-    hemiTop: 0xaa7cc4, hemiBot: 0x1e0e1c, gateHex: 0xff366e,
-    portalCore: [1.0, 0.84, 0.90], portalWarm: [0.96, 0.16, 0.42], portalMist: [0.40, 0.10, 0.56],
-    deckTint: 0xc2b2c8, railCol: 0xff9ec2, railEmis: 0xc4225a,
-    pColA: 0xff629a, pColB: 0xd8a8ff, pDir: 0.65,
-  },
-  {
-    id: 'cosmic', name: 'Cosmic Mafium Nebula',
-    sky: ['#04030c', '#0b0824', '#1a0b34', '#0d0720', '#03020a'],
-    bgHex: 0x05030e, fogHex: 0x0a061c, fogDensity: 0.0135,
-    hemiTop: 0x9e82e8, hemiBot: 0x160e2a, gateHex: 0xd832ff,
-    portalCore: [0.92, 0.96, 1.0], portalWarm: [0.92, 0.18, 0.72], portalMist: [0.16, 0.62, 0.96],
-    deckTint: 0xb6c2dc, railCol: 0x62f2ff, railEmis: 0x9e24e0,
-    pColA: 0xff4ad2, pColB: 0x4ef6ff, pDir: 0.35,
-  },
-];
-
-export function describeVenue(seed = 1) {
-  const s = (seed >>> 0) || 1;
-  const biome = VENUE_BIOMES[Math.floor(s / 6) % VENUE_BIOMES.length];
-  const layout = venueLayout({ venue: s }).name;
-  return `${biome.name} · ${layout}`;
-}
+export const describeVenue = (venue) => PLACES[world({ venue })].name;
+const ROOF = 11.4; // everything that hangs, hangs from here
 
 // Authentic Kvlt Following crowd shouts for Saad's goths, Adam's mums/dead/trees/cats & Clem's dark artists!
 const SAAD_CRIES = ['SAAAAAD!', 'MARRY ME, LEFTY!', 'THE SKULL OCTOPUS RISES!', 'MY EYELINER!', 'SIGN MY COFFIN!', 'FRESH HAIR DYE!', 'FASTER, SAAD!', '96 NOTES IN ONE BAR!'];
@@ -355,18 +293,12 @@ function buildBoxTruss(widthWorld, isRig, mats) {
     grp.add(cone);
   }
 
-  // Suspension steel cables running straight up into ceiling (extra long so vertical elevators stay rigged cleanly!)
-  const cableGeo = new THREE.CylinderGeometry(0.020, 0.020, 16, 6);
-  const cables = [];
-  for (const sx of [-widthWorld * 0.42, widthWorld * 0.42]) {
-    const cb = new THREE.Mesh(cableGeo, mats.steelDark);
-    cb.position.set(sx, 8.0, -0.24);
-    grp.add(cb);
-    cables.push(cb);
-  }
-  grp.userData.cables = cables;
+  grp.userData.cables = hangUp(grp, [-widthWorld * 0.42, widthWorld * 0.42], -0.2, mats);
   return grp;
 }
+
+// Two cables up to the roof. They are one metre long and stretched: a lift is not always equally far below it.
+function hangUp(grp, xs, z, mats) { const geo = new THREE.CylinderGeometry(0.022, 0.022, 1, 6).translate(0, 0.5, 0); return xs.map((x) => { const m = new THREE.Mesh(geo, mats.steelDark); m.position.set(x, 0, z); grp.add(m); return m; }); }
 
 // Build a glowing 3D Bass-Drop Subwoofer Bounce Pad (pneumatic metallic base + glowing cyan-gold spring membrane!)
 function buildBouncePad(wWorld, mats) {
@@ -518,334 +450,18 @@ function buildWallTower(leftSide, wWorld, hWorld, mats) {
     grp.add(bar);
   }
 
-  // Suspension steel cables to rafters
-  const cbGeo = new THREE.CylinderGeometry(0.022, 0.022, 11, 6);
-  for (const sx of [-wWorld * 0.34, wWorld * 0.34]) {
-    const cb = new THREE.Mesh(cbGeo, mats.steelDark);
-    cb.position.set(sx, 5.5, 0);
-    grp.add(cb);
-  }
+  grp.userData.cables = hangUp(grp, [-wWorld * 0.34, wWorld * 0.34], -0.32, mats);
   return grp;
 }
 
-// Procedurally build 1 of 5 rich 3D venues deterministically from s.venue!
-function buildProceduralVenue(venueSeed, glowTex) {
-  const s = (venueSeed >>> 0) || 1;
-  const biome = VENUE_BIOMES[Math.floor(s / 6) % VENUE_BIOMES.length];
-  const rng = makeRng(s * 2654435761);
-  const env = new THREE.Group();
-
-  // Giant curved twilight/biome sky cyclorama backdrop far behind everything
-  const skyTex = makeCanvasTex(512, 512, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, biome.sky[0]);
-    gr.addColorStop(0.35, biome.sky[1]);
-    gr.addColorStop(0.68, biome.sky[2]);
-    gr.addColorStop(0.88, biome.sky[3]);
-    gr.addColorStop(1, biome.sky[4]);
-    g.fillStyle = gr;
-    g.fillRect(0, 0, w, h);
-    if (biome.id === 'cosmic' || biome.id === 'valhalla') {
-      const nStars = biome.id === 'cosmic' ? 180 : 90;
-      for (let i = 0; i < nStars; i += 1) {
-        g.fillStyle = `rgba(255,255,255,${0.25 + rng() * 0.7})`;
-        const r = 0.8 + rng() * 1.8;
-        g.beginPath(); g.arc(rng() * w, rng() * h * 0.78, r, 0, Math.PI * 2); g.fill();
-      }
-    }
-  }, 1, 1, true);
-  const skyPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(140, 75),
-    new THREE.MeshBasicMaterial({ map: skyTex, fog: false, depthWrite: false }),
-  );
-  skyPlane.position.set(0, 10, -48);
-  env.add(skyPlane);
-
-  // Radiant Custom-GLSL Smooth Volumetric Biome Portal Archway pushed cleanly back (Z = -24) with balanced depth glow so fighters pop!
-  const gateGroup = new THREE.Group();
-  gateGroup.position.set((rng() - 0.5) * 1.6, -1.8, -24);
-
-  const portalMat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    fog: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: {
-      uTime: { value: 0 },
-      uDim: { value: 0 },
-      uCore: { value: new THREE.Vector3(...biome.portalCore) },
-      uWarm: { value: new THREE.Vector3(...biome.portalWarm) },
-      uMist: { value: new THREE.Vector3(...biome.portalMist) },
-      uMode: { value: biome.id === 'valhalla' ? 1.0 : (biome.id === 'cosmic' ? 2.0 : 0.0) },
-    },
-    vertexShader: `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      varying vec2 vUv;
-      uniform float uTime;
-      uniform float uDim;
-      uniform vec3 uCore;
-      uniform vec3 uWarm;
-      uniform vec3 uMist;
-      uniform float uMode;
-      void main() {
-        vec2 p = (vUv - vec2(0.5, 0.28)) * vec2(2.35, 1.48);
-        float archPinch = mix(1.0, 1.55, smoothstep(0.15, 0.92, vUv.y));
-        float wave = uMode > 0.5 && uMode < 1.5 ? sin(vUv.x * 12.0 + uTime * 1.3) * 0.14 : 0.0;
-        float d = length(vec2((p.x + wave) * archPinch, max(0.0, p.y - 0.08) * 0.92));
-        if (uMode > 1.5) {
-          // Circular glowing Cosmic Nebula & Ringed Planet halo!
-          d = length((vUv - vec2(0.5, 0.52)) * vec2(2.1, 2.1));
-        }
-        float bottomFade = smoothstep(0.0, 0.18, vUv.y);
-        float pulse = 1.0 + 0.05 * sin(uTime * 1.5 + vUv.y * 3.5);
-
-        float core = exp(-d * d * 8.0) * 0.66;
-        float warm = exp(-d * d * 2.7) * 0.70;
-        float mist = exp(-d * d * 0.92) * 0.46;
-
-        vec3 col = uCore * core + uWarm * warm + uMist * mist;
-        float alpha = clamp((core + warm * 0.80 + mist * 0.65) * bottomFade * pulse, 0.0, 0.56);
-        alpha *= (1.0 - uDim * 0.88);
-        gl_FragColor = vec4(col, alpha);
-      }
-    `,
-  });
-  const portalQuad = new THREE.Mesh(new THREE.PlaneGeometry(25, 22), portalMat);
-  portalQuad.position.set(0, 8.2, 0.4);
-  gateGroup.add(portalQuad);
-
-  // Soft volumetric god-rays fanning subtly from the portal
-  const rayMat = new THREE.MeshBasicMaterial({
-    map: glowTex, color: biome.gateHex, transparent: true, opacity: 0.045, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false,
-  });
-  for (let i = -2; i <= 2; i += 1) {
-    const ray = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 22), rayMat);
-    ray.position.set(i * 2.6, 8.2, 2.2 + Math.abs(i) * 0.5);
-    ray.rotation.z = -i * 0.22;
-    gateGroup.add(ray);
-  }
-
-  // Biome-specific monumental center architectural frame + procedural multi-depth structures!
-  const nearMat = new THREE.MeshStandardMaterial({
-    color: biome.id === 'volcano' ? 0x1b0e0e : (biome.id === 'valhalla' ? 0x101c28 : (biome.id === 'cathedral' ? 0x170e20 : (biome.id === 'cosmic' ? 0x15112c : 0x091618))),
-    roughness: 0.86, metalness: biome.id === 'cosmic' ? 0.35 : 0.08,
-  });
-  const farMat = new THREE.MeshStandardMaterial({
-    color: biome.id === 'volcano' ? 0x261210 : (biome.id === 'valhalla' ? 0x162738 : (biome.id === 'cathedral' ? 0x221430 : (biome.id === 'cosmic' ? 0x1f1640 : 0x0c2124))),
-    roughness: 0.90,
-  });
-  const accentMat = new THREE.MeshBasicMaterial({ color: biome.gateHex, transparent: true, opacity: 0.82 });
-
-  if (biome.id === 'forest') {
-    for (const side of [-1, 1]) {
-      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 1.12, 16, 10), nearMat);
-      pillar.position.set(side * 4.5, 6.2, 0.9); pillar.rotation.z = side * -0.09;
-      gateGroup.add(pillar);
-      const archBranch = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.44, 8, 22, Math.PI * 0.52), nearMat);
-      archBranch.position.set(side * 0.2, 11.4, 0.9); archBranch.rotation.z = side < 0 ? Math.PI * 0.48 : 0;
-      gateGroup.add(archBranch);
-    }
-    for (const gx of [-11.5, -6.2, 6.4, 11.8]) {
-      const flora = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: glowTex, color: 0x36e6c4, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false,
-      }));
-      flora.scale.set(5.5, 4.2, 1); flora.position.set(gx + (rng() - 0.5) * 2.0, 0.8, -11.5);
-      env.add(flora);
-    }
-    for (let i = 0; i < 34; i += 1) {
-      const zLayer = i % 3;
-      const z = -12 - zLayer * 9 - rng() * 4;
-      const x = (rng() - 0.5) * 68;
-      if (Math.abs(x) < 5.5 && z > -22) continue;
-      const r = (0.35 + rng() * 0.65) * (1 + zLayer * 0.25);
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.72, r * 1.15, 32, 7), zLayer === 0 ? nearMat : farMat);
-      trunk.position.set(x, 8, z); trunk.rotation.z = (rng() - 0.5) * 0.09;
-      env.add(trunk);
-    }
-  } else if (biome.id === 'volcano') {
-    // Jagged basalt cave arch + glowing lava fissure veins + ceiling stalactites & floor stalagmites!
-    for (const side of [-1, 1]) {
-      const spire = new THREE.Mesh(new THREE.ConeGeometry(1.75, 18, 6), nearMat);
-      spire.position.set(side * 5.2, 5.5, 0.9); spire.rotation.z = side * -0.14;
-      gateGroup.add(spire);
-      const vein = new THREE.Mesh(new THREE.BoxGeometry(0.18, 12, 0.18), accentMat);
-      vein.position.set(side * 4.4, 5.0, 1.5); vein.rotation.z = side * -0.14;
-      gateGroup.add(vein);
-    }
-    for (let i = 0; i < 36; i += 1) {
-      const zLayer = i % 3;
-      const z = -12 - zLayer * 8 - rng() * 4;
-      const x = (rng() - 0.5) * 64;
-      if (Math.abs(x) < 5.2 && z > -21) continue;
-      const topDown = i % 2 === 0;
-      const h = 7 + rng() * 14;
-      const r = 0.7 + rng() * 1.4;
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), zLayer === 0 ? nearMat : farMat);
-      cone.position.set(x, topDown ? 15 - h * 0.35 : -2 + h * 0.35, z);
-      if (topDown) cone.rotation.z = Math.PI;
-      env.add(cone);
-    }
-    for (const lx of [-10, -4, 4, 10]) {
-      const lava = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: glowTex, color: 0xff5216, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false,
-      }));
-      lava.scale.set(7.0, 3.8, 1); lava.position.set(lx + (rng() - 0.5) * 2, -0.5, -13);
-      env.add(lava);
-    }
-  } else if (biome.id === 'valhalla') {
-    // Carved Nordic rune monoliths + hanging iron round Viking shields!
-    const shieldMat = new THREE.MeshStandardMaterial({ color: 0x3b4858, roughness: 0.45, metalness: 0.65 });
-    for (const side of [-1, 1]) {
-      const mono = new THREE.Mesh(new THREE.BoxGeometry(1.6, 17, 1.4), nearMat);
-      mono.position.set(side * 5.0, 6.5, 0.9);
-      gateGroup.add(mono);
-      const runeLine = new THREE.Mesh(new THREE.BoxGeometry(0.16, 11, 0.16), accentMat);
-      runeLine.position.set(side * 5.0, 6.2, 1.65);
-      gateGroup.add(runeLine);
-      const shield = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.18, 14), shieldMat);
-      shield.rotation.x = Math.PI * 0.5;
-      shield.position.set(side * 5.0, 7.8, 1.75);
-      gateGroup.add(shield);
-    }
-    for (let i = 0; i < 28; i += 1) {
-      const zLayer = i % 3;
-      const z = -12 - zLayer * 9 - rng() * 4;
-      const x = (rng() - 0.5) * 64;
-      if (Math.abs(x) < 5.8 && z > -22) continue;
-      const w = 0.9 + rng() * 1.1;
-      const h = 14 + rng() * 16;
-      const colM = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), zLayer === 0 ? nearMat : farMat);
-      colM.position.set(x, h * 0.36 - 2, z); colM.rotation.z = (rng() - 0.5) * 0.06;
-      env.add(colM);
-    }
-  } else if (biome.id === 'cathedral') {
-    // Gothic stone arches + rose-window ring + floating glowing cathedral candles!
-    const roseRing = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.24, 10, 28), nearMat);
-    roseRing.position.set(0, 9.2, 1.1);
-    gateGroup.add(roseRing);
-    const innerRose = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.14, 8, 20), accentMat);
-    innerRose.position.set(0, 9.2, 1.2);
-    gateGroup.add(innerRose);
-    for (let i = -3; i <= 3; i += 1) {
-      if (i === 0) continue;
-      const px = i * 4.4 + (rng() - 0.5) * 0.8;
-      const colM = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 24, 8), Math.abs(i) < 3 ? nearMat : farMat);
-      colM.position.set(px, 8, -14 - Math.abs(i) * 2.5);
-      env.add(colM);
-    }
-    const candleGeo = new THREE.CylinderGeometry(0.10, 0.12, 0.65, 8);
-    const candleMat = new THREE.MeshStandardMaterial({ color: 0xe8dfd0, roughness: 0.7 });
-    const flameGeo = new THREE.ConeGeometry(0.09, 0.24, 6);
-    const flameMat = new THREE.MeshBasicMaterial({ color: 0xffc864 });
-    for (let i = 0; i < 22; i += 1) {
-      const cg = new THREE.Group();
-      cg.add(new THREE.Mesh(candleGeo, candleMat));
-      const fl = new THREE.Mesh(flameGeo, flameMat); fl.position.y = 0.44; cg.add(fl);
-      cg.position.set((rng() - 0.5) * 32, 1.5 + rng() * 11, -9 - rng() * 14);
-      env.add(cg);
-    }
-  } else {
-    // Cosmic Mafium Nebula: giant glowing ringed planet + floating luminous crystal obelisks & asteroids!
-    const planet = new THREE.Mesh(
-      new THREE.SphereGeometry(3.8, 24, 18),
-      new THREE.MeshStandardMaterial({ color: 0x3b1268, emissive: 0x4c1278, emissiveIntensity: 0.45, roughness: 0.5 }),
-    );
-    planet.position.set(0, 9.0, 0.6);
-    gateGroup.add(planet);
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(6.2, 0.26, 8, 36),
-      new THREE.MeshBasicMaterial({ color: 0x52f2ff, transparent: true, opacity: 0.65 }),
-    );
-    ring.position.set(0, 9.0, 0.6);
-    ring.rotation.set(1.22, 0.25, -0.22);
-    gateGroup.add(ring);
-    const crysGeo = new THREE.OctahedronGeometry(0.95, 0);
-    for (let i = 0; i < 24; i += 1) {
-      const isCrystal = i % 3 === 0;
-      const cm = new THREE.Mesh(crysGeo, isCrystal ? accentMat : farMat);
-      const sc = 0.5 + rng() * 1.4;
-      cm.scale.set(sc * 0.7, sc * (isCrystal ? 2.2 : 0.9), sc * 0.7);
-      cm.position.set((rng() - 0.5) * 52, 0.5 + rng() * 14, -12 - rng() * 20);
-      cm.rotation.set(rng() * 3, rng() * 3, rng() * 3);
-      env.add(cm);
-    }
-  }
-  env.add(gateGroup);
-
-  // Glowing Orphic Moon emblem floating in the upper sky
-  const moon = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.8, 2.8),
-    new THREE.MeshBasicMaterial({ map: makeOrphicEmblemTex(false), transparent: true, opacity: 0.85, depthWrite: false, fog: false }),
-  );
-  moon.position.set((rng() > 0.5 ? -1 : 1) * (9.5 + rng() * 3.0), 9.2 + rng() * 1.5, -24);
-  env.add(moon);
-
-  // 160 Floating 3D Biome Particles (Fireflies / Magma Embers / Falling Frost / Violet Ash / Cosmic Stardust!)
-  const COUNT = 160;
-  const ePos = new Float32Array(COUNT * 3);
-  const eCol = new Float32Array(COUNT * 3);
-  const eMeta = [];
-  const cA = new THREE.Color(biome.pColA);
-  const cB = new THREE.Color(biome.pColB);
-  for (let i = 0; i < COUNT; i += 1) {
-    const x = (rng() - 0.5) * 44;
-    const y = -2 + rng() * 17;
-    const z = i < 28 ? (2.5 + rng() * 6.5) : (-22 + rng() * 20);
-    ePos[i * 3] = x; ePos[i * 3 + 1] = y; ePos[i * 3 + 2] = z;
-    const c = i % 3 === 0 ? cB : cA;
-    eCol[i * 3] = c.r; eCol[i * 3 + 1] = c.g; eCol[i * 3 + 2] = c.b;
-    eMeta.push({ x, y, z, sp: (0.35 + rng() * 0.65) * biome.pDir, ph: rng() * 6.28 });
-  }
-  const eGeo = new THREE.BufferGeometry();
-  eGeo.setAttribute('position', new THREE.BufferAttribute(ePos, 3));
-  eGeo.setAttribute('color', new THREE.BufferAttribute(eCol, 3));
-  const embers = new THREE.Points(eGeo, new THREE.PointsMaterial({
-    size: biome.id === 'valhalla' ? 0.36 : 0.42, map: glowTex, vertexColors: true, transparent: true, opacity: 0.84,
-    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
-  }));
-  env.add(embers);
-
-  // Subtle dark atmospheric depth veil right behind the stage & amps (z = -6.2) so foreground fighters never blur into bright biomes!
-  const veil = new THREE.Mesh(
-    new THREE.PlaneGeometry(90, 42),
-    new THREE.MeshBasicMaterial({ color: biome.bgHex, transparent: true, opacity: 0.34, depthWrite: false, fog: false }),
-  );
-  veil.position.set(0, 6.5, -6.2);
-  env.add(veil);
-
-  return {
-    group: env,
-    biome,
-    update(t, dim) {
-      const pAttr = eGeo.attributes.position;
-      for (let i = 0; i < COUNT; i += 1) {
-        const m = eMeta[i];
-        const yy = ((((m.y + t * m.sp + 2) % 17) + 17) % 17) - 2;
-        const xx = m.x + Math.sin(t * 0.9 + m.ph) * 0.65;
-        pAttr.setXYZ(i, xx, yy, m.z);
-      }
-      pAttr.needsUpdate = true;
-      portalMat.uniforms.uTime.value = t;
-      portalMat.uniforms.uDim.value = dim;
-      rayMat.opacity = 0.045 * (1 - dim * 0.85);
-      embers.material.opacity = 0.84 * (1 - dim * 0.75);
-    },
-    dispose() {
-      env.traverse((o) => {
-        if (o.geometry) o.geometry.dispose();
-        if (o.material) {
-          const list = Array.isArray(o.material) ? o.material : [o.material];
-          for (const m of list) { if (m.map && m.map !== glowTex) m.map.dispose(); m.dispose(); }
-        }
-      });
-    },
-  };
+// The stage brings its own roof along, wherever it stands: two frames on legs behind the crowd, and beams between them. The bridges and
+// the columns hang from it.
+function buildRoof(left, right, mats) {
+  const parts = []; const bar = (w, h, d, x, y, z, tilt = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (tilt) g.rotateZ(tilt); parts.push(g.translate(x, y, z)); }; const wide = right - left; const mid = (left + right) / 2;
+  for (const z of [-0.2, -3.1]) { for (const y of [ROOF, ROOF + 0.62]) bar(wide, 0.09, 0.09, mid, y, z); const n = Math.round(wide / 1.1); for (let i = 0; i < n; i += 1) bar(0.05, 0.84, 0.05, left + (i + 0.5) * wide / n, ROOF + 0.31, z, i % 2 ? 0.86 : -0.86); }
+  for (let i = 0; i <= 8; i += 1) bar(0.07, 0.07, 2.9, left + i * wide / 8, ROOF + 0.62, -1.65);
+  for (const x of [left, right]) for (const [a, b] of [[-0.24, -2.9], [0.24, -2.9], [-0.24, -3.3], [0.24, -3.3]]) { bar(0.08, ROOF - GROUND, 0.08, x + a, (ROOF + GROUND) / 2, b); if (a < 0) for (let y = GROUND + 0.4; y < ROOF; y += 0.8) bar(0.05, 0.92, 0.04, x, y, b, Math.round(y / 0.8) % 2 ? 0.55 : -0.55); }
+  const m = new THREE.Mesh(mergeGeometries(parts), mats.steelDark); parts.forEach((g) => g.dispose()); return m;
 }
 
 const clamp1 = (k) => Math.max(-1, Math.min(1, k));
@@ -862,13 +478,13 @@ export function createView(canvas, sharp, still = () => false) {
   scene.background = new THREE.Color(0x060d10);
   scene.fog = new THREE.FogExp2(0x071316, 0.0155);
 
-  const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.5, 120);
+  const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.6, 900);
   camera.position.set(0, 3.2, 26);
 
   // ---------- PBR SHARED MATERIALS ----------
   const wood = makeWoodTextures();
   const grillTex = makeGrillTex();
-  const glowTex = makeGlowSprite();
+  const glowTex = makeGlowSprite(); const buildPlace = createPlaces(glowTex, makeOrphicEmblemTex(false)); // white, soft, and the sign of the band
 
   const mats = {
     woodDeck: new THREE.MeshStandardMaterial({ map: wood.albedo, bumpMap: wood.bump, bumpScale: 0.04, roughness: 0.44, metalness: 0.04 }),
@@ -898,8 +514,8 @@ export function createView(canvas, sharp, still = () => false) {
   keyLight.shadow.mapSize.set(2048, 1024);
   keyLight.shadow.camera.near = 2;
   keyLight.shadow.camera.far = 36;
-  keyLight.shadow.camera.left = -16;
-  keyLight.shadow.camera.right = 16;
+  keyLight.shadow.camera.left = -21;
+  keyLight.shadow.camera.right = 21;
   keyLight.shadow.camera.top = 12;
   keyLight.shadow.camera.bottom = -8;
   keyLight.shadow.bias = -0.0008;
@@ -934,16 +550,18 @@ export function createView(canvas, sharp, still = () => false) {
   scene.add(bangLight);
 
   // ---------- PROCEDURAL 3D VENUE & STAGE LAYOUT MANAGER ----------
-  let curVenueSeed = -1;
+  let curVenueSeed = -1; let arrived = false; // on a stage nobody has seen yet
   let oriEnv = null;
   const fighters = createFighters3D(scene, (o) => renderer.compile(o, camera, scene));
 
-  // 16 Main Stage 3D planks (x = 160..800, PIECE = 40 -> 1.28m wide each, shifted cleanly to z = +0.16 under foreground fighters!)
-  const plankCount = Math.round((TO - FROM) / PIECE);
+  // The boards, as many pieces as the widest stage has. A narrower one leaves out the last ones.
+  const plankCount = 22; const FROM = W / 2 - plankCount / 2 * PIECE;
   const plankW = PIECE * PX;
   const stageDepth = 2.75;
   const stageZ = 0.16;
   const fallingDeck = new THREE.BoxGeometry(plankW, 0.75, stageDepth);
+  const scaffold = (() => { const parts = []; const tall = -0.84 - GROUND; const bar = (w, h, d, x, y, z, tilt = 0) => parts.push(new THREE.BoxGeometry(w, h, d).rotateZ(tilt).translate(x, y, z)); const slope = Math.hypot(plankW, tall); const lean = Math.atan2(tall, plankW);
+    for (const z of [stageDepth * 0.5 - 0.2, -stageDepth * 0.5 + 0.1]) { bar(0.09, tall, 0.09, -plankW / 2, -tall / 2, z); bar(slope, 0.055, 0.055, 0, -tall / 2, z, lean); bar(slope, 0.055, 0.055, 0, -tall / 2, z, -lean); bar(plankW, 0.07, 0.07, 0, -tall + 0.12, z); } bar(0.07, 0.07, stageDepth - 0.3, -plankW / 2, -tall * 0.45, 0); const g = mergeGeometries(parts); parts.forEach((q) => q.dispose()); return g; })();
   const plankMeshes = [];
 
   for (let idx = 0; idx < plankCount; idx += 1) {
@@ -978,17 +596,8 @@ export function createView(canvas, sharp, still = () => false) {
       pGrp.add(bulb);
     }
 
-    // Steel under-stage cross-braced truss apron
-    const under = new THREE.Mesh(new THREE.BoxGeometry(plankW, 3.8, stageDepth - 0.4), mats.darkMetal);
-    under.position.set(0, -2.76, -0.1);
-    pGrp.add(under);
-    const diagG = new THREE.BoxGeometry(plankW * 1.15, 0.08, 0.08);
-    for (const ang of [0.55, -0.55]) {
-      const br = new THREE.Mesh(diagG, mats.steelDark);
-      br.position.set(0, -1.55, stageDepth * 0.5 - 0.22);
-      br.rotation.z = ang;
-      pGrp.add(br);
-    }
+    // It stands on open scaffolding, so the land behind it shows through
+    const legs = new THREE.Mesh(scaffold, mats.steelDark); legs.position.y = -0.84; pGrp.add(legs);
 
     // Glowing amber pre-collapse fracture seam overlay (hidden until WARN!)
     const crack = new THREE.Mesh(new THREE.BoxGeometry(plankW + 0.03, 0.28, stageDepth + 0.06), mats.crackGlow);
@@ -1016,6 +625,9 @@ export function createView(canvas, sharp, still = () => false) {
   };
   const capL = makeCapMesh();
   const capR = makeCapMesh();
+
+  // The shade under the boards, as long as they are
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI * 0.5), new THREE.MeshBasicMaterial({ color: 0x05070a, transparent: true, opacity: 0.72, depthWrite: false })); shade.position.set(0, GROUND + 0.03, -0.2); scene.add(shade);
 
   // Live soft ground contact shadows projected directly beneath each fighter onto the platform below them!
   const shadowTex = softDisc([[0.125, [0, 0, 0, 184]], [0.57, [0, 0, 0, 87]], [0.94, [0, 0, 0, 0]], [1, [0, 0, 0, 0]]]);
@@ -1089,11 +701,11 @@ export function createView(canvas, sharp, still = () => false) {
       m.rotation.z = rand(0, Math.PI * 2);
       const sc = rand(0.95, 1.35);
       m.scale.set(sc, sc, 1);
-      pushSplat(m, { isTower: true });
+      const tower = towerMeshes.reduce((a, b) => (!a || Math.abs(b.spec.cx - simX) < Math.abs(a.spec.cx - simX) ? b : a), null); pushSplat(m, { tower });
       const d = new THREE.Mesh(splatGeo, dyeDripMat);
       d.position.set(wx + (kind > 0 ? 0.18 : -0.18), wy - sc * 0.42, 0.51);
       d.scale.set(sc * 0.72, sc * 0.65, 1);
-      pushSplat(d, { isTower: true });
+      pushSplat(d, { tower });
       spawnSparks(wx, wy, 16, 0x16f5b0, 4.0, 0.48, 1.05);
       return;
     }
@@ -1101,10 +713,10 @@ export function createView(canvas, sharp, still = () => false) {
     let meta = {};
     let frontZ = stageZ + stageDepth * 0.5 + 0.04;
     let baseZ = rand(0.15, 0.85);
-    const rigHit = rigMeshes.find((rm) => !(s.broken & (1 << (10 + rm.idx))) && Math.abs(simY - rigAt(s, rm.spec)[2]) < 7 && Math.abs(simX - rigAt(s, rm.spec)[0]) < rm.spec.w * 0.65);
-    const balHit = !rigHit && balMeshes.find((bm) => !(s.broken & (1 << (4 + bm.idx))) && Math.abs(simY - bm.spec.y) < 6 && Math.abs(simX - bm.spec.cx) < bm.spec.w * 0.65);
-    const ampHit = !rigHit && !balHit && ampMeshes.find((am) => !(s.broken & (1 << am.idx)) && Math.abs(simY - am.spec.y) < 6 && Math.abs(simX - am.spec.cx) < am.spec.w * 0.65);
-    const towHit = !rigHit && !balHit && !ampHit && towerMeshes.find((tm) => Math.abs(simY - tm.spec.top) < 6 && Math.abs(simX - tm.spec.cx) < tm.spec.w * 0.75);
+    const rigHit = rigMeshes.find((rm) => whole(s, 'rig', rm.idx) && Math.abs(simY - rigAt(s, rm.spec)[2]) < 7 && Math.abs(simX - rigAt(s, rm.spec)[0]) < rm.spec.w * 0.65);
+    const balHit = !rigHit && balMeshes.find((bm) => whole(s, 'bridge', bm.idx) && Math.abs(simY - bm.spec.y) < 6 && Math.abs(simX - bm.spec.cx) < bm.spec.w * 0.65);
+    const ampHit = !rigHit && !balHit && ampMeshes.find((am) => whole(s, 'amp', am.idx) && Math.abs(simY - am.spec.y) < 6 && Math.abs(simX - am.spec.cx) < am.spec.w * 0.65);
+    const towHit = !rigHit && !balHit && !ampHit && towerMeshes.find((tm) => whole(s, 'column', tm.idx) && Math.abs(simY - tm.spec.top) < 6 && Math.abs(simX - tm.spec.cx) < tm.spec.w * 0.75);
 
     if (rigHit) {
       const [rx] = rigAt(s, rigHit.spec);
@@ -1117,7 +729,7 @@ export function createView(canvas, sharp, still = () => false) {
       meta = { amp: ampHit };
       baseZ = 0.16; frontZ = 0.64;
     } else if (towHit) {
-      meta = { isTower: true };
+      meta = { tower: towHit };
       baseZ = 0.10; frontZ = 0.66;
     } else {
       meta = { stageX: simX };
@@ -1144,22 +756,13 @@ export function createView(canvas, sharp, still = () => false) {
   function ensureVenue(s) {
     const vSeed = (s.venue >>> 0) || 1;
     if (vSeed === curVenueSeed && oriEnv) return;
-    curVenueSeed = vSeed;
+    curVenueSeed = vSeed; arrived = true;
 
-    // 1. Rebuild 3D Procedural Biome Environment
+    // 1. Another landscape, and the light that belongs to it
     if (oriEnv) { scene.remove(oriEnv.group); oriEnv.dispose(); }
-    oriEnv = buildProceduralVenue(vSeed, glowTex);
-    scene.add(oriEnv.group);
-    const bm = oriEnv.biome;
-    scene.background.setHex(bm.bgHex);
-    scene.fog.color.setHex(bm.fogHex);
-    scene.fog.density = bm.fogDensity;
-    hemi.color.setHex(bm.hemiTop);
-    hemi.groundColor.setHex(bm.hemiBot);
-    gateLight.color.setHex(bm.gateHex);
-    mats.woodDeck.color.setHex(bm.deckTint);
-    mats.goldRail.color.setHex(bm.railCol);
-    mats.goldRail.emissive.setHex(bm.railEmis);
+    oriEnv = buildPlace(world(s), vSeed); scene.add(oriEnv.group); const { look } = oriEnv;
+    scene.fog.density = look.thick; keyLight.color.setHex(look.key); hemi.color.setHex(look.air[0]); hemi.groundColor.setHex(look.air[1]); gateLight.color.setHex(look.gate);
+    mats.woodDeck.color.setHex(look.deck); mats.goldRail.color.setHex(look.rail); mats.goldRail.emissive.setHex(look.shine);
 
     // 2. Rebuild Dynamic Procedural Platform Meshes 1:1 with sim.js venueLayout(s)!
     clearSplats();
@@ -1177,6 +780,8 @@ export function createView(canvas, sharp, still = () => false) {
     const ly = venueLayout(s);
     curLayout = ly;
     ampMeshes = []; balMeshes = []; rigMeshes = []; towerMeshes = []; springMeshes = [];
+    const [first, last] = [ly.left + 22, ly.right - 22].map(toWorldX); propsStageGrp.add(buildRoof(first, last, mats)); exitSigns.forEach((m, i) => m.position.set((i ? last : first), toWorldY(PIT - 40), -2.6));
+    pitLightL.position.x = toWorldX(ly.from) - 3.4; pitLightR.position.x = toWorldX(ly.to) + 3.4;
 
     ly.amps.forEach((am, idx) => {
       const m = buildAmpStack(am.w * PX, (FLOOR - am.y) * PX, mats);
@@ -1186,7 +791,7 @@ export function createView(canvas, sharp, still = () => false) {
     });
     ly.balconies.forEach((bl, idx) => {
       const m = buildBoxTruss(bl.w * PX, false, mats);
-      m.position.set(toWorldX(bl.cx), toWorldY(bl.y), 0);
+      m.position.set(toWorldX(bl.cx), toWorldY(bl.y), 0); for (const q of m.userData.cables) q.scale.y = ROOF - toWorldY(bl.y);
       propsStageGrp.add(m);
       balMeshes.push({ mesh: m, spec: bl, dip: 0, idx });
     });
@@ -1198,19 +803,18 @@ export function createView(canvas, sharp, still = () => false) {
     });
     for (let ti = 0; ti < ly.towers.length; ti += 1) {
       const tw = ly.towers[ti];
-      const m = buildWallTower(ti === 0, tw.w * PX, (tw.low - tw.top) * PX, mats);
-      m.position.set(toWorldX(tw.cx), toWorldY(tw.top), 0.12);
+      const m = buildWallTower(tw.cx < W / 2, tw.w * PX, (tw.low - tw.top) * PX, mats);
+      m.position.set(toWorldX(tw.cx), toWorldY(tw.top), 0.12); for (const q of m.userData.cables) q.scale.y = ROOF - toWorldY(tw.top);
       propsStageGrp.add(m);
-      towerMeshes.push({ mesh: m, spec: tw });
+      towerMeshes.push({ mesh: m, spec: tw, idx: ti });
     }
-    for (const sp of (ly.springs || [])) {
+    ly.springs.forEach((sp, idx) => {
       const m = buildBouncePad(sp.w * PX, mats);
       m.position.set(toWorldX(sp.cx), toWorldY(sp.y), 0);
       propsStageGrp.add(m);
-      springMeshes.push({ mesh: m, spec: sp, pop: 0 });
-    }
+      springMeshes.push({ mesh: m, spec: sp, pop: 0, idx });
+    });
   }
-  ensureVenue({ venue: 1 });
 
   // Glowing EXIT signs at far pit boundaries
   const exitTex = makeCanvasTex(128, 64, (g, w, h) => {
@@ -1220,11 +824,8 @@ export function createView(canvas, sharp, still = () => false) {
     g.fillText('EXIT', w / 2, h / 2 + 2);
   });
   const exitMat = new THREE.MeshStandardMaterial({ map: exitTex, emissive: 0x16a854, emissiveIntensity: 0.7, roughness: 0.3 });
-  for (const ex of [26, W - 26]) {
-    const em = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.72, 0.18), exitMat);
-    em.position.set(toWorldX(ex), toWorldY(PIT - 34), -0.8);
-    scene.add(em);
-  }
+  const exitSigns = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.72, 0.18), exitMat); scene.add(m); return m; }); // on the last legs of the roof
+  ensureVenue({ venue: 1 });
 
   // ---------- KVLT SPECIAL CHIBI AUDIENCE PIT ----------
   // Saad's side: 6 iconic Goth Girls from kvlt/goths.js (long black/purple, crimson-tip pigtails, half black/white hair,
@@ -1828,7 +1429,7 @@ export function createView(canvas, sharp, still = () => false) {
   let inked = false;
   const camState = { x: 0, y: 2.2, z: 24, covered: 0 };
   let covered = 0; let barred = 0; let beside = 0; let touchPad = false;
-  const _proj = new THREE.Vector3();
+  const _proj = new THREE.Vector3(); const _size = new THREE.Vector2();
 
   // Cute 3D heart & tossed-rose meshes for Saad's goth fans (kvlt/goths.js!)
   const heartShape = new THREE.Shape();
@@ -1986,6 +1587,12 @@ export function createView(canvas, sharp, still = () => false) {
     rushes.push({ m, left: 0.2, max: 0.2 });
   }
 
+  // One piece of the boards comes off and falls into the pit.
+  function dropBoard(px) {
+    const wx = toWorldX(px + PIECE / 2); const block = new THREE.Mesh(fallingDeck, mats.woodDeck); block.position.set(wx, -0.35, stageZ); fxGroup.add(block);
+    falling.push({ m: block, vy: 0, rx: rand(-2.5, 2.5), rz: rand(-2.8, 2.8) }); spawnSparks(wx, 0, 18, 0xffb84a, 4.8, 0.8, 1.3);
+  }
+
   function word(x, y, text, c, size = 16, life = 1.0) {
     words.push({ x, y, text, c, size, life, full: life });
     if (words.length > 8) words.shift();
@@ -2105,14 +1712,15 @@ export function createView(canvas, sharp, still = () => false) {
         spawnSparks(wx, wy, 30, 0xffc850, 7.2, 0.72, 1.35);
         spawnRing(wx, wy, 0xffb84a, false);
         word(x, y - 34, 'SMASHED!', '#ffd86a', 19, 1.0);
+        const column = k >= BIT.column && k < BIT.pad ? venueLayout(s).towers[k - BIT.column] : null; const long = column ? (column.low - column.top) * PX : 0;
         if (!still()) {
-          for (let q = 0; q < 9; q += 1) {
-            const mat = q % 3 === 0 ? mats.goldRail : (q % 2 === 0 ? mats.steel : mats.tolex);
-            const block = new THREE.Mesh(chunkGeo, mat);
-            block.position.set(wx + rand(-1.8, 1.8), wy + rand(-0.3, 0.3), rand(-0.2, 0.8));
-            block.scale.set(rand(0.9, 1.9), rand(0.9, 1.8), rand(0.8, 1.6));
+          for (let q = 0; q < (column ? 16 : 9); q += 1) {
+            const mat = q % 3 === 0 ? mats.goldRail : (q % 2 === 0 ? mats.steel : mats.tolex); const box = column && q % 3; // a column comes down in the cabinets it was made of
+            const block = new THREE.Mesh(chunkGeo, box ? mats.tolex : mat);
+            block.position.set(wx + rand(-1, 1) * (column ? 0.5 : 1.8), wy + rand(-0.3, 0.3) - long * rand(0, 1), rand(-0.2, 0.8));
+            block.scale.set(rand(0.9, 1.9), rand(0.9, 1.8), rand(0.8, 1.6)).multiplyScalar(box ? 1.7 : 1);
             fxGroup.add(block);
-            falling.push({ m: block, vx: rand(-6.5, 6.5), vy: rand(3.5, 9.5), rx: rand(-10, 10), rz: rand(-10, 10) });
+            falling.push({ m: block, vx: rand(-6.5, 6.5) * (column ? 0.6 : 1), vy: rand(3.5, 9.5) * (column ? 0.5 : 1), rx: rand(-10, 10), rz: rand(-10, 10) });
           }
         }
       }
@@ -2204,8 +1812,8 @@ export function createView(canvas, sharp, still = () => false) {
         if (k >= 3 && who >= 0 && cryCD <= 0) {
           cryCD = 1.6;
           const id = s.who[who]; const talk = PIT_TALK[id];
-          word(who === 0 ? 140 : W - 140, PIT - 36, pickOne(talk.cries), talk.tone, 14, 1.5);
-          if (id === 'saad') { spawnHeart(toWorldX(130), toWorldY(PIT) + 0.5); spawnRose(toWorldX(140), wx); }
+          const [l, r] = exits(s); word(who === 0 ? l + 120 : r - 120, PIT - 36, pickOne(talk.cries), talk.tone, 14, 1.5);
+          if (id === 'saad') { spawnHeart(toWorldX(l + 110), toWorldY(PIT) + 0.5); spawnRose(toWorldX(l + 120), wx); }
         }
       }
       if (what === 'clash') {
@@ -2268,7 +1876,7 @@ export function createView(canvas, sharp, still = () => false) {
         if (!still()) for (let q = 0; q < 26; q += 1) ember(wx, wy, hex, 1.6);
         if (!still()) for (let q = 0; q < 7; q += 1) { const block = new THREE.Mesh(chunkGeo, mats.woodDeck); block.position.set(wx + rand(-1.3, 1.3), wy + 0.1, rand(0.2, 1.3)); block.scale.setScalar(rand(0.6, 1.5)); fxGroup.add(block); falling.push({ m: block, vx: rand(-4.5, 4.5), vy: rand(5, 10), rx: rand(-9, 9), rz: rand(-9, 9) }); }
         word(x, y - (TALL[id] ? 176 : 100), talk.boss, css(hex), 24, 1.6);
-        word(who === 0 ? 145 : W - 145, PIT - 42, talk.rise, css(hex), 15, 1.8);
+        word(exits(s)[who] + (who ? -120 : 120), PIT - 42, talk.rise, css(hex), 15, 1.8);
       }
       if (what === 'blast' || what === 'scream' || what === 'shatter') {
         shake = still() ? 0 : (what === 'shatter' ? 0.22 : 0.42);
@@ -2298,17 +1906,9 @@ export function createView(canvas, sharp, still = () => false) {
       }
       if (what === 'fall') {
         shake = 0.65; near(COLS, 1);
-        for (let i = CUT[who]; i < CUT[who + 1]; i += 1) {
-          for (const px of [FROM + i * PIECE, TO - PIECE - i * PIECE]) {
-            const pwx = toWorldX(px + PIECE * 0.5);
-            const block = new THREE.Mesh(fallingDeck, mats.woodDeck);
-            block.position.set(pwx, -0.35, stageZ);
-            fxGroup.add(block);
-            falling.push({ m: block, vy: 0, rx: rand(-2.5, 2.5), rz: rand(-2.8, 2.8) });
-            spawnSparks(pwx, 0.0, 18, 0xffb84a, 4.8, 0.8, 1.3);
-          }
-        }
+        const { from, to, cut } = venueLayout(s); [0, 1].forEach((k) => { for (let i = Math.max(cut[who], s.chips[k]); i < cut[who + 1]; i += 1) dropBoard(k ? to - PIECE - i * PIECE : from + i * PIECE); }); // what a boss has broken off is gone already
       }
+      if (what === 'chip') { shake = still() ? 0 : 0.6; near(4, 1); dropBoard(x - PIECE / 2); word(x, y - 30, 'SMASHED!', '#ffd86a', 19, 1.0); }
       if (what === 'point') {
         flash = 0.8; shake = 0.8; slow = 0.75;
         spawnSparks(wx, wy, 48, tintHex, 8.5, 1.1, 1.6);
@@ -2344,7 +1944,7 @@ export function createView(canvas, sharp, still = () => false) {
       hemi.intensity = 0.56 * (1 - dark * 0.62);
       keyLight.intensity = 2.05 * (1 - dark * 0.8) + flash * 1.4;
       gateLight.intensity = 26 * (1 - dark * 0.8);
-      oriEnv.update(still() ? 0 : t, dark);
+      oriEnv.update(still() ? 0 : t, dark, renderer.getDrawingBufferSize(_size).y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))); scene.fog.color.setHex(oriEnv.look.fog).multiplyScalar(1 - dark * 0.62); scene.background.copy(scene.fog.color);
 
       // Tracking team spotlights
       for (let i = 0; i < 2; i += 1) {
@@ -2366,7 +1966,7 @@ export function createView(canvas, sharp, still = () => false) {
       const [a, z] = edges(s);
       const next = FALLS[lost];
       const loose = next && s.round > next - WARN && s.phase === 'fight';
-      const cutCount = loose && lost < 4 ? CUT[lost + 1] - CUT[lost] : 0;
+      const { cut } = curLayout; const loosen = loose && lost < 3 ? [0, 1].map((k) => cut[lost + 1] - Math.max(cut[lost], s.chips[k])) : [0, 0]; // how many pieces on either side fall next
       const wob = () => (loose && !still() ? rand(-0.04, 0.04) : 0);
 
       for (let idx = 0; idx < plankCount; idx += 1) {
@@ -2377,7 +1977,7 @@ export function createView(canvas, sharp, still = () => false) {
         if (!alive) continue;
         const activeIdx = Math.round((px - a) / PIECE);
         const totalActive = Math.round((z - a) / PIECE);
-        const breaking = Boolean(loose && (lost > 2 || activeIdx < cutCount || activeIdx >= totalActive - cutCount));
+        const breaking = Boolean(loose && (lost > 2 || activeIdx < loosen[0] || activeIdx >= totalActive - loosen[1]));
         pm.grp.position.x = pm.baseX + (breaking ? wob() : 0);
         pm.grp.position.y = breaking ? -Math.abs(wob()) : 0;
         pm.crack.visible = breaking;
@@ -2389,19 +1989,18 @@ export function createView(canvas, sharp, still = () => false) {
         capL.position.set(toWorldX(a) - 0.14, 0, stageZ);
         capR.position.set(toWorldX(z) + 0.14, 0, stageZ);
       }
-      emblemMesh.visible = lost < 4;
+      emblemMesh.visible = shade.visible = lost < 4; shade.position.x = toWorldX((a + z) / 2); shade.scale.set((z - a) * PX + 0.5, 1, stageDepth + 1.6);
 
-      const br = s.broken || 0;
       // Dynamic Procedural Balconies + spring dip (hides cleanly when shattered by a boss!)
       for (const bm of balMeshes) {
-        const alive = lost < 1 && !(br & (1 << (4 + bm.idx)));
+        const alive = lost < 1 && whole(s, 'bridge', bm.idx);
         bm.mesh.visible = alive;
         if (alive) bm.mesh.position.set(toWorldX(bm.spec.cx) + wob(), toWorldY(bm.spec.y) - bm.dip, 0);
       }
       // Dynamic Procedural Recessed Marshall Amps + 3D speaker cone bass thump!
       const th = dips.ampPulse * 0.08;
       for (const am of ampMeshes) {
-        const alive = lost < 2 && !(br & (1 << am.idx));
+        const alive = lost < 2 && whole(s, 'amp', am.idx);
         am.mesh.visible = alive;
         if (alive) {
           am.mesh.position.x = toWorldX(am.spec.cx) + (lost === 1 ? wob() : 0);
@@ -2411,21 +2010,20 @@ export function createView(canvas, sharp, still = () => false) {
       }
       // Dynamic Procedural Moving Overhead Light Rigs & Vertical Elevators!
       for (const rm of rigMeshes) {
-        const alive = lost < 3 && !(br & (1 << (10 + rm.idx)));
+        const alive = lost < 3 && whole(s, 'rig', rm.idx);
         rm.mesh.visible = alive;
         if (alive) {
           const [rx, , ry] = rigAt(s, rm.spec);
-          rm.mesh.position.set(toWorldX(rx) + (lost === 2 ? wob() : 0), toWorldY(ry) - rm.dip, 0);
+          rm.mesh.position.set(toWorldX(rx) + (lost === 2 ? wob() : 0), toWorldY(ry) - rm.dip, 0); for (const q of rm.mesh.userData.cables) q.scale.y = ROOF - rm.mesh.position.y;
         }
       }
-      // Standable solid wall-jump speaker towers
-      const showWalls = walls(s).length > 0;
-      for (const tm of towerMeshes) tm.mesh.visible = showWalls;
+      // The columns hang until the boards under them go, or a boss breaks them
+      for (const tm of towerMeshes) { tm.mesh.visible = lost < 3 && whole(s, 'column', tm.idx); if (tm.mesh.visible) tm.mesh.position.x = toWorldX(tm.spec.cx) + (lost === 2 ? wob() * 0.6 : 0); }
 
       // Glowing 3D Bass-Drop Subwoofer Bounce Pads!
       const activeSprings = springs(s);
       for (const sm of springMeshes) {
-        const alive = activeSprings.some((q) => Math.abs(q.cx - sm.spec.cx) < 2 && Math.abs(q.y - sm.spec.y) < 2);
+        const alive = activeSprings.some((q) => q.cx === sm.spec.cx && q.y === sm.spec.y);
         sm.mesh.visible = alive;
         sm.pop = Math.max(0, sm.pop - dt * 5.2);
         if (alive && sm.mesh.userData.springGrp) {
@@ -2459,19 +2057,19 @@ export function createView(canvas, sharp, still = () => false) {
       // Keep 3D hair-dye splatters synced with moving rigs, balconies, amps, towers & collapsing stage planks!
       for (const sp of splats) {
         if (sp.rig) {
-          sp.m.visible = lost < 3 && !(br & (1 << (10 + sp.rig.idx)));
+          sp.m.visible = lost < 3 && whole(s, 'rig', sp.rig.idx);
           if (sp.m.visible) {
             const [rx, , ry] = rigAt(s, sp.rig.spec);
             sp.m.position.x = toWorldX(rx + sp.offX);
             sp.m.position.y = toWorldY(ry) - sp.rig.dip + (sp.isDrip ? sp.dripOffY : 0.018);
           }
         } else if (sp.bal) {
-          sp.m.visible = lost < 1 && !(br & (1 << (4 + sp.bal.idx)));
+          sp.m.visible = lost < 1 && whole(s, 'bridge', sp.bal.idx);
           if (sp.m.visible) sp.m.position.y = toWorldY(sp.bal.spec.y) - sp.bal.dip + (sp.isDrip ? sp.dripOffY : 0.018);
         } else if (sp.amp) {
-          sp.m.visible = lost < 2 && !(br & (1 << sp.amp.idx));
-        } else if (sp.isTower) {
-          sp.m.visible = showWalls;
+          sp.m.visible = lost < 2 && whole(s, 'amp', sp.amp.idx);
+        } else if (sp.tower) {
+          sp.m.visible = sp.tower.mesh.visible;
         } else if (sp.stageX !== undefined) {
           sp.m.visible = sp.stageX >= a && sp.stageX <= z;
         }
@@ -2575,11 +2173,11 @@ export function createView(canvas, sharp, still = () => false) {
         pops[c] = Math.max(0, pops[c] - dt * 3);
         hops[c] = Math.max(0, hops[c] - dt * 2.4);
       }
-      const quiet = s.stop > 0 && s.p.some((p) => p.solo === 479);
+      const quiet = s.stop > 0 && s.p.some((p) => p.solo === 479); const [first, last] = exits(s);
       lamps.count = 0;
       for (let c = 0; c < COLS; c += 1) {
         const sx = c * COL + COL / 2;
-        if (sx > a && sx < z) continue;
+        if ((sx > a && sx < z) || sx < first || sx > last) continue;
         const ownerId = s.who[s.fans[c]];
         lampAt.position.set(toWorldX(sx), toWorldY(PIT) - 1.67, 2.15);
         lampAt.scale.set(1, 1 + pops[c] * 3, 1);
@@ -2595,9 +2193,8 @@ export function createView(canvas, sharp, still = () => false) {
         const fan = createJassminFans({ steps: TOON_GRADIENT, face: cMatArtistHead, head: cHeadGeo, sign: makeSignMat }); for (const fm of fanMeshes) { fm.jassmin = fan(fm.col * 2 + fm.row, fm.col + fm.row * 3); fm.grp.add(fm.jassmin); }
       }
       for (const fm of fanMeshes) {
-        const underStage = fm.sx > a - 6 && fm.sx < z + 6;
-        fm.grp.visible = !underStage;
-        if (underStage) continue;
+        fm.grp.visible = (fm.sx <= a - 6 || fm.sx >= z + 6) && fm.sx > first && fm.sx < last; // not under the stage, and not behind the exits
+        if (!fm.grp.visible) continue;
         const ownerId = s.who[s.fans[Math.min(COLS - 1, fm.col)]];
         for (const id in TINT_HEX) if (fm[id]) fm[id].visible = ownerId === id;
         const active = fm[ownerId] || fm.saad;
@@ -2632,7 +2229,7 @@ export function createView(canvas, sharp, still = () => false) {
           if (upId === 'adi' && (Math.abs(s.p[up].vx) > 0.8 || s.p[up].rush > 0) && Math.random() < (s.p[up].rush > 0 ? 0.9 : 0.32)) {
             spawnMaple(toWorldX(s.p[up].x), toWorldY(s.p[up].y), -s.p[up].face * (s.p[up].rush > 0 ? 4.2 : 1.4));
           }
-          if (cryCD <= 0) { cryCD = 1.9; word(up === 0 ? 140 : W - 140, PIT - 42, pickOne(PIT_TALK[upId].cries), css(GLOW[upId]), 14, 1.4); }
+          if (cryCD <= 0) { cryCD = 1.9; word(up === 0 ? first + 120 : last - 120, PIT - 42, pickOne(PIT_TALK[upId].cries), css(GLOW[upId]), 14, 1.4); }
         }
       }
       // Every step of a boss is felt.
@@ -2906,10 +2503,10 @@ export function createView(canvas, sharp, still = () => false) {
 
       // ---------- HEROIC SMASH-STYLE DYNAMIC 3D PERSPECTIVE CAMERA ----------
       const [p0, p1] = s.p;
-      const clampedX = (m) => toWorldX(Math.max(-20, Math.min(W + 20, m.x)));
+      const [outL, outR] = exits(s); const clampedX = (m) => toWorldX(Math.max(outL - 260, Math.min(outR + 260, m.x))); // also behind the exits: from there one can still come back
       const x0 = clampedX(p0); const x1 = clampedX(p1);
       // A boss is more than twice as tall, and all of it should be seen.
-      const tall = (p) => (p.solo ? TALL[s.who[s.p.indexOf(p)]] ?? 1.15 : 0); const y0 = toWorldY(p0.y) + 1.05 + tall(p0); const y1 = toWorldY(p1.y) + 1.05 + tall(p1);
+      const tall = (p) => (p.solo ? TALL[s.who[s.p.indexOf(p)]] ?? 1.15 : 0); const y0 = toWorldY(Math.min(PIT, p0.y)) + 1.05 + tall(p0); const y1 = toWorldY(Math.min(PIT, p1.y)) + 1.05 + tall(p1); // nobody is followed into the ground
       let tx = (x0 + x1) * 0.5;
       let ty = (y0 + y1) * 0.5 + 0.52;
       const spanX = Math.abs(x0 - x1) + 5.8 + tall(p0) + tall(p1);
@@ -2919,15 +2516,16 @@ export function createView(canvas, sharp, still = () => false) {
       const free = Math.max(0.5, 1 - (camState.covered * dots) / sharp.height);
       const distY = (spanY * 0.5) / Math.tan(vFovRad * 0.5) / free;
       const distX = (spanX * 0.5) / (Math.tan(vFovRad * 0.5) * camera.aspect);
-      const maxZ = camera.aspect < 1 ? Math.min(50, 26.0 / Math.max(0.42, camera.aspect * 0.95)) : 26.2;
+      const maxZ = camera.aspect < 1 ? Math.min(58, 31 / Math.max(0.42, camera.aspect * 0.95)) : 31;
       let tz = Math.max(10.2, Math.min(maxZ, Math.max(distX, distY)), Math.min(maxZ / free, distY));
 
       if (s.phase === 'ready') {
-        tx = 0; ty = 1.65; tz = Math.min(maxZ, (s.wait < 40 ? 23.0 : 16.5) * (camera.aspect < 1 ? 1.55 : 1));
+        // First the land all around, then down to the stage that stands in it.
+        const k = still() ? 1 : Math.min(1, s.wait / 66); const far = (1 - k) ** 2; tx = far * 7 * (curVenueSeed % 16 < 8 ? 1 : -1); ty = 1.65 + far * 1.4; tz = Math.min(maxZ * 1.2, (16.5 + far * 19) * (camera.aspect < 1 ? 1.55 : 1));
       } else if (me < 0 && s.phase === 'fight' && s.round < 90) {
         // On title-screen attract mode, frame wide enough to show both cheering special-fan pits!
         tx = 0; ty = 1.45; tz = Math.max(tz, camera.aspect < 1 ? 30 : 22.8);
-      } else if (s.phase === 'point' && s.won >= 0 && s.wait > 45) {
+      } else if (s.won >= 0 && (s.phase === 'over' || (s.phase === 'point' && s.wait > 45))) { // the winner has the picture alone, also when the match is over
         tx = toWorldX(s.p[s.won].x);
         ty = toWorldY(s.p[s.won].y) + 1.12;
         tz = camera.aspect < 1 ? 12.5 : 8.6;
@@ -2939,7 +2537,10 @@ export function createView(canvas, sharp, still = () => false) {
         tz = Math.max(tz, Math.min(maxZ * 1.2, (hi - lo) / (slope * (1 + right)))); tx = Math.max(tx, Math.min(hi - tz * slope * right, lo + tz * slope)); // but the left one stays in the picture
       }
 
-      const kCam = 1 - Math.exp(-dt * (tz > camState.z ? 6.5 : 3.8));
+      // From far away the ground in front of the stage would fill half the picture. The land behind it is worth more.
+      if (s.phase === 'fight' || s.phase === 'ready') ty += Math.max(0, tz * Math.tan(vFovRad * 0.5) * free - 4.6) * 0.55;
+      if (arrived) Object.assign(camState, { x: tx, y: ty, z: tz });
+      arrived = false; const kCam = 1 - Math.exp(-dt * (tz > camState.z ? 6.5 : 3.8));
       camState.x += (tx - camState.x) * kCam;
       camState.y += (ty - camState.y) * kCam;
       camState.z += (tz - camState.z) * kCam;

@@ -2,7 +2,7 @@
 // a second, while the fight takes sixty steps. So everything that goes down or up is written down with its time, and every
 // step of the fight gets what was true at its own moment: two quick taps stay two taps, and only a hold is a hold.
 
-export const STEP = 1 / 60; const MOST = 2; // of one button no more than this many presses wait, for when a match stood still
+export const STEP = 1 / 60; const CLOSE = 0.002; const MOST = 2; // of one button no more than this many presses wait, for when a match stood still
 
 export function createButtons(bitsOf = () => 0) { // bitsOf: what a key stands for. A finger brings its bits along.
   const real = new Map(); const seen = new Map(); // held right now, and what of it the step in hand knows: keys by their code, fingers by their number
@@ -46,6 +46,9 @@ export function createButtons(bitsOf = () => 0) { // bitsOf: what a key stands f
 // Sixty steps for every second, however often the screen draws. take(at): one step, and the moment it stands for. The last
 // one in a picture takes everything there is, so that a fast screen answers at once.
 export function createSteps() {
-  let owed = 0;
-  return (now, dt, take) => { owed = Math.min(owed + dt, STEP * 6); while (owed > STEP - 1e-6) { owed -= STEP; take(owed > STEP - 1e-6 ? now - owed * 1000 : Infinity); } };
+  let owed = 0; let give = 0; // The pictures of a screen never come at exactly equal times. Just at the turn of a step that would mean none in one picture and two in the next, over and over,
+  return (now, dt, take) => { // so whoever gets close to that point is moved a little away from it. The clock itself is not touched.
+    owed = Math.min(owed + dt, STEP * 6); while (owed + give > STEP - 1e-6) { owed -= STEP; take(owed + give > STEP - 1e-6 ? now - owed * 1000 : Infinity); }
+    if (owed + give < CLOSE) give = CLOSE; else if (owed + give > STEP - CLOSE) give = -CLOSE;
+  };
 }

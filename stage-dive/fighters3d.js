@@ -15,7 +15,7 @@ import { buildAdi, adiPose } from './adi.js?v=2';
 import { makeMoose } from './moose.js?v=3';
 import { buildJassmin, jassminPose } from './jassmin.js?v=1';
 import { makeStreetCat } from './streetcat.js?v=2';
-import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, MEAL, STAMPEDE_WIND, POUNCE_WIND } from './sim.js?v=16';
+import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, MEAL, STAMPEDE_WIND, POUNCE_WIND } from './sim.js?v=17';
 
 export const TINT = { saad: '#35e0c0', sharkas: '#ff9234', clem: '#e64878', adi: '#d4e83a', jassmin: '#ff6f5e' };
 const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, adi: 0xd4e83a, jassmin: 0xff6f5e };

@@ -1,4 +1,4 @@
-import { PAW_WARN, CANNON_WIND, SCREAM_WIND, STAMPEDE_WIND, HOOK_RANGE, POUNCE_WIND, FLOOR, course, edges } from './sim.js?v=16';
+import { PAW_WARN, CANNON_WIND, SCREAM_WIND, STAMPEDE_WIND, HOOK_RANGE, POUNCE_WIND, FLOOR, course, edges } from './sim.js?v=17';
 
 // Crisp stage-anchored combat telegraphs (windup warnings & aiming lanes).
 // Active beams, scream rifts and hooks render as true 3D volumetric meshes in view3d.js.

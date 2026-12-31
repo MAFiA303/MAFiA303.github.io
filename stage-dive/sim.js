@@ -2,34 +2,35 @@
 // are down, so the same buttons must always give the same fight, to the last bit: no Math.random, no
 // sines, no clock, no page. Sixty steps are one second.
 
-export const VERSION = 11; // both players need the same rules
-export const W = 960; export const H = 420; export const FLOOR = 290; export const PIT = 342; // the boards, and the hands of the crowd
+export const VERSION = 12; // both players need the same rules
+export const SECOND = 1 / 60; // of one step
+export const W = 1200; export const H = 420; export const FLOOR = 290; export const PIT = 342; // the boards, and the hands of the crowd
 export const LEFT = 1; export const RIGHT = 2; export const JUMP = 4; export const HIT = 8; export const AGAIN = 16; export const DOWN = 32; export const SHOOT = 64; export const DASH = 128; export const SOLO = 256;
 export const COL = 20; export const COLS = W / COL; export const FULL = 1000; export const WIN = 3; export const AMMO = 3; export const MAX_HP = 100;
 // The stage loses a piece on both sides at each of these moments, and shakes for a while before. The last one takes the rest.
-export const FALLS = [1500, 2280, 3060, 3840]; export const WARN = 120; export const PIECE = 40; export const FROM = 160; export const TO = 800; export const CUT = [0, 2, 4, 6, 8]; // pieces gone from either side after each fall
+export const FALLS = [1500, 2280, 3060, 3840]; export const WARN = 120; export const PIECE = 40; // so wide is one piece of the boards
 
 export const CAST = {
   // Quick and light, shoots hair color dye. Transforms into the Skull Octopus.
-  saad: { run: 3.25, jump: 6.7, dash: 7.2, pace: 0.93, power: 1.12, reach: 5, gives: 1.02 },
+  saad: { run: 3.25, jump: 6.7, dash: 7.2, pace: 0.93, power: 1.06, reach: 5, gives: 1.02 },
   // Slower and heavy, shoots kittens. Transforms into Megatron of Cats.
-  sharkas: { run: 2.75, jump: 6.4, dash: 6.4, pace: 1.14, power: 1.36, reach: 8, gives: 0.84 },
+  sharkas: { run: 2.75, jump: 6.4, dash: 6.4, pace: 1.13, power: 1.37, reach: 8, gives: 0.82 },
   // Nimble dark artist & vocalist, shoots framed art. Transforms into the Dark & Evil Pain Canvas.
-  clem: { run: 3.05, jump: 6.85, dash: 6.9, pace: 1.04, power: 1.05, reach: 5, gives: 0.94 },
+  clem: { run: 3.05, jump: 6.85, dash: 6.9, pace: 1.04, power: 1.19, reach: 5, gives: 0.94 },
   // A runner with a tennis racket: the fastest, with the longest reach. His ball bounces, and he returns everything. Transforms into the Moose.
-  adi: { run: 3.5, jump: 6.6, dash: 7.5, pace: 1.03, power: 0.90, reach: 12, gives: 0.98 },
+  adi: { run: 3.5, jump: 6.6, dash: 7.5, pace: 1.03, power: 0.92, reach: 12, gives: 0.98 },
   // The secret one. Tall and light, with the brush of a nail polish bottle. Her peppers set people on fire, and she eats them. Transforms into the Street Cat.
-  jassmin: { run: 3.15, jump: 6.8, dash: 7.0, pace: 1, power: 0.93, reach: 9, gives: 1.05 },
+  jassmin: { run: 3.15, jump: 6.8, dash: 7.0, pace: 1, power: 0.87, reach: 9, gives: 1.05 },
 };
 // Shared defaults. Every boss has something only it can do, and all five are equally hard to beat: measured with the computer
 // on both sides, each pairing from both ends, the same fights every time. Megatron hits hardest, so he is no harder to push than the rest.
 const boss = (own = {}) => ({ time: 480, power: 1.95, kick: 1.42, reach: 2.1, firm: 0.34, run: 1.18, ...own });
 export const BOSS = {
-  saad: boss({ run: 1.38, power: 1.96, kick: 1.48, firm: 0.34, reach: 2.09 }),
+  saad: boss({ run: 1.38, power: 2.16, kick: 1.48, firm: 0.34, reach: 2.09 }),
   sharkas: boss({ power: 1.82, kick: 1.52, firm: 0.42 }),
-  clem: boss({ run: 1.20, power: 2.26, kick: 1.44, firm: 0.42 }),
-  adi: boss({ run: 1.42, power: 2.36, kick: 1.46, firm: 0.36 }),
-  jassmin: boss({ run: 1.46, power: 2.12, kick: 1.45, firm: 0.38 }),
+  clem: boss({ run: 1.20, power: 2.08, kick: 1.44, firm: 0.42 }),
+  adi: boss({ run: 1.42, power: 2.31, kick: 1.46, firm: 0.36 }),
+  jassmin: boss({ run: 1.46, power: 2.24, kick: 1.45, firm: 0.38 }),
 };
 for (const who of Object.keys(CAST)) BOSS[who] ||= boss();
 const strong = (s, i) => (s.p[i].solo ? BOSS[s.who[i]].power : 1); const long = (s, i) => (s.p[i].solo ? BOSS[s.who[i]].reach : 1);
@@ -47,120 +48,81 @@ export const MOVES = {
   [SLIDE]: { wind: 3, open: 10, rest: 12, box: [-10, 44, 26, 0], hurt: 7, far: 2.6, high: 5.4, stun: 25, stop: 6, fans: 1 },
 };
 // A pepper burns for this long and costs 2 health every so many steps. A meal takes this long, and she is hungry again after a while.
+const CLIMB = 36; // what one jump up a column costs of the 150 one can hold on for
 export const BURN = 156; const SEAR = 24; export const MEAL = 40; const FULL_UP = 480;
 // Gear that comes down on a parachute, and for how long it helps.
 export const GEAR = ['pedal', 'string', 'coffee', 'merch', 'star']; const LASTS = 540;
 
-const fighter = (i) => ({ x: i ? 580 : 380, y: FLOOR, vx: 0, vy: 0, face: i ? -1 : 1, ground: 1, late: 0, air: 1, hop: 0, drop: 0, wall: 0, walled: 0, wantJump: 0, wantHit: 0, wantShoot: 0, wantDash: 0, wantSolo: 0, held: 0, holdBlock: 0, move: 0, mt: 0, did: 0, dash: 0, way: 0, dashed: 0, airdash: 1, stun: 0, root: 0, safe: 0, carried: 0, free: 0, trips: 0, tug: 0, sore: 0, solo: 0, cast: 0, coil: 0, reel: 0, rush: 0, aim: 1, cool: 0, recover: 0, shells: 2, fx: 0, origin: 0, end: 0, level: 0, level2: 0, charge: 0, hp: MAX_HP, shield: 100, guard: 0, guardLock: 0, crouchTicks: 0, guardBreak: 0, sticky: 0, bleed: 0, bleedTick: 0, bleedBy: 0, bruise: 0, daze: 0, dazeTime: 0, hot: 0, hotTick: 0, hotBy: 0, mark: 0, dyePops: 0, paint: 0, eat: 0, fed: 0, leap: 0, rake: 0, wear: 0, combo: 0, ammo: AMMO, load: 0, low: 0, roll: 0, rolled: 0, hang: 0, grip: 150, kick: 0, heavy: 0, triple: 0, quick: 0 });
+const fighter = (i) => ({ x: MID + (i ? START : -START), y: FLOOR, vx: 0, vy: 0, face: i ? -1 : 1, ground: 1, late: 0, air: 1, hop: 0, drop: 0, wall: 0, walled: 0, edge: 0, wantJump: 0, wantHit: 0, wantShoot: 0, wantDash: 0, wantSolo: 0, held: 0, holdBlock: 0, move: 0, mt: 0, did: 0, dash: 0, way: 0, dashed: 0, airdash: 1, stun: 0, root: 0, safe: 0, carried: 0, free: 0, trips: 0, tug: 0, sore: 0, solo: 0, cast: 0, coil: 0, reel: 0, rush: 0, aim: 1, cool: 0, recover: 0, shells: 2, fx: 0, origin: 0, end: 0, level: 0, level2: 0, charge: 0, hp: MAX_HP, shield: 100, guard: 0, guardLock: 0, crouchTicks: 0, guardBreak: 0, sticky: 0, bleed: 0, bleedTick: 0, bleedBy: 0, bruise: 0, daze: 0, dazeTime: 0, hot: 0, hotTick: 0, hotBy: 0, mark: 0, dyePops: 0, paint: 0, eat: 0, fed: 0, leap: 0, rake: 0, wear: 0, combo: 0, ammo: AMMO, load: 0, low: 0, roll: 0, rolled: 0, hang: 0, grip: 150, kick: 0, heavy: 0, triple: 0, quick: 0 });
 // Whose fans stand where. Your own are next to your side of the stage, theirs are behind them, by the exit.
-function seats() { const f = new Uint8Array(COLS); for (let c = 0; c < COLS; c += 1) { const left = c < COLS / 2; const near = left ? c > 3 : c < COLS - 4; f[c] = left === near ? 0 : 1; } return f; }
-export function create(seed = 1, who = ['saad', 'sharkas']) { const v = (seed >>> 0) || 1; return { t: 0, seed: seed | 0 || 1, venue: v, broken: 0, phase: 'ready', wait: 0, score: [0, 0], who: [...who], round: 0, stop: 0, won: -1, last: [0, 0], again: [0, 0], fans: seats(), p: [fighter(0), fighter(1)], notes: [], hands: [], shots: [], fires: [], puddles: [], gear: [], next: 260 }; }
+function seats({ left, right }) { const f = new Uint8Array(COLS); for (let c = 0; c < COLS; c += 1) { const mine = c < COLS / 2; const near = mine ? c * COL >= left + CROWD / 2 : c * COL < right - CROWD / 2; f[c] = mine === near ? 0 : 1; } return f; }
+export function create(seed = 1, who = ['saad', 'sharkas']) { const v = (seed >>> 0) || 1; return { t: 0, seed: seed | 0 || 1, venue: v, seen: 1 << v % WORLDS, broken: 0, chips: [0, 0], phase: 'ready', wait: 0, score: [0, 0], who: [...who], round: 0, stop: 0, won: -1, last: [0, 0], again: [0, 0], fans: seats(venueLayout({ venue: v })), p: [fighter(0), fighter(1)], notes: [], hands: [], shots: [], fires: [], puddles: [], gear: [], next: 260 }; }
 const all = (l) => l.map((o) => ({ ...o }));
-export function copy(s) { return { ...s, score: [...s.score], who: [...s.who], last: [...s.last], again: [...s.again], fans: s.fans.slice(), p: all(s.p), notes: all(s.notes), hands: all(s.hands), shots: all(s.shots), fires: all(s.fires), puddles: all(s.puddles), gear: all(s.gear) }; }
+export function copy(s) { return { ...s, score: [...s.score], who: [...s.who], last: [...s.last], again: [...s.again], chips: [...s.chips], fans: s.fans.slice(), p: all(s.p), notes: all(s.notes), hands: all(s.hands), shots: all(s.shots), fires: all(s.fires), puddles: all(s.puddles), gear: all(s.gear) }; }
 // One number for a whole state, to see whether both devices still agree.
 export function sum(s) {
   let h = 2166136261; const add = (v) => { h = Math.imul(h ^ (v * 4096) | 0, 16777619); };
-  add(s.t); add(s.round); add(s.wait); add(s.stop); add(s.next); add(s.won); add(s.broken || 0); add(s.seed / 8192); add((s.venue || 1) / 8192); s.score.forEach(add); s.last.forEach(add); s.again.forEach(add); s.fans.forEach(add); add(s.phase.length);
+  add(s.t); add(s.round); add(s.wait); add(s.stop); add(s.next); add(s.won); add(s.broken); add(s.seen); s.chips.forEach(add); add(s.seed / 8192); add((s.venue || 1) / 8192); s.score.forEach(add); s.last.forEach(add); s.again.forEach(add); s.fans.forEach(add); add(s.phase.length);
   for (const l of [s.p, s.notes, s.hands, s.shots, s.fires, s.puddles, s.gear]) { add(l.length); for (const o of l) for (const k in o) add(o[k]); } return h >>> 0;
 }
 
 export const fallen = (s) => { let n = 0; for (const at of FALLS) if (s.round >= at) n += 1; return n; };
-export const edges = (s) => { const n = fallen(s); return n > 3 ? [W / 2, W / 2] : [FROM + CUT[n] * PIECE, TO - CUT[n] * PIECE]; };
-// Procedural per-round stage platform generator derived deterministically from s.venue!
-// Bigger competitive decks, vertical elevators, sweeping sky-bridges & bouncy bass-subwoofer launch pads!
+
+// ---------- The stage ----------
+// Every round gets a stage of its own, made from one number: how wide it is, what one can stand on, what moves and what
+// hangs from the roof. The same number makes the same stage on both devices. It is made once and kept, because it is
+// asked for many times in every step.
+const MID = W / 2; const START = 100; // where the two begin, from the middle
+const CROWD = 160; // so deep is the crowd on either side, from the boards to the exit
+const FAR = 700; // nobody gets that far behind the exit without having come down. Only so that no round can go on for ever
+export const WORLDS = 8; export const world = (s) => (s.venue >>> 0) % WORLDS; // the places to play in. What they look like is for the view
+// How many stacks of speakers, hanging bridges, sliding ones and lifts a stage gets. Small ones are for hopping from one to the next.
+const PLANS = [{ amps: 3, hang: 2, slide: 0, lift: 0 }, { amps: 1, hang: 0, slide: 3, lift: 0 }, { amps: 1, hang: 1, slide: 0, lift: 3 }, { amps: 0, hang: 6, slide: 0, lift: 0, small: 1 }, { amps: 1, hang: 1, slide: 0, lift: 0 }, { amps: 2, hang: 2, slide: 1, lift: 0 }, { amps: 1, hang: 2, slide: 1, lift: 1 }, { amps: 2, hang: 0, slide: 1, lift: 1 }];
+const made = new Map();
 export function venueLayout(s) {
-  let h = (s.venue >>> 0) || 1;
-  const pick = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h >>> 8) / 16777216; };
-  const ri = (lo, hi) => Math.round(lo + pick() * (hi - lo));
-  const arch = (s.venue >>> 0) % 6;
-  const wTop = ri(106, 134);
-  const wLow = 218;
-  const wGap = ri(64, 82);
-  const towers = [
-    { cx: wGap, w: 42, top: wTop, low: wLow },
-    { cx: W - wGap, w: 42, top: wTop, low: wLow },
-  ];
-  if (arch === 1) {
-    const aY = ri(232, 244); const bY = ri(178, 196); const rY = ri(112, 128); const bOff = ri(178, 218);
-    return {
-      name: 'Tri-Tier Battlefield',
-      amps: [{ cx: W / 2, w: ri(126, 148), y: aY }],
-      balconies: [{ cx: W / 2 - bOff, w: ri(104, 124), y: bY }, { cx: W / 2 + bOff, w: ri(104, 124), y: bY }],
-      rigs: [{ cx: W / 2, w: ri(126, 148), y: rY, span: ri(90, 128), dir: 1, phase: 0 }],
-      springs: [{ cx: W / 2 - 226, w: 50, y: FLOOR }, { cx: W / 2 + 226, w: 50, y: FLOOR }],
-      towers,
-    };
-  }
-  if (arch === 2) {
-    const aY = ri(234, 246); const aOff = ri(175, 205);
-    return {
-      name: 'Twin Sky-Bridges',
-      amps: [{ cx: W / 2 - aOff, w: ri(102, 118), y: aY }, { cx: W / 2 + aOff, w: ri(102, 118), y: aY }],
-      balconies: [],
-      rigs: [
-        { cx: W / 2, w: ri(128, 148), y: ri(120, 136), span: ri(135, 175), dir: 1, phase: 0 },
-        { cx: W / 2, w: ri(128, 148), y: ri(190, 206), span: ri(135, 175), dir: -1, phase: 240 },
-      ],
-      springs: [{ cx: W / 2, w: 54, y: FLOOR }],
-      towers,
-    };
-  }
-  if (arch === 3) {
-    const aOff = ri(186, 214); const eOff = ri(116, 138);
-    return {
-      name: 'Elevator Pyramid',
-      amps: [{ cx: W / 2 - aOff, w: ri(100, 116), y: ri(234, 244) }, { cx: W / 2 + aOff, w: ri(100, 116), y: ri(234, 244) }],
-      balconies: [],
-      rigs: [
-        { cx: W / 2 - eOff, w: ri(96, 112), y: 178, span: 0, vspan: 52, vdir: 1, phase: 0 },
-        { cx: W / 2 + eOff, w: ri(96, 112), y: 178, span: 0, vspan: 52, vdir: -1, phase: 0 },
-        { cx: W / 2, w: ri(114, 134), y: ri(106, 122), span: ri(75, 115), dir: 1, phase: 120 },
-      ],
-      springs: [{ cx: W / 2, w: 54, y: FLOOR }],
-      towers,
-    };
-  }
-  if (arch === 4) {
-    const aOff = ri(170, 198); const aY = ri(214, 228);
-    return {
-      name: 'Canyon Shuttle',
-      amps: [{ cx: W / 2 - aOff, w: ri(102, 118), y: aY }, { cx: W / 2 + aOff, w: ri(102, 118), y: aY }],
-      balconies: [
-        { cx: W / 2, w: ri(138, 166), y: ri(114, 130) },
-        { cx: W / 2 - 238, w: ri(88, 104), y: ri(146, 162) },
-        { cx: W / 2 + 238, w: ri(88, 104), y: ri(146, 162) },
-      ],
-      rigs: [{ cx: W / 2, w: ri(118, 138), y: ri(184, 198), span: ri(145, 190), dir: 1, phase: 0 }],
-      springs: [{ cx: W / 2 - aOff, w: 48, y: aY }, { cx: W / 2 + aOff, w: 48, y: aY }],
-      towers,
-    };
-  }
-  if (arch === 5) {
-    const bOut = ri(220, 246); const bIn = ri(108, 128);
-    return {
-      name: 'Sky Matrix Lift',
-      amps: [{ cx: W / 2, w: ri(116, 134), y: ri(236, 246) }],
-      balconies: [
-        { cx: W / 2 - bOut, w: ri(92, 108), y: ri(124, 140) },
-        { cx: W / 2 + bOut, w: ri(92, 108), y: ri(124, 140) },
-        { cx: W / 2 - bIn, w: ri(94, 110), y: ri(184, 198) },
-        { cx: W / 2 + bIn, w: ri(94, 110), y: ri(184, 198) },
-      ],
-      rigs: [{ cx: W / 2, w: ri(124, 142), y: 152, span: 0, vspan: 44, vdir: 1, phase: 60 }],
-      springs: [{ cx: W / 2 - 220, w: 50, y: FLOOR }, { cx: W / 2 + 220, w: 50, y: FLOOR }],
-      towers,
-    };
-  }
-  const aOff = ri(164, 192); const bOff = ri(216, 244);
-  return {
-    name: 'Classic Super-Arena',
-    amps: [{ cx: W / 2 - aOff, w: ri(104, 120), y: ri(224, 236) }, { cx: W / 2 + aOff, w: ri(104, 120), y: ri(224, 236) }],
-    balconies: [{ cx: W / 2 - bOff, w: ri(92, 108), y: ri(118, 134) }, { cx: W / 2 + bOff, w: ri(92, 108), y: ri(118, 134) }],
-    rigs: [{ cx: W / 2, w: ri(130, 152), y: ri(166, 182), span: ri(120, 158), dir: 1, phase: 0 }],
-    springs: [{ cx: W / 2, w: 54, y: FLOOR }],
-    towers,
-  };
+  const id = (s.venue >>> 0) || 1; let ly = made.get(id);
+  if (!ly) { if (made.size > 15) made.clear(); ly = build(id); made.set(id, ly); }
+  return ly;
 }
+function build(id) {
+  let h = Math.imul(id ^ id >>> 15, 0x2c1b3c6d); h = Math.imul(h ^ h >>> 12, 0x297a2d39) >>> 0; // numbers next to each other should not look alike
+  const pick = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h >>> 8) / 16777216; };
+  const ri = (lo, hi) => Math.round(lo + pick() * (hi - lo)); const odds = (k) => pick() < k; const either = () => (odds(0.5) ? 1 : -1);
+  const half = ri(8, 11); const wide = half * PIECE; const from = MID - wide; const to = MID + wide; const left = from - CROWD; const right = to + CROWD;
+  const twin = odds(0.45); // the same on both sides, or free
+  const plan = PLANS[ri(0, PLANS.length - 1)]; const more = half > 9 ? 1 : 0;
+  const towers = []; const amps = []; const balconies = []; const rigs = []; const springs = [];
+  // Columns of speakers hang from the roof: beside the stage, over the crowd, and now and then over the stage itself.
+  const column = (cx, top, low) => { towers.push({ cx, w: 42, top, low }); };
+  const outer = () => { const top = ri(92, 144); return [ri(54, 96), top, Math.min(234, top + ri(84, 126))]; }; const one = outer(); const other = twin ? one : outer(); const there = odds(0.78);
+  if (there) column(left + one[0], one[1], one[2]); if (twin ? there : odds(0.78)) column(right - other[0], other[1], other[2]);
+  if (odds(0.3)) { const off = odds(0.4) ? 0 : ri(120, wide - 130); const top = ri(76, 104); const low = Math.min(190, top + ri(76, 104)); const way = either(); column(MID + off * way, top, low); if (twin && off) column(MID - off * way, top, low); }
+  // Puts something somewhere, if there is room for it on its whole way. Twins get another one on the other side.
+  const x = (q) => q.w / 2 + (q.span || 0) * 0.75; const dy = (q) => (q.vspan || 0) * 0.75; // so far it goes from its middle
+  const free = (q) => [...amps, ...balconies, ...rigs].every((o) => Math.abs(o.cx - q.cx) > x(o) + x(q) + 12 || Math.abs(o.y - q.y) > dy(o) + dy(q) + 46) && towers.every((o) => Math.abs(o.cx - q.cx) > x(q) + 39 || q.y - dy(q) > o.low + 68 || q.y + dy(q) < o.top - 70);
+  const put = (list, most, w, y, way = {}) => {
+    const off = Math.round((pick() * 2 - 1) * (wide - 30)); const far = x({ w, ...way }); const at = !twin ? [off] : Math.abs(off) < far + 10 ? [0] : [off, -off]; const over = list === amps ? -26 : 60; // the ones that hang may hang over the crowd a little
+    const all = at.map((d, k) => ({ cx: MID + d, w, y, ...way, ...(k && way.dir ? { dir: -way.dir } : {}) }));
+    if (list.length + all.length > most || all.some((q) => q.cx - far < from - over || q.cx + far > to + over || !free(q))) return 0; list.push(...all); return all.length;
+  };
+  const several = (n, go, most = 14) => { for (let tries = 0, got = 0; got < n && tries < n * most; tries += 1) got += go(); };
+  several(plan.amps && plan.amps + more, () => put(amps, 4, ri(92, 148), ri(212, 246)));
+  several(plan.lift, () => put(rigs, 4, ri(84, 116), ri(152, 188), { span: 0, vspan: ri(40, 62), vdir: either(), phase: ri(0, 479) }));
+  several(plan.slide, () => put(rigs, 4, ri(86, 142), ri(110, 206), { span: ri(64, 180), dir: either(), phase: ri(0, 479) }));
+  several(plan.hang && plan.hang + more, () => (plan.small ? put(balconies, 6, ri(62, 88), ri(106, 236)) : put(balconies, 6, ri(86, 158), ri(106, 200))));
+  // What nobody can get to goes again: everything has to be one double jump from the boards or from something else.
+  const near = new Set(); for (let k = 0; k < 4; k += 1) for (const q of [...amps, ...rigs, ...balconies]) if (q.y + dy(q) > FLOOR - 104 || [...near].some((o) => o.y - dy(o) - q.y - dy(q) < 104 && Math.abs(o.cx - q.cx) - x(o) - x(q) < 70)) near.add(q);
+  for (const list of [amps, balconies, rigs]) list.splice(0, list.length, ...list.filter((q) => near.has(q)));
+  several(2 - amps.length - balconies.length - rigs.length, () => put(balconies, 6, ri(76, 124), ri(188, 224)), 90); // never quite empty
+  // Pads that throw one up, on the boards or on a stack of speakers, but never where somebody starts.
+  const pad = (cx, w, y) => { if (springs.length < 4 && springs.every((q) => Math.abs(q.cx - cx) > 90)) springs.push({ cx, w, y }); };
+  several(ri(0, 2), () => { const off = Math.round((pick() * 2 - 1) * (wide - 70)); if (Math.abs(Math.abs(off) - START) < 54 || amps.some((q) => Math.min(Math.abs(q.cx - MID - off), twin ? Math.abs(q.cx - MID + off) : 999) < q.w / 2 + 32)) return 0; pad(MID + off, 52, FLOOR); if (twin) pad(MID - off, 52, FLOOR); return 1; });
+  if (odds(0.3)) for (const q of amps.filter((o) => o.w > 103).slice(0, twin ? 2 : 1)) pad(q.cx, 48, q.y);
+  return { from, to, left, right, cut: [0, 0.25, 0.5, 0.75, 1].map((k) => Math.round(half * k)), amps, balconies, rigs, springs, towers };
+}
+export const exits = (s) => { const { left, right } = venueLayout(s); return [left, right]; };
+// Where the boards end right now. They fall piece by piece, and a boss can break off early what would fall next.
+export function edges(s) { const n = fallen(s); if (n > 3) return [MID, MID]; const { from, to, cut } = venueLayout(s); return [from + Math.max(cut[n], s.chips[0]) * PIECE, to - Math.max(cut[n], s.chips[1]) * PIECE]; }
 export function rigAt(s, r) {
   const k = (s.round + (r.phase || 0)) % 480;
   const spd = ((r.span || 0) / 160) * (r.dir || 1);
@@ -172,62 +134,70 @@ export function rigAt(s, r) {
   return [r.cx + dx, vx, r.y + dy, vy];
 }
 export const drift = (s) => { const r = venueLayout(s).rigs[0]; return r ? rigAt(s, r)[0] - r.cx : 0; };
-// Speaker towers suspended over the crowd: solid walls you can cling to AND land/stand on top of!
-export const walls = (s) => {
-  if (fallen(s) >= 3) return [];
-  return venueLayout(s).towers.map((tw) => [tw.cx - tw.w / 2, tw.cx + tw.w / 2, tw.top, tw.low]);
-};
-// Active bass-subwoofer bounce pads whose host surface is still intact!
+// Everything on the stage has a bit of its own that says whether a boss has broken it: 4 stacks, 6 bridges, 4 moving ones, 4 columns, 4 pads.
+export const BIT = { amp: 0, bridge: 4, rig: 10, column: 14, pad: 18 }; export const whole = (s, kind, k) => !(s.broken & (1 << (BIT[kind] + k)));
+// The hanging columns are solid: one can hold on to them, climb them and stand on them.
+export const walls = (s) => (fallen(s) > 2 ? [] : venueLayout(s).towers.filter((_, k) => whole(s, 'column', k)).map((q) => [q.cx - q.w / 2, q.cx + q.w / 2, q.top, q.low]));
+// The pads that still have something under them.
 export function springs(s) {
-  const n = fallen(s); const [a, b] = edges(s); const ly = venueLayout(s); const br = s.broken || 0;
-  return (ly.springs || []).filter((sp) => {
-    if (sp.y === FLOOR) return sp.cx > a + 8 && sp.cx < b - 8;
-    if (n >= 2) return false;
-    const hostIdx = ly.amps.findIndex((am) => Math.abs(am.cx - sp.cx) < am.w * 0.5 && Math.abs(am.y - sp.y) < 4);
-    return hostIdx < 0 || !(br & (1 << hostIdx));
-  });
+  const n = fallen(s); const [a, z] = edges(s); const ly = venueLayout(s);
+  return ly.springs.filter((q, k) => whole(s, 'pad', k) && (q.y === FLOOR ? q.cx > a + 8 && q.cx < z - 8 : n < 2 && whole(s, 'amp', ly.amps.findIndex((o) => o.cx === q.cx))));
 }
 // Everything one can stand on: from, to, height, whether one can drop through it, and how fast it moves (vx, vy).
 export function floors(s) {
-  const n = fallen(s); const list = []; const [a, b] = edges(s); const ly = venueLayout(s); const br = s.broken || 0;
-  if (b > a) list.push([a, b, FLOOR, 0, 0, 0]);
-  if (n < 2) ly.amps.forEach((am, idx) => { if (!(br & (1 << idx))) list.push([am.cx - am.w / 2, am.cx + am.w / 2, am.y, 1, 0, 0]); });
-  if (n < 3) ly.rigs.forEach((r, idx) => { if (!(br & (1 << (10 + idx)))) { const [cx, vx, cy, vy] = rigAt(s, r); list.push([cx - r.w / 2, cx + r.w / 2, cy, 1, vx, vy]); } });
-  if (n < 1) ly.balconies.forEach((bl, idx) => { if (!(br & (1 << (4 + idx)))) list.push([bl.cx - bl.w / 2, bl.cx + bl.w / 2, bl.y, 1, 0, 0]); });
+  const n = fallen(s); const list = []; const [a, z] = edges(s); const ly = venueLayout(s); const flat = (q) => list.push([q.cx - q.w / 2, q.cx + q.w / 2, q.y, 1, 0, 0]);
+  if (z > a) list.push([a, z, FLOOR, 0, 0, 0]);
+  if (n < 2) ly.amps.forEach((q, k) => { if (whole(s, 'amp', k)) flat(q); });
+  if (n < 3) ly.rigs.forEach((q, k) => { if (whole(s, 'rig', k)) { const [cx, vx, cy, vy] = rigAt(s, q); list.push([cx - q.w / 2, cx + q.w / 2, cy, 1, vx, vy]); } });
+  if (n < 1) ly.balconies.forEach((q, k) => { if (whole(s, 'bridge', k)) flat(q); });
   for (const [l, r, top] of walls(s)) list.push([l - 2, r + 2, top, 1, 0, 0]);
   return list;
 }
-// Bosses can smash amps, balconies & moving rigs to splinters with heavy slams, beams, screams & stampedes!
-function smashPlatforms(s, who, x0, x1, y0, y1, say) {
-  const n = fallen(s); const ly = venueLayout(s); const loX = Math.min(x0, x1); const hiX = Math.max(x0, x1); const loY = Math.min(y0, y1); const hiY = Math.max(y0, y1);
-  const hit = (bit, cx, cy, w) => {
-    if ((s.broken & bit) || cx + w / 2 < loX || cx - w / 2 > hiX || cy < loY || cy > hiY) return;
-    s.broken |= bit;
-    say('smash', who, cx, cy, bit);
-    for (const f of s.p) if (f.ground && Math.abs(f.y - cy) < 4 && f.x >= cx - w / 2 - 10 && f.x <= cx + w / 2 + 10) f.ground = 0;
+// A boss breaks whatever it hits. Coming down hard on the boards (slam), it also breaks off the end of the stage: never more
+// than what falls next anyway, and never the piece it stands on.
+function smash(s, who, x0, x1, y0, y1, say, slam = false) {
+  const n = fallen(s); const ly = venueLayout(s); const l = Math.min(x0, x1); const r = Math.max(x0, x1);
+  const hit = (kind, k, cx, w, top, low = top) => {
+    if (!whole(s, kind, k) || cx + w / 2 < l || cx - w / 2 > r || low < y0 || top > y1) return;
+    s.broken |= 1 << (BIT[kind] + k); say('smash', who, cx, top, BIT[kind] + k);
+    for (const f of s.p) if (f.ground && Math.abs(f.y - top) < 4 && Math.abs(f.x - cx) < w / 2 + 10) f.ground = 0;
   };
-  if (n < 2) ly.amps.forEach((am, idx) => hit(1 << idx, am.cx, am.y, am.w));
-  if (n < 1) ly.balconies.forEach((bl, idx) => hit(1 << (4 + idx), bl.cx, bl.y, bl.w));
-  if (n < 3) ly.rigs.forEach((r, idx) => { const [cx, , cy] = rigAt(s, r); hit(1 << (10 + idx), cx, cy, r.w); });
+  if (n < 2) ly.amps.forEach((q, k) => hit('amp', k, q.cx, q.w, q.y));
+  if (n < 1) ly.balconies.forEach((q, k) => hit('bridge', k, q.cx, q.w, q.y));
+  if (n < 3) { ly.rigs.forEach((q, k) => { const [cx, , cy] = rigAt(s, q); hit('rig', k, cx, q.w, cy); }); ly.towers.forEach((q, k) => hit('column', k, q.cx, q.w, q.top, q.low)); }
+  ly.springs.forEach((q, k) => hit('pad', k, q.cx, q.w, q.y));
+  if (!slam || n > 2 || y0 > FLOOR || y1 < FLOOR) return; const [a, z] = edges(s); const x = s.p[who].x;
+  [a, z - PIECE].forEach((at, k) => { const off = Math.max(ly.cut[n], s.chips[k]); if (off < ly.cut[n + 1] && at < r && at + PIECE > l && (x < at - 4 || x > at + PIECE + 4)) { s.chips[k] = off + 1; say('chip', who, at + PIECE / 2, FLOOR, k); } });
 }
 const seat = (x) => Math.max(0, Math.min(COLS - 1, Math.floor(x / COL)));
 const chance = (s) => { let x = s.seed; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; s.seed = x | 0 || 1; return (x >>> 0) / 4294967296; };
 // The n nearest fans who can see it change their minds.
 function convince(s, i, x, n, say) {
-  const [a, b] = edges(s); let left = n;
-  for (let d = 0; d < COLS && left; d += 1) for (const c of d ? [seat(x) - d, seat(x) + d] : [seat(x)]) { const at = c * COL + COL / 2; if (left && c >= 0 && c < COLS && s.fans[c] !== i && !(at > a && at < b)) { s.fans[c] = i; left -= 1; say('fan', i, at, PIT); } }
+  const [a, b] = edges(s); const [first, last] = exits(s); let left = n;
+  for (let d = 0; d < COLS && left; d += 1) for (const c of d ? [seat(x) - d, seat(x) + d] : [seat(x)]) { const at = c * COL + COL / 2; if (left && at > first && at < last && s.fans[c] !== i && !(at > a && at < b)) { s.fans[c] = i; left -= 1; say('fan', i, at, PIT); } }
 }
 
+// On to the next place. Every world comes up once before any of them comes back, in an order nobody knows.
+export function newPlace(s) {
+  const list = () => [...Array(WORLDS).keys()].filter((w) => !(s.seen >> w & 1)); if (!list().length) s.seen = 1 << world(s);
+  const left = list(); const next = left[Math.floor(chance(s) * left.length)];
+  Object.assign(s, { seen: s.seen | 1 << next, venue: (1 + Math.floor(chance(s) * 2 ** 27)) * WORLDS + next, broken: 0, chips: [0, 0] }); const ly = venueLayout(s);
+  s.fans = seats(ly); for (const p of s.p) p.x = Math.max(ly.from, Math.min(ly.to, p.x));
+}
 function newRound(s) {
-  // Advance venue seed deterministically every round so BOTH the platforms and venue stay fresh!
-  // Bank each player's exact unspent boss meter across rounds (like Mortal Kombat); rematches reset charge to 0 first.
-  const keep = s.p.map((p) => p.charge);
-  const nextArch = ((s.venue >>> 0) + 1) % 6;
-  const nextBiome = (Math.floor((s.venue >>> 0) / 6) + 1) % 5;
-  const mix = ((Math.imul(s.venue || 1, 1664525) + 1013904223) >>> 0) % 4096;
-  const nextVenue = ((mix * 30 + nextBiome * 6 + nextArch) >>> 0) || 1;
-  Object.assign(s, { venue: nextVenue, broken: 0, phase: 'ready', wait: 0, round: 0, stop: 0, won: -1, fans: seats(), p: [fighter(0), fighter(1)], notes: [], hands: [], shots: [], fires: [], puddles: [], gear: [], next: 260 });
-  s.p.forEach((p, i) => { p.charge = Math.max(0, Math.min(FULL, keep[i])); });
+  const keep = s.p.map((p) => p.charge); // what somebody has saved for the boss goes on into the next round, like in Mortal Kombat. A rematch empties it first
+  Object.assign(s, { phase: 'ready', wait: 0, round: 0, stop: 0, won: -1, p: [fighter(0), fighter(1)], notes: [], hands: [], shots: [], fires: [], puddles: [], gear: [], next: 260 });
+  s.p.forEach((p, i) => { p.charge = Math.max(0, Math.min(FULL, keep[i])); }); newPlace(s);
+}
+// Out is who comes down behind the last fans, or is carried there. In the air one can still come back, however far out.
+const beyond = (s, x) => { const { left, right } = venueLayout(s); return x < left ? left - x : x > right ? x - right : 0; };
+const gone = (s, p) => { const far = beyond(s, p.x); return far > FAR || (far > 0 && p.y >= PIT); };
+// The round is decided, but nobody stops in the air: the loser goes on falling until they are gone, the winner comes down.
+function falling(s) {
+  const lose = s.p[1 - s.won]; const win = s.p[s.won];
+  if (lose.y < H + 200) { lose.vy = Math.min(9, lose.vy + 0.3); lose.x += lose.vx; lose.y += lose.vy; }
+  if (win.ground || win.y >= PIT) return; const was = win.y; win.vy = Math.min(7.4, Math.max(0, win.vy) + 0.3); win.y = Math.min(PIT, win.y + win.vy);
+  const under = floors(s).find(([l, r, y]) => win.x >= l - 8 && win.x <= r + 8 && was <= y + 1 && win.y >= y - 1); if (under) { win.y = under[2]; win.vy = 0; win.ground = 1; }
 }
 
 // buttons: [player 0, player 1]. say(what, who, x, y, strength) is for sounds and sparks only.
@@ -238,7 +208,7 @@ export function step(s, buttons, say = () => {}) {
     if (s.again[0] && s.again[1]) { s.score = [0, 0]; s.again = [0, 0]; s.p.forEach((p) => { p.charge = 0; }); newRound(s); } return;
   }
   if (s.phase === 'ready') { s.wait += 1; if (s.wait >= 90) { s.phase = 'fight'; s.wait = 0; s.p.forEach((p, i) => { p.holdBlock = buttons[i] & HIT ? 1 : 0; p.held = 0; p.wantSolo = 0; }); say('fight', -1, W / 2, FLOOR); } return; }
-  if (s.phase === 'point') { s.wait += 1; if (s.wait >= 130) { if (Math.max(...s.score) >= WIN) { s.phase = 'over'; s.wait = 0; say('over', s.won, W / 2, FLOOR); } else newRound(s); } return; }
+  if (s.phase === 'point') { s.wait += 1; falling(s); if (s.wait >= 130) { if (Math.max(...s.score) >= WIN) { s.phase = 'over'; s.wait = 0; say('over', s.won, W / 2, FLOOR); } else newRound(s); } return; }
   for (const i of [0, 1]) {
     const p = s.p[i]; const d = down[i];
     if (d & JUMP) p.wantJump = 7; if (d & HIT) p.wantHit = 9; if (d & SHOOT) p.wantShoot = 9; if (d & DASH) p.wantDash = 7; if (d & SOLO) p.wantSolo = 7;
@@ -249,14 +219,16 @@ export function step(s, buttons, say = () => {}) {
   for (const i of [0, 1]) move(s, i, buttons[i], down[i], say);
   fight(s, say); solos(s, say); flying(s, say); statuses(s, say); gear(s, say);
   const ko = s.p.map((p) => p.hp <= 0);
-  const out = s.p.map((p) => p.x < -16 || p.x > W + 16);
+  const out = s.p.map((p) => gone(s, p));
   const dead = [out[0] || ko[0], out[1] || ko[1]];
   if (dead[0] || dead[1]) {
     if (dead[0] && dead[1]) { newRound(s); return; }
     s.won = dead[0] ? 1 : 0; s.score[s.won] += 1; s.phase = 'point'; s.wait = 0;
-    const loser = s.p[1 - s.won];
-    if (ko[1 - s.won] && !out[1 - s.won]) { loser.vx = (loser.x < s.p[s.won].x ? -1 : 1) * 11.5; loser.vy = -6.2; loser.ground = 0; loser.stun = 90; say('ko', s.won, loser.x, loser.y - 28); }
-    say('point', s.won, Math.max(10, Math.min(W - 10, loser.x)), Math.min(PIT, loser.y));
+    const loser = s.p[1 - s.won]; const winner = s.p[s.won]; const at = [loser.x, Math.min(PIT, loser.y)]; const away = out[1 - s.won] ? (loser.x < MID ? -1 : 1) : loser.x < winner.x ? -1 : 1;
+    Object.assign(winner, { stun: 0, move: 0, dash: 0, roll: 0, hang: 0, carried: 0 }); Object.assign(loser, { carried: 0, ground: 0, stun: 90, move: 0, dash: 0, roll: 0, hang: 0, low: 0, guard: 0 });
+    if (out[1 - s.won]) Object.assign(loser, { vx: away * 2.2, vy: -2.6 }); // let go behind the last fans
+    else { Object.assign(loser, { vx: away * 11.5, vy: -6.2 }); say('ko', s.won, loser.x, loser.y - 28); }
+    say('point', s.won, ...at);
   }
 }
 
@@ -276,9 +248,9 @@ function move(s, i, b, down, say) {
   if (p.triple) { p.ammo = AMMO; p.load = 0; } else if (p.ammo < AMMO) { p.load += 1; if (p.load >= 75) { p.load = 0; p.ammo += 1; } }
   if (p.carried) {
     // Hand over hand to the nearest exit, unless they shake free or pass over their own people.
-    p.carried += 1; p.x += (p.x < W / 2 ? -1 : 1) * 1.35; p.y = PIT; p.vx = 0; p.guard = 0; p.low = 0; p.crouchTicks = 0;
-    if (p.x > 0 && p.x < W && s.fans[seat(p.x)] === i) { s.fans[seat(p.x)] = 1 - i; thrown(p, 8.3, say, i); p.safe = 14; return; }
-    if (down & (JUMP | DASH) && !p.tug) { p.tug = 4; p.free += 1; say('tug', i, p.x, PIT); if (escapeLeft(p) <= 0) { thrown(p, 7.8, say, i); p.vx = p.x < W / 2 ? 2.4 : -2.4; p.safe = 20; p.wantJump = 0; p.wantDash = 0; } }
+    p.carried += 1; p.x += (p.x < MID ? -1 : 1) * 1.35; p.y = PIT; p.vx = 0; p.guard = 0; p.low = 0; p.crouchTicks = 0;
+    if (!beyond(s, p.x) && s.fans[seat(p.x)] === i) { s.fans[seat(p.x)] = 1 - i; thrown(p, 8.3, say, i); p.safe = 14; return; }
+    if (down & (JUMP | DASH) && !p.tug) { p.tug = 4; p.free += 1; say('tug', i, p.x, PIT); if (escapeLeft(p) <= 0) { thrown(p, 7.8, say, i); p.vx = p.x < MID ? 2.4 : -2.4; p.safe = 20; p.wantJump = 0; p.wantDash = 0; } }
     return;
   }
   if (p.kick > 0) p.kick -= 1; if (!p.walled) p.wall = 0; const steer = (b & RIGHT ? 1 : 0) - (b & LEFT ? 1 : 0); const dir = p.kick && steer === p.wall ? 0 : steer; const slow = p.sticky > 0 ? 0.65 : 1; const fast = (p.solo ? BOSS[who].run : 1) * (p.quick ? 1.28 : 1) * slow; const top = c.run * fast; const part = p.move ? stage(p, who) : -1; const landed = p.did && part === 2; // a hit that landed may go on into a jump, a dash or the next hit
@@ -287,7 +259,7 @@ function move(s, i, b, down, say) {
     p.stun -= 1; p.low = 0; p.guard = 0; p.crouchTicks = 0; p.vx = p.vx * (p.ground ? 0.86 : Math.abs(p.vx) > 5.5 ? 0.965 : 0.984) + dir * 0.05;
   } else if (p.rush > 0) {
     p.rush -= 1; p.vx = p.aim * CHARGE * dyed(p); p.vy = 0; p.low = p.guard = p.crouchTicks = p.wantHit = p.wantShoot = p.wantDash = 0;
-    smashPlatforms(s, i, p.x - 16, p.x + p.aim * 46, p.y - 46, p.y + 8, say);
+    smash(s, i, p.x - p.aim * 16, p.x + p.aim * 46, p.y - 46, p.y - 3, say);
     const o = s.p[1 - i];
     if (!p.did && !o.safe && !o.carried && Math.abs(o.x - (p.x + p.aim * HORNS[0])) < HORNS[1] && o.y > p.y - 42 && o.y - height(o) < p.y + 4) {
       p.did = 1; p.rush = 0; p.recover = 14; p.vx = p.aim * 2.5;
@@ -295,8 +267,8 @@ function move(s, i, b, down, say) {
       convince(s, i, o.x, 2, say); s.stop = 10; say('stampede', i, o.x, o.y - 26, 1);
     } else if (p.rush === 0) { p.recover = 18; p.vx *= 0.35; }
   } else if (p.leap > 0) { // the cat is in the air, claws first
-    p.leap -= 1; p.vx = p.aim * LEAP * dyed(p); p.low = p.guard = p.crouchTicks = p.wantHit = p.wantShoot = p.wantDash = 0; const o = s.p[1 - i];
-    if (p.ground) { p.leap = 0; p.vx = 0; p.recover = 16; smashPlatforms(s, i, p.x - 60, p.x + 60, p.y - 14, p.y + 14, say); } else if (!o.safe && !o.carried && Math.abs(o.x - (p.x + p.aim * CLAWS[0])) < CLAWS[1] && o.y > p.y - 56 && o.y - height(o) < p.y + 26) {
+    p.leap -= 1; p.vx = p.aim * LEAP * dyed(p); smash(s, i, p.x, p.x + p.aim * 40, p.y - height(p), p.y - 3, say); p.low = p.guard = p.crouchTicks = p.wantHit = p.wantShoot = p.wantDash = 0; const o = s.p[1 - i];
+    if (p.ground) { p.leap = 0; p.vx = 0; p.recover = 16; smash(s, i, p.x - 60, p.x + 60, p.y - 14, p.y + 14, say, true); } else if (!o.safe && !o.carried && Math.abs(o.x - (p.x + p.aim * CLAWS[0])) < CLAWS[1] && o.y > p.y - 56 && o.y - height(o) < p.y + 26) {
       p.leap = 0;
       if (hurt(s, 1 - i, i, p.aim, { hurt: 3, far: 0, high: 0, stun: 40 }, say)) { p.rake = RAKE; p.vx = 0; Object.assign(o, { vx: 0, vy: 0, stun: RAKE + 6 }); } else { p.recover = 24; p.vx = -p.aim * 3; p.vy = -2.6; } // a guard throws it off
     } else if (!p.leap) p.recover = 10;
@@ -338,13 +310,15 @@ function move(s, i, b, down, say) {
     } else p.vx *= p.ground ? 0.72 : 0.955;
     const jMul = p.sticky > 0 ? 0.88 : 1;
     if (p.wantJump && !stuck && free) {
-      if (b & DOWN && p.ground && standing(s, p)?.[3]) { p.drop = 12; p.ground = 0; p.wantJump = 0; p.low = 0; p.guard = 0; p.crouchTicks = 0; p.y += 1; } else if (p.ground || p.late) { Object.assign(p, { vy: -c.jump * jMul, ground: 0, late: 0, hop: 1, wantJump: 0, move: 0, low: 0, guard: 0, crouchTicks: 0 }); say('jump', i, p.x, p.y); } else if (p.walled && p.wall) { Object.assign(p, { vy: -c.jump * jMul, vx: -p.wall * 4.3, face: -p.wall, hop: 1, wantJump: 0, walled: 0, hang: 0, kick: 11, move: 0, air: 1, airdash: 1 }); say('jump', i, p.x, p.y); } else if (p.air) { // the second jump turns on the spot
+      if (b & DOWN && p.ground && standing(s, p)?.[3]) { p.drop = 12; p.ground = 0; p.wantJump = 0; p.low = 0; p.guard = 0; p.crouchTicks = 0; p.y += 1; } else if (p.ground || p.late) { Object.assign(p, { vy: -c.jump * jMul, ground: 0, late: 0, hop: 1, wantJump: 0, move: 0, low: 0, guard: 0, crouchTicks: 0 }); say('jump', i, p.x, p.y); } else if (p.walled && p.wall && steer === p.wall && (p.edge || p.grip > CLIMB)) { // towards it: up, and at the end of the stage back onto the boards
+        Object.assign(p, { vy: -c.jump * jMul, vx: 0, grip: p.edge ? p.grip : p.grip - CLIMB, hop: 0, wantJump: 0, walled: 0, hang: 0, kick: 0, move: 0, air: 1, airdash: 1 }); say('jump', i, p.x, p.y);
+      } else if (p.walled && p.wall) { Object.assign(p, { vy: -c.jump * jMul, vx: -p.wall * 4.3, face: -p.wall, hop: 1, wantJump: 0, walled: 0, hang: 0, kick: 11, move: 0, air: 1, airdash: 1 }); say('jump', i, p.x, p.y); } else if (p.air) { // the second jump turns on the spot
         Object.assign(p, { vy: -c.jump * 0.95 * jMul, air: 0, hop: 1, wantJump: 0, move: 0 }); if (dir) { p.vx = dir * Math.max(top * 0.95, p.vx * dir); p.face = dir; } say('flip', i, p.x, p.y);
       }
     }
     if (p.wantDash && !stuck && !p.roll && free && !p.dashed && (p.ground || p.airdash)) { if (!p.ground) p.airdash = 0; Object.assign(p, { way: dir || p.face, dash: 11, dashed: 30, wantDash: 0, move: 0, low: 0, guard: 0, crouchTicks: 0, hop: 0, safe: Math.max(p.safe, 9) }); p.face = p.way; say('dash', i, p.x, p.y); }
     if (p.hop && !(b & JUMP) && p.vy < -2.8) { p.vy = -2.8; p.hop = 0; } // a short press is a small jump
-    if ((!p.move || part === 2) && p.charge >= FULL && (p.wantSolo || p.held >= 20) && !p.solo) { p.solo = BOSS[who].time; p.shells = 2; p.held = 0; p.wantSolo = 0; p.charge = 0; p.wantHit = 0; p.move = 0; p.low = 0; p.guard = 0; p.crouchTicks = 0; p.cast = p.coil = p.reel = p.rush = p.leap = p.rake = p.eat = p.cool = p.recover = 0; s.stop = 40; smashPlatforms(s, i, p.x - 42, p.x + 42, p.y - 14, p.y + 14, say); say('solo', i, p.x, p.y); }
+    if ((!p.move || part === 2) && p.charge >= FULL && (p.wantSolo || p.held >= 20) && !p.solo) { p.solo = BOSS[who].time; p.shells = 2; p.held = 0; p.wantSolo = 0; p.charge = 0; p.wantHit = 0; p.move = 0; p.low = 0; p.guard = 0; p.crouchTicks = 0; p.cast = p.coil = p.reel = p.rush = p.leap = p.rake = p.eat = p.cool = p.recover = 0; s.stop = 40; smash(s, i, p.x - 42, p.x + 42, p.y - 14, p.y + 14, say); say('solo', i, p.x, p.y); }
     if (p.wantHit && !p.roll) {
       const next = part === 2 && p.ground && !(b & DOWN) ? { [JAB]: JAB2, [JAB2]: BIG }[p.move] : 0;
       const sliding = p.ground && (b & DOWN) && (dir !== 0 || Math.abs(p.vx) > 1.2);
@@ -368,14 +342,15 @@ function move(s, i, b, down, say) {
   // Up slowly, a moment of rest at the top, then down fast. Faster still with down held.
   if (!p.dash && !p.hang && !p.rush) { if (p.move !== SMASH || part === 0) p.vy = sink(p); if (b & DOWN && !p.stun && !p.move && !p.ground && p.vy > -1 && p.vy < 8.6) p.vy = 8.6; }
   if (p.vy >= 0) p.hop = 0; const wasX = p.x; const was = p.y; p.x += p.vx; p.y += p.vy; if (p.y < 20) { p.y = 20; p.vy = Math.max(0, p.vy); }
-  const [a, z] = edges(s); let side = 0;
+  const [a, z] = edges(s); let side = 0; let edge = 0;
   // Grounded Moose stampede skids to a stop at the stage cliff so you never accidentally charge to your own KO
   if (p.rush > 0 && p.ground && z > a && ((p.aim < 0 && p.x < a + 6) || (p.aim > 0 && p.x > z - 6))) { p.x = p.aim < 0 ? a + 6 : z - 6; p.rush = 0; p.recover = 14; p.vx = 0; }
+  if (p.recover > 0 && p.ground && was === FLOOR && z > a && ((wasX >= a + 6 && p.x < a + 6) || (wasX <= z - 6 && p.x > z - 6))) { p.x = p.x < a + 6 ? a + 6 : z - 6; p.vx = 0; } // nor slide over it afterwards, or from the kick of the cannon
   if (p.leap > 0 && z > a && p.y <= FLOOR + 8 && was <= FLOOR && ((p.aim < 0 && wasX >= a + 6 && p.x < a + 6) || (p.aim > 0 && wasX <= z - 6 && p.x > z - 6))) { p.x = p.aim < 0 ? a + 6 : z - 6; p.vx = 0; } // a cat knows where the edge is
   // Solid stage deck underside & side edges (never clip through the stage!)
   if (z > a && was > FLOOR + 4 && p.y <= FLOOR + 4 && p.vy < 0 && p.x > a - 9 && p.x < z + 9) { p.y = FLOOR + 5; p.vy = 0.4; }
-  if (z > a && p.y > FLOOR + 4 && was > FLOOR + 1 && p.x > a - 11 && p.x < z + 11) { side = wasX < (a + z) / 2 ? 1 : -1; p.x = side > 0 ? a - 11 : z + 11; if (p.stun) p.vx *= -0.45; else p.vx = 0; }
-  // Side speaker towers: solid for controlled wall-cling & recovery ONLY — NEVER block a stunned/launched KO!
+  if (z > a && p.y > FLOOR + 4 && was > FLOOR + 1 && p.x > a - 11 && p.x < z + 11) { side = wasX < (a + z) / 2 ? 1 : -1; edge = 1; p.x = side > 0 ? a - 11 : z + 11; if (p.stun) p.vx *= -0.45; else p.vx = 0; }
+  // The columns are only in the way of somebody who has control: whoever is sent flying goes past them.
   if (!p.stun) for (const [l, r, top, low] of walls(s)) {
     if (p.y > top + 8 && p.y - height(p) < low && p.x > l - 11 && p.x < r + 11) {
       const fromLeft = wasX <= l - 9 || (wasX < (l + r) * 0.5 && p.x < (l + r) * 0.5);
@@ -386,13 +361,13 @@ function move(s, i, b, down, say) {
       if (Math.abs(p.x - at) < 6 && p.y > top + 12 && p.y < low + 28) { side = dir; p.x = at; p.vx = 0; }
     }
   }
-  // Leaning on a wall: hang still for a moment, then slide down slowly until the grip is gone. Jumping pushes off.
-  if (side) { p.wall = side; p.walled = 8; } if (side && dir === side && !p.stun && !p.move && p.vy > -2 && p.grip > 0) { if (!p.hang) say('cling', i, p.x + side * 9, p.y - 34); p.hang += 1; p.grip -= 1; p.face = side; p.air = 1; p.airdash = 1; p.dash = 0; p.vy = b & DOWN ? 3.4 : p.hang < 26 ? 0 : Math.min(1.5, 0.3 + (p.hang - 26) * 0.018); } else p.hang = 0;
+  // Leaning on a wall: hang still for a moment, then slide down slowly until the grip is gone. Jumping pushes off, or climbs when one keeps leaning on it.
+  if (side) { p.wall = side; p.walled = 8; p.edge = edge; } if (side && dir === side && !p.stun && !p.move && p.vy > -2 && p.grip > 0) { if (!p.hang) say('cling', i, p.x + side * 9, p.y - 34); p.hang += 1; p.grip -= 1; p.face = side; p.air = 1; p.airdash = 1; p.dash = 0; p.vy = b & DOWN ? 3.4 : p.hang < 26 ? 0 : Math.min(1.5, 0.3 + (p.hang - 26) * 0.018); } else p.hang = 0;
   const stood = p.ground; p.ground = 0;
   if (p.vy >= 0) for (const [l, r, y, thin, d, dy = 0] of floors(s)) if (!(thin && p.drop) && p.x >= l - 8 && p.x <= r + 8 && was <= y + 4.5 + Math.abs(dy) && p.y >= y - 1.5 - Math.abs(dy)) {
     p.y = y; if (p.stun > 8 && p.vy > 4.2) { p.vy *= -0.48; say('land', i, p.x, y, 3); break; } // too fast to land on your feet
     // Bass-drop subwoofer bounce pad! Hold DOWN to land calmly, otherwise launch sky-high!
-    const sp = !p.stun && !(b & DOWN) && !p.rush && !p.cast && !p.reel && !p.leap && !p.rake && springs(s).find((q) => Math.abs(p.x - q.cx) <= q.w * 0.56 && Math.abs(y - q.y) < 3);
+    const sp = !p.stun && !(b & DOWN) && p.move !== SMASH && !p.rush && !p.cast && !p.reel && !p.leap && !p.rake && springs(s).find((q) => Math.abs(p.x - q.cx) <= q.w * 0.56 && Math.abs(y - q.y) < 3);
     if (sp && (!stood || p.vy > 1.2)) {
       Object.assign(p, { vy: -10.0, ground: 0, late: 0, air: 1, airdash: 1, hop: 0, grip: 150, move: p.move === AIR ? 0 : p.move });
       say('spring', i, sp.cx, sp.y);
@@ -402,7 +377,7 @@ function move(s, i, b, down, say) {
   }
   if (stood && !p.ground && p.vy >= 0) p.late = 7; // a moment to jump after running off the edge
   if (p.y >= PIT) {
-    p.y = PIT; const at = seat(p.x);
+    p.y = PIT; const at = seat(p.x); if (beyond(s, p.x)) return; // nobody stands there who could catch them
     if (s.fans[at] === i) { s.fans[at] = 1 - i; thrown(p, 8.3, say, i); } // your own throw you back, and one of them has had enough of you
     else { Object.assign(p, { carried: 1, free: 0, trips: p.trips + 1, stun: 0, vx: 0, vy: 0, move: 0, dash: 0, low: 0, guard: 0, crouchTicks: 0, roll: 0, eat: 0, leap: 0, rake: 0 }); say('caught', i, p.x, PIT); }
   }
@@ -457,6 +432,8 @@ const hurtHalfW = (o) => (o.solo ? 26 : 16);
 const guardH = (o) => (o.guard ? (o.solo ? 78 : 36) : height(o));
 const inside = (o, [l, r, t, b], h = height(o)) => o.x + hurtHalfW(o) > l && o.x - hurtHalfW(o) < r && o.y > t && o.y - h < b;
 function fight(s, say) {
+  // The strikes of a boss go through everything in their way, but not through what is under its own feet.
+  for (const i of [0, 1]) if (s.p[i].solo && s.p[i].move !== SMASH && swinging(s, i)) { const [l, r, t, b] = reach(s.p[i], s.who[i]); smash(s, i, l, r, t, Math.min(b, s.p[i].y - 3), say); }
   const hits = [0, 1].filter((i) => { const p = s.p[i]; const o = s.p[1 - i]; return swinging(s, i) && !p.did && !o.safe && inside(o, reach(p, s.who[i]), guardH(o)); });
   if (hits.length > 1) { // steel on steel
     for (const i of hits) { const p = s.p[i]; const d = p.x < s.p[1 - i].x ? -1 : 1; Object.assign(p, { move: 0, vx: d * 4.4, vy: -2, ground: 0, safe: 8, air: 1 }); } s.stop = 8; say('clash', -1, (s.p[0].x + s.p[1].x) / 2, s.p[0].y - 28); return;
@@ -482,11 +459,11 @@ function fight(s, say) {
     if (landed && s.who[i] === 'jassmin') { if (p.solo) say('claw', i, o.x, o.y - 34, 3); else { o.paint = Math.min(6, o.paint + 1); say('paint', i, o.x, o.y - 34, o.paint); } } // one more coat
     if (landed) s.stop = m.stop + (p.solo ? 2 : 0);
     p.air = 1; p.airdash = 1;
-    if (p.solo && (p.move === BIG || p.move === SMASH)) smashPlatforms(s, i, p.x - 24, p.x + p.face * 95, p.y - 68, p.y + 14, say);
+    if (p.solo && p.move === SMASH) smash(s, i, p.x - 24, p.x + p.face * 95, p.y - 68, p.y + 14, say);
     if (landed && p.move === SMASH) { p.vy = -5.2; p.move = 0; }
   } // hop off their head
 }
-function quake(s, i, say) { const p = s.p[i]; const o = s.p[1 - i]; say('quake', i, p.x, p.y); if (p.solo) smashPlatforms(s, i, p.x - 76, p.x + 76, p.y - 14, p.y + 14, say); if (o.ground && !o.safe && Math.abs(o.x - p.x) < 58 * long(s, i) && Math.abs(o.y - p.y) < 8) { hurt(s, 1 - i, i, o.x < p.x ? -1 : 1, { hurt: 7, far: 2.6, high: 4.6, stun: 24 }, say, CAST[s.who[i]].power * strong(s, i)); convince(s, i, o.x, 1, say); s.stop = 5; } }
+function quake(s, i, say) { const p = s.p[i]; const o = s.p[1 - i]; say('quake', i, p.x, p.y); if (p.solo) smash(s, i, p.x - 76, p.x + 76, p.y - 14, p.y + 14, say, true); if (o.ground && !o.safe && Math.abs(o.x - p.x) < 58 * long(s, i) && Math.abs(o.y - p.y) < 8) { hurt(s, 1 - i, i, o.x < p.x ? -1 : 1, { hurt: 7, far: 2.6, high: 4.6, stun: 24 }, say, CAST[s.who[i]].power * strong(s, i)); convince(s, i, o.x, 1, say); s.stop = 5; } }
 
 function shoot(s, i, say) {
   const p = s.p[i]; const who = s.who[i]; const kind = { sharkas: 1, clem: 2, adi: 3, jassmin: 4 }[who] || 0; const fire = kind === 1;
@@ -502,7 +479,7 @@ function shoot(s, i, say) {
 }
 function flying(s, say) {
   s.shots = s.shots.filter((q) => {
-    q.left -= 1; const wasX = q.x; const was = q.y; if (q.fire) q.vy = Math.min(7, q.vy + 0.21); else if (q.kind === 3) q.vy = Math.min(7, q.vy + 0.2); else if (q.kind === 0) q.vy = Math.min(7, q.vy + 0.06); else if (q.kind === 4) q.vy = Math.min(7, q.vy + 0.13); q.x += q.vx; q.y += q.vy + (q.kind === 2 ? ((q.left & 15) < 8 ? -0.35 : 0.35) : 0); if (q.left <= 0 || q.x < -10 || q.x > W + 10) return false;
+    q.left -= 1; const wasX = q.x; const was = q.y; if (q.fire) q.vy = Math.min(7, q.vy + 0.21); else if (q.kind === 3) q.vy = Math.min(7, q.vy + 0.2); else if (q.kind === 0) q.vy = Math.min(7, q.vy + 0.06); else if (q.kind === 4) q.vy = Math.min(7, q.vy + 0.13); q.x += q.vx; q.y += q.vy + (q.kind === 2 ? ((q.left & 15) < 8 ? -0.35 : 0.35) : 0); if (q.left <= 0 || beyond(s, q.x) > FAR) return false;
     if (q.y > PIT + 2) { if (q.kind === 0) say('splat', q.of, q.x, PIT, 2); return false; }
     const v = 1 - q.of; const o = s.p[v];
     const pr = [7, 8, 10, 6, 7][q.kind];
@@ -636,7 +613,7 @@ function special(s, i, b, say) {
     if (p.coil && (!(b & HIT) || p.held >= 50 || p.solo <= 20)) {
       const o = s.p[1 - i]; const distance = (o.x - p.x) * p.face;
       p.coil = 0; p.cool = 70; p.fx = 12; p.aim = p.face;
-      p.origin = p.x; p.level = p.y - 17; p.end = p.x + p.face * HOOK_RANGE;
+      p.origin = p.x; p.level = p.y - 17; p.end = p.x + p.face * HOOK_RANGE; smash(s, i, p.x, p.end, p.level - 12, p.level + 12, say);
       if (!o.carried && !o.safe && distance >= 0 && distance <= HOOK_RANGE && o.y >= p.y - 30 && o.y - height(o) <= p.y) {
         p.reel = 16; p.end = o.x;
         Object.assign(o, { stun: 18, vx: 0, vy: 0, move: 0, dash: 0, roll: 0, hang: 0, cast: 0, coil: 0, rush: 0, leap: 0, rake: 0, eat: 0 });
@@ -694,7 +671,7 @@ function firePower(s, i, say) {
   const left = Math.min(p.origin, p.end); const right = Math.max(p.origin, p.end);
   const top = cannon ? p.level - 5 : Math.min(p.level, p.level2) - 27;
   const bottom = cannon ? p.level + 5 : Math.max(p.level, p.level2) + 27;
-  smashPlatforms(s, i, left, right, top - 24, bottom + 24, say);
+  smash(s, i, left, right, top - 24, bottom + 24, say);
   if (!o.safe && !o.carried && inside(o, [left, right, top, bottom])) {
     hurt(s, 1 - i, i, p.aim, cannon
       ? { hurt: 22, far: 9.0, high: 4.6, stun: 36 }
@@ -760,11 +737,12 @@ function solos(s, say) {
 }
 
 // Four named rock-show CPU difficulty levels with real observation lag & decision cadence (same HP/damage/meter rules!).
+// back: how often it finds its way back when it is sent off the stage. The rest of the time it does what people do, and forgets to jump.
 export const DIFFICULTIES = {
-  easy: { id: 'easy', name: 'Soundcheck', short: 'Easy', sharp: 0.30, delay: 27, cadence: 16, block: 0.14, boss: 0.35, escapeMod: 18 },
-  normal: { id: 'normal', name: 'Opening Act', short: 'Normal', sharp: 0.48, delay: 17, cadence: 9, block: 0.30, boss: 0.65, escapeMod: 13 },
-  hard: { id: 'hard', name: 'Headliner', short: 'Hard', sharp: 0.62, delay: 9, cadence: 4, block: 0.46, boss: 1.0, escapeMod: 10 },
-  expert: { id: 'expert', name: 'Encore', short: 'Expert', sharp: 0.78, delay: 6, cadence: 2, block: 0.64, boss: 1.15, escapeMod: 8 },
+  easy: { id: 'easy', name: 'Soundcheck', short: 'Easy', sharp: 0.30, delay: 27, cadence: 16, block: 0.14, boss: 0.35, escapeMod: 18, back: 0.45 },
+  normal: { id: 'normal', name: 'Opening Act', short: 'Normal', sharp: 0.36, delay: 22, cadence: 13, block: 0.24, boss: 0.55, escapeMod: 15, back: 0.65 },
+  hard: { id: 'hard', name: 'Headliner', short: 'Hard', sharp: 0.62, delay: 9, cadence: 4, block: 0.46, boss: 1.0, escapeMod: 10, back: 0.85 },
+  expert: { id: 'expert', name: 'Encore', short: 'Expert', sharp: 0.78, delay: 6, cadence: 2, block: 0.64, boss: 1.15, escapeMod: 8, back: 1 },
 };
 // How quickly the computer reaches for its special when the distance is right. Each boss should show what only it can do.
 const EAGER = { sharkas: 0.18, clem: 0.6, adi: 0.22, jassmin: 0.24 };
@@ -785,8 +763,13 @@ export function computer(s, i, mind, sharp = 0.6) {
   const skill = cfg ? cfg.sharp : sharp;
   const escapeMod = cfg ? cfg.escapeMod : (skill > 0.7 ? 8 : 13);
   if (p.carried) return s.t % escapeMod < 3 ? JUMP : 0;
-  const home = z > a ? (a + z) / 2 : W / 2; const off = z > a && (p.x < a - 2 || p.x > z + 2);
-  if (p.hang) return p.hang > 16 + (mind.act || 0.5) * 30 ? (p.wall > 0 ? RIGHT : LEFT) | (s.t % 2 ? JUMP : 0) : p.wall > 0 ? RIGHT : LEFT;
+  const home = z > a ? (a + z) / 2 : MID; const off = z > a && (p.x < a - 2 || p.x > z + 2);
+  if (!off && !p.hang) mind.slip = null; else if (off && cfg) mind.slip ??= roll() > cfg.back; // decided once for every fall
+  if (off && mind.slip) return p.x < home ? RIGHT : LEFT;
+  if (p.hang) { // a wall on the way home is climbed, any other pushed off from
+    const hold = p.wall > 0 ? RIGHT : LEFT; const up = p.wall > 0 === p.x < home && (p.edge || p.grip > CLIMB);
+    return p.hang > 16 + (mind.act || 0.5) * 30 ? (up ? hold : LEFT + RIGHT - hold) | (s.t % 2 ? JUMP : 0) : hold;
+  }
   if (off && p.vy > 0 && walls(s).some(([l, r]) => Math.abs(p.x - (p.x < home ? r + 11 : l - 11)) < 16) && p.grip > 40) return p.x < home ? LEFT : RIGHT;
   if (off) { b |= p.x < home ? RIGHT : LEFT; if (p.vy > 0.5 && s.t % 10 < 4) b |= JUMP; if (p.vy > 2 && !p.air && s.t % 16 < 3) b |= DASH; return b; }
   // For named difficulty tiers, observe the opponent through a real reaction-delay ring buffer!
@@ -807,7 +790,7 @@ export function computer(s, i, mind, sharp = 0.6) {
     const dx = o.x - p.x; const aim = dx > 0 ? RIGHT : LEFT; const range = Math.abs(dx);
     const aligned = Math.abs(o.y - p.y) < 32;
     if (s.who[i] === 'saad') {
-      if (p.reel) return realO.x < W / 2 ? LEFT : RIGHT;
+      if (p.reel) return realO.x < MID ? LEFT : RIGHT;
       if (p.coil) return aim;
       if (!p.cool && canAct && (p.held >= 1 || (aligned && range > 82 && range < 185 && dice < skill * 0.3 * bossMul))) return aim | HIT;
     }
@@ -829,7 +812,9 @@ export function computer(s, i, mind, sharp = 0.6) {
   }
   if (p.hot > 40 && p.ground && !p.rolled && !p.move && !p.solo && !p.stun && canAct && dice < skill * 0.08) return DOWN | DASH | (p.x < home ? RIGHT : LEFT);
   if (s.who[i] === 'jassmin' && p.hp < 75 && !p.fed && !p.solo && p.ammo && p.ground && Math.abs(o.x - p.x) > 130 && canAct && dice < skill * 0.1) return DOWN | SHOOT;
-  const g = s.gear[0]; const goal = mind.goal === 'gear' && g ? g.x : o.x; const d = goal - p.x; const near = Math.abs(o.x - p.x) < (44 + CAST[s.who[i]].reach) * long(s, i) && Math.abs(o.y - p.y) < 46 * long(s, i); let way = Math.sign(d) * (mind.goal === 'back' ? -1 : 1); if (p.ground && z > a && ((p.x < a + 18 && way < 0) || (p.x > z - 18 && way > 0))) way = 0;
+  // Whoever is off the stage is waited for at the end of it, and not jumped after.
+  const g = s.gear[0]; const goal = mind.goal === 'gear' && g ? g.x : z > a ? Math.max(a + 14, Math.min(z - 14, o.x)) : o.x; const d = goal !== o.x && Math.abs(goal - p.x) < 6 ? 0 : goal - p.x;
+  const near = Math.abs(o.x - p.x) < (44 + CAST[s.who[i]].reach) * long(s, i) && Math.abs(o.y - p.y) < 46 * long(s, i); let way = Math.sign(d) * (mind.goal === 'back' ? -1 : 1); if (p.ground && z > a && ((p.x < a + 18 && way < 0) || (p.x > z - 18 && way > 0))) way = 0;
   if (!near || mind.goal !== 'near') b |= way > 0 ? RIGHT : way < 0 ? LEFT : 0; else b |= o.x > p.x ? RIGHT : LEFT; if (mind.jump && s.t % 26 < 13) b |= JUMP;
   const wantStrike = canAct && near && (s.t % 7 < 3) && dice < skill;
   if (wantStrike) {

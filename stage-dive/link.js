@@ -10,7 +10,7 @@ const random = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => 
 const letter = (type, sdp, connectionId) => ({ sdp: { type, sdp }, type: 'data', connectionId, ...(type === 'offer' && { label: connectionId, reliable: false, serialization: 'binary' }) });
 export const newCode = () => random(7); export const isCode = (c) => new RegExp(`^[${LETTERS}]{7}$`).test(c);
 
-// on: { open(), hear(message, sure), gone(voluntary), stuck(), busy() }
+// on: { open(), hear(message, sure), gone(voluntary), stuck(), slow(), busy() }
 export function connect({ code, host, on }) {
   const id = host ? `stagedive3-${code}` : `stagedive3-${code}-${random(8)}`; const there = `stagedive3-${code}`; const token = random(12);
   let ws = null; let pc = null; let fast = null; let sure = null; let guest = ''; let mine = null; let over = false; let live = false; let beat = 0; let again = 0; let ask = 0; let patience = 0;
@@ -32,9 +32,9 @@ export function connect({ code, host, on }) {
   const settled = (c) => new Promise((ok) => { if (c.iceGatheringState === 'complete') { ok(); return; } const t = setTimeout(ok, 2000); c.addEventListener('icecandidate', (e) => { if (/ typ srflx /.test(e.candidate?.candidate || '')) setTimeout(ok, 200); }); c.addEventListener('icegatheringstatechange', () => { if (c.iceGatheringState === 'complete') { clearTimeout(t); ok(); } }); });
   async function offer() {
     if (mine || live || over) { if (mine) tell('OFFER', there, mine); return; } const c = peer(); await c.setLocalDescription(await c.createOffer()); await settled(c); if (pc !== c || over) return; mine = letter('offer', c.localDescription.sdp, `dc_${random(10)}`); tell('OFFER', there, mine);
-    // The friend may still be in the chat where they sent the link from, so keep asking, with an explicit timeout so unanswered invites surface Retry.
+    // The friend may still be in the chat where they sent the link from, and their page asleep. So keep asking for as long as it takes, and only say after a while that nobody has answered yet.
     clearInterval(ask); ask = setInterval(() => { if (!live && mine) { if (c.signalingState === 'have-local-offer') tell('OFFER', there, mine); } }, 2500);
-    clearTimeout(patience); patience = setTimeout(() => { if (!live && pc === c) lost(c, false); }, 15000);
+    clearTimeout(patience); patience = setTimeout(() => { if (!live && pc === c) on.slow?.(); }, 15000);
   }
   async function answer(from, p) {
     const sdp = p?.sdp?.sdp; const no = p?.connectionId; if (over || typeof sdp !== 'string' || typeof from !== 'string') return; if (live || (guest && guest !== `${from} ${no}` && pc?.connectionState === 'connecting')) { if (!guest.startsWith(from)) tell('ANSWER', from, letter('answer', sdp, 'busy')); return; }

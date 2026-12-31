@@ -2,12 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import * as R from './sim.js';
-import { createDuel } from './duel.js';
+import { createDuel, goOn } from './duel.js';
 import { createButtons, createSteps } from './buttons.js';
 
-function arena(id = 'saad', boss = true, foe = null) {
+// Every stage is made from a number. A test looks for one that has what it needs; most want the boards and nothing in the way.
+const stageWith = (fits) => { for (let v = 1; v < 9999; v += 1) if (fits(R.venueLayout({ venue: v }))) return v; throw new Error('no such stage'); };
+const PLAIN = stageWith((q) => q.from === 200 && !q.amps.length && !q.rigs.length && !q.springs.length && q.towers.length === 2 && q.towers.every((o) => o.cx < q.from || o.cx > q.to));
+function arena(id = 'saad', boss = true, foe = null, stage = PLAIN) {
   const other = foe || (id === 'saad' ? 'clem' : 'saad');
-  const s = R.create(12, [id, other]);
+  const s = R.create(stage, [id, other]);
   s.phase = 'fight';
   s.next = 9999;
   s.p[0].solo = boss ? 480 : 0;
@@ -50,10 +53,10 @@ test('rematch keeps each seat on its selected fighter', () => {
 
 test('hook reels in on release and throws in the chosen direction', () => {
   const s = arena();
-  s.p[1].x = 535;
+  s.p[1].x = 655;
   run(s, 20, R.HIT);
   run(s, 8);
-  assert.ok(s.p[1].x < 510);
+  assert.ok(s.p[1].x < 630);
   run(s, 12, R.LEFT);
   assert.ok(s.p[1].vx < 0 && s.p[1].wear > 0);
 });
@@ -83,7 +86,7 @@ test('two cannon shots are independent of ammo and duckable', () => {
 
 test('a pair of paintings warns, releases one scream, then vanishes', () => {
   const s = arena('clem');
-  s.p[1].x = 490;
+  s.p[1].x = 610;
   run(s, 1, R.SHOOT);
   run(s, 18);
   run(s, 1, R.SHOOT);
@@ -125,7 +128,7 @@ test('jumping clears a marked paw', () => {
 test('adi moose antler stampede uses ammo-free shells, hits grounded targets, and is jumpable', () => {
   const s = arena('adi', true, 'saad');
   s.p[0].ammo = 0;
-  s.p[1].x = 500;
+  s.p[1].x = 620;
   run(s, 1, R.SHOOT);
   assert.equal(s.p[0].cast, R.STAMPEDE_WIND - 1);
   // Opponent stays grounded -> gets gored and launched!
@@ -135,7 +138,7 @@ test('adi moose antler stampede uses ammo-free shells, hits grounded targets, an
 
   // Second stampede -> opponent leaps high above the antlers and avoids it!
   const s2 = arena('adi', true, 'saad');
-  s2.p[1].x = 500;
+  s2.p[1].x = 620;
   run(s2, 1, R.SHOOT);
   run(s2, 17);
   s2.p[1].y = 190;
@@ -146,18 +149,19 @@ test('adi moose antler stampede uses ammo-free shells, hits grounded targets, an
 
 test('grounded moose stampede brakes safely at the stage cliff edge', () => {
   const s = arena('adi', true, 'saad');
-  s.p[0].x = 700;
-  s.p[1].x = 260;
-  run(s, 1, R.RIGHT | R.SHOOT);
-  run(s, 40);
   const [, rightEdge] = R.edges(s);
-  assert.ok(s.p[0].x <= rightEdge);
-  assert.equal(s.p[0].carried, 0);
+  for (let near = 20; near < 260; near += 20) { // also when it stops running just before the edge and slides
+    Object.assign(s.p[0], { x: rightEdge - near, y: R.FLOOR, vx: 0, vy: 0, ground: 1, solo: 480, shells: 2, cool: 0, recover: 0 });
+    s.p[1].x = 380;
+    run(s, 1, R.RIGHT | R.SHOOT);
+    run(s, 60);
+    assert.ok(s.p[0].x <= rightEdge && s.p[0].ground, `from ${near} px before the edge`);
+  }
 });
 
 test('adi tennis ball bounces off the stage deck', () => {
   const s = arena('adi', false, 'saad');
-  s.p[1].x = 720;
+  s.p[1].x = 840;
   run(s, 1, R.SHOOT);
   let bounced = false;
   for (let n = 0; n < 45; n += 1) {
@@ -168,11 +172,11 @@ test('adi tennis ball bounces off the stage deck', () => {
 
 test('boss hits deal far more damage and launch significantly farther than regular hits', () => {
   const norm = arena('sharkas', false, 'clem');
-  norm.p[1].x = 420;
+  norm.p[1].x = 540;
   run(norm, 12, R.HIT);
 
   const boss = arena('sharkas', true, 'clem');
-  boss.p[1].x = 420;
+  boss.p[1].x = 540;
   run(boss, 12, R.HIT);
 
   assert.ok(boss.p[1].wear > norm.p[1].wear * 1.8, `expected boss wear (${boss.p[1].wear}) > 1.8x normal (${norm.p[1].wear})`);
@@ -182,7 +186,7 @@ test('boss hits deal far more damage and launch significantly farther than regul
 test('saad hair dye stains hit rivals and splatters stage surfaces', () => {
   // 1. Direct hit emits dye event for the victim
   const hitState = arena('saad', false, 'sharkas');
-  hitState.p[1].x = 450;
+  hitState.p[1].x = 570;
   const events = [];
   for (let n = 0; n < 24; n += 1) {
     R.step(hitState, [n === 0 ? R.SHOOT : 0, 0], (what, who, x, y, k) => events.push({ what, who, x, y, k }));
@@ -191,8 +195,8 @@ test('saad hair dye stains hit rivals and splatters stage surfaces', () => {
 
   // 2. Dye shot thrown across stage arcs down and splatters the stage surface
   const splatState = arena('saad', false, 'sharkas');
-  splatState.p[0].x = 280;
-  splatState.p[1].x = 80; // out of the way
+  splatState.p[0].x = 400;
+  splatState.p[1].x = 200; // out of the way
   const splats = [];
   for (let n = 0; n < 55; n += 1) {
     R.step(splatState, [n === 0 ? R.SHOOT : 0, 0], (what, who, x, y, k) => { if (what === 'splat') splats.push({ who, x, y, k }); });
@@ -201,9 +205,9 @@ test('saad hair dye stains hit rivals and splatters stage surfaces', () => {
 });
 
 test('bass-drop bounce pads launch landing fighters high unless holding down', () => {
-  const s = arena('saad', false, 'clem');
+  const stage = stageWith((q) => q.springs.length);
+  const s = arena('saad', false, 'clem', stage);
   const pad = R.springs(s)[0];
-  assert.ok(pad, 'expected at least one bounce pad in venue layout');
   Object.assign(s.p[0], { x: pad.cx, y: pad.y - 16, vy: 5, ground: 0 });
   let bounced = false;
   for (let n = 0; n < 8; n += 1) {
@@ -213,7 +217,7 @@ test('bass-drop bounce pads launch landing fighters high unless holding down', (
   assert.ok(s.p[0].vy < -6);
 
   // Holding DOWN lands calmly without bouncing
-  const s2 = arena('saad', false, 'clem');
+  const s2 = arena('saad', false, 'clem', stage);
   Object.assign(s2.p[0], { x: pad.cx, y: pad.y - 16, vy: 5, ground: 0 });
   let bouncedDown = false;
   for (let n = 0; n < 8; n += 1) {
@@ -223,29 +227,12 @@ test('bass-drop bounce pads launch landing fighters high unless holding down', (
   assert.equal(s2.p[0].ground, 1);
 });
 
-test('bosses can smash platforms with ground-slams or specials and remove them from floors', () => {
-  const s = arena('sharkas', true, 'saad');
-  const amp = R.venueLayout(s).amps[0];
-  const beforeCount = R.floors(s).length;
-  // Position boss right above the amp and perform a down-air SMASH onto it!
-  Object.assign(s.p[0], { x: amp.cx, y: amp.y - 24, vy: 0, ground: 0 });
-  let smashed = false;
-  for (let n = 0; n < 30; n += 1) {
-    R.step(s, [n === 0 ? (R.DOWN | R.HIT) : 0, 0], (what) => { if (what === 'smash') smashed = true; });
-  }
-  assert.equal(smashed, true);
-  assert.ok(s.broken !== 0);
-  assert.ok(R.floors(s).length < beforeCount);
-});
-
-test('elevator rigs move vertically and deterministically', () => {
-  const s = R.create(3, ['saad', 'clem']); // arch === 3 -> Elevator Pyramid
-  const elev = R.venueLayout(s).rigs.find((r) => r.vspan > 0);
-  assert.ok(elev, 'expected a vertical elevator rig in arch 3');
-  const y0 = R.rigAt(s, elev)[2];
-  s.round = 120;
-  const y1 = R.rigAt(s, elev)[2];
-  assert.notEqual(y0, y1);
+test('lifts move up and down, the same way on every device', () => {
+  const s = R.create(stageWith((q) => q.rigs.some((r) => r.vspan > 0)), ['saad', 'clem']);
+  const lift = R.venueLayout(s).rigs.find((r) => r.vspan > 0);
+  const heights = new Set();
+  for (s.round = 0; s.round < 480; s.round += 40) heights.add(Math.round(R.rigAt(s, lift)[2]));
+  assert.ok(Math.max(...heights) - Math.min(...heights) > lift.vspan * 1.2);
 });
 
 test('last frame of a transformation clears its hazards', () => {
@@ -259,7 +246,7 @@ test('last frame of a transformation clears its hazards', () => {
 test('both rescue inputs work and the prompt counts only accepted tugs', () => {
   const s = arena('saad', false);
   const p = s.p[0];
-  Object.assign(p, { carried: 1, trips: 1, x: 480, y: R.PIT });
+  Object.assign(p, { carried: 1, trips: 1, x: 600, y: R.PIT });
   s.fans.fill(1);
   assert.equal(R.escapeLeft(p), 3);
   run(s, 5, R.DASH);
@@ -282,7 +269,7 @@ test('suspended side speaker towers never block stunned knockout launches', () =
 
 test('draining HP to 0 triggers an immediate blowout K.O. round win', () => {
   const s = arena('saad', false, 'clem');
-  s.p[1].x = 415;
+  s.p[1].x = 535;
   s.p[1].hp = 4;
   let koFired = false;
   for (let n = 0; n < 12; n += 1) {
@@ -297,7 +284,7 @@ test('draining HP to 0 triggers an immediate blowout K.O. round win', () => {
 
 test('holding down blocks hits and status effects until shield breaks into dizzy guard-break', () => {
   const s = arena('clem', false, 'saad');
-  s.p[1].x = 460;
+  s.p[1].x = 580;
   let blocked = false;
   for (let n = 0; n < 22; n += 1) {
     R.step(s, [n === 0 ? R.SHOOT : 0, R.DOWN], (what) => { if (what === 'block') blocked = true; });
@@ -309,7 +296,7 @@ test('holding down blocks hits and status effects until shield breaks into dizzy
 
   // Guard break when shield is critically low
   const gb = arena('sharkas', false, 'saad');
-  gb.p[1].x = 398;
+  gb.p[1].x = 518;
   gb.p[1].shield = 6;
   let broke = false;
   for (let n = 0; n < 15; n += 1) {
@@ -323,7 +310,7 @@ test('holding down blocks hits and status effects until shield breaks into dizzy
 
 test('running down + hit performs a low slide kick that sweeps the opponent up', () => {
   const s = arena('saad', false, 'clem');
-  s.p[1].x = 455;
+  s.p[1].x = 575;
   run(s, 6, R.RIGHT);
   run(s, 1, R.RIGHT | R.DOWN | R.HIT);
   assert.equal(s.p[0].move, R.SLIDE);
@@ -336,11 +323,12 @@ test('running down + hit performs a low slide kick that sweeps the opponent up',
 test('all four character projectiles inflict their unique tactical status effects', () => {
   // 1. Saad Hair Dye -> Sticky & Slow (both on direct hit AND stage puddle, Saad immune to own puddles)
   const normalRun = arena('saad', false, 'sharkas');
+  const from = normalRun.p[1].x;
   run(normalRun, 14, 0, R.LEFT);
-  const normalDist = 610 - normalRun.p[1].x;
+  const normalDist = from - normalRun.p[1].x;
 
   const stickyRun = arena('saad', false, 'sharkas');
-  stickyRun.p[1].x = 450;
+  stickyRun.p[1].x = 570;
   run(stickyRun, 1, R.SHOOT);
   run(stickyRun, 18);
   assert.ok(stickyRun.p[1].sticky > 0, 'Saad hair dye should apply sticky status');
@@ -351,17 +339,17 @@ test('all four character projectiles inflict their unique tactical status effect
 
   // Stage puddle slows enemy stepping over it, while Saad stays clean
   const puddleTest = arena('saad', false, 'sharkas');
-  puddleTest.p[0].x = 340;
-  puddleTest.p[1].x = 580;
-  puddleTest.puddles.push({ of: 0, x: 580, y: R.FLOOR, left: 200 });
-  puddleTest.puddles.push({ of: 0, x: 340, y: R.FLOOR, left: 200 });
+  puddleTest.p[0].x = 460;
+  puddleTest.p[1].x = 700;
+  puddleTest.puddles.push({ of: 0, x: 700, y: R.FLOOR, left: 200 });
+  puddleTest.puddles.push({ of: 0, x: 460, y: R.FLOOR, left: 200 });
   run(puddleTest, 2);
   assert.ok(puddleTest.p[1].sticky > 0, 'enemy standing in Saad dye puddle should become sticky');
   assert.equal(puddleTest.p[0].sticky, 0, 'Saad should be immune to own dye puddle');
 
   // 2. Adam Kitten -> Scratch & Bleed DoT ticks HP down over time
   const bleedTest = arena('sharkas', false, 'saad');
-  bleedTest.p[1].x = 535;
+  bleedTest.p[1].x = 655;
   run(bleedTest, 1, R.SHOOT);
   run(bleedTest, 44);
   assert.ok(bleedTest.p[1].bleed > 0, 'Adam kitten should apply bleed status');
@@ -375,12 +363,12 @@ test('all four character projectiles inflict their unique tactical status effect
 
   // 3. Adi Tennis Ball -> Bruised amplifies incoming hit damage
   const cleanHit = arena('adi', false, 'saad');
-  cleanHit.p[1].x = 415;
+  cleanHit.p[1].x = 535;
   run(cleanHit, 10, R.HIT);
   const cleanDmg = R.MAX_HP - cleanHit.p[1].hp;
 
   const bruiseHit = arena('adi', false, 'saad');
-  bruiseHit.p[1].x = 455;
+  bruiseHit.p[1].x = 575;
   run(bruiseHit, 1, R.SHOOT);
   run(bruiseHit, 18);
   assert.ok(bruiseHit.p[1].bruise > 0, 'Adi tennis ball should apply bruised status');
@@ -396,7 +384,7 @@ test('all four character projectiles inflict their unique tactical status effect
 
   // 4. Clem Framed Art -> Guaranteed 2-hit Ink-Miss Daze
   const dazeTest = arena('clem', false, 'saad');
-  dazeTest.p[1].x = 455;
+  dazeTest.p[1].x = 575;
   run(dazeTest, 1, R.SHOOT);
   run(dazeTest, 18);
   assert.equal(dazeTest.p[1].daze, 2, 'Clem art shot should inflict 2 guaranteed misses');
@@ -424,8 +412,8 @@ test('all four character projectiles inflict their unique tactical status effect
 test('jumping Clem painting and aerial melee reliably hit standing Adi at head height and boss upper bodies', () => {
   // 1. Jumping Clem shoots a framed painting directly at Adi's head height (~58px above floor)
   const s = arena('clem', false, 'adi');
-  s.p[0].x = 380; s.p[0].y = R.FLOOR - 30; s.p[0].ground = 0; // spawns painting at FLOOR - 58 (Adi's head!)
-  s.p[1].x = 460; s.p[1].y = R.FLOOR; s.p[1].ground = 1;
+  s.p[0].x = 500; s.p[0].y = R.FLOOR - 30; s.p[0].ground = 0; // spawns painting at FLOOR - 58 (Adi's head!)
+  s.p[1].x = 580; s.p[1].y = R.FLOOR; s.p[1].ground = 1;
   run(s, 1, R.SHOOT);
   run(s, 14);
   assert.ok(s.p[1].hp < R.MAX_HP, 'jumping Clem painting at Adi head height must hit');
@@ -433,22 +421,22 @@ test('jumping Clem painting and aerial melee reliably hit standing Adi at head h
 
   // 2. Jumping Clem performs an aerial swing at standing Adi's head height
   const air = arena('clem', false, 'adi');
-  air.p[0].x = 420; air.p[0].y = R.FLOOR - 52; air.p[0].ground = 0;
-  air.p[1].x = 462; air.p[1].y = R.FLOOR; air.p[1].ground = 1;
+  air.p[0].x = 540; air.p[0].y = R.FLOOR - 52; air.p[0].ground = 0;
+  air.p[1].x = 582; air.p[1].y = R.FLOOR; air.p[1].ground = 1;
   run(air, 10, R.HIT);
   assert.ok(air.p[1].hp < R.MAX_HP, 'jumping aerial melee at Adi head height must connect');
 
   // 3. Chest-to-chest close-range Clem melee connects reliably on Adi without passing through
   const close = arena('clem', false, 'adi');
-  close.p[0].x = 450; close.p[1].x = 454;
+  close.p[0].x = 570; close.p[1].x = 574;
   run(close, 10, R.HIT);
   assert.ok(close.p[1].hp < R.MAX_HP, 'chest-to-chest Clem melee must hit Adi');
 
   // 4. Towering boss upper body (height 92) is hittable by a high painting instead of ghosting through
   const bossHit = arena('clem', false, 'adi');
   bossHit.p[1].solo = 300;
-  bossHit.p[0].x = 380; bossHit.p[0].y = R.FLOOR - 54; bossHit.p[0].ground = 0; // painting at FLOOR - 82 (boss chest/head)
-  bossHit.p[1].x = 460; bossHit.p[1].y = R.FLOOR; bossHit.p[1].ground = 1;
+  bossHit.p[0].x = 500; bossHit.p[0].y = R.FLOOR - 54; bossHit.p[0].ground = 0; // painting at FLOOR - 82 (boss chest/head)
+  bossHit.p[1].x = 580; bossHit.p[1].y = R.FLOOR; bossHit.p[1].ground = 1;
   run(bossHit, 1, R.SHOOT);
   run(bossHit, 14);
   assert.ok(bossHit.p[1].hp < R.MAX_HP, 'high shot at boss upper body must connect');
@@ -520,7 +508,7 @@ test('every fighter has a row in every table that is looked up by fighter', () =
 
 test('a pepper sets its victim on fire, and the fire hurts until it is over', () => {
   const s = arena('jassmin', false, 'sharkas');
-  s.p[1].x = 470;
+  s.p[1].x = 590;
   run(s, 1, R.SHOOT);
   assert.equal(s.p[0].ammo, 3);
   run(s, 30);
@@ -548,7 +536,7 @@ test('a dodge roll puts the fire out', () => {
 
 test('blocking a pepper keeps the fire off', () => {
   const s = arena('jassmin', false, 'sharkas');
-  s.p[1].x = 470;
+  s.p[1].x = 590;
   run(s, 1, R.SHOOT, R.DOWN);
   run(s, 30, 0, R.DOWN);
   assert.equal(s.p[1].hot, 0);
@@ -557,7 +545,7 @@ test('blocking a pepper keeps the fire off', () => {
 
 test('Jassmin eats a pepper for health, but not one after another', () => {
   const s = arena('jassmin', false, 'sharkas');
-  s.p[1].x = 760;
+  s.p[1].x = 880;
   Object.assign(s.p[0], { hp: 50, ammo: 3 });
   run(s, 1, R.DOWN | R.SHOOT);
   run(s, 45);
@@ -571,7 +559,7 @@ test('Jassmin eats a pepper for health, but not one after another', () => {
 
 test('eating does not make the grip of a paw last longer', () => {
   const s = arena('jassmin', false, 'sharkas');
-  s.p[1].x = 760;
+  s.p[1].x = 880;
   Object.assign(s.p[0], { hp: 50, root: 37, sore: 65 });
   run(s, 1, R.DOWN | R.SHOOT);
   assert.ok(s.p[0].eat > 0);
@@ -582,7 +570,7 @@ test('eating does not make the grip of a paw last longer', () => {
 test('a pepper hit back at Jassmin is a snack', () => {
   const s = arena('jassmin', false, 'sharkas');
   s.p[0].hp = 40;
-  s.shots.push({ x: 420, y: R.FLOOR - 30, vx: -7, vy: 0, of: 1, fire: 0, kind: 4, left: 60, k: 1, back: 1 });
+  s.shots.push({ x: 540, y: R.FLOOR - 30, vx: -7, vy: 0, of: 1, fire: 0, kind: 4, left: 60, k: 1, back: 1 });
   let ate = 0;
   for (let n = 0; n < 12; n += 1) R.step(s, [0, 0], (what) => { if (what === 'eat') ate += 1; });
   assert.equal(ate, 1);
@@ -603,7 +591,7 @@ test('her brush leaves a coat of polish with every hit, up to a full set', () =>
 
 test('the street cat pounces, scratches three times and throws, but not through a guard', () => {
   const s = arena('jassmin', true, 'saad');
-  s.p[1].x = 540;
+  s.p[1].x = 660;
   const seen = [];
   for (let n = 0; n < 110; n += 1) R.step(s, [n === 0 ? R.SHOOT : 0, 0], (what) => seen.push(what));
   assert.equal(s.p[0].shells, 1);
@@ -613,7 +601,7 @@ test('the street cat pounces, scratches three times and throws, but not through 
   assert.equal(s.p[1].bleed, 0, 'bleeding belongs to the kittens');
 
   const guard = arena('jassmin', true, 'saad');
-  guard.p[1].x = 540;
+  guard.p[1].x = 660;
   const heard = [];
   for (let n = 0; n < 80; n += 1) R.step(guard, [n === 0 ? R.SHOOT : 0, R.DOWN], (what) => heard.push(what));
   assert.ok(heard.includes('block'));
@@ -623,7 +611,7 @@ test('the street cat pounces, scratches three times and throws, but not through 
 test('a pounce never carries the cat over the edge of the stage', () => {
   for (const [x, way] of [[700, R.RIGHT], [260, R.LEFT]]) {
     const s = arena('jassmin', true, 'saad');
-    s.p[0].x = x; s.p[1].x = 480; s.p[1].y = 120;
+    s.p[0].x = x; s.p[1].x = 600; s.p[1].y = 120;
     run(s, 1, way | R.SHOOT);
     let most = 0;
     for (let n = 0; n < 90; n += 1) { run(s, 1); most = Math.max(most, s.p[0].y); }
@@ -667,7 +655,7 @@ test('two quick taps of the same button stay two, however slowly a phone draws',
 
 test('tapping fast is never taken for holding, so the boss does not start by itself', () => {
   for (const fps of [60, 30, 10]) {
-    const s = arena('saad', false, 'clem'); s.p[0].charge = R.FULL; s.p[1].x = 760;
+    const s = arena('saad', false, 'clem'); s.p[0].charge = R.FULL; s.p[1].x = 880;
     const { presses, longest } = playAt(fps, Array.from({ length: 14 }, (_, n) => press(205 + n * 120, 60)).flat(), { ms: 2200, s });
     assert.equal(presses, 14, `${fps} pictures a second`);
     assert.ok(longest <= 5, `a tap of 60 ms was taken for ${longest} steps at ${fps} pictures a second`);
@@ -677,7 +665,7 @@ test('tapping fast is never taken for holding, so the boss does not start by its
 
 test('a hold is one press and lasts as long as it is held', () => {
   for (const fps of [60, 30, 10]) {
-    const s = arena('saad', false, 'clem'); s.p[0].charge = R.FULL; s.p[1].x = 760; let started = 0;
+    const s = arena('saad', false, 'clem'); s.p[0].charge = R.FULL; s.p[1].x = 880; let started = 0;
     const { presses, longest } = playAt(fps, press(210, 600), { ms: 1100, s, each: (q) => { if (q.p[0].solo) started = 1; } });
     assert.equal(presses, 1);
     assert.ok(Math.abs(longest - 36) <= 1, `600 ms are 36 steps, not ${longest}, at ${fps} pictures a second`);
@@ -687,7 +675,7 @@ test('a hold is one press and lasts as long as it is held', () => {
 
 test('every escape tap counts that comes after the short wait between two of them', () => {
   for (const fps of [60, 30, 10]) for (const how of ['key', 'finger']) {
-    const s = arena('saad', false, 'clem'); s.fans.fill(1); Object.assign(s.p[0], { carried: 1, trips: 3, x: 480, y: R.PIT }); let free = 0;
+    const s = arena('saad', false, 'clem'); s.fans.fill(1); Object.assign(s.p[0], { carried: 1, trips: 3, x: 600, y: R.PIT }); let free = 0;
     playAt(fps, [0, 1, 2, 3, 4].flatMap((n) => press(205 + n * 90, 45, 'KeyW')), { how, ms: 760, s, watch: R.JUMP, each: (q) => { if (!q.p[0].carried) free ||= q.round; } });
     assert.ok(free > 0, `five taps should be enough at ${fps} pictures a second, by ${how}`);
   }
@@ -740,7 +728,7 @@ test('what is pressed on the glass is lit at once, and everything is forgotten w
 
 test('when too little time is left for a special, Shoot is an ordinary shot again', () => {
   const tryAt = (who, left, own = {}) => {
-    const s = arena(who, true, who === 'saad' ? 'clem' : 'saad'); Object.assign(s.p[0], { solo: left, shells: 1, ...own }); s.p[1].x = 790; const offered = R.loaded(s.p[0], who); let shot = 0; let cast = 0;
+    const s = arena(who, true, who === 'saad' ? 'clem' : 'saad'); Object.assign(s.p[0], { solo: left, shells: 1, ...own }); s.p[1].x = 910; const offered = R.loaded(s.p[0], who); let shot = 0; let cast = 0;
     for (let n = 0; n < 8; n += 1) { R.step(s, [n ? 0 : R.SHOOT, 0], (what) => { if (what === 'shoot') shot = 1; }); if (s.p[0].cast) cast = 1; }
     return { did: cast ? 'special' : shot ? 'shot' : 'nothing', shells: s.p[0].shells, offered };
   };
@@ -757,13 +745,13 @@ test('when too little time is left for a special, Shoot is an ordinary shot agai
 test('the warning before a pounce or a stampede ends where somebody standing still is last hit', () => {
   const places = { 'open ground': {}, 'in dye': { me: { sticky: 210 } }, 'in dye that wears off on the way': { me: { sticky: 34 } }, 'near an edge': { near: 120 }, 'out of a run': { me: { vx: 3 } }, 'out of a jump': { me: { y: R.FLOOR - 60, vy: -2, ground: 0 } } };
   for (const [who, wind] of [['jassmin', R.POUNCE_WIND], ['adi', R.STAMPEDE_WIND]]) for (const way of [1, -1]) for (const [name, { me = {}, near }] of Object.entries(places)) {
-    const from = near ? (way > 0 ? R.TO - near : R.FROM + near) : 480 - way * 200;
+    const { from: FROM, to: TO } = R.venueLayout({ venue: PLAIN }); const from = near ? (way > 0 ? TO - near : FROM + near) : 600 - way * 200;
     const run = (foe) => {
       const s = arena(who, true, 'saad'); s.puddles = []; Object.assign(s.p[0], { x: from, face: way, solo: 400, ...me, vx: (me.vx || 0) * way }); Object.assign(s.p[1], { x: foe, stun: 0 }); let said = null; let hit = false;
       for (let n = 0; n < 80 && !hit; n += 1) { const still = s.p[1]; R.step(s, [n ? 0 : R.SHOOT, 0]); if (s.p[0].cast === wind - 1) said = R.course(s, 0); if (still.hp < 100) hit = true; } return { said, hit, end: s.p[0].x };
     };
-    const { said } = run(way > 0 ? R.FROM + 6 : R.TO - 6); assert.ok(said, `${who} winds up ${name}`);
-    const last = Math.max(R.FROM, Math.min(R.TO, said.to)); // nobody stands beside the stage
+    const { said } = run(way > 0 ? FROM + 6 : TO - 6); assert.ok(said, `${who} winds up ${name}`);
+    const last = Math.max(FROM, Math.min(TO, said.to)); // nobody stands beside the stage
     assert.ok(run(last - way * 2).hit, `${who} ${name}, ${way > 0 ? 'right' : 'left'}: somebody just inside the warning is hit`);
     if (last === said.to) assert.ok(!run(last + way * 2).hit, `${who} ${name}, ${way > 0 ? 'right' : 'left'}: somebody just outside is not`);
     else assert.ok(near, 'only near an edge does it reach past the stage');
@@ -771,8 +759,8 @@ test('the warning before a pounce or a stampede ends where somebody standing sti
 });
 
 test('the way drawn for a pounce is the way it takes, also down from a platform', () => {
-  for (const seed of [12, 7, 9, 10, 11]) for (const way of [1, -1]) {
-    const s = R.create(seed, ['jassmin', 'saad']); s.phase = 'fight'; s.next = 9999; const [l, r, y] = R.floors(s)[1]; Object.assign(s.p[0], { x: (l + r) / 2, y, face: way, solo: 400 }); Object.assign(s.p[1], { x: way > 0 ? 170 : 790 }); let said = null; const went = [];
+  for (const seed of [1, 2, 3, 4, 5].map((n) => stageWith((q) => q.amps.length && q.amps[0].w % 5 === n - 1 && !q.springs.some((o) => o.cx === q.amps[0].cx)))) for (const way of [1, -1]) {
+    const s = R.create(seed, ['jassmin', 'saad']); s.phase = 'fight'; s.next = 9999; const [l, r, y] = R.floors(s)[1]; Object.assign(s.p[0], { x: (l + r) / 2, y, face: way, solo: 400 }); Object.assign(s.p[1], { x: way > 0 ? 330 : 870, safe: 999 }); let said = null; const went = [];
     for (let n = 0; n < 90; n += 1) { R.step(s, [n ? 0 : R.SHOOT, 0]); if (s.p[0].cast === R.POUNCE_WIND - 1) said = R.course(s, 0).places; if (s.p[0].leap) went.push([s.p[0].x, s.p[0].y]); }
     assert.ok(went.length > 10); went.forEach(([x, h], n) => { const [px, ph] = said[n]; assert.ok(Math.hypot(px - x, ph - h) < 1.5, `venue ${seed}, step ${n}: drawn at ${px.toFixed(0)}, ${ph.toFixed(0)}, really at ${x.toFixed(0)}, ${h.toFixed(0)}`); });
   }
@@ -844,7 +832,7 @@ test('while the figures of one player still load, the other one waits inside the
 
 test('holding Down for 12 seconds depletes guard cleanly without oscillating and requires release + 20 shield to rearm', () => {
   const s = arena('saad', false, 'sharkas');
-  s.p[1].x = 760;
+  s.p[1].x = 880;
   let guardChanges = 0; let lowDrops = 0; let prevGuard = 0; let emptyEvents = 0;
   for (let t = 0; t < 720; t += 1) { // 12 full seconds at 60 Hz
     R.step(s, [R.DOWN, 0], (w) => { if (w === 'empty') emptyEvents += 1; });
@@ -865,7 +853,7 @@ test('holding Down for 12 seconds depletes guard cleanly without oscillating and
 
   // Releasing Down and re-pressing before 20 shield stays locked; releasing until >= 20 rearms cleanly
   const s2 = arena('saad', false, 'sharkas');
-  s2.p[1].x = 760;
+  s2.p[1].x = 880;
   run(s2, 460, R.DOWN, 0);
   assert.equal(s2.p[0].guardLock, 1);
   run(s2, 10, 0, 0); // shield ~5.5 (< 20)
@@ -891,7 +879,7 @@ test('first-frame diagonal Down+Side does not accidentally roll, while deliberat
 
 test('boss guarding is active, physically scaled, and visible in view3d', () => {
   const s = arena('sharkas', true, 'saad');
-  s.p[1].x = 460;
+  s.p[1].x = 580;
   let blocked = false;
   for (let t = 0; t < 20; t += 1) {
     R.step(s, [R.DOWN, t === 0 ? R.SHOOT : 0], (w) => { if (w === 'block') blocked = true; });
@@ -959,7 +947,7 @@ test('boss meter banks exact unspent charge across rounds, double KO, active bos
 
 test('Saad Dye Hard marks on direct unblocked dye only and pops on normal guitar strike up to twice per round', () => {
   const s = arena('saad', false, 'sharkas');
-  s.p[1].x = 450;
+  s.p[1].x = 570;
   run(s, 1, R.SHOOT);
   run(s, 16);
   assert.ok(s.p[1].mark > 0, 'direct unblocked Saad dye should apply Dye Hard mark');
@@ -971,7 +959,7 @@ test('Saad Dye Hard marks on direct unblocked dye only and pops on normal guitar
   assert.equal(pud.p[1].mark, 0, 'dye puddle must NOT apply Dye Hard mark');
   // Reflected dye does NOT apply mark
   const ref = arena('saad', false, 'adi');
-  ref.shots.push({ x: 390, y: R.FLOOR - 26, vx: -7, vy: 0, of: 1, fire: 0, kind: 0, left: 50, k: 1.5, back: 1 });
+  ref.shots.push({ x: 510, y: R.FLOOR - 26, vx: -7, vy: 0, of: 1, fire: 0, kind: 0, left: 50, k: 1.5, back: 1 });
   run(ref, 10);
   assert.equal(ref.p[0].mark, 0, 'reflected dye must NOT apply mark');
   // Normal guitar strike pops mark for bonus meter (max 2 per round)
@@ -1060,3 +1048,156 @@ test('fighters3d anchors grounded soles and renders an explicit boss fallback if
   assert.match(text('main.js'), /addEventListener\('hashchange'/);
   assert.match(text('main.js'), /dailySpec/);
 });
+
+/* ---------- A stage of its own for every round ---------- */
+
+test('ten thousand stages: everything can be reached, nothing is in the way of anything else, and nobody starts on a pad', () => {
+  const seen = { wide: new Set(), things: new Set(), columns: new Set() }; const x = (q) => q.w / 2 + (q.span || 0) * 0.75; const dy = (q) => (q.vspan || 0) * 0.75;
+  for (let v = 1; v <= 10000; v += 1) {
+    const q = R.venueLayout({ venue: v * 7919 }); const all = [...q.amps, ...q.balconies, ...q.rigs]; const at = `stage ${v * 7919}`;
+    assert.ok(all.length > 1, `${at} is empty`); assert.ok(q.amps.length < 5 && q.balconies.length < 7 && q.rigs.length < 5 && q.towers.length < 5 && q.springs.length < 5, `${at} has more than there are bits for`);
+    assert.ok(q.left >= 0 && q.right <= R.W && q.to - q.from >= 640, at); for (const [k, n] of [['wide', q.to - q.from], ['things', all.length], ['columns', q.towers.length]]) seen[k].add(n);
+    for (const o of all) assert.ok(o.cx - x(o) >= q.from - 61 && o.cx + x(o) <= q.to + 61 && o.y - dy(o) >= 96 && o.y + dy(o) <= 247, `${at}: something hangs outside`);
+    all.forEach((a, i) => all.slice(i + 1).forEach((b) => assert.ok(Math.abs(a.cx - b.cx) >= x(a) + x(b) + 11 || Math.abs(a.y - b.y) >= dy(a) + dy(b) + 45, `${at}: two things in one place`)));
+    for (const c of q.towers) assert.ok(all.every((o) => Math.abs(o.cx - c.cx) >= x(o) + 21 + 12 || o.y - dy(o) > c.low + 62 || o.y + dy(o) < c.top - 62), `${at}: a column in the way`);
+    const got = new Set(); for (let k = 0; k < 5; k += 1) for (const o of all) if (o.y + dy(o) > R.FLOOR - 105 || [...got].some((p) => p.y - dy(p) - o.y - dy(o) < 105 && Math.abs(p.cx - o.cx) - x(p) - x(o) < 71)) got.add(o); assert.equal(got.size, all.length, `${at}: nobody gets up there`);
+    assert.ok(q.springs.every((o) => o.y !== R.FLOOR || Math.abs(Math.abs(o.cx - R.W / 2) - 100) > 40), `${at}: a pad where somebody starts`);
+  }
+  assert.equal(seen.wide.size, 4); assert.ok(seen.things.size > 7 && seen.columns.size === 5, 'they are all different');
+});
+
+test('every round is somewhere else: no place comes back before all others have been there, and both devices go to the same one', () => {
+  for (const seed of [77, 4021, 905512]) {
+    const [s, twin] = [0, 1].map(() => R.create(seed, ['saad', 'adi'])); const places = [R.world(s)]; const stages = new Set([s.venue]);
+    for (let n = 0; n < 40; n += 1) { for (const o of [s, twin]) { o.phase = 'fight'; o.p[n % 2].hp = 0; run(o, 1); o.score = [0, 0]; run(o, 130); assert.equal(o.phase, 'ready'); } places.push(R.world(s)); stages.add(s.venue); assert.equal(R.sum(s), R.sum(twin)); }
+    for (let n = 1; n < places.length; n += 1) assert.notEqual(places[n], places[n - 1], 'the same place twice in a row');
+    assert.equal(new Set(places.slice(0, R.WORLDS)).size, R.WORLDS, 'all of them within the first rounds'); assert.equal(stages.size, 41, 'and never the same stage');
+  }
+  const orders = new Set(Array.from({ length: 30 }, (_, n) => { const s = R.create(n * 90001 + 17, ['saad', 'adi']); return Array.from({ length: 4 }, () => { R.newPlace(s); return R.world(s); }).join(); })); assert.ok(orders.size > 25, 'in a different order every time');
+});
+
+/* ---------- Out is only who is really gone ---------- */
+
+const over = (s) => { const [l, r] = R.exits(s); return Math.max(l - s.p[0].x, s.p[0].x - r); };
+
+test('somebody who was sent flying past the exit can still come back, and the round waits for them', () => {
+  for (const way of [-1, 1]) {
+    const s = arena('saad', false, 'clem'); const [l, r] = R.exits(s); s.p[1].x = 600; Object.assign(s.p[0], { x: way < 0 ? l - 30 : r + 30, y: 150, vx: way * 5, vy: -2, ground: 0, stun: 12 }); let far = 0; let back = 0;
+    for (let n = 0; n < 240 && !back; n += 1) { const p = s.p[0]; R.step(s, [(way < 0 ? R.RIGHT : R.LEFT) | (p.vy > 1 && n % 8 < 4 ? R.JUMP : 0) | (p.vy > 3 && !p.air && n % 8 > 5 ? R.DASH : 0), 0]); far = Math.max(far, over(s)); assert.equal(s.phase, 'fight', `decided after ${n} steps, ${over(s).toFixed(0)} px outside and ${(R.PIT - p.y).toFixed(0)} px up in the air`); if (p.ground && p.y <= R.FLOOR) back = 1; }
+    assert.ok(far > 60, 'it was far outside'); assert.ok(back, 'and stands on the stage again'); assert.deepEqual(s.score, [0, 0]);
+  }
+});
+
+test('out is who comes down behind the exit, and who is carried there', () => {
+  const s = arena('saad', false, 'clem'); Object.assign(s.p[0], { x: R.exits(s)[0] - 40, y: 200, vx: -1, vy: 0, ground: 0 }); let n = 0;
+  while (s.phase === 'fight' && n < 200) { run(s, 1); n += 1; if (s.phase === 'fight') assert.ok(s.p[0].y < R.PIT); } assert.equal(s.won, 1); assert.ok(n > 15);
+  const c = arena('saad', false, 'clem'); c.fans.fill(1); Object.assign(c.p[0], { carried: 1, trips: 1, x: R.exits(c)[1] - 20, y: R.PIT }); n = 0;
+  while (c.phase === 'fight' && n < 200) { run(c, 1); n += 1; if (c.phase === 'fight') assert.ok(over(c) <= 0); } assert.equal(c.won, 1); assert.ok(n > 8 && n < 25);
+});
+
+test('no strike sends anybody so far that the round ends in the air', () => {
+  const s = arena('saad', false, 'clem'); Object.assign(s.p[0], { x: 210, y: 270, vx: -26, vy: -6, ground: 0, stun: 60 }); let high = 0; while (s.phase === 'fight') { high = s.p[0].y; run(s, 1); } assert.ok(high > R.PIT - 12, `it ended ${R.PIT - high} px up`);
+});
+
+test('from the end of the stage one climbs back onto it, and lets go of it by steering away', () => {
+  for (const way of [1, -1]) for (const deep of [300, 325, 338]) {
+    const s = arena('sharkas', false, 'saad'); const [a, z] = R.edges(s); const hang = () => Object.assign(s.p[0], { x: way > 0 ? a - 11 : z + 11, y: deep, vx: 0, vy: 0, ground: 0, air: 0, airdash: 0, grip: 60 }); const to = way > 0 ? R.RIGHT : R.LEFT; s.p[1].x = 600;
+    hang(); run(s, 3, to); assert.ok(s.p[0].hang > 0, 'holds on'); run(s, 1, to | R.JUMP); run(s, 45, to); assert.ok(s.p[0].ground && s.p[0].y === R.FLOOR && s.p[0].x > a - 9 && s.p[0].x < z + 9, `from ${deep}: ${s.p[0].x.toFixed(0)}, ${s.p[0].y.toFixed(0)}`);
+    hang(); run(s, 3, to); run(s, 1, (R.LEFT | R.RIGHT) ^ to | R.JUMP); run(s, 6); assert.ok((s.p[0].x - (way > 0 ? a : z)) * way < -25, 'pushes off');
+  }
+});
+
+test('a column can be climbed to the top, but nobody can hang on it for ever', () => {
+  const s = arena('sharkas', false, 'saad'); const [l, , top] = R.walls(s)[0]; s.p[1].x = 600; Object.assign(s.p[0], { x: l - 11, y: 280, vx: 0, vy: 0, ground: 0, air: 0 }); let up = 0;
+  for (let n = 0; n < 200 && !up; n += 1) { run(s, 1, (s.p[0].y < top && s.p[0].x > l + 12 ? 0 : R.RIGHT) | (n % 20 === 9 && s.p[0].y > top ? R.JUMP : 0)); if (s.p[0].ground && s.p[0].y === top) up = n; } assert.ok(up > 0, 'stands on the column');
+  Object.assign(s.p[0], { x: l - 11, y: 200, vx: 0, vy: 0, ground: 0, grip: 150 }); let held = 0; for (let n = 0; n < 900 && s.phase === 'fight' && !s.p[0].carried; n += 1) { run(s, 1, R.RIGHT | (n % 60 === 59 && s.p[0].y > top + 90 ? R.JUMP : 0)); held = n; } assert.ok(held < 420, `${held} steps`);
+});
+
+test('after the last blow nobody stops in the air: the loser flies on until they are gone, the winner comes down', () => {
+  const s = arena('saad', false, 'clem'); Object.assign(s.p[0], { y: 200, vy: 0, ground: 0 }); s.p[1].hp = 0; run(s, 1); assert.equal(s.phase, 'point'); const x = s.p[1].x; run(s, 90); assert.equal(s.phase, 'point'); assert.equal(s.p[0].y, R.FLOOR); assert.equal(s.p[0].ground, 1); assert.ok(s.p[1].y > R.H && s.p[1].x - x > 300, 'out of the picture');
+});
+
+/* ---------- A boss breaks everything ---------- */
+
+const KINDS = { amp: 'amps', bridge: 'balconies', rig: 'rigs', column: 'towers', pad: 'springs' };
+test('every boss can break everything there is: stacks, bridges, moving ones, columns and pads', () => {
+  for (const who of Object.keys(R.CAST)) for (const [kind, list] of Object.entries(KINDS)) {
+    const s = arena(who, true, who === 'saad' ? 'clem' : 'saad', stageWith((q) => q[list].length && (kind !== 'pad' || q.springs[0].y === R.FLOOR))); const [q] = R.venueLayout(s)[list]; const said = []; const [l, r] = R.exits(s); s.p[1].x = q.cx < 600 ? r - 60 : l + 60; s.p[1].y = 60; s.fans.fill(1);
+    const [cx, , y] = kind === 'rig' ? R.rigAt(s, q) : [q.cx, 0, kind === 'column' ? (q.top + q.low) / 2 : q.y]; Object.assign(s.p[0], kind === 'column' ? { x: cx - 50, y: y + 40, face: 1, ground: 0, vy: -1 } : { x: cx, y: y - 26, vy: 0, ground: 0 }); const before = [R.floors(s).length, R.walls(s).length, R.springs(s).length];
+    for (let n = 0; n < 30; n += 1) R.step(s, [n ? 0 : kind === 'column' ? R.HIT : R.DOWN | R.HIT, 0], (what, i, sx, sy, bit) => { if (what === 'smash') said.push(bit); });
+    assert.ok(said.includes(R.BIT[kind]), `${who} did not break the ${kind}`); assert.ok(!R.whole(s, kind, 0)); assert.ok([R.floors(s).length, R.walls(s).length, R.springs(s).length].some((n, k) => n < before[k]));
+  }
+});
+
+test('where a column was, there is nothing left to hold on to or to stand on', () => {
+  const s = arena('sharkas', false, 'saad'); const [l, r, top, low] = R.walls(s)[0]; s.broken |= 1 << R.BIT.column; s.p[1].x = 600; Object.assign(s.p[0], { x: r + 30, y: (top + low) / 2, vx: 0, vy: 0, ground: 0 }); let held = 0; let left = r; for (let n = 0; n < 16; n += 1) { run(s, 1, R.LEFT); held += s.p[0].hang; left = Math.min(left, s.p[0].x); } assert.equal(held, 0); assert.ok(left < r + 11, 'goes straight through'); assert.ok(!R.floors(s).some(([fl, , y]) => y === top && fl < 200)); assert.equal(R.walls(s).length, 1);
+});
+
+test('a fighter breaks nothing, only a boss does', () => {
+  const s = arena('sharkas', false, 'saad', stageWith((q) => q.amps.length)); const [q] = R.venueLayout(s).amps; Object.assign(s.p[0], { x: q.cx, y: q.y - 26, vy: 0, ground: 0 }); run(s, 1, R.DOWN | R.HIT); run(s, 30); assert.equal(s.broken, 0); assert.deepEqual(s.chips, [0, 0]);
+});
+
+test('a boss that comes down hard breaks off the end of the stage, never the piece it stands on and never more than falls next anyway', () => {
+  const s = arena('sharkas', true, 'saad'); const [a, z] = R.edges(s); const { cut } = R.venueLayout(s); const slam = (x, times = 1) => { for (let n = 0; n < times; n += 1) { Object.assign(s.p[0], { x, y: R.FLOOR - 26, vx: 0, vy: 0, ground: 0, move: 0, solo: 480, stun: 0 }); run(s, 1, R.DOWN | R.HIT); run(s, 30); } }; s.p[1].x = 600; s.p[1].safe = 9999;
+  slam(z - 200); assert.deepEqual(R.edges(s), [a, z], 'too far from the end'); slam(z - 20); assert.deepEqual(R.edges(s), [a, z], 'not under its own feet'); slam(z - 70); assert.deepEqual(R.edges(s), [a, z - R.PIECE]); slam(z - 130, 9); assert.deepEqual(R.edges(s), [a, z - cut[1] * R.PIECE], 'no further'); assert.ok(R.floors(s)[0][1] === z - cut[1] * R.PIECE);
+  s.round = R.FALLS[0]; assert.deepEqual(R.edges(s), [a + cut[1] * R.PIECE, z - cut[1] * R.PIECE], 'what fell early does not fall twice'); R.newPlace(s); assert.deepEqual([s.broken, ...s.chips], [0, 0, 0], 'and the next stage is whole again');
+});
+
+/* ---------- Online: what was wrong after a dropped line, and at the end of a round ---------- */
+
+// Two devices and the line between them. late: how many steps a message is under way; lost: how many of a hundred never arrive.
+function line(states, { late = 0, lost = 0, mid = 9 } = {}) {
+  let r = 77; const dice = () => { r = Math.imul(r, 1103515245) + 12345 | 0; return (r >>> 8 & 65535) / 65536; }; const wire = [[], []]; const said = [[], []]; let now = 0;
+  const duel = [0, 1].map((me) => createDuel({ state: states[me], me, matchId: mid, send: (m, sure) => { if (sure || dice() * 100 >= lost) wire[1 - me].push([now + late, structuredClone(m)]); }, say: (what, who) => said[me].push([what, who]) }));
+  return { duel, said, go(n, keys = () => [0, 0]) { for (let k = 0; k < n; k += 1) { for (const i of [0, 1]) { const here = wire[i].filter(([at]) => at <= now); wire[i] = wire[i].filter(([at]) => at > now); for (const [, m] of here) duel[i].hear(m); duel[i].tick(keys(now)[i]); } now += 1; } } };
+}
+const duelStart = (own = () => {}) => [0, 1].map(() => { const s = R.create(77, ['saad', 'clem']); s.phase = 'fight'; own(s); return s; });
+const busy = (k) => [k % 40 < 5 ? R.HIT : R.RIGHT, k % 30 < 4 ? R.SHOOT : 0];
+
+test('a round that was decided before the line dropped is not decided a second time after it', () => {
+  const a = line(duelStart((s) => { s.p[1].hp = 3; s.p[1].x = s.p[0].x + 34; })); let n = 0; while (a.duel[0].state.phase !== 'point' && n < 200) { a.go(1, (k) => [k % 20 < 4 ? R.HIT : 0, 0]); n += 1; } a.go(20);
+  assert.deepEqual(a.duel[0].state.score, [1, 0]); const snap = a.duel[0].snapshot(); const b = line([goOn(structuredClone(snap.state)), goOn(structuredClone(snap.state))]); b.go(400);
+  for (const d of b.duel) { assert.deepEqual(d.state.score, [1, 0]); assert.equal(d.state.phase, 'fight', 'and the next round has begun'); assert.equal(d.state.p[1].hp, R.MAX_HP); }
+});
+
+test('after a dropped line both devices still notice when they disagree, and put it right', () => {
+  const a = line(duelStart()); a.go(700, busy); const { state } = a.duel[0].snapshot(); assert.ok(state.t > 500); const b = line([goOn(structuredClone(state)), goOn(structuredClone(state))]); assert.equal(R.sum(b.duel[0].state), R.sum(b.duel[1].state));
+  b.go(300, busy); assert.equal(b.duel[0].off + b.duel[1].off, 0); b.duel[1].break(); b.go(400, busy); assert.ok(b.duel[0].off + b.duel[1].off > 0, 'noticed'); assert.equal(R.sum(b.duel[0].state), R.sum(b.duel[1].state), 'and the same again');
+});
+
+test('the end of a round is announced exactly once on both devices, however slow and patchy the line is', () => {
+  for (const [late, lost] of [[2, 0], [4, 5], [6, 10]]) { let ends = 0; let blows = 0; const all = [[0, 0], [0, 0]];
+    for (let n = 0; n < 4; n += 1) { const mind = [{ r: 5 + n * 31 }, { r: 9 + n * 17 }]; const at = [0, 1].map(() => { const s = R.create(500 + n * 97, ['saad', 'jassmin']); s.phase = 'fight'; return s; }); const a = line(at, { late, lost }); let score = 0;
+      for (let k = 0; k < 2600; k += 1) { a.go(1, () => a.duel.map((d, i) => R.computer(d.state, i, mind[i], 0.7))); const now = a.duel[0].state.score[0] + a.duel[0].state.score[1]; if (now > score && a.duel[0].state.phase === 'point' && a.duel[0].state.wait > 60) score = now; } ends += score; blows += 1; a.go(80); for (const i of [0, 1]) { const list = a.said[i].filter(([what]) => what === 'point').length; const real = a.duel[i].state.score[0] + a.duel[i].state.score[1]; assert.equal(list, real, `device ${i}, ${late} steps late, ${lost}% lost: ${list} announcements for ${real} rounds`); all[i][0] += list; } }
+    assert.ok(ends > 3 && blows === 4); assert.equal(all[0][0], all[1][0]); }
+});
+
+test('a friend who opens the link early is not told that it cannot work: it goes on asking until somebody answers', () => {
+  const link = text('link.js'); const offer = link.slice(link.indexOf('async function offer()'), link.indexOf('async function answer(')); assert.match(offer, /on\.slow\?\.\(\)/); assert.doesNotMatch(offer, /lost\(/, 'an unanswered call is no reason to give up'); assert.match(link.slice(link.indexOf('async function accept(')), /lost\(c, false\)/, 'but once somebody has answered it has to work within a while'); assert.match(text('main.js'), /slow\(\) \{/);
+});
+
+test('the pictures of a screen come a little early and a little late, and still every one of them moves the fight by one step', () => {
+  const roll = (n) => { let r = n; return () => { r = Math.imul(r, 1103515245) + 12345 | 0; return (r >>> 8 & 65535) / 65536; }; };
+  for (const hz of [59.94, 60, 60.05]) for (const shake of [0, 0.0004, 0.0009]) { const steps = createSteps(); const dice = roll(7); let odd = 0; let all = 0; let last = 0; let now = 0; for (let n = 1; n <= 3600; n += 1) { const at = n / hz + (dice() - 0.5) * 2 * shake; let k = 0; steps(at * 1000, at - last, () => { k += 1; }); last = at; now = at; all += k; if (n > 5 && k !== 1) odd += 1; } assert.ok(odd <= 4, `${hz} pictures a second, ${shake * 1000} ms early or late: ${odd} of 3600 pictures jump`); assert.ok(Math.abs(all - now * 60) <= 2, `${all} steps in ${now.toFixed(1)} seconds`); }
+});
+
+/* ---------- The places around the stage ---------- */
+
+test('every place the rules can name exists, moves, stays light enough for a phone, and leaves nothing behind', async () => {
+  const pen = new Proxy({}, { get: (_, k) => (/Gradient$/.test(String(k)) ? () => ({ addColorStop() {} }) : () => {}), set: () => true }); const before = globalThis.document; globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => pen }) };
+  try {
+    const THREE = await import('./lib/three.module.js'); const { createPlaces, PLACES } = await import('./places.js'); const build = createPlaces(new THREE.Texture(), new THREE.Texture());
+    assert.equal(PLACES.length, R.WORLDS); assert.equal(new Set(PLACES.map((p) => p.name)).size, R.WORLDS);
+    for (let n = 0; n < R.WORLDS; n += 1) for (const seed of [1, 2, 3, 77]) {
+      const p = build(n, seed); let faces = 0; let drawings = 0; const own = []; p.group.traverse((o) => { if (!o.geometry) return; drawings += 1; faces += o.isPoints ? 0 : (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); own.push(o.geometry); const at = o.geometry.attributes.position.array; assert.ok(!at.some(Number.isNaN), `${PLACES[n].name}: a shape with a hole in it`); });
+      assert.ok(faces < 160000 && drawings < 50, `${PLACES[n].name}: ${Math.round(faces / 1000)}k triangles in ${drawings} drawings`);
+      let gone = 0; own.forEach((g) => g.addEventListener('dispose', () => { gone += 1; })); for (const t of [0, 0.4, 7, 900]) p.update(t, t ? 0.5 : 0, 900); p.dispose(); assert.ok(gone >= new Set(own).size, `${PLACES[n].name} leaves something behind when the stage moves on`);
+    }
+  } finally { if (before === undefined) delete globalThis.document; else globalThis.document = before; }
+});
+
+test('what is drawn is what the rules say: boards, columns and exits come from the same stage, and nothing of the old fixed one is left', () => {
+  const view = text('view3d.js'); assert.doesNotMatch(view, /W - 140|\bCUT\b|VENUE_BIOMES|\b(?:160|800)\s*,\s*PIECE/); assert.match(view, /describeVenue = \(venue\) => PLACES\[world\(\{ venue \}\)\]\.name/); for (const what of ["whole(s, 'column'", "whole(s, 'bridge'", "whole(s, 'amp'", "whole(s, 'rig'", 'exits(s)', "what === 'chip'"]) assert.ok(view.includes(what), `view3d.js does not ask about ${what}`);
+  assert.match(text('main.js'), /R\.newPlace\(s\)/, 'the button takes the same way as the end of a round');
+});
+

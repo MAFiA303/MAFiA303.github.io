@@ -248,20 +248,6 @@ kbd {
 .solo.banked i { background: linear-gradient(90deg, #ffd859, #fff7d6); }
 .solo.active { box-shadow: 0 0 9px rgba(255, 110, 64, 0.78); }
 .solo.active i { background: linear-gradient(90deg, #ff4e36, #ffd859); }
-.ready-tag {
-  position: absolute;
-  right: 3px;
-  top: 50%;
-  translate: 0 -50%;
-  font: 800 8px/1 var(--mono);
-  font-style: normal;
-  letter-spacing: 0.06em;
-  color: #141006;
-  pointer-events: none;
-}
-.side + .side .ready-tag { right: auto; left: 3px; }
-.solo.active .ready-tag { color: #fff; text-shadow: 0 1px 2px #000; }
-
 /* Active status debuff badges floating cleanly along the top edge of the HUD card */
 .status {
   position: absolute;
@@ -463,11 +449,13 @@ section p { color: var(--dim); font-size: 14px; text-wrap: balance; }
   padding: 2px 8px;
   border-radius: 999px;
   font: 700 11px var(--mono);
-  background: rgba(255, 92, 68, 0.2);
+  background: rgba(38, 14, 12, 0.88);
   border: 1px solid rgba(255, 118, 92, 0.55);
   color: #ffb09c;
   white-space: nowrap;
 }
+header #net { flex: none; }
+.touch header #net { position: absolute; left: calc(10px + var(--sl)); top: 6px; pointer-events: none; } /* in the corner, so that nothing in the menu moves when it comes */
 #dummy { color: var(--saad); }
 
 #online { width: 100%; }
@@ -629,12 +617,26 @@ section p { color: var(--dim); font-size: 14px; text-wrap: balance; }
 .touch .pct { font-size: 17px; }
 .touch .won { gap: 3px; }
 .touch .won i { width: 9px; height: 10px; }
+/* On a small or folded-out phone the picture makes room for the bars, because they say how the fight stands. */
+@container (max-width: 720px) {
+  .touch .side { grid-template: 'name name won' 14px 'meters meters meters' 17px 'pct got shots' 16px / auto minmax(0, 1fr) auto; }
+  .touch .side + .side { grid-template: 'won name name' 14px 'meters meters meters' 17px 'shots got pct' 16px / auto minmax(0, 1fr) auto; }
+  .touch .side > .face { display: none; }
+  .touch .pct { font-size: 15px; }
+}
 .touch #note { z-index: 3; top: calc(38px + var(--st)); }
 .touch #note.middle { top: auto; }
 .low section { gap: 8px; padding: 12px 16px; }
 .low h1 { font-size: 28px; }
 .low #who canvas { width: 48px; height: 48px; }
 .low #home > p { display: none; }
+/* Opponent and level share a line on a phone. That leaves room for buttons a thumb can hit, and nothing has to be scrolled. */
+.low #home { grid-template-columns: auto auto; justify-content: space-between; column-gap: 12px; }
+.low #home > :not(#vs, #diff) { grid-column: 1 / -1; }
+.low :is(#vs, #diff) { gap: 4px; flex-wrap: nowrap; }
+.low :is(#vs, #diff) button { min-height: 32px; padding: 4px 8px; }
+.touch :is(#vs, #diff, #extras) button { position: relative; }
+.touch :is(#vs, #diff, #extras) button::after { content: ''; position: absolute; inset: -5px -2px; }
 
 @media (max-height: 640px) {
   h1 { font-size: 34px; }
