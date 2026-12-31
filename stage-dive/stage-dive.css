@@ -229,7 +229,7 @@ kbd {
   overflow: hidden;
 }
 .hurt { height: 8px; }
-.solo { height: 5px; }
+.solo { position: relative; height: 7px; }
 .hurt i, .solo i {
   display: block;
   width: 100%;
@@ -244,8 +244,23 @@ kbd {
 .hurt[data-heat="1"] i { background: linear-gradient(90deg, #f3c848, #ffe27a); }
 .hurt[data-heat="2"] i { background: linear-gradient(90deg, #ff7a28, #ffb04a); }
 .hurt[data-heat="3"] i { background: linear-gradient(90deg, #e02032, #ff5442); }
-.solo.full { box-shadow: 0 0 8px rgba(255, 240, 180, 0.65); }
-.solo.full i { background: #fff6d0; }
+.solo.banked { box-shadow: 0 0 8px rgba(255, 240, 180, 0.72); }
+.solo.banked i { background: linear-gradient(90deg, #ffd859, #fff7d6); }
+.solo.active { box-shadow: 0 0 9px rgba(255, 110, 64, 0.78); }
+.solo.active i { background: linear-gradient(90deg, #ff4e36, #ffd859); }
+.ready-tag {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  translate: 0 -50%;
+  font: 800 8px/1 var(--mono);
+  font-style: normal;
+  letter-spacing: 0.06em;
+  color: #141006;
+  pointer-events: none;
+}
+.side + .side .ready-tag { right: auto; left: 3px; }
+.solo.active .ready-tag { color: #fff; text-shadow: 0 1px 2px #000; }
 
 /* Active status debuff badges floating cleanly along the top edge of the HUD card */
 .status {
@@ -273,6 +288,8 @@ kbd {
 .status .daze { background: #e82462; color: #fff; }
 .status .broken { background: #ffb844; }
 .status .hot { background: #ff7a2e; }
+.status .marked { background: #26ffba; color: #05160f; }
+.status .empty { background: #5a2622; color: #ffaaa0; border-color: #ff6a54; }
 
 .shots { grid-area: shots; gap: 4px; align-items: center; }
 .shots i {
@@ -404,9 +421,22 @@ section p { color: var(--dim); font-size: 14px; text-wrap: balance; }
 #vs [data-who=adi][aria-pressed=true] { border-color: var(--adi); color: var(--adi); background: rgba(212, 232, 58, 0.11); }
 #vs [data-who=jassmin][aria-pressed=true] { border-color: var(--jassmin); color: var(--jassmin); background: rgba(255, 111, 94, 0.13); }
 
-#online { width: 100%; }
-#pair {
-  padding: 6px 10px;
+#diff { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--dim); }
+#diff button {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(17, 22, 26, 0.84);
+  font: 700 12px var(--head);
+  color: var(--dim);
+  transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
+}
+#diff button:hover { border-color: var(--line-strong); color: var(--ink); }
+#diff button[aria-pressed=true] { border-color: var(--acc); color: var(--acc); background: rgba(243, 207, 124, 0.13); }
+
+#extras { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; }
+#extras button {
+  padding: 5px 8px;
   background: none;
   border: 0;
   font-size: 13px;
@@ -414,8 +444,33 @@ section p { color: var(--dim); font-size: 14px; text-wrap: balance; }
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-#pair:hover { color: var(--ink); }
+#extras button:hover { color: var(--ink); }
+#daily { color: var(--saad) !important; }
 .touch #pair { display: none; }
+
+#guest-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 2px 0; }
+#guest-pick button {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(17, 22, 26, 0.88);
+  font: 700 13px var(--head);
+  color: var(--dim);
+}
+#guest-pick button[aria-pressed=true] { border-color: var(--acc); color: var(--acc); background: rgba(243, 207, 124, 0.15); }
+
+#net {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font: 700 11px var(--mono);
+  background: rgba(255, 92, 68, 0.2);
+  border: 1px solid rgba(255, 118, 92, 0.55);
+  color: #ffb09c;
+  white-space: nowrap;
+}
+#dummy { color: var(--saad); }
+
+#online { width: 100%; }
 
 /* Waiting / invite banner stays compact at top so the fight remains playable */
 #note { top: 10px; padding: 14px 18px; gap: 8px; }

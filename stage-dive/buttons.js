@@ -12,7 +12,14 @@ export function createButtons(bitsOf = () => 0) { // bitsOf: what a key stands f
     if (bits === null) real.delete(id); else real.set(id, bits);
     line.push({ id, bits, soft, at: Math.max(at, line.at(-1)?.at ?? 0) });
     const waiting = bits && !soft ? line.filter((e) => e.bits & bits && !e.soft) : []; if (waiting.length <= MOST) return;
-    for (const old of waiting) { const from = line.indexOf(old); const to = line.findIndex((e, n) => n > from && e.id === old.id && e.bits === null); if (to < 0) continue; line.splice(to, 1); line.splice(from, 1); return; } // the oldest whole tap goes, never one that is still held
+    for (const old of waiting) {
+      const from = line.indexOf(old);
+      const to = line.findIndex((e, n) => n > from && e.id === old.id && e.bits === null);
+      if (to < 0) continue;
+      // Delete the whole discarded gesture (press, any intermediate slides of this finger, and lift) so nothing stays stuck after a stall!
+      for (let k = to; k >= from; k -= 1) if (line[k].id === old.id) line.splice(k, 1);
+      return;
+    } // the oldest whole tap goes, never one that is still held
   }
   return {
     keyDown(code, at = 0) { if (!real.has(code)) note(code, bitsOf(code), at, false); }, // a key that is held says so again and again

@@ -839,3 +839,224 @@ test('while the figures of one player still load, the other one waits inside the
   }
   assert.deepEqual(duel.map((d) => d.state.phase), ['fight', 'fight']); assert.ok(Math.abs(duel[0].step - duel[1].step) <= 10, `${duel[0].step} and ${duel[1].step}: close together again`); assert.equal(duel[0].off + duel[1].off, 0, 'and they never disagree');
 });
+
+/* ---------- Guard stability, banked boss meter, Dye Hard, 60 Hz clock, online resume & CPU difficulty ---------- */
+
+test('holding Down for 12 seconds depletes guard cleanly without oscillating and requires release + 20 shield to rearm', () => {
+  const s = arena('saad', false, 'sharkas');
+  s.p[1].x = 760;
+  let guardChanges = 0; let lowDrops = 0; let prevGuard = 0; let emptyEvents = 0;
+  for (let t = 0; t < 720; t += 1) { // 12 full seconds at 60 Hz
+    R.step(s, [R.DOWN, 0], (w) => { if (w === 'empty') emptyEvents += 1; });
+    if (s.p[0].guard !== prevGuard) { guardChanges += 1; prevGuard = s.p[0].guard; }
+    if (!s.p[0].low) lowDrops += 1;
+  }
+  assert.equal(lowDrops, 0, 'fighter must stay calmly crouched without bobbing for the entire 12s hold');
+  assert.equal(guardChanges, 2, 'guard should turn on once and off once on depletion — zero 4-tick oscillation');
+  assert.equal(emptyEvents, 1);
+  assert.equal(s.p[0].shield, 0);
+  assert.equal(s.p[0].guard, 0);
+  assert.equal(s.p[0].guardLock, 1);
+
+  // Hit while crouched with empty guard connects directly instead of blocking
+  s.p[1].x = s.p[0].x + 34; s.p[1].face = -1;
+  run(s, 10, R.DOWN, R.DOWN | R.HIT); // low sweep against empty crouch
+  assert.ok(s.p[0].hp < R.MAX_HP, 'empty crouch must not block incoming hits');
+
+  // Releasing Down and re-pressing before 20 shield stays locked; releasing until >= 20 rearms cleanly
+  const s2 = arena('saad', false, 'sharkas');
+  s2.p[1].x = 760;
+  run(s2, 460, R.DOWN, 0);
+  assert.equal(s2.p[0].guardLock, 1);
+  run(s2, 10, 0, 0); // shield ~5.5 (< 20)
+  assert.equal(s2.p[0].guardLock, 2);
+  run(s2, 2, R.DOWN, 0);
+  assert.equal(s2.p[0].guard, 0, 'must not rearm guard below 20 shield');
+  run(s2, 40, 0, 0); // shield >= 20 -> lock clears
+  assert.equal(s2.p[0].guardLock, 0);
+  run(s2, 2, R.DOWN, 0);
+  assert.equal(s2.p[0].guard, 1, 'rearms cleanly after release and >= 20 shield');
+});
+
+test('first-frame diagonal Down+Side does not accidentally roll, while deliberate Down+Dash+Side or established flick rolls', () => {
+  const s = arena('saad', false, 'clem');
+  run(s, 1, R.DOWN | R.RIGHT, 0);
+  assert.equal(s.p[0].roll, 0, 'first-frame diagonal Down+Side must not trigger an accidental roll');
+  assert.equal(s.p[0].low, 1);
+  // Down + Dash + Side rolls immediately
+  const s2 = arena('saad', false, 'clem');
+  run(s2, 1, R.DOWN | R.DASH | R.RIGHT, 0);
+  assert.ok(s2.p[0].roll > 0, 'Down + Dash + Side must roll immediately');
+});
+
+test('boss guarding is active, physically scaled, and visible in view3d', () => {
+  const s = arena('sharkas', true, 'saad');
+  s.p[1].x = 460;
+  let blocked = false;
+  for (let t = 0; t < 20; t += 1) {
+    R.step(s, [R.DOWN, t === 0 ? R.SHOOT : 0], (w) => { if (w === 'block') blocked = true; });
+  }
+  assert.equal(blocked, true, 'guarding boss should block incoming shots');
+  assert.equal(R.height(s.p[0]), 72, 'guarding boss keeps boss-scale crouch height instead of shrinking to 24px');
+  const v3 = text('view3d.js');
+  assert.match(v3, /const guarding = Boolean\(dp\.guard && dp\.shield > 0 && !dp\.carried && !dp\.stun && s\.phase === 'fight'\)/);
+  assert.match(v3, /const emptyGuard = Boolean\(/);
+  assert.match(v3, /const showMark = Boolean\(/);
+});
+
+test('boss meter banks exact unspent charge across rounds, double KO, active boss end, rematch, and countdown holds', () => {
+  for (const [c0, c1] of [[0, 1], [499, 999], [1000, 350]]) {
+    const s = R.create(42, ['saad', 'sharkas']);
+    s.phase = 'fight'; s.round = 1; s.p[0].charge = c0; s.p[1].charge = c1; // even tick next (no passive +1)
+    // Trigger round win for player 0
+    s.p[1].hp = 0;
+    run(s, 1);
+    assert.equal(s.phase, 'point');
+    run(s, 130); // transitions to next round
+    assert.equal(s.phase, 'ready');
+    assert.equal(s.p[0].charge, c0, `player 0 banked charge ${c0} must carry over exactly`);
+    assert.equal(s.p[1].charge, c1, `player 1 banked charge ${c1} must carry over exactly`);
+  }
+
+  // Double KO also preserves exact unspent charge
+  const dbl = R.create(42, ['saad', 'sharkas']);
+  dbl.phase = 'fight'; dbl.round = 1; dbl.p[0].charge = 777; dbl.p[1].charge = 1000;
+  dbl.p[0].hp = 0; dbl.p[1].hp = 0;
+  run(dbl, 1);
+  assert.equal(dbl.phase, 'ready');
+  assert.equal(dbl.p[0].charge, 777);
+  assert.equal(dbl.p[1].charge, 1000);
+
+  // Active boss ends at round boundary without refunding time
+  const act = R.create(42, ['saad', 'sharkas']);
+  act.phase = 'fight'; act.round = 1; act.p[0].solo = 300; act.p[0].charge = 0; act.p[1].charge = 650;
+  act.p[1].hp = 0;
+  run(act, 131);
+  assert.equal(act.p[0].solo, 0);
+  assert.equal(act.p[0].charge, 0);
+  assert.equal(act.p[1].charge, 650);
+
+  // Holding SOLO or HIT through the ready -> fight countdown never spends a saved full bar
+  const hold = R.create(42, ['saad', 'sharkas']);
+  hold.phase = 'ready'; hold.wait = 85; hold.p[0].charge = R.FULL; hold.p[1].charge = R.FULL;
+  run(hold, 35, R.SOLO, R.HIT);
+  assert.equal(hold.phase, 'fight');
+  assert.equal(hold.p[0].solo, 0, 'holding Boss across ready->fight must not auto-spend banked bar');
+  assert.equal(hold.p[1].solo, 0, 'holding Hit across ready->fight must not auto-spend banked bar');
+  assert.equal(hold.p[0].charge, R.FULL);
+  // Deliberate release + press activates Boss cleanly
+  run(hold, 1, 0, 0);
+  run(hold, 1, R.SOLO, 0);
+  assert.ok(hold.p[0].solo > 0, 'fresh Boss press during fight spends banked bar');
+
+  // Rematch resets charge to 0
+  const rem = R.create(42, ['saad', 'sharkas']);
+  rem.phase = 'over'; rem.p[0].charge = 1000; rem.p[1].charge = 800;
+  run(rem, 1, R.AGAIN, R.AGAIN);
+  assert.equal(rem.p[0].charge, 0);
+  assert.equal(rem.p[1].charge, 0);
+});
+
+test('Saad Dye Hard marks on direct unblocked dye only and pops on normal guitar strike up to twice per round', () => {
+  const s = arena('saad', false, 'sharkas');
+  s.p[1].x = 450;
+  run(s, 1, R.SHOOT);
+  run(s, 16);
+  assert.ok(s.p[1].mark > 0, 'direct unblocked Saad dye should apply Dye Hard mark');
+  // Puddle does NOT apply mark
+  const pud = arena('saad', false, 'sharkas');
+  pud.puddles.push({ of: 0, x: pud.p[1].x, y: R.FLOOR, left: 100 });
+  run(pud, 2);
+  assert.ok(pud.p[1].sticky > 0);
+  assert.equal(pud.p[1].mark, 0, 'dye puddle must NOT apply Dye Hard mark');
+  // Reflected dye does NOT apply mark
+  const ref = arena('saad', false, 'adi');
+  ref.shots.push({ x: 390, y: R.FLOOR - 26, vx: -7, vy: 0, of: 1, fire: 0, kind: 0, left: 50, k: 1.5, back: 1 });
+  run(ref, 10);
+  assert.equal(ref.p[0].mark, 0, 'reflected dye must NOT apply mark');
+  // Normal guitar strike pops mark for bonus meter (max 2 per round)
+  let pops = 0;
+  for (let roundPop = 0; roundPop < 3; roundPop += 1) {
+    Object.assign(s.p[1], { x: s.p[0].x + 34, y: R.FLOOR, vx: 0, vy: 0, ground: 1, stun: 0, safe: 0, hp: 100, mark: 120 });
+    s.p[0].move = 0; s.p[0].charge = 100;
+    const before = s.p[0].charge;
+    for (let n = 0; n < 12; n += 1) R.step(s, [n === 0 ? R.HIT : 0, 0], (w) => { if (w === 'dyePop') pops += 1; });
+    if (roundPop < 2) assert.ok(s.p[0].charge >= before + 100, `pop ${roundPop + 1} grants +100 meter`);
+    else assert.ok(s.p[0].charge < before + 100, 'capped at 2 Dye Hard pops per round');
+  }
+  assert.equal(pops, 2);
+});
+
+test('touch queue trimming during a stall removes the entire discarded sliding gesture with zero stuck buttons', () => {
+  const b = createButtons();
+  // Finger 1 taps Hit, slides to Jump, and lifts; fingers 2 & 3 tap Hit & lift during a stall (> MOST=2 waiting)
+  b.tap(1, R.HIT, 10); b.slide(1, R.JUMP, 20); b.lift(1, 30);
+  b.tap(2, R.HIT, 40); b.lift(2, 50);
+  b.tap(3, R.HIT, 60); b.lift(3, 70);
+  for (let n = 0; n < 12; n += 1) { b.look(); b.looked(); }
+  assert.equal(b.bits, 0, 'all buttons must clear cleanly after discarded sliding gesture');
+  assert.equal(b.glass, 0, 'touch highlight must clear cleanly too');
+});
+
+test('clock pacing runs at exact 60 Hz across 55, 60, 70 and 120 Hz screens with no rounding drift', () => {
+  assert.doesNotMatch(text('main.js'), /Math\.abs\(dt - STEP\)/, 'main.js must not round non-60Hz frame intervals');
+  for (const hz of [55, 60, 70, 120]) {
+    const steps = createSteps();
+    let count = 0;
+    const frameMs = 1000 / hz;
+    for (let t = frameMs; t <= 10000 + 1e-6; t += frameMs) {
+      steps(t, frameMs / 1000, () => { count += 1; });
+    }
+    assert.ok(Math.abs(count - 600) <= 2, `${hz} Hz over 10s should advance ~600 steps, got ${count}`);
+  }
+});
+
+test('online duel snapshot restore, matchId isolation, and reliable state repair keep peers synchronized', () => {
+  const s = R.create(77, ['saad', 'clem']); s.phase = 'fight'; s.score = [2, 1]; s.p[0].hp = 64; s.p[1].hp = 41; s.p[0].charge = 850; s.p[1].charge = 1000;
+  const q = [[], []]; const reliableSent = [];
+  const peers = [0, 1].map((me) => createDuel({
+    state: R.copy(s), me, matchId: 99,
+    send: (m, sure) => { if (sure) reliableSent.push(m); q[1 - me].push(structuredClone(m)); },
+  }));
+  for (let t = 0; t < 140; t += 1) {
+    for (const i of [0, 1]) { for (const m of q[i].splice(0)) peers[i].hear(m); peers[i].tick(t % 40 < 5 ? R.HIT : 0); }
+    if (t === 55) peers[1].break(); // force a desync to verify reliable truth repair
+  }
+  assert.ok(reliableSent.some((m) => m.truth), 'truth repair must use the reliable channel');
+  assert.equal(R.sum(peers[0].state), R.sum(peers[1].state), 'peers must re-sync cleanly via reliable truth');
+  // Stale packet from another matchId is ignored
+  const before = peers[0].step;
+  peers[0].hear({ mid: 12345, t: 999, have: 999, from: 0, list: [R.HIT] });
+  assert.equal(peers[0].step, before);
+  // Confirmed snapshot preserves score, HP, banked boss charge, and venue
+  const snap = peers[0].snapshot();
+  assert.deepEqual(snap.state.score, [2, 1]);
+  assert.ok(snap.state.p[1].charge >= 1000);
+});
+
+test('CPU difficulty tiers scale monotonically without stat boosts and Practice dummies behave cleanly', () => {
+  const s = arena('saad', false, 'sharkas');
+  const m = { r: 7 };
+  assert.equal(R.computer(s, 1, m, 'stand'), 0, 'Practice stand dummy stays idle');
+  assert.equal(R.computer(s, 1, m, 'block'), R.DOWN, 'Practice block dummy holds Down');
+  // Verify Expert beats Easy decisively on identical stats/rules
+  let expertWins = 0; let total = 0;
+  for (let n = 0; n < 12; n += 1) for (const swap of [false, true]) {
+    const f = R.create(4200 + n * 37, ['saad', 'clem']);
+    const minds = [{ r: 5 + n * 11 }, { r: 9 + n * 13 }];
+    for (let t = 0; t < 7200 && !(f.score[0] + f.score[1]); t += 1) {
+      R.step(f, [R.computer(f, 0, minds[0], swap ? 'expert' : 'easy'), R.computer(f, 1, minds[1], swap ? 'easy' : 'expert')]);
+    }
+    if (f.score[0] + f.score[1]) { total += 1; if ((swap && f.won === 0) || (!swap && f.won === 1)) expertWins += 1; }
+  }
+  assert.ok(expertWins / total >= 0.75, `Expert should decisively beat Easy (${expertWins}/${total})`);
+});
+
+test('fighters3d anchors grounded soles and renders an explicit boss fallback if a boss model is missing', () => {
+  const src = text('fighters3d.js');
+  assert.match(src, /footRestY/);
+  assert.match(src, /minFootY < rig\.footRestY/);
+  assert.match(src, /const fallbackBoss = p\.solo > 0 && !isBossForm/);
+  assert.match(text('main.js'), /addEventListener\('hashchange'/);
+  assert.match(text('main.js'), /dailySpec/);
+});

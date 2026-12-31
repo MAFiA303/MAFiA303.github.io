@@ -6,10 +6,10 @@
 // - High-DPI 2D overlay for floating combat callouts & Smash-style off-screen recovery badges.
 
 import * as THREE from './lib/three.module.js';
-import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, CUT, GEAR, PAW_WARN, SLIDE, edges, fallen, floors, walls, springs, venueLayout, rigAt } from './sim.js?v=15';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=29';
+import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, FROM, TO, CUT, GEAR, PAW_WARN, SLIDE, edges, fallen, floors, walls, springs, venueLayout, rigAt } from './sim.js?v=16';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=30';
 import { pictures, catPaw, GLOW, BEHIND, softDisc } from './bosses.js?v=8';
-import { drawCues } from './power-cues.js?v=7';
+import { drawCues } from './power-cues.js?v=8';
 import { createGear } from './gear3d.js?v=1';
 import { mapleLeaf } from './moose.js?v=3';
 import { createAdiFans } from './geese.js?v=1';
@@ -1757,6 +1757,15 @@ export function createView(canvas, sharp, still = () => false) {
   const dazeRingGeo = new THREE.TorusGeometry(0.56, 0.032, 6, 22);
   const inkOrbGeo = new THREE.SphereGeometry(0.085, 8, 6);
 
+  // ---------- 3D GUARD SHIELD, EMPTY-GUARD RING, DYE-HARD PICK MARK & STATUS HALOS ----------
+  const dyePickShape = new THREE.Shape();
+  dyePickShape.moveTo(0, -0.26);
+  dyePickShape.bezierCurveTo(0.24, -0.02, 0.24, 0.20, 0.12, 0.24);
+  dyePickShape.bezierCurveTo(0.04, 0.26, -0.04, 0.26, -0.12, 0.24);
+  dyePickShape.bezierCurveTo(-0.24, 0.20, -0.24, -0.02, 0, -0.26);
+  const dyePickGeo = new THREE.ShapeGeometry(dyePickShape, 10);
+  const emptyGuardGeo = new THREE.RingGeometry(0.46, 0.56, 18).rotateX(-Math.PI * 0.5);
+
   const combatFx = [0, 1].map(() => {
     const shieldGrp = new THREE.Group();
     const shieldFill = new THREE.Mesh(shieldGeo, new THREE.MeshBasicMaterial({ color: 0x35e0c0, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
@@ -1764,6 +1773,19 @@ export function createView(canvas, sharp, still = () => false) {
     shieldGrp.add(shieldFill, shieldRim);
     shieldGrp.visible = false;
     scene.add(shieldGrp);
+
+    // Visibly empty guard floor ring when crouched with depleted/rearming shield
+    const emptyRing = new THREE.Mesh(emptyGuardGeo, new THREE.MeshBasicMaterial({ color: 0xff6a54, transparent: true, opacity: 0.52, depthWrite: false, side: THREE.DoubleSide }));
+    emptyRing.visible = false;
+    scene.add(emptyRing);
+
+    // Saad Dye Hard: floating emerald guitar-pick mark on a direct-dye-hit rival (2s window!)
+    const markGrp = new THREE.Group();
+    const markPick = new THREE.Mesh(dyePickGeo, new THREE.MeshBasicMaterial({ color: 0x26ffba, transparent: true, opacity: 0.92, side: THREE.DoubleSide, toneMapped: false }));
+    const markRing = new THREE.Mesh(new THREE.RingGeometry(0.29, 0.35, 18), new THREE.MeshBasicMaterial({ color: 0x8effdc, transparent: true, opacity: 0.75, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    markGrp.add(markPick, markRing);
+    markGrp.visible = false;
+    scene.add(markGrp);
 
     // Orbiting cartoon Bruise / Guard-Break stars
     const starGrp = new THREE.Group();
@@ -1791,7 +1813,7 @@ export function createView(canvas, sharp, still = () => false) {
     dazeGrp.visible = false;
     scene.add(dazeGrp);
 
-    return { shieldGrp, shieldFill, shieldRim, shieldFlash: 0, starGrp, stars, dazeGrp, dazeRingA, dazeRingB, orbs };
+    return { shieldGrp, shieldFill, shieldRim, shieldFlash: 0, emptyRing, markGrp, markPick, markRing, starGrp, stars, dazeGrp, dazeRingA, dazeRingB, orbs };
   });
 
   const paws = Array.from({ length: 6 }, () => { const m = catPaw(); m.visible = false; scene.add(m); return m; });
@@ -2107,6 +2129,17 @@ export function createView(canvas, sharp, still = () => false) {
         shake = 0.56;
         bang = { x: wx, y: wy, left: 0.24, col: 0xff5a48, k: 12 };
         word(x, y - 42, 'GUARD BREAK!', '#ff6252', 20, 1.25);
+      }
+      if (what === 'empty') {
+        spawnSparks(wx, wy, 10, 0xff7058, 3.2, 0.35, 0.85);
+        word(x, y - 34, 'SHIELD EMPTY', '#ff8e7a', 12, 0.75);
+      }
+      if (what === 'dyePop') {
+        spawnSparks(wx, wy, 24, 0x26ffba, 5.8, 0.55, 1.15);
+        spawnRing(wx, wy, 0x26ffba, false);
+        shake = Math.max(shake, 0.18);
+        near(3, 0.85);
+        word(x, y - 34, 'DYE HARD! +9%', '#4affc8', 15, 0.95);
       }
       if (what === 'ko') {
         flash = still() ? 0 : 0.72; shake = 0.95; slow = 0.75;
@@ -2451,21 +2484,43 @@ export function createView(canvas, sharp, still = () => false) {
         const py = toWorldY(dp.y);
         const pz = dp.solo ? 0.82 : 0.44;
 
-        // 3D Guard Shield Bubble while holding Down (strict Boolean required — Three.js checks `visible === false`!)
+        // 3D Guard Shield Bubble (visible for BOTH normal fighters AND bosses — zero invisible defense! Strict Boolean for Three.js)
         fxC.shieldFlash = Math.max(0, fxC.shieldFlash - dt);
-        const guarding = Boolean(dp.low && dp.shield > 0 && !dp.solo && !dp.carried && !dp.stun && s.phase === 'fight');
+        const guarding = Boolean(dp.guard && dp.shield > 0 && !dp.carried && !dp.stun && s.phase === 'fight');
         fxC.shieldGrp.visible = guarding;
         if (guarding) {
-          const frac = Math.max(0.15, dp.shield / 100);
-          const sc = 0.72 + frac * 0.34 + fxC.shieldFlash * 0.65;
-          const danger = dp.shield < 32 && Math.sin(t * 28) > 0;
-          const col = fxC.shieldFlash > 0 ? 0xffffff : (danger ? 0xff4638 : TINT_HEX[s.who[i]]);
-          fxC.shieldGrp.position.set(px, py + 0.82, pz + 0.06);
+          const frac = Math.max(0.18, dp.shield / 100);
+          const bossMul = dp.solo ? 1.92 : 1.0;
+          const sc = (0.72 + frac * 0.34 + fxC.shieldFlash * 0.55) * bossMul;
+          // Steady low-shield amber/crimson warning below 28 shield (no strobe flickering!)
+          const lowShield = dp.shield < 28;
+          const col = fxC.shieldFlash > 0 ? 0xffffff : (lowShield ? 0xff5a3c : TINT_HEX[s.who[i]]);
+          fxC.shieldGrp.position.set(px, py + (dp.solo ? 1.85 : 0.86), pz + 0.06);
           fxC.shieldGrp.scale.setScalar(sc);
           fxC.shieldFill.material.color.setHex(col);
-          fxC.shieldFill.material.opacity = (danger ? 0.32 : 0.20) + fxC.shieldFlash * 0.9;
+          fxC.shieldFill.material.opacity = (lowShield ? 0.28 : 0.20) + fxC.shieldFlash * 0.85;
           fxC.shieldRim.material.color.setHex(col);
           fxC.shieldRim.rotation.z = t * 1.8;
+        }
+
+        // Visibly empty guard floor ring when crouched without active protection (depleted/rearming)
+        const emptyGuard = Boolean(dp.low && !dp.guard && !dp.carried && !dp.stun && s.phase === 'fight');
+        fxC.emptyRing.visible = emptyGuard;
+        if (emptyGuard) {
+          const sc = dp.solo ? 1.85 : 1.0;
+          fxC.emptyRing.position.set(px, py + 0.035, pz);
+          fxC.emptyRing.scale.setScalar(sc);
+        }
+
+        // Saad Dye Hard: floating emerald guitar-pick mark on direct-dye-marked rival
+        const showMark = Boolean(dp.mark > 0 && !dp.carried && s.phase === 'fight');
+        fxC.markGrp.visible = showMark;
+        if (showMark) {
+          fxC.markGrp.position.set(px, py + (dp.solo ? 3.55 : 1.72) + Math.sin(t * 7) * 0.07, pz + 0.36);
+          fxC.markPick.rotation.y = t * 4.2;
+          fxC.markRing.rotation.z = -t * 3.0;
+          const fade = Math.min(1, dp.mark / 20);
+          fxC.markGrp.scale.setScalar((dp.solo ? 1.35 : 0.95) * (0.75 + 0.25 * fade));
         }
 
         // Orbiting 3D Cartoon Stars when Bruised or Guard-Broken
@@ -3007,7 +3062,7 @@ export function createView(canvas, sharp, still = () => false) {
       sparks = []; rings = []; rushes = []; claws = []; falling = []; props3d = []; words = [];
       clearSplats();
       dyedFx[0] = 0; dyedFx[1] = 0;
-      for (const cf of combatFx) { cf.shieldGrp.visible = false; cf.starGrp.visible = false; cf.dazeGrp.visible = false; cf.shieldFlash = 0; }
+      for (const cf of combatFx) { cf.shieldGrp.visible = false; cf.emptyRing.visible = false; cf.markGrp.visible = false; cf.starGrp.visible = false; cf.dazeGrp.visible = false; cf.shieldFlash = 0; }
       pops.fill(0); hops.fill(0);
       dips.balL = 0; dips.balR = 0; dips.rig = 0; dips.ampPulse = 0;
       dark = 0; slow = 0;

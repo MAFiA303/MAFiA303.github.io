@@ -15,7 +15,7 @@ import { buildAdi, adiPose } from './adi.js?v=2';
 import { makeMoose } from './moose.js?v=3';
 import { buildJassmin, jassminPose } from './jassmin.js?v=1';
 import { makeStreetCat } from './streetcat.js?v=2';
-import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, MEAL, STAMPEDE_WIND, POUNCE_WIND } from './sim.js?v=15';
+import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, MEAL, STAMPEDE_WIND, POUNCE_WIND } from './sim.js?v=16';
 
 export const TINT = { saad: '#35e0c0', sharkas: '#ff9234', clem: '#e64878', adi: '#d4e83a', jassmin: '#ff6f5e' };
 const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, adi: 0xd4e83a, jassmin: 0xff6f5e };
@@ -497,7 +497,15 @@ function prepRigData(root, addOutlines = true, isBoss = false) {
       };
     }
   }
-  return { root, bones, mats, ik, headMat, coats, curExpr: 'idle' };
+  // Record resting foot bone height relative to root so grounded crouches/guards stay anchored cleanly on the stage floor!
+  let footRestY = 0;
+  if (bones.FootL && bones.FootR) {
+    const fL = new THREE.Vector3(); const fR = new THREE.Vector3();
+    bones.FootL.getWorldPosition(fL); bones.FootR.getWorldPosition(fR);
+    root.worldToLocal(fL); root.worldToLocal(fR);
+    footRestY = Math.min(fL.y, fR.y);
+  }
+  return { root, bones, mats, ik, headMat, coats, curExpr: 'idle', footRestY };
 }
 
 // Offscreen 3D cartoon studio portrait snapshot cache (rendered live from the cartoon GLBs!)
@@ -711,6 +719,8 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
   const _tR = new THREE.Vector3();
   const _pL = new THREE.Vector3();
   const _pR = new THREE.Vector3();
+  const _fL = new THREE.Vector3();
+  const _fR = new THREE.Vector3();
 
   function poseFighter(rig, s, i, dt, still) {
     const p = s.p[i];
@@ -770,10 +780,13 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
 
     // A boss climbs out of the floor, a little too big at first, while everybody else stands still.
     me.rise = Math.min(1, me.rise + dt / 0.62);
-    const bossScaleMul = isBossForm ? ({ saad: 1.38, clem: 1.26, sharkas: 1.35, adi: 1.22, jassmin: 1.36 }[id] || 1.24) : 1.0;
+    // Explicit visual boss fallback if a boss model ever fails to load: enlarge fighter with glowing boss aura so boss rules are visibly clear!
+    const fallbackBoss = p.solo > 0 && !isBossForm;
+    const bossScaleMul = isBossForm ? ({ saad: 1.38, clem: 1.26, sharkas: 1.35, adi: 1.22, jassmin: 1.36 }[id] || 1.24) : (fallbackBoss ? 1.52 : 1.0);
+    const guardDip = isBossForm && p.guard ? 0.88 : 1.0;
     const popBounce = me.morphPop > 0 ? 1 + Math.sin(me.morphPop * PI) * 0.28 : 1.0;
-    const sy = HERO_SCALE * bossScaleMul * popBounce * (1 - me.squash * 0.45);
-    const sxz = HERO_SCALE * bossScaleMul * popBounce * (1 + me.squash * 0.28);
+    const sy = HERO_SCALE * bossScaleMul * popBounce * (1 - me.squash * 0.45) * guardDip;
+    const sxz = HERO_SCALE * bossScaleMul * popBounce * (1 + me.squash * 0.28) * (isBossForm && p.guard ? 1.06 : 1.0);
     me.rush += ((p.dash ? 1 : 0) - me.rush) * Math.min(1, dt * 22);
     const tall = (id === 'adi' || id === 'jassmin') && !isBossForm ? 1.05 : 1; const girth = tall > 1 ? (id === 'adi' ? 1.02 : 0.94) : 1; // equally tall, and she is slim
     group.scale.set(sxz * girth, sy * tall * (1 - me.rush * 0.07), sxz * girth * (1 + me.rush * 0.20)); // stretched the way it flies
@@ -796,6 +809,9 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
       if (me.white > 0 || me.morphPop > 0.65) {
         m.emissive.setHex(0xffffff);
         m.emissiveIntensity = me.morphPop > 0.65 ? 0.70 : 0.80;
+      } else if (fallbackBoss) {
+        m.emissive.setHex(GLOW[id]);
+        m.emissiveIntensity = 0.36 + Math.sin(me.t * 10) * 0.12;
       } else if (heat > 0.01) {
         m.emissive.setHex(0xff2408);
         m.emissiveIntensity = 0.34 * heat;
@@ -1146,7 +1162,9 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
     }
 
     if (bones.Pelvis) {
-      bones.Pelvis.position.y = bones.Pelvis.userData.restP.y + pelY;
+      // Blend Pelvis Y smoothly at the same rate as the legs so entering crouch/guard never snaps the shoes into the floor!
+      const wantPelY = bones.Pelvis.userData.restP.y + pelY;
+      bones.Pelvis.position.y += (wantPelY - bones.Pelvis.position.y) * bRate;
       driveBone(bones.Pelvis, pelPitch, pelYaw, pelRoll, bRate);
     }
     driveBone(bones.Spine, spinePitch, chestYaw * 0.45, 0, bRate);
@@ -1167,6 +1185,17 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
     driveBone(bones.ThighR, ...thR, bRate);
     driveBone(bones.ShinR,  ...shR, bRate);
     driveBone(bones.FootR,  ...ftR, bRate);
+
+    // Anchor grounded soles to the stage floor across all 5 fighters (including Adi & Jassmin pose overrides!)
+    if (p.ground && !p.roll && p.move !== SLIDE && !p.carried && !p.stun && bones.Pelvis && bones.FootL && bones.FootR && rig.footRestY !== undefined) {
+      rig.root.updateMatrixWorld(true);
+      bones.FootL.getWorldPosition(_fL); bones.FootR.getWorldPosition(_fR);
+      rig.root.worldToLocal(_fL); rig.root.worldToLocal(_fR);
+      const minFootY = Math.min(_fL.y, _fR.y);
+      if (minFootY < rig.footRestY) {
+        bones.Pelvis.position.y += Math.min(0.42, rig.footRestY - minFootY);
+      }
+    }
 
     if (bones.Weapon) {
       _wGoal.set(wPos[0], wPos[1], wPos[2]);
