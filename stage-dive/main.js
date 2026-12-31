@@ -1,5 +1,5 @@
 import * as R from './sim.js?v=17';
-import { createView, describeVenue } from './view3d.js?v=33';
+import { createView, describeVenue } from './view3d.js?v=34';
 import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=31';
 import { createDuel, goOn } from './duel.js?v=17';
 import { connect, newCode, isCode } from './link.js?v=6';

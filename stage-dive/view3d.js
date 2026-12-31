@@ -2538,7 +2538,8 @@ export function createView(canvas, sharp, still = () => false) {
       }
 
       // From far away the ground in front of the stage would fill half the picture. The land behind it is worth more.
-      if (s.phase === 'fight' || s.phase === 'ready') ty += Math.max(0, tz * Math.tan(vFovRad * 0.5) * free - 4.6) * 0.55;
+      // But the lower one of the two always stays above the score boxes, also while hanging at the end of the stage.
+      if (s.phase === 'fight' || s.phase === 'ready') { const half = tz * Math.tan(vFovRad * 0.5) * free; const feet = toWorldY(Math.min(PIT, Math.max(p0.y, p1.y))); ty += Math.max(0, Math.min((half - 4.6) * 0.55, half + feet - 0.5 - ty)); }
       if (arrived) Object.assign(camState, { x: tx, y: ty, z: tz });
       arrived = false; const kCam = 1 - Math.exp(-dt * (tz > camState.z ? 6.5 : 3.8));
       camState.x += (tx - camState.x) * kCam;
