@@ -5,6 +5,7 @@ import { createStage } from './stage.js?v=29';
 import { setBeat, groove } from './beat.js?v=29';
 import { play, wake, hush, setSound, setTune } from './sound.js?v=29';
 import { headline, plain, HIRED, WALKS_ON, OFFERS, YELLS, CLASSICS, idOf } from './words.js?v=29';
+import { createKvltTelemetry } from './telemetry.js?v=1';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -67,6 +68,12 @@ const heatX = () => 1 + (now().heatMax - 1) * heat;
 // The whole multiplier on a pick: heaviness, solo, golden things, combo and luck.
 const total = () => now().pickX * heatX();
 const band = () => s.theme || E.BANDS[rank].id;
+const telemetry = createKvltTelemetry({
+  initialHeroes: E.lineup(s),
+  initialTopBand: E.BANDS[rank]?.id || 'garage',
+  initialActiveBand: band(),
+  initialTours: s.tours,
+});
 // Whose stage it is, and what it looks like. A guest from Orphic brings the forest along, and all
 // five things at once bring the apocalypse, whoever is playing.
 const place = () => (act?.guest ? 'orphic' : band()); const look = () => (things().length > 4 ? 'doomsday' : place());
@@ -144,7 +151,7 @@ function strike({ x, y, auto, quiet, finger, low, worth = 1 } = {}) {
     if (squeal) { const { W, H } = show.size; const how = { size: 17, color: skin().acc }; if (show.lane) climb(0, `+${E.short(gain)}`, how); else show.float(beside(W / 2 + rand(-90, 90)), H * 0.42 + 40, `+${E.short(gain)}`, how); }
     return gain;
   }
-  s.clicks += 1; sinceTap = 0;
+  s.clicks += 1; sinceTap = 0; telemetry.trackPick();
   const before = heat; heat = Math.min(1, heat + 0.07);
   if (heat === 1 && before < 1) { s.fullHeat += 1; checkTrophies(); }
   if (act) play('hand', { id: act.id, loud: act.ups > 1 }); else play('tap', squeal);
@@ -255,6 +262,7 @@ function checkClimb() {
   const up = r > rank; rank = r; s.top = Math.max(s.top, r); change();
   if (!up) { dress(); return; }
   const b = E.BANDS[r]; s.theme = ''; s.low = 0; dress(); lineUp(); save(); checkTrophies();
+  telemetry.trackBandUnlock(b.id);
   play('riff', b.id); show.flash(); show.shake(14); show.effect('pyro', 5);
   // Only the poster wears the band's own lettering, so nothing else changes size.
   const card = el('div', 'poster'); card.style.setProperty('--head', WORLDS[b.id].head); card.style.setProperty('--heavy', WORLDS[b.id].weight || 400); card.append(el('small', '', { orphic: 'The Lantern found you. You are now', mafium: 'Tonight. Everywhere.' }[b.id] || 'You now share a stage with'), el('strong', '', b.name), el('span', '', plain(b.say)));
@@ -347,6 +355,7 @@ function callSolo(id, guest = false) {
   const h = solist(id); const r = now(); const full = h.last * r.last;
   act = { id, guest, power: E.powerOf(s, id), t: 0, left: full, full, ups: 1, click: 1 };
   if (!guest) { rest[id] = h.wait * r.wait + full; s.solos += 1; }
+  telemetry.trackSolo({ character: id, guest, band: band(), atHome: E.atHome(id, band()) });
   redress(); wake(); cutin(id, guest); play('solo', id); show.setSolo(id); show.shake(6); guitar.setAttribute('aria-label', `Pick along with ${h.name}`); walkOn(id);
   POWERS[id].start?.(act); change(); drawSolos(); if (guest || boosts.length) tryLuck(1.1); drawCombo(); checkTrophies();
 }
@@ -721,11 +730,13 @@ const heroRows = E.HEROES.map((h) => {
     if (E.lineup(s).includes(h.id)) { if (!boards()) callSolo(h.id); else if (E.nextUp(s, h.id)) improve(r.b); return; }
     if (h.horns <= E.horns(s) && !sure(r.b, next(), h.id)) return;
     if (!E.recruit(s, h.id)) { refuse(r.b); return; }
+    telemetry.trackHeroRecruit(h.id, band());
      play('gear'); say(`*${h.name}.* ${h.say}`, h.id); change(); lineUp(); toast(`${h.name} joined for good`, h.say, h.id); show.effect('pyro', 2); checkTrophies(); drawShop(); save();
   });
   const up = row('', h.id); up.b.classList.add('up'); up.b.firstChild.remove(); tip(up.b, () => { const u = E.nextUp(s, h.id); return u ? `*${h.name}.* ${u.does}.` : ''; }, h.id);
   const improve = (b) => {
     const u = E.nextUp(s, h.id); if (!E.upgrade(s, h.id)) { refuse(b); return; }
+    telemetry.trackHeroUpgrade(h.id, E.levelOf(s, h.id));
     play('gear'); say(`*${u.name}.* ${u.does}.`, h.id); change(); checkTrophies(); drawShop(); drawSolos(); save(); if (up.b.hidden) r.b.focus();
   };
   up.b.addEventListener('click', () => improve(up.b));
@@ -794,7 +805,7 @@ $('home-lead').prepend(icon('star'));
 const bandRows = E.BANDS.map((b, i) => {
   const n = btn('band'); const who = el('i', 'who'); const locals = E.HEROES.filter((h) => E.atHome(h.id, b.id)); who.append(...(locals.length > 2 ? ['horns'] : locals.map((h) => h.id)).map(art)); n.append(el('b', '', b.name), el('span'), who); n.style.setProperty('--c', WORLDS[b.id].ui.acc); n.style.setProperty('--b', WORLDS[b.id].ui.panel); n.style.setProperty('--f', WORLDS[b.id].head); n.style.setProperty('--w', WORLDS[b.id].weight || 400);
   tip(n, () => (!boards() ? '' : !E.metBand(s, i) ? `${i > rank + 1 ? '*Who* could it be? ' : ''}Needs *${E.short(b.at)} fans* ever.` : `${b.say}${locals.length ? ` ★ *${locals.length > 2 ? 'Everyone' : locals.map((h) => h.name).join(', ')}*` : ''}`), locals.length > 2 ? 'horns' : locals[0].id);
-  n.addEventListener('click', () => { if (!E.metBand(s, i)) { refuse(n); return; } s.theme = i === rank ? '' : b.id; dress(); play('riff', b.id); drawSolos(); drawCombo(); drawBands(); save(); }); $('band-list').append(n); return { n, b, i };
+  n.addEventListener('click', () => { if (!E.metBand(s, i)) { refuse(n); return; } s.theme = i === rank ? '' : b.id; dress(); telemetry.trackBandSelect(band()); play('riff', b.id); drawSolos(); drawCombo(); drawBands(); save(); }); $('band-list').append(n); return { n, b, i };
 });
 const trophyTiles = E.TROPHIES.map((t) => { const b = btn(''); b.append(art(t.icon || 'cup')); const words = () => (s.trophies.includes(t.id) ? `*${t.name}:* ${t.how}` : `*Not yet:* ${t.how}`); tip(b, words, t.icon || 'cup'); b.addEventListener('click', () => say(words(), t.icon || 'cup')); $('trophy-list').append(b); return { t, b, words }; });
 $('cups').append(icon('cup'), ''); const turnCase = (on) => { flag($('bands'), 'cased', on); $('cups').setAttribute('aria-pressed', String(on)); };
@@ -896,7 +907,7 @@ $('split').addEventListener('click', async () => {
   if (!yes || splitting) return;
   splitting = true; play('split'); shout('IT’S OVER', 'He said the riff was “fine”', 2.4); show.shake(20); show.effect('pyro', 2.4); document.body.classList.add('split');
   await new Promise((done) => { setTimeout(done, still() ? 600 : 2100); });
-  document.body.classList.remove('split'); const got = E.breakUp(s); begin(); openTab('vest'); toast('Reunion tour!', `${thread(got)}. Sew something.`, 'vest'); checkTrophies(); save(); splitting = false;
+  document.body.classList.remove('split'); const got = E.breakUp(s); telemetry.trackBreakUp(s.tours); begin(); openTab('vest'); toast('Reunion tour!', `${thread(got)}. Sew something.`, 'vest'); checkTrophies(); save(); splitting = false;
 });
 
 /* ---------- Time ---------- */
@@ -1011,6 +1022,7 @@ function begin() {
   told = null; boosts = []; luck = null; act = null; queue.length = 0; for (const id in rest) delete rest[id]; heat = 0; holding = 0; goldIn = 35; stickIn = endless ? 2 : 140; nagIn = 70; raidIn = 150; gearKey = null; raid = null; flying = []; nag = null; stacked = 0; turns.length = 0;
   box.classList.remove('raided'); $('visitors').replaceChildren(); $('popups').replaceChildren(); $('owned').replaceChildren(); poster?.remove(); poster = null; clearTimeout(raising); document.querySelectorAll('.raid').forEach((n) => n.remove()); show.clear();
   rank = s.top; venue = E.venueOf(s); change(); dress(); lineUp(); // bands reached while nobody was here are still to be celebrated
+  telemetry.syncState({ heroes: E.lineup(s), top: E.BANDS[rank]?.id || 'garage', active: band(), tourCount: s.tours });
   drawCombo(); drawAmount(); drawSound(); say();
   const cold = s.all < 1; flag(document.body, 'cold', cold); $('hint').hidden = !cold; if (cold) drawLogo(); paper = headline(s, band()); saidFor = 0; if (tab !== 'crew') openTab('crew'); else drawShop();
 }

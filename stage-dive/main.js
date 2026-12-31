@@ -7,6 +7,7 @@ import { createButtons, createSteps } from './buttons.js?v=4';
 import { icon } from '../kvlt/draw.js?v=29';
 import { WORLDS } from '../kvlt/bands.js?v=29';
 import { play, wake, hush, setSound, setTune } from '../kvlt/sound.js?v=29';
+import { createStageDiveTelemetry } from './telemetry.js?v=1';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -36,6 +37,20 @@ const DUMMIES = [['stand', 'Dummy: Stand'], ['block', 'Dummy: Block'], ['attack'
 let dummyIdx = 0;
 let minds = [{ r: 5 }, { r: 9 }]; let stuck = 0; let wantsMore = false; let sorry = false; let solos = 0; let rolls = 0; let meals = 0; let backs = 0; let away = false;
 let matchId = 0; let reserved = null; let reserveTimer = 0; let hostWaitPick = 0; let netRtt = null; let dailyRun = null;
+const PLAY_MODES = new Set(['cpu', 'practice', 'daily', 'pair', 'online']);
+const telemetry = createStageDiveTelemetry({ initialCharacter: mine, jassminUnlocked: found });
+let matchActive = false; let matchStartSec = 0; let lastBossKey = '';
+function recordMatchBegin() {
+  if (!PLAY_MODES.has(mode)) return;
+  matchActive = true;
+  matchStartSec = telemetry.durationSec();
+  lastBossKey = '';
+  const character = me >= 0 ? s.who[me] : s.who[0];
+  const opponent = me >= 0 ? s.who[1 - me] : s.who[1];
+  const difficulty = mode === 'cpu' ? diff : mode === 'daily' ? (dailyRun?.spec?.diff || 'normal') : '';
+  const seat = mode === 'online' ? (me === 0 ? 'host' : 'guest') : '';
+  telemetry.trackMatchStart({ mode, character, opponent, difficulty, seat, pairSecond: mode === 'pair' ? opponent : '' });
+}
 
 /* ---------- Daily Soundcheck (deterministic seeded daily challenge, shareable via #daily-YYYYMMDD) ---------- */
 
@@ -206,6 +221,29 @@ function happened(what, who, x, y, k) {
   if (what === 'fight' && dailyRun?.done) show({}); // the next round is on, and nothing lies over it
   if ((what === 'dye' || what === 'bleed' || what === 'daze' || what === 'bruise' || what === 'hot') && who === 0 && dailyRun) dailyRun.didStatus = true;
   if (what === 'over' && dailyRun && mode === 'daily') { if (dailyRun.done) dailyDone(); else checkDailyComplete(); }
+  if (what === 'over' && matchActive && PLAY_MODES.has(mode)) {
+    matchActive = false;
+    const character = me >= 0 ? s.who[me] : s.who[0];
+    const opponent = me >= 0 ? s.who[1 - me] : s.who[1];
+    const difficulty = mode === 'cpu' ? diff : mode === 'daily' ? (dailyRun?.spec?.diff || 'normal') : '';
+    telemetry.trackMatchEnd({
+      mode,
+      character,
+      opponent,
+      difficulty,
+      won: me >= 0 && s.won === me,
+      scoreSelf: me >= 0 ? s.score[me] : s.score[0],
+      scoreOpp: me >= 0 ? s.score[1 - me] : s.score[1],
+      matchDurationSec: Math.max(0, telemetry.durationSec() - matchStartSec),
+    });
+  }
+  if (what === 'solo' && PLAY_MODES.has(mode) && (me < 0 || who === me)) {
+    const bossKey = `${s.score[0]}-${s.score[1]}-${who}-${Math.floor(s.t / 30)}`;
+    if (bossKey !== lastBossKey) {
+      lastBossKey = bossKey;
+      telemetry.trackBossActivate({ character: s.who[who], mode });
+    }
+  }
   if (what === 'solo' && who === me) solos += 1;
   if (what === 'douse' && who === me) rolls += 1;
   if (what === 'eat' && who === me) meals += 1;
@@ -461,19 +499,20 @@ function renderGuestPick() {
     b.dataset.pick = id;
     b.textContent = NAME[id];
     b.setAttribute('aria-pressed', String(id === mine));
-    b.onclick = () => { mine = id; store('stage-dive-who', mine); chosen(); renderGuestPick(); };
+    b.onclick = () => { mine = id; store('stage-dive-who', mine); telemetry.trackCharacterSelect(mine, 'self'); chosen(); renderGuestPick(); };
     return b;
   }));
 }
 
-function begin(next, who, seat, seed = Math.random() * 2 ** 31) {
+function begin(next, who, seat, seed = Math.random() * 2 ** 31, { resumed = false } = {}) {
   allUp();
   mode = next; me = seat; duel = null; s = R.create(seed, who);
-  wantsMore = false; stuck = 0; solos = 0; joke = ''; sorry = false; netRtt = null;
+  wantsMore = false; stuck = 0; solos = 0; joke = ''; sorry = false; netRtt = null; matchActive = false;
   if (next !== 'daily') dailyRun = null;
   view.clear();
   view.setLobby(next === 'home');
   minds = [{ r: 5 + (seed | 0) }, { r: 9 + (seed | 0) }];
+  if (PLAY_MODES.has(next) && !resumed) recordMatchBegin();
 }
 
 function clearReserve() { clearTimeout(reserveTimer); reserved = null; clearTimeout(hostWaitPick); }
@@ -513,6 +552,7 @@ for (const b of $('who').children) {
     mine = b.dataset.who;
     store('stage-dive-who', mine);
     if (rival === mine) rival = other(mine);
+    telemetry.trackCharacterSelect(mine, 'self');
     chosen();
   });
 }
@@ -523,6 +563,7 @@ function knock(face) {
   if (knocks < CLICKS) { if (near > 0 && !calm.matches) face.animate([0, -1, 1, -1, 0].map((k) => ({ transform: `translateX(${k * near}px) rotate(${k * near * 1.5}deg)` })), 220); return; }
   found = true; foundAt = Infinity; settle(performance.now() + 5000); store('stage-dive-jassmin', '1'); ROSTER.push(SECRET);
   mine = SECRET; rival = 'saad'; store('stage-dive-who', mine);
+  telemetry.trackSecretUnlock(SECRET);
   put($('home').querySelector('p'), 'You found Jassmin.'); $('who').classList.add('found');
   wake(); play('trophy'); chosen();
   setTimeout(() => { if (mode === 'home') begin('home', [mine, rival], -1); }, 900);
@@ -531,6 +572,7 @@ for (const b of $('vs').querySelectorAll('button')) {
   b.addEventListener('click', () => {
     if (b.dataset.who === mine) return;
     rival = b.dataset.who;
+    telemetry.trackCharacterSelect(rival, 'opponent');
     chosen();
   });
 }
@@ -599,9 +641,9 @@ function invite(title = 'Send this link to your friend') {
 }
 function start(seed, who, seat, mid = 0, resumed = null) {
   if (who.includes(SECRET)) view.meet();
-  begin('online', who, seat, seed);
+  begin('online', who, seat, seed, { resumed: !!resumed });
   matchId = mid || Math.floor(Math.random() * 2 ** 30) || 1;
-  if (resumed) s = goOn(resumed.state);
+  if (resumed) { s = goOn(resumed.state); matchActive = s.phase !== 'over'; }
   duel = createDuel({ state: s, me: seat, matchId, send: (m, sure) => line?.send(m, !!sure), say: happened });
   show({});
 }
@@ -719,7 +761,8 @@ function advance() {
   else if (mode === 'daily') { R.step(s, [own(), R.computer(s, 1, minds[1], dailyRun?.spec.diff || 'normal')], happened); if (s.phase === 'ready') wantsMore = false; }
   else if (mode === 'warm') { R.step(s, [own(), sent ? R.computer(s, 1, minds[1], 'easy') : 0], happened); if (s.phase === 'ready') wantsMore = false; }
   else if (mode === 'pair') { const more = wantsMore ? R.AGAIN : 0; R.step(s, [buttons.bits & 0xffff | more, buttons.bits >> 16 | more], happened); if (s.phase === 'ready') wantsMore = false; }
-  else if (duel) { const moved = duel.tick(own()); stuck = moved ? 0 : stuck + 1; s = duel.state; if (s.phase === 'ready') wantsMore = false; return moved; }
+  else if (duel) { const moved = duel.tick(own()); stuck = moved ? 0 : stuck + 1; s = duel.state; if (s.phase === 'ready') wantsMore = false; if (!matchActive && s.phase === 'ready' && s.score[0] === 0 && s.score[1] === 0) recordMatchBegin(); return moved; }
+  if (!matchActive && PLAY_MODES.has(mode) && s.phase === 'ready' && s.score[0] === 0 && s.score[1] === 0) recordMatchBegin();
   return true;
 }
 
