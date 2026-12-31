@@ -153,13 +153,13 @@ kbd {
   position: relative;
   display: grid;
   grid-template:
-    'face name won' 18px
+    'face top top' 18px
     'face pct meters' 26px
     'face shots got' 20px
-    / 56px auto 1fr;
+    / 56px auto minmax(0, 1fr);
   align-items: center;
   gap: 2px 10px;
-  width: min(296px, 46%);
+  width: min(304px, 46%);
   padding: 8px 10px 7px;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -181,8 +181,19 @@ kbd {
   border: 1.5px solid var(--c);
   image-rendering: auto;
 }
+.side .top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
 .side .name {
-  grid-area: name;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font: 800 13px/1 var(--head);
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -190,7 +201,7 @@ kbd {
 }
 .side span { display: flex; }
 
-.won { grid-area: won; justify-content: flex-end; gap: 5px; align-items: center; }
+.won { flex: 0 0 auto; margin-left: auto; justify-content: flex-end; gap: 5px; align-items: center; }
 .won i {
   width: 12px;
   height: 13px;
@@ -248,6 +259,20 @@ kbd {
 .solo.banked i { background: linear-gradient(90deg, #ffd859, #fff7d6); }
 .solo.active { box-shadow: 0 0 9px rgba(255, 110, 64, 0.78); }
 .solo.active i { background: linear-gradient(90deg, #ff4e36, #ffd859); }
+.ready-tag {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font: 800 11px/1.25 var(--mono);
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ready-tag:empty { display: none; }
+.ready-tag.banked { background: #ffd859; color: #161006; }
+.ready-tag.active { background: #ff4e36; color: #fff; }
 /* Active status debuff badges floating cleanly along the top edge of the HUD card */
 .status {
   position: absolute;
@@ -299,13 +324,14 @@ kbd {
 /* Mirrored right fighter card */
 .side + .side {
   grid-template:
-    'won name face' 18px
+    'top top face' 18px
     'meters pct face' 26px
     'got shots face' 20px
-    / 1fr auto 56px;
+    / minmax(0, 1fr) auto 56px;
 }
+.side + .side .top { flex-direction: row-reverse; }
 .side + .side .name { text-align: right; }
-.side + .side .won { justify-content: flex-start; flex-direction: row-reverse; }
+.side + .side .won { margin-left: 0; margin-right: auto; justify-content: flex-start; flex-direction: row-reverse; }
 .side + .side .pct { justify-content: flex-end; transform-origin: right center; }
 .side + .side :is(.hurt, .solo) i { transform-origin: 100% 0; }
 .side + .side .hurt i { background: linear-gradient(270deg, #2ee594, #5cf2a6); }
@@ -491,7 +517,7 @@ header #net { flex: none; }
 
 /* Phones and tablets: the picture fills the screen, a stick under the left thumb, round buttons under the right */
 .touch {
-  --b: clamp(56px, calc(var(--h) * 0.175), 84px);
+  --b: clamp(50px, min(calc(var(--h) * 0.175), calc(var(--w) * 0.095)), 84px);
   /* Camera holes and home bars: the picture runs under them, words and buttons keep clear */
   --st: env(safe-area-inset-top, 0px);
   --sr: env(safe-area-inset-right, 0px);
@@ -594,34 +620,43 @@ header #net { flex: none; }
 }
 #pad #solo.full { background: var(--acc); color: var(--on); text-shadow: none; }
 
-.touch #hud { inset: auto calc(var(--b) * 3 + 18px + var(--sr)) calc(8px + var(--sb)) calc(var(--b) * 2 + 18px + var(--sl)); justify-content: center; gap: 8px; }
+.touch #hud { inset: auto calc(var(--b) * 2.95 + 14px + var(--sr)) calc(8px + var(--sb)) calc(var(--b) * 1.9 + 14px + var(--sl)); justify-content: center; gap: 6px; }
 .touch .side {
-  width: min(210px, calc(50% - 4px));
+  min-width: 0;
+  width: min(216px, calc(50% - 3px));
   padding: 5px 7px;
   gap: 1px 6px;
   grid-template:
-    'face name won' 14px
+    'face top top' 15px
     'face pct meters' 20px
     'face shots got' 13px
     / 38px auto minmax(0, 1fr);
 }
 .touch .side + .side {
   grid-template:
-    'won name face' 14px
+    'top top face' 15px
     'meters pct face' 20px
     'got shots face' 13px
     / minmax(0, 1fr) auto 38px;
 }
+.touch .side .top { gap: 4px; }
+.touch .ready-tag { font-size: 10px; padding: 1px 4px; }
 .touch .side > .face { width: 38px; height: 38px; }
 .touch .side .name { font-size: 12px; }
 .touch .pct { font-size: 17px; }
 .touch .won { gap: 3px; }
 .touch .won i { width: 9px; height: 10px; }
 /* On a small or folded-out phone the picture makes room for the bars, because they say how the fight stands. */
-@container (max-width: 720px) {
-  .touch .side { grid-template: 'name name won' 14px 'meters meters meters' 17px 'pct got shots' 16px / auto minmax(0, 1fr) auto; }
-  .touch .side + .side { grid-template: 'won name name' 14px 'meters meters meters' 17px 'shots got pct' 16px / auto minmax(0, 1fr) auto; }
+@container (max-width: 740px) {
+  .touch #hud { inset: auto calc(var(--b) * 2.8 + 10px + var(--sr)) calc(6px + var(--sb)) calc(var(--b) * 1.8 + 10px + var(--sl)); gap: 5px; }
+  .touch .side { grid-template: 'top top top' 14px 'meters meters meters' 17px 'pct got shots' 16px / auto minmax(0, 1fr) auto; }
+  .touch .side + .side { grid-template: 'top top top' 14px 'meters meters meters' 17px 'shots got pct' 16px / auto minmax(0, 1fr) auto; }
   .touch .side > .face { display: none; }
+  .touch .side .top { gap: 3px; }
+  .touch .side .name { font-size: 11px; letter-spacing: 0.02em; }
+  .touch .ready-tag { font-size: 10px; padding: 0 3px; letter-spacing: 0.02em; }
+  .touch .won { gap: 2.5px; }
+  .touch .won i { width: 7.5px; height: 8.5px; }
   .touch .pct { font-size: 15px; }
 }
 .touch #note { z-index: 3; top: calc(38px + var(--st)); }
@@ -654,7 +689,7 @@ header #net { flex: none; }
 #pad.rescue .base { opacity: 0.25; }
 #pad.rescue #buttons button:not(#jump, #dash) { opacity: 0.4; }
 .touch #small { max-width: 53%; font-size: clamp(12px, 2cqw, 17px); }
-.touch #call { bottom: max(21%, calc(72px + var(--sb))); }
+.touch #call { inset: 10% 0 max(27%, calc(102px + var(--sb))); }
 .touch header:has(#charge:not([hidden])) .brand,
 .touch header:has(#charge:not([hidden])) span { display: none; }
 @media (max-width: 360px) { html:not(.turned) #modes .go { font-size: 14px; } }

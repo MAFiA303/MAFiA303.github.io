@@ -7,7 +7,7 @@
 
 import * as THREE from './lib/three.module.js';
 import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, GEAR, PAW_WARN, SLIDE, BIT, edges, exits, fallen, floors, walls, whole, springs, venueLayout, rigAt, world } from './sim.js?v=17';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=31';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=32';
 import { pictures, catPaw, GLOW, BEHIND, softDisc } from './bosses.js?v=8';
 import { drawCues } from './power-cues.js?v=9';
 import { createGear } from './gear3d.js?v=1';
@@ -24,17 +24,47 @@ export { TINT };
 const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, adi: 0xd4e83a, jassmin: 0xff6f5e };
 const SPOT = { adi: 0xd6e4ff, jassmin: 0xffe6dc }; // ball yellow turns skin green, pepper red turns it raw
 const TALL = { adi: 1.45, jassmin: 1.4 }; // how far a boss reaches above a fighter
+// Standing visual top heights (world meters above stage floor) measured from live 3D rigs so overhead markers never cover faces/hats
+const HEAD_TOP = { saad: 1.94, sharkas: 2.12, clem: 2.06, adi: 2.14, jassmin: 2.18 };
+const BOSS_HEAD_TOP = { saad: 3.12, sharkas: 3.55, clem: 4.18, adi: 4.10, jassmin: 3.25 };
+// Per-boss non-uniform guard shield ellipsoid envelopes (cy, rx, ry, rz) fitted to each boss silhouette (shieldGeo radius = 1.06)
+const BOSS_SHIELD = {
+  saad:    { cy: 1.44, rx: 2.60, ry: 1.58, rz: 1.85 }, // Skull Octopus: hugs skull crown cleanly even at low shield, encloses all 4 tentacles
+  sharkas: { cy: 1.58, rx: 2.68, ry: 1.72, rz: 1.85 }, // Cat-Megatron: encloses armored shoulders + Fusion Cannon
+  clem:    { cy: 2.08, rx: 2.18, ry: 1.92, rz: 1.60 }, // Pain Canvas: encloses tall ornate frame + clawed arms
+  adi:     { cy: 2.18, rx: 2.65, ry: 2.22, rz: 1.95 }, // The Moose: encloses broad tennis-racket antlers + body
+  jassmin: { cy: 1.48, rx: 2.52, ry: 1.64, rz: 1.85 }, // Street Cat: encloses crouched feline, claws & bristling tail
+};
 const LASTING = { pedal: 'Heavy hits', string: 'Triple shots', coffee: 'Double coffee', merch: 'New fans', star: 'Boss ready!' };
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
+
+// Safely normalize & merge an array of static BufferGeometries sharing a material, disposing intermediate buffers
+function mergePartGeos(geos) {
+  if (!geos.length) return null;
+  if (geos.length === 1) return geos[0];
+  const keepUv = geos.every((g) => Boolean(g.attributes.uv));
+  const parts = geos.map((raw) => {
+    const g = raw.index ? raw.toNonIndexed() : raw.clone();
+    for (const key of Object.keys(g.attributes)) {
+      if (key !== 'position' && key !== 'normal' && (!keepUv || key !== 'uv')) g.deleteAttribute(key);
+    }
+    if (!g.attributes.normal) g.computeVertexNormals();
+    return g;
+  });
+  const merged = mergeGeometries(parts, false);
+  for (const g of parts) g.dispose();
+  for (const g of geos) g.dispose();
+  return merged;
+}
 
 export const describeVenue = (venue) => PLACES[world({ venue })].name;
 const ROOF = 11.4; // everything that hangs, hangs from here
 
 // Authentic Kvlt Following crowd shouts for Saad's goths, Adam's mums/dead/trees/cats & Clem's dark artists!
-const SAAD_CRIES = ['SAAAAAD!', 'MARRY ME, LEFTY!', 'THE SKULL OCTOPUS RISES!', 'MY EYELINER!', 'SIGN MY COFFIN!', 'FRESH HAIR DYE!', 'FASTER, SAAD!', '96 NOTES IN ONE BAR!'];
-const ADAM_CRIES = ['HAVE YOU EATEN?', 'THAT’S MY BABY!', 'ALL HAIL MEGATRON OF CATS!', 'FLYING KITTENS!', 'THE FOREST MOVES!', 'THE CATS SING BACKING!', 'THE HAT GETS A SOLO!', 'THE DEAD BUY MERCH!', 'MEOW!'];
-const CLEM_CRIES = ['ONE MORE NOTE!', 'MY GLASS SHATTERED!', 'ART IS PAIN!', 'CLEEEEEEM!', 'FRAMED IT!', 'THE PAIN CANVAS AWAKENS!', 'EVERY DOG HEARD THAT!', 'MASTERPIECE!'];
+const SAAD_CRIES = ['SAAAAAD!', 'MARRY ME, LEFTY!', 'MY EYELINER!', 'SIGN MY COFFIN!', 'FRESH HAIR DYE!', 'FASTER, SAAD!', '96 NOTES IN ONE BAR!'];
+const ADAM_CRIES = ['HAVE YOU EATEN?', 'THAT’S MY BABY!', 'FLYING KITTENS!', 'THE FOREST MOVES!', 'THE CATS SING BACKING!', 'THE HAT GETS A SOLO!', 'THE DEAD BUY MERCH!', 'MEOW!'];
+const CLEM_CRIES = ['ONE MORE NOTE!', 'MY GLASS SHATTERED!', 'ART IS PAIN!', 'CLEEEEEEM!', 'FRAMED IT!', 'EVERY DOG HEARD THAT!', 'MASTERPIECE!'];
 const ADI_CRIES = ['SORRY!', 'HONK!', 'NEW PERSONAL BEST!', 'STILL WARMING UP!', 'FORTY LOVE!', 'NICE SERVE, EH?', 'DID YOU STRETCH?', 'HE RAN HERE!'];
 const ADI_SAVE = ['SECOND WIND!', 'WALK IT OFF!', 'WATER STATION!', 'HONK!'];
 const ADI_CARRY = ['OUT!', 'SORRY, EH!', 'WRONG LANE!'];
@@ -231,47 +261,50 @@ function buildBoxTruss(widthWorld, isRig, mats) {
   const d = 0.68;
   const barR = 0.036;
 
-  // Illuminated beveled top landing rail flush at exact y=0.0, extending cleanly under foreground fighters (z = +0.44)!
-  const topRail = new THREE.Mesh(new THREE.BoxGeometry(widthWorld + 0.12, 0.09, 1.12), mats.goldRail);
-  topRail.position.set(0, -0.045, 0.18);
+  // Illuminated beveled top landing rail flush at exact y=0.0, kept cleanly behind fighter combat plane (z = +0.44) so fighters never clip underneath!
+  const topRail = new THREE.Mesh(new THREE.BoxGeometry(widthWorld + 0.12, 0.09, 0.72), mats.goldRail);
+  topRail.position.set(0, -0.045, -0.34);
   topRail.castShadow = true;
   topRail.receiveShadow = true;
   grp.add(topRail);
 
-  // 4 longitudinal brushed-steel chord tubes recessed strictly behind fighters
-  const tubeGeo = new THREE.CylinderGeometry(barR, barR, widthWorld, 8);
-  tubeGeo.rotateZ(Math.PI * 0.5);
+  // Batch 4 longitudinal brushed-steel chord tubes into 1 draw call
+  const steelGeos = [];
   for (const sy of [-0.10, -h]) {
     for (const sz of [-d * 0.42 - 0.24, d * 0.42 - 0.24]) {
-      const m = new THREE.Mesh(tubeGeo, mats.steel);
-      m.position.set(0, sy, sz);
-      m.castShadow = true;
-      grp.add(m);
+      steelGeos.push(new THREE.CylinderGeometry(barR, barR, widthWorld, 8).rotateZ(Math.PI * 0.5).translate(0, sy, sz));
     }
   }
+  grp.add(new THREE.Mesh(mergePartGeos(steelGeos), mats.steel));
 
-  // Diagonal zigzag steel lattice struts on front & back faces of recessed truss
+  // Batch diagonal zigzag steel lattice struts + PAR-can housings into 1 draw call
   const bays = Math.max(4, Math.round(widthWorld / 0.46));
   const bayW = widthWorld / bays;
   const diagLen = Math.hypot(bayW, h - 0.10);
   const diagAng = Math.atan2(h - 0.10, bayW);
-  const strutGeo = new THREE.CylinderGeometry(0.022, 0.022, diagLen, 6);
-  strutGeo.rotateZ(Math.PI * 0.5);
-
+  const darkGeos = [];
   for (const sz of [-d * 0.42 - 0.24, d * 0.42 - 0.24]) {
     for (let i = 0; i < bays; i += 1) {
       const x = -widthWorld * 0.5 + (i + 0.5) * bayW;
-      const m = new THREE.Mesh(strutGeo, mats.steelDark);
-      m.position.set(x, -(h + 0.10) * 0.5, sz);
-      m.rotation.z = i % 2 === 0 ? diagAng : -diagAng;
-      grp.add(m);
+      darkGeos.push(new THREE.CylinderGeometry(0.022, 0.022, diagLen, 6)
+        .rotateZ(Math.PI * 0.5 + (i % 2 === 0 ? diagAng : -diagAng))
+        .translate(x, -(h + 0.10) * 0.5, sz));
     }
   }
+  grp.add(new THREE.Mesh(mergePartGeos(darkGeos), mats.steelDark));
 
-  // Hanging 3D PAR-can stage spotlights & subtle volumetric cones kept strictly BEHIND fighters (z = -0.82, never washing over faces!)
+  // Hanging 3D PAR-can stage spotlights & subtle volumetric cones kept strictly BEHIND fighters (batched per material!)
   const lampXs = isRig ? [-widthWorld * 0.30, 0, widthWorld * 0.30] : [-widthWorld * 0.24, widthWorld * 0.24];
-  const coneGeo = new THREE.ConeGeometry(isRig ? 0.92 : 0.72, isRig ? 3.8 : 2.9, 14, 1, true);
-  coneGeo.translate(0, isRig ? -1.9 : -1.45, 0);
+  const canGeos = []; const lensGeos = []; const coneGeos = [];
+  for (const lx of lampXs) {
+    canGeos.push(new THREE.CylinderGeometry(0.09, 0.13, 0.22, 10).translate(lx, -h - 0.11, -0.58));
+    lensGeos.push(new THREE.CylinderGeometry(0.10, 0.10, 0.04, 10).translate(lx, -h - 0.22, -0.58));
+    coneGeos.push(new THREE.ConeGeometry(isRig ? 0.92 : 0.72, isRig ? 3.8 : 2.9, 14, 1, true).translate(lx, -h - 0.23 - (isRig ? 1.9 : 1.45), -0.82));
+  }
+  grp.add(
+    new THREE.Mesh(mergePartGeos(canGeos), mats.darkMetal),
+    new THREE.Mesh(mergePartGeos(lensGeos), mats.lampEmissive),
+  );
   const coneMat = new THREE.MeshBasicMaterial({
     color: 0xffe4a0,
     transparent: true,
@@ -280,18 +313,9 @@ function buildBoxTruss(widthWorld, isRig, mats) {
     side: THREE.DoubleSide,
     depthWrite: false,
   });
-
-  for (const lx of lampXs) {
-    const can = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.22, 10), mats.darkMetal);
-    can.position.set(lx, -h - 0.11, -0.58);
-    grp.add(can);
-    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.04, 10), mats.lampEmissive);
-    lens.position.set(lx, -h - 0.22, -0.58);
-    grp.add(lens);
-    const cone = new THREE.Mesh(coneGeo, coneMat);
-    cone.position.set(lx, -h - 0.23, -0.82);
-    grp.add(cone);
-  }
+  const cone = new THREE.Mesh(mergePartGeos(coneGeos), coneMat);
+  cone.userData.isCone = true;
+  grp.add(cone);
 
   grp.userData.cables = hangUp(grp, [-widthWorld * 0.42, widthWorld * 0.42], -0.2, mats);
   return grp;
@@ -346,76 +370,65 @@ function buildAmpStack(wWorld, hWorld, mats) {
   grill.position.set(0, (hWorld - 0.34) * 0.5, cabZ + d * 0.5 + 0.01);
   grp.add(grill);
 
-  // 8 recessed 3D concave speaker cones (2 rows of 4) that pulse outward on heavy hits!
-  const cones = [];
-  const coneGeo = new THREE.CylinderGeometry(0.22, 0.085, 0.11, 14, 1, true);
-  coneGeo.rotateX(Math.PI * 0.5);
-  const capGeo = new THREE.SphereGeometry(0.08, 10, 8);
+  // Batch all 8 recessed 3D concave speaker cones (2 rows of 4) into 3 meshes inside one pulsing group!
   const baseConeZ = cabZ + d * 0.5 + 0.04;
+  const conesGrp = new THREE.Group();
+  conesGrp.position.z = baseConeZ;
+  const coneGeos = []; const capGeos = []; const ringGeos = [];
   for (const ry of [hWorld * 0.28, hWorld * 0.60]) {
     for (let k = 0; k < 4; k += 1) {
       const cx = -wWorld * 0.36 + k * (wWorld * 0.24);
-      const coneGrp = new THREE.Group();
-      coneGrp.position.set(cx, ry, baseConeZ);
-      const cone = new THREE.Mesh(coneGeo, mats.speakerCone);
-      const cap = new THREE.Mesh(capGeo, mats.darkMetal);
-      cap.scale.set(1, 1, 0.45);
-      cap.position.z = -0.02;
-      const ringM = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.020, 8, 16), mats.steelDark);
-      coneGrp.add(cone, cap, ringM);
-      grp.add(coneGrp);
-      cones.push(coneGrp);
+      coneGeos.push(new THREE.CylinderGeometry(0.22, 0.085, 0.11, 14, 1, true).rotateX(Math.PI * 0.5).translate(cx, ry, 0));
+      capGeos.push(new THREE.SphereGeometry(0.08, 10, 8).scale(1, 1, 0.45).translate(cx, ry, -0.02));
+      ringGeos.push(new THREE.TorusGeometry(0.22, 0.020, 8, 16).translate(cx, ry, 0));
     }
   }
+  conesGrp.add(
+    new THREE.Mesh(mergePartGeos(coneGeos), mats.speakerCone),
+    new THREE.Mesh(mergePartGeos(capGeos), mats.darkMetal),
+    new THREE.Mesh(mergePartGeos(ringGeos), mats.steelDark),
+  );
+  grp.add(conesGrp);
 
-  // Warm brass vacuum-tube amp control strip + knobs + glowing red power jewel LED!
+  // Warm brass vacuum-tube amp control strip + batched knobs + glowing red power jewel LED!
   const panel = new THREE.Mesh(new THREE.BoxGeometry(wWorld - 0.22, 0.22, 0.08), mats.brass);
   panel.position.set(0, hWorld - 0.24, cabZ + d * 0.5 + 0.02);
   grp.add(panel);
-  const knobGeo = new THREE.CylinderGeometry(0.034, 0.040, 0.06, 10);
-  knobGeo.rotateX(Math.PI * 0.5);
+  const knobGeos = [];
   for (let k = 0; k < 6; k += 1) {
-    const kb = new THREE.Mesh(knobGeo, mats.goldRail);
-    kb.position.set(-wWorld * 0.36 + k * (wWorld * 0.12), hWorld - 0.24, cabZ + d * 0.5 + 0.06);
-    grp.add(kb);
+    knobGeos.push(new THREE.CylinderGeometry(0.034, 0.040, 0.06, 10).rotateX(Math.PI * 0.5)
+      .translate(-wWorld * 0.36 + k * (wWorld * 0.12), hWorld - 0.24, cabZ + d * 0.5 + 0.06));
   }
+  grp.add(new THREE.Mesh(mergePartGeos(knobGeos), mats.goldRail));
   const jewel = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), mats.redLed);
   jewel.position.set(wWorld * 0.38, hWorld - 0.24, cabZ + d * 0.5 + 0.06);
   grp.add(jewel);
 
-  // Sleek cantilevered upper riser landing deck flush at exact y = hWorld extending cleanly under foreground fighters!
-  const deckDepth = 2.52; // spans z = -1.90 to z = +0.62
-  const deckCenterZ = -0.64;
+  // Sleek upper riser landing deck flush at exact y = hWorld, retracted behind fighter combat plane (z = +0.44) so fighting in front of amps never clips faces!
+  const deckDepth = 1.88; // spans z = -1.94 to z = -0.06 (behind fighter head/hat plane z >= +0.10)
+  const deckCenterZ = -1.00;
   const lip = new THREE.Mesh(new THREE.BoxGeometry(wWorld + 0.10, 0.10, deckDepth), mats.goldRail);
   lip.position.set(0, hWorld - 0.05, deckCenterZ);
   lip.castShadow = true;
   lip.receiveShadow = true;
   grp.add(lip);
 
-  // Steel underside truss brackets supporting the cantilevered lip cleanly above fighter head-height!
-  const brGeo = new THREE.BoxGeometry(0.10, 0.10, 1.05);
-  for (const bx of [-wWorld * 0.42, wWorld * 0.42]) {
-    const br = new THREE.Mesh(brGeo, mats.steelDark);
-    br.position.set(bx, hWorld - 0.14, -0.36);
-    grp.add(br);
-  }
+  // Batched steel underside truss brackets supporting the riser lip cleanly behind foreground fighters!
+  const brGeos = [-wWorld * 0.42, wWorld * 0.42].map((bx) => new THREE.BoxGeometry(0.10, 0.10, 0.82).translate(bx, hWorld - 0.14, -0.52));
+  grp.add(new THREE.Mesh(mergePartGeos(brGeos), mats.steelDark));
 
-  grp.userData.cones = cones;
+  grp.userData.cones = [conesGrp];
   grp.userData.baseConeZ = baseConeZ;
   return grp;
 }
 
 // Build a real 3D J-curved concert line-array speaker tower with a STANDABLE illuminated top landing cap
-// flush at exact y=0.0, plus glowing vertical wall-jump grip rails on both sides!
+// flush at exact y=0.0, plus glowing vertical wall-jump grip rails on both sides (batched per material)!
 function buildWallTower(leftSide, wWorld, hWorld, mats) {
   const grp = new THREE.Group();
+  const tolexGeos = []; const grillGeos = []; const goldGeos = []; const cyanGeos = [];
 
-  // Illuminated flat beveled top landing deck flush at exact y = 0.0 (players can jump & stand solidly on top!)
-  const topCap = new THREE.Mesh(new THREE.BoxGeometry(wWorld + 0.14, 0.11, 1.04), mats.goldRail);
-  topCap.position.set(0, -0.055, 0);
-  topCap.castShadow = true;
-  topCap.receiveShadow = true;
-  grp.add(topCap);
+  goldGeos.push(new THREE.BoxGeometry(wWorld + 0.14, 0.11, 1.04).translate(0, -0.055, 0));
 
   const count = Math.max(6, Math.round((hWorld - 0.16) / 0.50));
   const stepY = (hWorld - 0.18) / count;
@@ -423,32 +436,21 @@ function buildWallTower(leftSide, wWorld, hWorld, mats) {
     const f = i / Math.max(1, count - 1);
     const curveX = (f * f) * 0.14 * (leftSide ? 1 : -1);
     const y = -0.14 - (i + 0.5) * stepY;
-    const box = new THREE.Mesh(new THREE.BoxGeometry(wWorld, stepY * 0.86, 0.94), mats.tolex);
-    box.position.set(curveX, y, 0);
-    box.rotation.z = f * 0.12 * (leftSide ? 1 : -1);
-    box.castShadow = true;
-    box.receiveShadow = true;
-    grp.add(box);
-
-    const grill = new THREE.Mesh(new THREE.BoxGeometry(wWorld + 0.02, stepY * 0.62, 0.78), mats.grill);
-    grill.position.set(curveX, y, 0);
-    grp.add(grill);
-
-    const led = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 0.08), i % 3 === 0 ? mats.goldRail : mats.cyanLed);
-    led.position.set(curveX + (leftSide ? wWorld * 0.48 : -wWorld * 0.48), y, 0.40);
-    grp.add(led);
+    const rz = f * 0.12 * (leftSide ? 1 : -1);
+    tolexGeos.push(new THREE.BoxGeometry(wWorld, stepY * 0.86, 0.94).rotateZ(rz).translate(curveX, y, 0));
+    grillGeos.push(new THREE.BoxGeometry(wWorld + 0.02, stepY * 0.62, 0.78).rotateZ(rz).translate(curveX, y, 0));
+    (i % 3 === 0 ? goldGeos : cyanGeos).push(new THREE.BoxGeometry(0.08, 0.05, 0.08).translate(curveX + (leftSide ? wWorld * 0.48 : -wWorld * 0.48), y, 0.40));
   }
 
-  // Illuminated brushed-steel + gold vertical wall-cling grip rails on BOTH solid climbable edges!
   const railH = Math.max(1.0, hWorld - 0.24);
-  for (const [sx, primary] of [[leftSide ? wWorld * 0.52 : -wWorld * 0.52, true], [leftSide ? -wWorld * 0.52 : wWorld * 0.52, false]]) {
-    const bar = new THREE.Mesh(
-      new THREE.CylinderGeometry(primary ? 0.045 : 0.032, primary ? 0.045 : 0.032, railH, 8),
-      primary ? mats.goldRail : mats.steel,
-    );
-    bar.position.set(sx, -0.12 - railH * 0.5, 0.22);
-    grp.add(bar);
-  }
+  goldGeos.push(new THREE.CylinderGeometry(0.045, 0.045, railH, 8).translate(leftSide ? wWorld * 0.52 : -wWorld * 0.52, -0.12 - railH * 0.5, 0.22));
+  const secBar = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, railH, 8).translate(leftSide ? -wWorld * 0.52 : wWorld * 0.52, -0.12 - railH * 0.5, 0.22), mats.steel);
+
+  const tolexM = new THREE.Mesh(mergePartGeos(tolexGeos), mats.tolex);
+  tolexM.castShadow = true; tolexM.receiveShadow = true;
+  const goldM = new THREE.Mesh(mergePartGeos(goldGeos), mats.goldRail);
+  goldM.castShadow = true; goldM.receiveShadow = true;
+  grp.add(tolexM, new THREE.Mesh(mergePartGeos(grillGeos), mats.grill), goldM, new THREE.Mesh(mergePartGeos(cyanGeos), mats.cyanLed), secBar);
 
   grp.userData.cables = hangUp(grp, [-wWorld * 0.34, wWorld * 0.34], -0.32, mats);
   return grp;
@@ -494,7 +496,7 @@ export function createView(canvas, sharp, still = () => false) {
     darkMetal: new THREE.MeshStandardMaterial({ color: 0x15181e, roughness: 0.45, metalness: 0.65 }),
     tolex: new THREE.MeshStandardMaterial({ color: 0x171a20, roughness: 0.68, metalness: 0.08 }),
     grill: new THREE.MeshStandardMaterial({ map: grillTex, roughness: 0.85, metalness: 0.05 }),
-    speakerCone: new THREE.MeshStandardMaterial({ color: 0x262d36, roughness: 0.58, metalness: 0.15 }),
+    speakerCone: new THREE.MeshStandardMaterial({ color: 0x262d36, emissive: 0x385866, emissiveIntensity: 0, roughness: 0.58, metalness: 0.15 }),
     brass: new THREE.MeshStandardMaterial({ color: 0xb88b3a, roughness: 0.28, metalness: 0.88 }),
     goldRail: new THREE.MeshStandardMaterial({ color: 0xf4c868, emissive: 0xd48e24, emissiveIntensity: 0.35, roughness: 0.26, metalness: 0.75 }),
     lampEmissive: new THREE.MeshStandardMaterial({ color: 0xfff5d4, emissive: 0xffe49e, emissiveIntensity: 2.2, roughness: 0.1 }),
@@ -534,7 +536,38 @@ export function createView(canvas, sharp, still = () => false) {
   pitLightR.position.set( 10.5, -0.6, 5.2);
   scene.add(pitLightR);
 
-  // Two tracking concert spotlights (Saad emerald-teal, Adam fiery amber) from high-side for crisp silhouette rims!
+  // Two tracking concert spotlights + custom GLSL feathered volumetric beams (zero 2D-canvas noise, LOD-culled on lobby/tier 2!)
+  const spotBeamGeo = new THREE.CylinderGeometry(0.08, 1.0, 1.0, 16, 1, true).translate(0, -0.5, 0).rotateX(Math.PI * 0.5);
+  const makeSpotBeam = (hex) => {
+    const mat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false,
+      uniforms: { uColor: { value: new THREE.Color(hex) }, uOpacity: { value: 0.12 } },
+      vertexShader: `
+        varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+        void main() {
+          vUv = uv;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vN = normalize(normalMatrix * normal);
+          vV = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+        uniform vec3 uColor; uniform float uOpacity;
+        void main() {
+          float along = smoothstep(0.0, 0.28, vUv.y) * smoothstep(1.0, 0.18, vUv.y);
+          float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.35);
+          gl_FragColor = vec4(uColor, along * edge * uOpacity);
+        }
+      `,
+    });
+    const m = new THREE.Mesh(spotBeamGeo, mat);
+    m.frustumCulled = false;
+    scene.add(m);
+    return { m, mat };
+  };
+  const spotBeams = [makeSpotBeam(0x35e0c0), makeSpotBeam(0xff9234)];
   const spots = [0, 1].map((i) => {
     const sl = new THREE.SpotLight(i === 0 ? 0x35e0c0 : 0xff9234, 18, 28, Math.PI * 0.24, 0.55, 1.2);
     sl.position.set(i === 0 ? -7.5 : 7.5, 11.0, 4.2);
@@ -542,7 +575,7 @@ export function createView(canvas, sharp, still = () => false) {
     scene.add(tgt);
     sl.target = tgt;
     scene.add(sl);
-    return { sl, tgt };
+    return { sl, tgt, mountX: i === 0 ? -7.8 : 7.8 };
   });
 
   // Dynamic hit-impact flash light
@@ -552,62 +585,48 @@ export function createView(canvas, sharp, still = () => false) {
   // ---------- PROCEDURAL 3D VENUE & STAGE LAYOUT MANAGER ----------
   let curVenueSeed = -1; let arrived = false; // on a stage nobody has seen yet
   let oriEnv = null;
+  let maxRatio = 1; let tier = 0; let lobby = false; let samples = 0; let slowFrames = 0; let elapsed = 0;
   const fighters = createFighters3D(scene, (o) => renderer.compile(o, camera, scene));
 
-  // The boards, as many pieces as the widest stage has. A narrower one leaves out the last ones.
+  // The boards, batched into 6 InstancedMeshes (198 draw calls -> 5 draw calls!) while preserving open see-through scaffolding!
   const plankCount = 22; const FROM = W / 2 - plankCount / 2 * PIECE;
   const plankW = PIECE * PX;
   const stageDepth = 2.75;
   const stageZ = 0.16;
   const fallingDeck = new THREE.BoxGeometry(plankW, 0.75, stageDepth);
+  const plankBaseXs = Array.from({ length: plankCount }, (_, idx) => toWorldX(FROM + (idx + 0.5) * PIECE));
   const scaffold = (() => { const parts = []; const tall = -0.84 - GROUND; const bar = (w, h, d, x, y, z, tilt = 0) => parts.push(new THREE.BoxGeometry(w, h, d).rotateZ(tilt).translate(x, y, z)); const slope = Math.hypot(plankW, tall); const lean = Math.atan2(tall, plankW);
-    for (const z of [stageDepth * 0.5 - 0.2, -stageDepth * 0.5 + 0.1]) { bar(0.09, tall, 0.09, -plankW / 2, -tall / 2, z); bar(slope, 0.055, 0.055, 0, -tall / 2, z, lean); bar(slope, 0.055, 0.055, 0, -tall / 2, z, -lean); bar(plankW, 0.07, 0.07, 0, -tall + 0.12, z); } bar(0.07, 0.07, stageDepth - 0.3, -plankW / 2, -tall * 0.45, 0); const g = mergeGeometries(parts); parts.forEach((q) => q.dispose()); return g; })();
-  const plankMeshes = [];
+    for (const z of [stageDepth * 0.5 - 0.2, -stageDepth * 0.5 + 0.1]) { bar(0.09, tall, 0.09, -plankW / 2, -tall / 2, z); bar(slope, 0.055, 0.055, 0, -tall / 2, z, lean); bar(slope, 0.055, 0.055, 0, -tall / 2, z, -lean); bar(plankW, 0.07, 0.07, 0, -tall + 0.12, z); } bar(0.07, 0.07, stageDepth - 0.3, -plankW / 2, -tall * 0.45, 0); const g = mergeGeometries(parts); parts.forEach((q) => q.dispose()); return g.translate(0, -0.84, 0); })();
 
-  for (let idx = 0; idx < plankCount; idx += 1) {
-    const pGrp = new THREE.Group();
-    const wx = toWorldX(FROM + (idx + 0.5) * PIECE);
-    pGrp.position.set(wx, 0, stageZ);
+  const plankDeckGeo = new THREE.BoxGeometry(plankW - 0.025, 0.24, stageDepth).translate(0, -0.12, 0);
+  const plankGoldGeo = mergePartGeos([
+    new THREE.BoxGeometry(plankW, 0.06, 0.06).translate(0, -0.24, stageDepth * 0.5 + 0.01),
+    new THREE.BoxGeometry(0.18, 0.055, 0.06).translate(-plankW * 0.26, -0.46, stageDepth * 0.5 + 0.03),
+    new THREE.BoxGeometry(0.18, 0.055, 0.06).translate( plankW * 0.26, -0.46, stageDepth * 0.5 + 0.03),
+  ]);
+  const plankFasciaGeo = new THREE.BoxGeometry(plankW, 0.62, stageDepth - 0.08).translate(0, -0.55, 0);
+  const plankDarkGeo = mergePartGeos([
+    new THREE.BoxGeometry(0.28, 0.14, 0.12).translate(-plankW * 0.26, -0.46, stageDepth * 0.5 - 0.01),
+    new THREE.BoxGeometry(0.28, 0.14, 0.12).translate( plankW * 0.26, -0.46, stageDepth * 0.5 - 0.01),
+  ]);
+  const plankCrackGeo = new THREE.BoxGeometry(plankW + 0.03, 0.28, stageDepth + 0.06).translate(0, -0.14, 0);
 
-    // Top beveled walnut timber slab (top face at EXACT y = 0.0!)
-    const topDeck = new THREE.Mesh(new THREE.BoxGeometry(plankW - 0.025, 0.24, stageDepth), mats.woodDeck);
-    topDeck.position.set(0, -0.12, 0);
-    topDeck.receiveShadow = true;
-    topDeck.castShadow = true;
-    pGrp.add(topDeck);
-
-    // Glowing gold front stage trim strip
-    const trim = new THREE.Mesh(new THREE.BoxGeometry(plankW, 0.06, 0.06), mats.goldRail);
-    trim.position.set(0, -0.24, stageDepth * 0.5 + 0.01);
-    pGrp.add(trim);
-
-    // Steel stage apron fascia + glowing recessed footlight housings
-    const fascia = new THREE.Mesh(new THREE.BoxGeometry(plankW, 0.62, stageDepth - 0.08), mats.fascia);
-    fascia.position.set(0, -0.55, 0);
-    fascia.receiveShadow = true;
-    pGrp.add(fascia);
-
-    for (const fx of [-plankW * 0.26, plankW * 0.26]) {
-      const housing = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.12), mats.darkMetal);
-      housing.position.set(fx, -0.46, stageDepth * 0.5 - 0.01);
-      pGrp.add(housing);
-      const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.055, 0.06), mats.goldRail);
-      bulb.position.set(fx, -0.46, stageDepth * 0.5 + 0.03);
-      pGrp.add(bulb);
-    }
-
-    // It stands on open scaffolding, so the land behind it shows through
-    const legs = new THREE.Mesh(scaffold, mats.steelDark); legs.position.y = -0.84; pGrp.add(legs);
-
-    // Glowing amber pre-collapse fracture seam overlay (hidden until WARN!)
-    const crack = new THREE.Mesh(new THREE.BoxGeometry(plankW + 0.03, 0.28, stageDepth + 0.06), mats.crackGlow);
-    crack.position.set(0, -0.14, 0);
-    crack.visible = false;
-    pGrp.add(crack);
-
-    scene.add(pGrp);
-    plankMeshes.push({ grp: pGrp, baseX: wx, crack });
-  }
+  const makePlankInst = (geo, mat, cast = false, recv = false) => {
+    const im = new THREE.InstancedMesh(geo, mat, plankCount);
+    im.castShadow = cast; im.receiveShadow = recv; im.frustumCulled = false;
+    scene.add(im);
+    return im;
+  };
+  const plankInsts = [
+    makePlankInst(plankDeckGeo, mats.woodDeck, true, true),
+    makePlankInst(plankGoldGeo, mats.goldRail),
+    makePlankInst(plankFasciaGeo, mats.fascia, false, true),
+    makePlankInst(plankDarkGeo, mats.darkMetal),
+    makePlankInst(scaffold, mats.steelDark),
+  ];
+  const plankCrackInst = makePlankInst(plankCrackGeo, mats.crackGlow);
+  plankCrackInst.visible = false;
+  const plankAt = new THREE.Object3D();
 
   // Heavy riveted brushed-steel stage edge end-caps (follow current edges [a, z] cleanly!)
   const makeCapMesh = () => {
@@ -721,13 +740,13 @@ export function createView(canvas, sharp, still = () => false) {
     if (rigHit) {
       const [rx] = rigAt(s, rigHit.spec);
       meta = { rig: rigHit, offX: simX - rx };
-      baseZ = 0.24; frontZ = 0.75;
+      baseZ = -0.34; frontZ = 0.03;
     } else if (balHit) {
       meta = { bal: balHit };
-      baseZ = 0.24; frontZ = 0.75;
+      baseZ = -0.34; frontZ = 0.03;
     } else if (ampHit) {
       meta = { amp: ampHit };
-      baseZ = 0.16; frontZ = 0.64;
+      baseZ = -0.52; frontZ = -0.05;
     } else if (towHit) {
       meta = { tower: towHit };
       baseZ = 0.10; frontZ = 0.66;
@@ -810,10 +829,11 @@ export function createView(canvas, sharp, still = () => false) {
     }
     ly.springs.forEach((sp, idx) => {
       const m = buildBouncePad(sp.w * PX, mats);
-      m.position.set(toWorldX(sp.cx), toWorldY(sp.y), 0);
+      m.position.set(toWorldX(sp.cx), toWorldY(sp.y), sp.y < FLOOR - 1 ? -0.92 : 0);
       propsStageGrp.add(m);
       springMeshes.push({ mesh: m, spec: sp, pop: 0, idx });
     });
+    propsStageGrp.traverse((o) => { if (o.userData.isCone) o.visible = !lobby && tier < 2; });
   }
 
   // Glowing EXIT signs at far pit boundaries
@@ -925,6 +945,46 @@ export function createView(canvas, sharp, still = () => false) {
   const cTreeTierC = new THREE.ConeGeometry(0.20, 0.36, 8);
   const cTrunkGeo = new THREE.CylinderGeometry(0.09, 0.12, 0.34, 8);
   const cEyeGlowGeo = new THREE.SphereGeometry(0.045, 8, 6);
+  // Pre-batched static chibi crowd sub-geometries (cuts ~40% of crowd draw calls!)
+  const cTreeEyesGeo = mergePartGeos([-0.085, 0.085].map((ex) => cEyeGlowGeo.clone().translate(ex, 0.56, 0.25)));
+  const cCatEarsGeo = mergePartGeos([-1, 1].map((sgn) => cCatEarGeo.clone().rotateZ(-sgn * 0.24).translate(sgn * 0.15, 0.22, 0)));
+  const cCatBodyTailGeo = mergePartGeos([
+    cBodyGeo.clone().scale(0.84, 0.78, 0.84).translate(0, 0.18, 0),
+    cSideHairGeo.clone().scale(0.55, 1.1, 0.55).rotateZ(-0.55).translate(0.20, 0.22, -0.14),
+  ]);
+  const cGothLongHairGeo = mergePartGeos([
+    cHairCapGeo.clone().rotateX(-0.25).translate(0, 0.03, -0.02),
+    cSideHairGeo.clone().translate(-0.24, -0.08, -0.02),
+    cSideHairGeo.clone().translate( 0.24, -0.08, -0.02),
+  ]);
+  const cGothPigtailsGeo = mergePartGeos([
+    cHairCapGeo.clone().rotateX(-0.25).translate(0, 0.03, -0.02),
+    cSideHairGeo.clone().rotateZ(-0.22).translate(-0.28, -0.04, -0.03),
+    cSideHairGeo.clone().rotateZ( 0.22).translate( 0.28, -0.04, -0.03),
+  ]);
+  const cGothPigtailTipsGeo = mergePartGeos([-1, 1].map((sgn) => cBunGeo.clone().scale(0.72, 0.95, 0.72).translate(sgn * 0.31, -0.19, -0.03)));
+  const cGothSplitLGeo = mergePartGeos([
+    new THREE.SphereGeometry(0.296, 10, 8, Math.PI * 0.5, Math.PI, 0, Math.PI * 0.58).translate(0, 0.03, -0.02),
+    cSideHairGeo.clone().translate(-0.24, -0.08, -0.02),
+  ]);
+  const cGothSplitRGeo = mergePartGeos([
+    new THREE.SphereGeometry(0.296, 10, 8, -Math.PI * 0.5, Math.PI, 0, Math.PI * 0.58).translate(0, 0.03, -0.02),
+    cSideHairGeo.clone().translate( 0.24, -0.08, -0.02),
+  ]);
+  const cGothCurlyGeo = mergePartGeos([
+    cHairCapGeo.clone().translate(0, 0.04, -0.02),
+    ...[[-0.24, 0.14], [0.24, 0.14], [-0.26, -0.04], [0.26, -0.04], [0, 0.26]].map(([px, py]) => cBunGeo.clone().translate(px, py, -0.03)),
+  ]);
+  const cGothBobGeo = mergePartGeos([
+    cHairCapGeo.clone().rotateX(-0.25).translate(0, 0.03, -0.02),
+    cSideHairGeo.clone().scale(1, 0.78, 1).translate(-0.24, -0.04, -0.02),
+    cSideHairGeo.clone().scale(1, 0.78, 1).translate( 0.24, -0.04, -0.02),
+  ]);
+  const cGothMohawkGeo = mergePartGeos([[-0.10, 0.02, 0.30], [0, 0.04, 0], [0.10, 0.02, -0.30]].map(([sx, sz, rz]) => cSpikeGeo.clone().rotateZ(rz).translate(sx, 0.30, sz)));
+  const cMumHairGeo = mergePartGeos([cHairCapGeo.clone().rotateX(-0.28).translate(0, 0.04, -0.02), cBunGeo.clone().translate(0, 0.32, -0.04)]);
+  const cSkullRibsGeo = mergePartGeos([0.28, 0.20, 0.12].map((ry) => cRibGeo.clone().translate(0, ry, 0.18)));
+  const cChokerGeo = new THREE.TorusGeometry(0.135, 0.024, 6, 12).rotateX(Math.PI * 0.5).translate(0, 0.38, 0);
+  const cCollarGeo = new THREE.TorusGeometry(0.14, 0.028, 6, 12).rotateX(Math.PI * 0.5).translate(0, 0.37, 0);
 
   const toonMat = (color, map = null) => new THREE.MeshToonMaterial({ color, map, gradientMap: TOON_GRADIENT });
   const cMatGothHeads = [toonMat(0xffffff, texGothPale), toonMat(0xffffff, texGothTan), toonMat(0xffffff, texGothBrown)];
@@ -977,12 +1037,8 @@ export function createView(canvas, sharp, still = () => false) {
       const t3 = new THREE.Mesh(cTreeTierC, cMatPineC); t3.position.y = 0.90;
       headGrp.position.y = 0;
       headGrp.add(t1, t2, t3);
-      // Glowing golden forest eyes peeking from the pine branches!
-      for (const ex of [-0.085, 0.085]) {
-        const eye = new THREE.Mesh(cEyeGlowGeo, cMatGoldClasp);
-        eye.position.set(ex, 0.56, 0.25);
-        headGrp.add(eye);
-      }
+      // Glowing golden forest eyes peeking from the pine branches (batched into 1 mesh!)
+      headGrp.add(new THREE.Mesh(cTreeEyesGeo, cMatGoldClasp));
       g.add(headGrp);
       const dummyL = new THREE.Group(); const dummyR = new THREE.Group();
       g.userData = { headGrp, armLPivot: dummyL, armRPivot: dummyR, isTree: true };
@@ -992,24 +1048,8 @@ export function createView(canvas, sharp, still = () => false) {
     if (kind === 'cat') {
       // ADORABLE ORPHIC BACKING-SINGER CAT (kvlt/bands.js & economy.js: "The cats sing backing!")
       headGrp.position.y = 0.52;
-      const head = new THREE.Mesh(cCatHeadGeo, cMatCatHead);
-      headGrp.add(head);
-      for (const sgn of [-1, 1]) {
-        const ear = new THREE.Mesh(cCatEarGeo, cMatCatBody);
-        ear.position.set(sgn * 0.15, 0.22, 0.0);
-        ear.rotation.z = -sgn * 0.24;
-        headGrp.add(ear);
-      }
-      g.add(headGrp);
-      const body = new THREE.Mesh(cBodyGeo, cMatCatBody);
-      body.scale.set(0.84, 0.78, 0.84);
-      body.position.y = 0.18;
-      g.add(body);
-      const tail = new THREE.Mesh(cSideHairGeo, cMatCatBody);
-      tail.scale.set(0.55, 1.1, 0.55);
-      tail.position.set(0.20, 0.22, -0.14);
-      tail.rotation.z = -0.55;
-      g.add(tail);
+      headGrp.add(new THREE.Mesh(cCatHeadGeo, cMatCatHead), new THREE.Mesh(cCatEarsGeo, cMatCatBody));
+      g.add(headGrp, new THREE.Mesh(cCatBodyTailGeo, cMatCatBody));
       const armLPivot = new THREE.Group(); armLPivot.position.set(-0.18, 0.28, 0);
       const armL = new THREE.Mesh(cArmGeo, cMatCatBody); armL.scale.setScalar(0.75); armL.position.set(-0.04, 0.10, 0.04); armL.rotation.z = 0.35; armLPivot.add(armL);
       const armRPivot = new THREE.Group(); armRPivot.position.set(0.18, 0.28, 0);
@@ -1028,45 +1068,18 @@ export function createView(canvas, sharp, still = () => false) {
       bodyMat = cMatGothDresses[look];
 
       if (look === 0) {
-        // Long jet-black hair + purple goth dress
-        const cap = new THREE.Mesh(cHairCapGeo, cMatBlack); cap.position.set(0, 0.03, -0.02); cap.rotation.x = -0.25; headGrp.add(cap);
-        for (const sgn of [-1, 1]) {
-          const lk = new THREE.Mesh(cSideHairGeo, cMatBlack); lk.position.set(sgn * 0.24, -0.08, -0.02); headGrp.add(lk);
-        }
+        headGrp.add(new THREE.Mesh(cGothLongHairGeo, cMatBlack));
       } else if (look === 1) {
-        // Twin pigtails with bright crimson-red tips!
-        const cap = new THREE.Mesh(cHairCapGeo, cMatBlack); cap.position.set(0, 0.03, -0.02); cap.rotation.x = -0.25; headGrp.add(cap);
-        for (const sgn of [-1, 1]) {
-          const tail = new THREE.Mesh(cSideHairGeo, cMatBlack); tail.position.set(sgn * 0.28, -0.04, -0.03); tail.rotation.z = sgn * 0.22; headGrp.add(tail);
-          const tip = new THREE.Mesh(cBunGeo, cMatCrimson); tip.scale.set(0.72, 0.95, 0.72); tip.position.set(sgn * 0.31, -0.19, -0.03); headGrp.add(tip);
-        }
+        headGrp.add(new THREE.Mesh(cGothPigtailsGeo, cMatBlack), new THREE.Mesh(cGothPigtailTipsGeo, cMatCrimson));
       } else if (look === 2) {
-        // Half-black / half-white Cruella split hair!
-        const capL = new THREE.Mesh(new THREE.SphereGeometry(0.296, 10, 8, Math.PI * 0.5, Math.PI, 0, Math.PI * 0.58), cMatWhite);
-        const capR = new THREE.Mesh(new THREE.SphereGeometry(0.296, 10, 8, -Math.PI * 0.5, Math.PI, 0, Math.PI * 0.58), cMatBlack);
-        capL.position.set(0, 0.03, -0.02); capR.position.set(0, 0.03, -0.02);
-        headGrp.add(capL, capR);
-        const lkL = new THREE.Mesh(cSideHairGeo, cMatWhite); lkL.position.set(-0.24, -0.08, -0.02);
-        const lkR = new THREE.Mesh(cSideHairGeo, cMatBlack); lkR.position.set( 0.24, -0.08, -0.02);
-        headGrp.add(lkL, lkR);
+        headGrp.add(new THREE.Mesh(cGothSplitLGeo, cMatWhite), new THREE.Mesh(cGothSplitRGeo, cMatBlack));
       } else if (look === 3) {
-        // Fluffy purple curly hair cloud!
-        const cap = new THREE.Mesh(cHairCapGeo, cMatPurpleHair); cap.position.set(0, 0.04, -0.02); headGrp.add(cap);
-        for (const [px, py] of [[-0.24, 0.14], [0.24, 0.14], [-0.26, -0.04], [0.26, -0.04], [0, 0.26]]) {
-          const puff = new THREE.Mesh(cBunGeo, cMatPurpleHair); puff.position.set(px, py, -0.03); headGrp.add(puff);
-        }
+        headGrp.add(new THREE.Mesh(cGothCurlyGeo, cMatPurpleHair));
       } else if (look === 4) {
-        // Teal-cyan goth bob!
-        const cap = new THREE.Mesh(cHairCapGeo, cMatTealHair); cap.position.set(0, 0.03, -0.02); cap.rotation.x = -0.25; headGrp.add(cap);
-        for (const sgn of [-1, 1]) {
-          const lk = new THREE.Mesh(cSideHairGeo, cMatTealHair); lk.scale.set(1, 0.78, 1); lk.position.set(sgn * 0.24, -0.04, -0.02); headGrp.add(lk);
-        }
+        headGrp.add(new THREE.Mesh(cGothBobGeo, cMatTealHair));
       } else {
-        // Hot-pink-tipped punk mohawk!
         const cap = new THREE.Mesh(cHairCapGeo, cMatBlack); cap.position.set(0, 0.03, -0.02); headGrp.add(cap);
-        for (const [sx, sz, rz] of [[-0.10, 0.02, 0.30], [0, 0.04, 0], [0.10, 0.02, -0.30]]) {
-          const sp = new THREE.Mesh(cSpikeGeo, cMatPinkHair); sp.position.set(sx, 0.30, sz); sp.rotation.z = rz; headGrp.add(sp);
-        }
+        headGrp.add(new THREE.Mesh(cGothMohawkGeo, cMatPinkHair));
       }
       holdSign = (colIdx % 4 === 1);
     } else if (kind === 'artist') {
@@ -1084,9 +1097,7 @@ export function createView(canvas, sharp, still = () => false) {
       const mv = variant % 3;
       headGrp.add(new THREE.Mesh(cHeadGeo, cMatMumHead));
       bodyMat = cMatMumCoats[mv];
-      const hMat = cMatMumHairs[mv];
-      const cap = new THREE.Mesh(cHairCapGeo, hMat); cap.position.set(0, 0.04, -0.02); cap.rotation.x = -0.28; headGrp.add(cap);
-      const bun = new THREE.Mesh(cBunGeo, hMat); bun.position.set(0, 0.32, -0.04); headGrp.add(bun);
+      headGrp.add(new THREE.Mesh(cMumHairGeo, cMatMumHairs[mv]));
     } else {
       // THE RISEN DEAD (cute chibi skeleton with graveyard dirt-clump tuft on skull & white ribcage!)
       headGrp.add(new THREE.Mesh(cHeadGeo, cMatSkullHead));
@@ -1102,26 +1113,15 @@ export function createView(canvas, sharp, still = () => false) {
     if (kind === 'goth') {
       const dress = new THREE.Mesh(cDressGeo, bodyMat);
       dress.position.y = 0.20;
-      g.add(dress);
-      const choker = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.024, 6, 12), cMatTealGlow);
-      choker.rotation.x = Math.PI * 0.5;
-      choker.position.y = 0.38;
-      g.add(choker);
+      g.add(dress, new THREE.Mesh(cChokerGeo, cMatTealGlow));
     } else {
       const body = new THREE.Mesh(cBodyGeo, bodyMat);
       body.position.y = 0.20;
       g.add(body);
       if (kind === 'skull') {
-        for (const ry of [0.28, 0.20, 0.12]) {
-          const rib = new THREE.Mesh(cRibGeo, cMatBone);
-          rib.position.set(0, ry, 0.18);
-          g.add(rib);
-        }
+        g.add(new THREE.Mesh(cSkullRibsGeo, cMatBone));
       } else if (kind === 'mum') {
-        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.028, 6, 12), cMatWhite);
-        collar.rotation.x = Math.PI * 0.5;
-        collar.position.y = 0.37;
-        g.add(collar);
+        g.add(new THREE.Mesh(cCollarGeo, cMatWhite));
       }
     }
 
@@ -1219,6 +1219,46 @@ export function createView(canvas, sharp, still = () => false) {
       fanMeshes.push({ grp: slot, saad: gothMesh, sharkas: adamMesh, clem: clemMesh, adi: adiMesh, col: c, row, sx, baseY: slot.position.y });
     }
   }
+  // Open brushed-steel concert guardrail matching every variable-width stage cleanly (2 horizontal bars + instanced stanchions, zero solid wall!)
+  const railBars = new THREE.Mesh(mergePartGeos([
+    new THREE.CylinderGeometry(0.036, 0.036, 1, 8).rotateZ(Math.PI * 0.5).translate(0, -1.78, 2.28),
+    new THREE.CylinderGeometry(0.024, 0.024, 1, 8).rotateZ(Math.PI * 0.5).translate(0, -2.06, 2.28),
+  ]), mats.steel);
+  railBars.visible = false;
+  const railPosts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.026, 0.032, 0.78, 6), mats.steel, 16);
+  railPosts.frustumCulled = false;
+  railPosts.visible = false;
+  const railPostAt = new THREE.Object3D();
+  crowdGroup.add(railBars, railPosts);
+
+  // 4 front-barricade fans centered relative to W/2 (x = +-1.08m, +-1.68m) framing the Orphic emblem cleanly!
+  const frontFans = [];
+  const midCol = COLS >> 1;
+  const FRONT_SLOTS = [
+    { col: midCol - 4, wx: -1.68, z: 2.05, look: 1, adam: 'skull', sign: false },
+    { col: midCol - 3, wx: -1.08, z: 1.94, look: 4, adam: 'cat', sign: true },
+    { col: midCol + 2, wx:  1.08, z: 1.94, look: 5, adam: 'cat', sign: false },
+    { col: midCol + 3, wx:  1.68, z: 2.05, look: 2, adam: 'skull', sign: true },
+  ];
+  FRONT_SLOTS.forEach((fs, fi) => {
+    const slot = new THREE.Group();
+    const { col } = fs;
+    const colIdx = fs.sign ? 1 : (fi * 2);
+    const gothMesh = buildChibiFan('goth', fs.look, colIdx);
+    const adamMesh = buildChibiFan(fs.adam, fi, colIdx);
+    adamMesh.visible = false;
+    const clemMesh = buildChibiFan('artist', fi, colIdx);
+    clemMesh.visible = false;
+    const adiMesh = adiFan(fi + 1, colIdx);
+    adiMesh.visible = false;
+    slot.add(gothMesh, adamMesh, clemMesh, adiMesh);
+    const sx = W * 0.5 + fs.wx / PX;
+    const baseY = -1.96 - (fi % 2) * 0.04;
+    slot.scale.setScalar(0.94 + (fi % 2) * 0.03);
+    slot.position.set(fs.wx, baseY, fs.z);
+    crowdGroup.add(slot);
+    frontFans.push({ grp: slot, saad: gothMesh, sharkas: adamMesh, clem: clemMesh, adi: adiMesh, col, sx, baseY });
+  });
   scene.add(crowdGroup);
 
   // ---------- DYNAMIC 3D FX POOLS (Shots, Fireballs, Parachute Gear, Floor Hands, Notes, Sparks, Falling Planks) ----------
@@ -1462,6 +1502,13 @@ export function createView(canvas, sharp, still = () => false) {
   const kitEarGeo = new THREE.ConeGeometry(0.075, 0.16, 4);
   const kitPawGeo = new THREE.SphereGeometry(0.055, 8, 6);
   const kitTailGeo = new THREE.CapsuleGeometry(0.032, 0.20, 4, 6);
+  const kitBodyPartsGeo = mergePartGeos([
+    kitBodyGeo.clone().rotateZ(Math.PI * 0.5).translate(-0.08, 0, 0),
+    kitEarGeo.clone().rotateX(-0.28).translate(0.15, 0.28, -0.11),
+    kitEarGeo.clone().rotateX( 0.28).translate(0.15, 0.28,  0.11),
+    ...[ [0.06, -0.11, 0.09], [0.06, -0.11, -0.09], [-0.22, -0.10, 0.09], [-0.22, -0.10, -0.09] ].map(([px, py, pz]) => kitPawGeo.clone().translate(px, py, pz)),
+    kitTailGeo.clone().rotateZ(0.72).translate(-0.28, 0.12, 0),
+  ]);
   const kitHeadMats = [
     toonMat(0xffffff, texCat), // Classic black Orphic kitten
     toonMat(0xffbe74, texCat), // Ginger tabby kitten
@@ -1473,29 +1520,11 @@ export function createView(canvas, sharp, still = () => false) {
   function buildFlyingKitten(variant) {
     const kg = new THREE.Group();
     const v = Math.abs(variant) % kitHeadMats.length;
-    const bm = kitBodyMats[v];
     const head = new THREE.Mesh(kitHeadGeo, kitHeadMats[v]);
     head.position.set(0.15, 0.08, 0);
-    kg.add(head);
-    for (const ez of [-0.11, 0.11]) {
-      const ear = new THREE.Mesh(kitEarGeo, bm);
-      ear.position.set(0.15, 0.28, ez);
-      ear.rotation.x = ez > 0 ? 0.28 : -0.28;
-      kg.add(ear);
-    }
-    const body = new THREE.Mesh(kitBodyGeo, bm);
-    body.rotation.z = Math.PI * 0.5;
-    body.position.set(-0.08, 0.0, 0);
-    kg.add(body);
-    for (const [px, py, pz] of [[0.06, -0.11, 0.09], [0.06, -0.11, -0.09], [-0.22, -0.10, 0.09], [-0.22, -0.10, -0.09]]) {
-      const paw = new THREE.Mesh(kitPawGeo, bm);
-      paw.position.set(px, py, pz);
-      kg.add(paw);
-    }
-    const tail = new THREE.Mesh(kitTailGeo, bm);
-    tail.position.set(-0.28, 0.12, 0);
-    tail.rotation.z = 0.72;
-    kg.add(tail);
+    const body = new THREE.Mesh(kitBodyPartsGeo, kitBodyMats[v]);
+    kg.add(head, body);
+    kg.userData = { head, body };
     return kg;
   }
 
@@ -1520,6 +1549,73 @@ export function createView(canvas, sharp, still = () => false) {
   const roseStemGeo = mergeGeometries([new THREE.CylinderGeometry(0.014, 0.018, 0.5, 5).translate(0, -0.1, 0), ...[-0.2, -0.02].map((y, k) => new THREE.ConeGeometry(0.012, 0.05, 4).rotateZ(k ? 1.4 : -1.4).translate(k ? -0.03 : 0.03, y, 0)), ...[-1, 1].map((d) => new THREE.SphereGeometry(0.075, 6, 5).scale(1.35, 0.18, 0.62).rotateZ(d * 0.55).translate(d * 0.1, -0.12 + d * 0.05, 0))]);
   const roseStemMat = new THREE.MeshToonMaterial({ color: 0x2f5a2c, gradientMap: TOON_GRADIENT });
   const roseBudMats = [0x8e0f1e, 0x6d0a18].map((color) => new THREE.MeshToonMaterial({ color, gradientMap: TOON_GRADIENT, emissive: color, emissiveIntensity: 0.25, side: THREE.DoubleSide }));
+
+  // ---------- REUSABLE PROJECTILE & FIRE HAZARD POOLS (zero per-frame mesh reconstruction!) ----------
+  const shotPools = { dye: [], kit: [], art: [], ball: [], pepper: [], fire: [] };
+  function takeShot(kind) {
+    const pool = shotPools[kind];
+    let item = pool.find((o) => !o.used);
+    if (!item) {
+      const g = new THREE.Group();
+      if (kind === 'kit') {
+        const kit = buildFlyingKitten(0);
+        g.add(kit);
+        item = { g, kit, used: false };
+      } else if (kind === 'art') {
+        const ag = new THREE.Group();
+        const fr = new THREE.Mesh(artFrameGeo, artFrameMat);
+        const frontArt = new THREE.Mesh(artFaceGeo, artFaceMats[0]); frontArt.position.z = 0.04;
+        const backArt = new THREE.Mesh(artFaceGeo, artFaceMats[0]); backArt.position.z = -0.04;
+        const aura = new THREE.Mesh(dyeSplashGeo, artHaloMat); aura.scale.set(1.65, 1.85, 0.5);
+        ag.add(fr, frontArt, backArt, aura);
+        g.add(ag);
+        item = { g, ag, fr, frontArt, backArt, used: false };
+      } else if (kind === 'ball') {
+        const b = new THREE.Mesh(tennisGeo, tennisMat);
+        const tail = new THREE.Mesh(rushGeo, tennisTail);
+        g.add(b, tail);
+        item = { g, b, tail, used: false };
+      } else if (kind === 'pepper') {
+        const c = new THREE.Group();
+        c.add(new THREE.Mesh(pepperGeo[0], pepperMats[0]), new THREE.Mesh(pepperGeo[1], pepperMats[1]));
+        const tail = new THREE.Mesh(rushGeo, pepperTail); tail.position.z = -0.12;
+        g.add(c, tail);
+        item = { g, c, tail, used: false };
+      } else if (kind === 'fire') {
+        const kit = buildFlyingKitten(0);
+        const puff = new THREE.Mesh(fireGeo, fireOuterMat);
+        g.add(puff, kit);
+        item = { g, kit, puff, used: false };
+      } else {
+        const bGrp = new THREE.Group();
+        const body = new THREE.Mesh(dyeBottleGeo, dyeMatGreen);
+        const lbl = new THREE.Mesh(dyeLabelGeo, dyeMatLabel);
+        const noz = new THREE.Mesh(dyeNozzleGeo, dyeMatNozzle); noz.position.y = 0.27;
+        const aura = new THREE.Mesh(dyeSplashGeo, dyeMatAura);
+        bGrp.add(body, lbl, noz, aura);
+        g.add(bGrp);
+        item = { g, bGrp, body, aura, used: false };
+      }
+      g.visible = false;
+      shotGroup.add(g);
+      pool.push(item);
+    }
+    item.used = true;
+    item.g.visible = true;
+    return item;
+  }
+  function resetShots() { for (const k in shotPools) for (const o of shotPools[k]) o.used = false; }
+  function hideUnusedShots() { for (const k in shotPools) for (const o of shotPools[k]) if (!o.used && o.g.visible) o.g.visible = false; }
+
+  // Single-draw-call InstancedMesh spark system (up to 180 active sparks, zero material allocations/leaks!)
+  const MAX_SPARKS = 180;
+  const sparkInst = new THREE.InstancedMesh(sparkGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), MAX_SPARKS);
+  sparkInst.frustumCulled = false;
+  sparkInst.count = 0;
+  sparkInst.visible = false;
+  scene.add(sparkInst);
+  const _sparkAt = new THREE.Object3D();
+  const _sparkCol = new THREE.Color();
 
   function spawnHeart(wx, wy) {
     if (still() || props3d.length > 48) return;
@@ -1554,26 +1650,35 @@ export function createView(canvas, sharp, still = () => false) {
 
   function spawnSparks(wx, wy, count, hex, speed = 4.2, life = 0.55, big = 1) {
     if (still()) count = Math.min(count, 4);
-    const mat = new THREE.MeshBasicMaterial({ color: hex });
-    for (let i = 0; i < count && sparks.length < 180; i += 1) {
-      const m = new THREE.Mesh(sparkGeo, mat);
-      m.position.set(wx, wy, rand(-0.3, 0.5));
-      m.scale.setScalar(big * rand(0.6, 1.4));
-      fxGroup.add(m);
+    else if (lobby || tier >= 2) count = Math.max(1, Math.round(count * 0.4));
+    for (let i = 0; i < count && sparks.length < MAX_SPARKS; i += 1) {
       const a = rand(0, Math.PI * 2);
       const v = rand(0.25, 1) * speed;
-      sparks.push({ m, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 1.4, vz: rand(-1.5, 2.0), life: rand(0.3, 1) * life, max: life });
+      const ml = rand(0.3, 1) * life;
+      sparks.push({ x: wx, y: wy, z: rand(-0.3, 0.5), vx: Math.cos(a) * v, vy: Math.sin(a) * v + 1.4, vz: rand(-1.5, 2.0), rx: rand(0, 6), ry: rand(0, 6), hex, big: big * rand(0.6, 1.4), life: ml, max: life });
     }
   }
 
-  function spawnRing(wx, wy, hex, flat = false) {
+  function spawnRing(wx, wy, hex, flat = false, wz = 0.35, scaleMax = null) {
     const mat = new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
     const m = new THREE.Mesh(ringGeo, mat);
-    m.position.set(wx, wy, 0.35);
+    m.position.set(wx, wy, wz);
     if (flat) m.rotation.x = Math.PI * 0.48;
     m.scale.setScalar(0.2);
     fxGroup.add(m);
-    rings.push({ m, left: 0.34, max: 0.34, flat });
+    rings.push({ m, left: 0.34, max: 0.34, flat, scaleMax });
+  }
+
+  // Acoustic bass shockwave radiating off the nearest unbroken Marshall amp stack on heavy impacts & boss drops!
+  function spawnAmpWave(s, nearWx, hex = 0xffe09c) {
+    if (still() || lobby || tier >= 2 || fallen(s) >= 2 || !ampMeshes.length) return;
+    let best = null; let bestDist = Infinity;
+    for (const am of ampMeshes) {
+      if (!whole(s, 'amp', am.idx)) continue;
+      const d = Math.abs(am.mesh.position.x - nearWx);
+      if (d < bestDist) { bestDist = d; best = am; }
+    }
+    if (best) spawnRing(best.mesh.position.x, toWorldY(best.spec.y) * 0.56, hex, false, -0.78, 2.5);
   }
 
   // One thin line left hanging in the air behind somebody who dashes: thick at the front, a point at the back.
@@ -1612,19 +1717,25 @@ export function createView(canvas, sharp, still = () => false) {
   meArrow.visible = false;
   scene.add(meArrow);
 
-  let maxRatio = 1; let tier = 0; let samples = 0; let slowFrames = 0; let elapsed = 0;
   const applyQuality = () => {
-    renderer.setPixelRatio(Math.min(maxRatio, [2, 1.5, 1][tier]));
-    const want = tier === 0 && !touchPad ? 2048 : 1024;
+    renderer.setPixelRatio(Math.min(maxRatio, lobby ? 1 : [2, 1.5, 1][tier]));
+    const want = !lobby && tier === 0 && !touchPad ? 2048 : 1024;
     if (keyLight.shadow.mapSize.x !== want) {
       keyLight.shadow.mapSize.set(want, want / 2);
       keyLight.shadow.map?.dispose();
       keyLight.shadow.map = null;
     }
-    keyLight.castShadow = tier !== 2;
+    keyLight.castShadow = !lobby && tier === 0;
+    propsStageGrp.traverse((o) => { if (o.userData.isCone) o.visible = !lobby && tier < 2; });
   };
+  function setLobby(on) {
+    const next = Boolean(on);
+    if (lobby === next) return;
+    lobby = next;
+    applyQuality();
+  }
   function keepUp(dt) {
-    if (dt <= 0 || dt > 0.25) return;
+    if (lobby || dt <= 0 || dt > 0.25) return;
     elapsed += dt;
     samples += 1;
     if (dt > 0.020) slowFrames += 1;
@@ -1649,7 +1760,8 @@ export function createView(canvas, sharp, still = () => false) {
       camera.updateProjectionMatrix();
     },
     get fine() { return renderer.getPixelRatio(); },
-    get stats() { return { ...renderer.info.memory, ...renderer.info.render, tier }; },
+    get stats() { return { ...renderer.info.memory, ...renderer.info.render, tier, lobby }; },
+    setLobby,
     keepUp,
     meet: fighters.meet, ready: fighters.ready, lost: fighters.lost,
     get cam() { return camState; },
@@ -1696,7 +1808,7 @@ export function createView(canvas, sharp, still = () => false) {
         if (isBossAttacker) spawnRing(wx, wy, 0xffffff, false);
         shake = Math.max(shake, (isBossAttacker ? 0.36 : 0.10) + k * 0.04);
         bang = { x: wx, y: wy, left: isBossAttacker ? 0.25 : 0.18, col: foeHex, k: Math.min(14, k + (isBossAttacker ? 4 : 0)) };
-        if (k > 6 || isBossAttacker) dips.ampPulse = Math.max(dips.ampPulse, isBossAttacker ? 1.35 : 1.0);
+        if (k > 6 || isBossAttacker) { dips.ampPulse = Math.max(dips.ampPulse, isBossAttacker ? 1.4 : 1.05); spawnAmpWave(s, wx, foeHex); }
       }
       if (what === 'spring') {
         const hitPad = springMeshes.find((sm) => Math.abs(sm.spec.cx - x) < 28 && Math.abs(sm.spec.y - y) < 8);
@@ -1708,7 +1820,8 @@ export function createView(canvas, sharp, still = () => false) {
       if (what === 'smash') {
         // Boss shattered a platform into flying 3D steel & gold debris chunks!
         shake = still() ? 0 : 0.65;
-        dips.ampPulse = 1.4;
+        dips.ampPulse = 1.45;
+        spawnAmpWave(s, wx, 0xffc850);
         spawnSparks(wx, wy, 30, 0xffc850, 7.2, 0.72, 1.35);
         spawnRing(wx, wy, 0xffb84a, false);
         word(x, y - 34, 'SMASHED!', '#ffd86a', 19, 1.0);
@@ -1793,9 +1906,10 @@ export function createView(canvas, sharp, still = () => false) {
         if (k >= 0 && k < 2) dyedFx[k] = 4.8;
         spawnSparks(wx, wy, 24, 0x16f5b0, 5.6, 0.6, 1.2);
         spawnRing(wx, wy, 0x16f5b0, false);
-        word(x, y - 34, 'STICKY!', '#42ffbe', 14, 0.95);
+        const targetP = k >= 0 && k < 2 ? s.p[k] : null;
+        word(x, targetP ? targetP.y - (targetP.solo ? 148 : 98) : y - 74, 'STICKY!', '#42ffbe', 14, 0.95);
         // Also coat a nearby unbroken amp cabinet grill or the stage deck right beneath the splashed victim!
-        const hitAmp = fallen(s) < 2 && ampMeshes.find((am) => !(s.broken & (1 << am.idx)) && Math.abs(x - am.spec.cx) < am.spec.w * 0.58 && y >= am.spec.y - 6 && y <= FLOOR + 4);
+        const hitAmp = fallen(s) < 2 && ampMeshes.find((am) => whole(s, 'amp', am.idx) && Math.abs(x - am.spec.cx) < am.spec.w * 0.58 && y >= am.spec.y - 6 && y <= FLOOR + 4);
         if (hitAmp) {
           const m = new THREE.Mesh(splatGeo, dyeSplatMat);
           m.position.set(wx, Math.max(0.45, Math.min(toWorldY(hitAmp.spec.y) - 0.35, wy)), -0.84);
@@ -1819,7 +1933,8 @@ export function createView(canvas, sharp, still = () => false) {
       if (what === 'clash') {
         spawnSparks(wx, wy, 28, 0xffe49c, 7.5, 0.65, 1.4);
         spawnRing(wx, wy, 0xffffff, false);
-        shake = 0.45; dips.ampPulse = 1.2;
+        shake = 0.45; dips.ampPulse = 1.25;
+        spawnAmpWave(s, wx, 0xffe49c);
         bang = { x: wx, y: wy, left: 0.24, col: 0xfff0c8, k: 12 };
         word(x, y - 34, 'Clang', '#ffffff', 20, 0.85);
       }
@@ -1832,7 +1947,8 @@ export function createView(canvas, sharp, still = () => false) {
       if (what === 'quake') {
         spawnSparks(wx, wy, 22, 0xd8c8a8, 5.2, 0.6, 1.3);
         spawnRing(wx, wy + 0.05, tintHex, true);
-        shake = 0.5; dips.ampPulse = 1.3;
+        shake = 0.5; dips.ampPulse = 1.35;
+        spawnAmpWave(s, wx, tintHex);
       }
       if (what === 'shoot') {
         // Saad sprays bright emerald hair dye; Adam launches kittens; Clem throws framed dark art!
@@ -1870,13 +1986,15 @@ export function createView(canvas, sharp, still = () => false) {
         const id = who >= 0 ? s.who[who] : 'saad';
         const talk = PIT_TALK[id]; const hex = GLOW[id];
         // The floor breaks open under it.
-        flash = still() ? 0 : 0.5; shake = 0.9; dips.ampPulse = 1.35;
+        flash = still() ? 0 : 0.5; shake = 0.9; dips.ampPulse = 1.45;
+        spawnAmpWave(s, wx, hex);
+        near(COLS, 1);
         for (const r of [0, 1]) spawnRing(wx, wy + 0.05 + r * 0.02, hex, true);
         spawnSparks(wx, wy + 0.3, 26, hex, 8.5, 0.9, 1.3); spawnSparks(wx, wy + 0.1, 22, 0x6b6157, 6.5, 0.8, 2.2);
         if (!still()) for (let q = 0; q < 26; q += 1) ember(wx, wy, hex, 1.6);
         if (!still()) for (let q = 0; q < 7; q += 1) { const block = new THREE.Mesh(chunkGeo, mats.woodDeck); block.position.set(wx + rand(-1.3, 1.3), wy + 0.1, rand(0.2, 1.3)); block.scale.setScalar(rand(0.6, 1.5)); fxGroup.add(block); falling.push({ m: block, vx: rand(-4.5, 4.5), vy: rand(5, 10), rx: rand(-9, 9), rz: rand(-9, 9) }); }
-        word(x, y - (TALL[id] ? 176 : 100), talk.boss, css(hex), 24, 1.6);
-        word(exits(s)[who] + (who ? -120 : 120), PIT - 42, talk.rise, css(hex), 15, 1.8);
+        cryCD = Math.max(cryCD, 2.4);
+        word(x, y - (TALL[id] ? 176 : 104), talk.boss, css(hex), 26, 1.75);
       }
       if (what === 'blast' || what === 'scream' || what === 'shatter') {
         shake = still() ? 0 : (what === 'shatter' ? 0.22 : 0.42);
@@ -1908,7 +2026,7 @@ export function createView(canvas, sharp, still = () => false) {
         shake = 0.65; near(COLS, 1);
         const { from, to, cut } = venueLayout(s); [0, 1].forEach((k) => { for (let i = Math.max(cut[who], s.chips[k]); i < cut[who + 1]; i += 1) dropBoard(k ? to - PIECE - i * PIECE : from + i * PIECE); }); // what a boss has broken off is gone already
       }
-      if (what === 'chip') { shake = still() ? 0 : 0.6; near(4, 1); dropBoard(x - PIECE / 2); word(x, y - 30, 'SMASHED!', '#ffd86a', 19, 1.0); }
+      if (what === 'chip') { shake = still() ? 0 : 0.6; dips.ampPulse = Math.max(dips.ampPulse, 1.25); spawnAmpWave(s, wx, 0xffd86a); near(4, 1); dropBoard(x - PIECE / 2); word(x, y - 30, 'SMASHED!', '#ffd86a', 19, 1.0); }
       if (what === 'point') {
         flash = 0.8; shake = 0.8; slow = 0.75;
         spawnSparks(wx, wy, 48, tintHex, 8.5, 1.1, 1.6);
@@ -1946,12 +2064,35 @@ export function createView(canvas, sharp, still = () => false) {
       gateLight.intensity = 26 * (1 - dark * 0.8);
       oriEnv.update(still() ? 0 : t, dark, renderer.getDrawingBufferSize(_size).y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))); scene.fog.color.setHex(oriEnv.look.fog).multiplyScalar(1 - dark * 0.62); scene.background.copy(scene.fog.color);
 
-      // Tracking team spotlights
+      // Tracking concert spotlights + volumetric beams: single boss gets both beams; simultaneous bosses each get their own!
+      const bothBoss = s.p[0].solo > 0 && s.p[1].solo > 0;
+      const soloOnly = bothBoss ? -1 : s.p.findIndex((p) => p.solo > 0);
+      const showBeams = !lobby && tier < 2;
       for (let i = 0; i < 2; i += 1) {
-        const p = s.p[i];
-        spots[i].sl.color.setHex(SPOT[s.who[i]] ?? TINT_HEX[s.who[i]]);
-        spots[i].sl.intensity = 15 + dark * (p.solo ? -9 : 14);
-        spots[i].tgt.position.set(toWorldX(p.x), toWorldY(p.y) + 0.9, 0);
+        const focusIdx = soloOnly >= 0 ? soloOnly : i;
+        const fp = s.p[focusIdx];
+        const fId = s.who[focusIdx];
+        const isLockedBoss = fp.solo > 0;
+        const beamHex = isLockedBoss ? (GLOW[fId] ?? TINT_HEX[fId]) : (SPOT[fId] ?? TINT_HEX[fId]);
+        const txSpot = toWorldX(fp.x);
+        const tySpot = toWorldY(fp.y) + (isLockedBoss ? 1.85 : 0.95);
+        spots[i].sl.color.setHex(beamHex);
+        spots[i].sl.intensity = isLockedBoss ? (24 + dark * 12) : (16 + dark * 10);
+        spots[i].tgt.position.set(txSpot, tySpot, 0);
+
+        const sb = spotBeams[i];
+        sb.m.visible = showBeams && !fp.carried;
+        if (sb.m.visible) {
+          const mx = spots[i].mountX * 0.92; const my = 9.8; const mz = -0.55;
+          const dx = txSpot - mx; const dy = tySpot - my;
+          const dist = Math.max(4, Math.hypot(dx, dy) + (isLockedBoss ? 2.4 : 1.8));
+          sb.m.position.set(mx, my, mz);
+          sb.m.lookAt(txSpot, tySpot, mz);
+          const spread = isLockedBoss ? 2.45 : 1.45;
+          sb.m.scale.set(spread, spread, dist);
+          sb.mat.uniforms.uColor.value.setHex(beamHex);
+          sb.mat.uniforms.uOpacity.value = isLockedBoss ? (0.32 + Math.sin(t * 5 + i) * 0.04) : (0.12 * (1 - dark * 0.45));
+        }
       }
       if (bang.left > 0) {
         bangLight.color.setHex(bang.col);
@@ -1961,7 +2102,7 @@ export function createView(canvas, sharp, still = () => false) {
         bangLight.intensity = 0;
       }
 
-      // Update 3D Stage Planks, Collapse Warning Glow, End-Caps, Balconies, Moving Rig & Amp Bass Pulse
+      // Update 3D Stage Planks (batched InstancedMeshes), Collapse Warning Glow, End-Caps, Balconies, Moving Rig & Amp Bass Pulse
       const lost = fallen(s);
       const [a, z] = edges(s);
       const next = FALLS[lost];
@@ -1969,20 +2110,32 @@ export function createView(canvas, sharp, still = () => false) {
       const { cut } = curLayout; const loosen = loose && lost < 3 ? [0, 1].map((k) => cut[lost + 1] - Math.max(cut[lost], s.chips[k])) : [0, 0]; // how many pieces on either side fall next
       const wob = () => (loose && !still() ? rand(-0.04, 0.04) : 0);
 
+      let alivePlanks = 0;
+      let crackPlanks = 0;
       for (let idx = 0; idx < plankCount; idx += 1) {
-        const pm = plankMeshes[idx];
         const px = FROM + idx * PIECE;
-        const alive = px >= a && px < z;
-        pm.grp.visible = alive;
-        if (!alive) continue;
+        if (px < a || px >= z) continue;
         const activeIdx = Math.round((px - a) / PIECE);
         const totalActive = Math.round((z - a) / PIECE);
         const breaking = Boolean(loose && (lost > 2 || activeIdx < loosen[0] || activeIdx >= totalActive - loosen[1]));
-        pm.grp.position.x = pm.baseX + (breaking ? wob() : 0);
-        pm.grp.position.y = breaking ? -Math.abs(wob()) : 0;
-        pm.crack.visible = breaking;
-        if (breaking) mats.crackGlow.emissiveIntensity = 1.6 + Math.sin(t * 24) * 1.1;
+        plankAt.position.set(plankBaseXs[idx] + (breaking ? wob() : 0), breaking ? -Math.abs(wob()) : 0, stageZ);
+        plankAt.updateMatrix();
+        for (const im of plankInsts) im.setMatrixAt(alivePlanks, plankAt.matrix);
+        alivePlanks += 1;
+        if (breaking) {
+          plankCrackInst.setMatrixAt(crackPlanks, plankAt.matrix);
+          crackPlanks += 1;
+          mats.crackGlow.emissiveIntensity = 1.6 + Math.sin(t * 24) * 1.1;
+        }
       }
+      for (const im of plankInsts) {
+        im.count = alivePlanks;
+        im.visible = alivePlanks > 0;
+        im.instanceMatrix.needsUpdate = true;
+      }
+      plankCrackInst.count = crackPlanks;
+      plankCrackInst.visible = crackPlanks > 0;
+      if (crackPlanks > 0) plankCrackInst.instanceMatrix.needsUpdate = true;
       const hasDeck = z > a;
       capL.visible = hasDeck; capR.visible = hasDeck;
       if (hasDeck) {
@@ -1997,15 +2150,21 @@ export function createView(canvas, sharp, still = () => false) {
         bm.mesh.visible = alive;
         if (alive) bm.mesh.position.set(toWorldX(bm.spec.cx) + wob(), toWorldY(bm.spec.y) - bm.dip, 0);
       }
-      // Dynamic Procedural Recessed Marshall Amps + 3D speaker cone bass thump!
-      const th = dips.ampPulse * 0.08;
+      // Dynamic Procedural Recessed Marshall Amps + punchy 3D speaker cone bass thump & LED overdrive!
+      const th = dips.ampPulse * 0.16;
+      const coneScale = 1 + dips.ampPulse * 0.085;
+      mats.speakerCone.emissiveIntensity = Math.min(0.65, dips.ampPulse * 0.52);
+      mats.redLed.emissiveIntensity = 2.4 + dips.ampPulse * 2.8;
       for (const am of ampMeshes) {
         const alive = lost < 2 && whole(s, 'amp', am.idx);
         am.mesh.visible = alive;
         if (alive) {
           am.mesh.position.x = toWorldX(am.spec.cx) + (lost === 1 ? wob() : 0);
           const bz = am.mesh.userData.baseConeZ;
-          for (const cn of am.mesh.userData.cones) cn.position.z = bz + th;
+          for (const cn of am.mesh.userData.cones) {
+            cn.position.z = bz + th;
+            cn.scale.set(coneScale, coneScale, 1 + dips.ampPulse * 0.18);
+          }
         }
       }
       // Dynamic Procedural Moving Overhead Light Rigs & Vertical Elevators!
@@ -2048,7 +2207,7 @@ export function createView(canvas, sharp, still = () => false) {
         const hGap = Math.max(0, bestY - fp.y);
         const k = Math.max(0.22, 1 - hGap / 180);
         sh.visible = true;
-        sh.position.set(toWorldX(fp.x), toWorldY(bestY) + 0.022, fp.solo ? 0.82 : 0.44);
+        sh.position.set(toWorldX(fp.x), toWorldY(bestY) + 0.022, bestY < FLOOR - 1 ? -0.34 : (fp.solo ? 0.82 : 0.44));
         const bMul = fp.solo ? 1.85 : 1.0;
         sh.scale.set(k * bMul, 1, k * bMul);
         sh.material.opacity = 0.78 * k;
@@ -2082,19 +2241,27 @@ export function createView(canvas, sharp, still = () => false) {
         const py = toWorldY(dp.y);
         const pz = dp.solo ? 0.82 : 0.44;
 
-        // 3D Guard Shield Bubble (visible for BOTH normal fighters AND bosses — zero invisible defense! Strict Boolean for Three.js)
+        // 3D Guard Shield Bubble (fitted per boss silhouette so every boss stays enclosed cleanly even at low shield!)
+        const whoId = s.who[i];
+        const headTop = dp.solo ? (BOSS_HEAD_TOP[whoId] || 3.55) : ((HEAD_TOP[whoId] || 2.08) - (dp.low ? 0.24 : 0));
         fxC.shieldFlash = Math.max(0, fxC.shieldFlash - dt);
         const guarding = Boolean(dp.guard && dp.shield > 0 && !dp.carried && !dp.stun && s.phase === 'fight');
         fxC.shieldGrp.visible = guarding;
         if (guarding) {
           const frac = Math.max(0.18, dp.shield / 100);
-          const bossMul = dp.solo ? 1.92 : 1.0;
-          const sc = (0.72 + frac * 0.34 + fxC.shieldFlash * 0.55) * bossMul;
-          // Steady low-shield amber/crimson warning below 28 shield (no strobe flickering!)
           const lowShield = dp.shield < 28;
-          const col = fxC.shieldFlash > 0 ? 0xffffff : (lowShield ? 0xff5a3c : TINT_HEX[s.who[i]]);
-          fxC.shieldGrp.position.set(px, py + (dp.solo ? 1.85 : 0.86), pz + 0.06);
-          fxC.shieldGrp.scale.setScalar(sc);
+          const col = fxC.shieldFlash > 0 ? 0xffffff : (lowShield ? 0xff5a3c : TINT_HEX[whoId]);
+          if (dp.solo) {
+            const env = BOSS_SHIELD[whoId] || BOSS_SHIELD.saad;
+            const pulse = lowShield && !still() ? Math.sin(t * 10) * 0.025 : 0;
+            const k = 0.96 + frac * 0.08 + pulse + fxC.shieldFlash * 0.28;
+            fxC.shieldGrp.position.set(px, py + env.cy, pz + 0.04);
+            fxC.shieldGrp.scale.set(env.rx * k, env.ry * k, env.rz * k);
+          } else {
+            const sc = 0.72 + frac * 0.34 + fxC.shieldFlash * 0.55;
+            fxC.shieldGrp.position.set(px, py + 0.86, pz + 0.06);
+            fxC.shieldGrp.scale.setScalar(sc);
+          }
           fxC.shieldFill.material.color.setHex(col);
           fxC.shieldFill.material.opacity = (lowShield ? 0.28 : 0.20) + fxC.shieldFlash * 0.85;
           fxC.shieldRim.material.color.setHex(col);
@@ -2110,22 +2277,22 @@ export function createView(canvas, sharp, still = () => false) {
           fxC.emptyRing.scale.setScalar(sc);
         }
 
-        // Saad Dye Hard: floating emerald guitar-pick mark on direct-dye-marked rival
+        // Saad Dye Hard: floating emerald guitar-pick mark raised cleanly above per-fighter head/hat top!
         const showMark = Boolean(dp.mark > 0 && !dp.carried && s.phase === 'fight');
         fxC.markGrp.visible = showMark;
         if (showMark) {
-          fxC.markGrp.position.set(px, py + (dp.solo ? 3.55 : 1.72) + Math.sin(t * 7) * 0.07, pz + 0.36);
+          fxC.markGrp.position.set(px, py + headTop + (dp.solo ? 0.42 : 0.34) + Math.sin(t * 7) * 0.07, pz + 0.36);
           fxC.markPick.rotation.y = t * 4.2;
           fxC.markRing.rotation.z = -t * 3.0;
           const fade = Math.min(1, dp.mark / 20);
-          fxC.markGrp.scale.setScalar((dp.solo ? 1.35 : 0.95) * (0.75 + 0.25 * fade));
+          fxC.markGrp.scale.setScalar((dp.solo ? 1.28 : 0.90) * (0.75 + 0.25 * fade));
         }
 
-        // Orbiting 3D Cartoon Stars when Bruised or Guard-Broken
+        // Orbiting 3D Cartoon Stars when Bruised or Guard-Broken (above head/hat top)
         const showStars = Boolean((dp.bruise > 0 || dp.guardBreak > 0) && !dp.carried && s.phase === 'fight');
         fxC.starGrp.visible = showStars;
         if (showStars) {
-          fxC.starGrp.position.set(px, py + (dp.solo ? 4.2 : 2.12), pz);
+          fxC.starGrp.position.set(px, py + headTop + (dp.solo ? 0.26 : 0.16), pz);
           fxC.stars.forEach((st, idx) => {
             const a = t * (dp.guardBreak > 0 ? 7.5 : 4.8) + idx * (Math.PI * 2 / 3);
             st.position.set(Math.cos(a) * 0.56, Math.sin(a * 2) * 0.07, Math.sin(a) * 0.34);
@@ -2137,7 +2304,7 @@ export function createView(canvas, sharp, still = () => false) {
         const showDaze = Boolean(dp.daze > 0 && !dp.carried && s.phase === 'fight');
         fxC.dazeGrp.visible = showDaze;
         if (showDaze) {
-          fxC.dazeGrp.position.set(px, py + (dp.solo ? 4.0 : 2.08), pz);
+          fxC.dazeGrp.position.set(px, py + headTop + (dp.solo ? 0.18 : 0.12), pz);
           fxC.dazeRingA.rotation.z = t * 3.6;
           fxC.dazeRingB.rotation.z = -t * 2.8;
           fxC.orbs.forEach((om, idx) => {
@@ -2190,15 +2357,16 @@ export function createView(canvas, sharp, still = () => false) {
       if (lamps.instanceColor) lamps.instanceColor.needsUpdate = true;
 
       if (s.who.includes('jassmin') && !fanMeshes[0].jassmin) { // her people come when she does
-        const fan = createJassminFans({ steps: TOON_GRADIENT, face: cMatArtistHead, head: cHeadGeo, sign: makeSignMat }); for (const fm of fanMeshes) { fm.jassmin = fan(fm.col * 2 + fm.row, fm.col + fm.row * 3); fm.grp.add(fm.jassmin); }
+        const fan = createJassminFans({ steps: TOON_GRADIENT, face: cMatArtistHead, head: cHeadGeo, sign: makeSignMat });
+        for (const fm of fanMeshes) { fm.jassmin = fan(fm.col * 2 + fm.row, fm.col + fm.row * 3); fm.grp.add(fm.jassmin); }
+        for (const ff of frontFans) { ff.jassmin = fan(ff.col * 3 + 1, ff.col + 2); ff.grp.add(ff.jassmin); }
       }
-      for (const fm of fanMeshes) {
-        fm.grp.visible = (fm.sx <= a - 6 || fm.sx >= z + 6) && fm.sx > first && fm.sx < last; // not under the stage, and not behind the exits
-        if (!fm.grp.visible) continue;
+      const hideBackRow = lobby || tier >= 1;
+      const thinCrowd = lobby || tier >= 2;
+      const animateFan = (fm, ph) => {
         const ownerId = s.who[s.fans[Math.min(COLS - 1, fm.col)]];
         for (const id in TINT_HEX) if (fm[id]) fm[id].visible = ownerId === id;
         const active = fm[ownerId] || fm.saad;
-        const ph = fm.col * 1.7 + fm.row * 2.1;
         const hop = still() || quiet ? 0 : Math.max(0, Math.sin(t * 6.5 + ph)) * 0.16 + Math.sin(Math.min(1, hops[fm.col]) * Math.PI) * 0.58;
         const popScale = pops[fm.col] > 0 ? 1 + Math.sin(Math.min(1, pops[fm.col]) * Math.PI) * 0.25 : 1;
         fm.grp.position.y = fm.baseY + hop;
@@ -2217,6 +2385,36 @@ export function createView(canvas, sharp, still = () => false) {
             }
           }
         }
+      };
+      for (const fm of fanMeshes) {
+        const inPit = (fm.sx <= a - 6 || fm.sx >= z + 6) && fm.sx > first && fm.sx < last;
+        const culledLod = (hideBackRow && fm.row === 1) || (thinCrowd && (fm.col & 1) === 1);
+        fm.grp.visible = inPit && !culledLod;
+        if (fm.grp.visible) animateFan(fm, fm.col * 1.7 + fm.row * 2.1);
+      }
+      const showFrontBarricade = !lobby && tier < 2 && !touchPad && hasDeck;
+      railBars.visible = railPosts.visible = showFrontBarricade;
+      if (showFrontBarricade) {
+        const wSpan = Math.max(0.5, (z - a) * PX + 0.3);
+        const midX = toWorldX((a + z) * 0.5);
+        railBars.position.x = midX;
+        railBars.scale.x = wSpan;
+        let pCount = 0;
+        const x0p = midX - wSpan * 0.5 + 0.35;
+        const x1p = midX + wSpan * 0.5 - 0.35;
+        for (let pxp = x0p; pxp <= x1p + 0.05 && pCount < 16; pxp += 2.2) {
+          railPostAt.position.set(pxp, -2.14, 2.28);
+          railPostAt.updateMatrix();
+          railPosts.setMatrixAt(pCount, railPostAt.matrix);
+          pCount += 1;
+        }
+        railPosts.count = pCount;
+        railPosts.instanceMatrix.needsUpdate = true;
+      }
+      for (const ff of frontFans) {
+        const onDeck = ff.sx >= a + 12 && ff.sx <= z - 12;
+        ff.grp.visible = showFrontBarricade && onDeck;
+        if (ff.grp.visible) animateFan(ff, ff.col * 1.9 + 0.7);
       }
 
       // Ongoing Solo crowd frenzy: boss embers, maple leaf flutter behind Adi's Moose, and pit shouts!
@@ -2229,7 +2427,7 @@ export function createView(canvas, sharp, still = () => false) {
           if (upId === 'adi' && (Math.abs(s.p[up].vx) > 0.8 || s.p[up].rush > 0) && Math.random() < (s.p[up].rush > 0 ? 0.9 : 0.32)) {
             spawnMaple(toWorldX(s.p[up].x), toWorldY(s.p[up].y), -s.p[up].face * (s.p[up].rush > 0 ? 4.2 : 1.4));
           }
-          if (cryCD <= 0) { cryCD = 1.9; word(up === 0 ? first + 120 : last - 120, PIT - 42, pickOne(PIT_TALK[upId].cries), css(GLOW[upId]), 14, 1.4); }
+          if (cryCD <= 0 && s.p[up].solo < 360) { cryCD = 1.9; word(up === 0 ? first + 120 : last - 120, PIT - 42, pickOne(PIT_TALK[upId].cries), css(GLOW[upId]), 14, 1.4); }
         }
       }
       // Every step of a boss is felt.
@@ -2265,78 +2463,69 @@ export function createView(canvas, sharp, still = () => false) {
         return true;
       });
 
-      // Sync Signature 3D Projectiles (Saad: Hair Dye, Adam: Kittens, Clem: Framed Dark Art!) & Boss Hazards!
-      while (shotGroup.children.length) shotGroup.remove(shotGroup.children[0]);
+      // Sync Pooled Signature 3D Projectiles (zero per-frame mesh reconstruction or GC churn!)
+      resetShots();
       for (let qi = 0; qi < s.shots.length; qi += 1) {
         const q = s.shots[qi];
-        const g = new THREE.Group();
-        g.position.set(toWorldX(q.x), toWorldY(q.y), 0.48);
+        const sxw = toWorldX(q.x); const syw = toWorldY(q.y);
         if (q.fire || q.kind === 1) {
-          // ADAM SHOOTS ADORABLE FLYING CHIBI KITTENS!
-          const kit = buildFlyingKitten(Math.floor(Math.abs(q.vx * 10 + qi)));
-          kit.scale.setScalar(q.back ? 1.30 : 1.15);
-          if (q.vx < 0) kit.scale.x *= -1;
-          kit.rotation.z = Math.sin(t * 18 + qi) * 0.45 - q.vy * 0.08;
-          g.add(kit);
-          if (Math.random() < 0.45) spawnSparks(g.position.x, g.position.y, 1, 0xffc854, 1.4, 0.25, 0.65);
+          const item = takeShot('kit');
+          item.g.position.set(sxw, syw, 0.48);
+          const v = Math.abs(Math.floor(Math.abs(q.vx * 10 + qi))) % kitHeadMats.length;
+          item.kit.userData.head.material = kitHeadMats[v];
+          item.kit.userData.body.material = kitBodyMats[v];
+          const sc = q.back ? 1.30 : 1.15;
+          item.kit.scale.set(q.vx < 0 ? -sc : sc, sc, sc);
+          item.kit.rotation.z = Math.sin(t * 18 + qi) * 0.45 - q.vy * 0.08;
+          if (!lobby && Math.random() < 0.45) spawnSparks(sxw, syw, 1, 0xffc854, 1.4, 0.25, 0.65);
         } else if (q.kind === 2) {
-          // CLEM SHOOTS FLOATING ORNATE FRAMED DARK ARTWORKS!
-          const ag = new THREE.Group();
-          const fr = new THREE.Mesh(artFrameGeo, q.back ? dyeMatBack : artFrameMat);
-          const artIdx = Math.abs(Math.floor(q.vx * 3) + qi) % artFaceMats.length;
-          const frontArt = new THREE.Mesh(artFaceGeo, artFaceMats[artIdx]);
-          frontArt.position.z = 0.04;
-          const backArt = new THREE.Mesh(artFaceGeo, artFaceMats[artIdx]);
-          backArt.position.z = -0.04;
-          const aura = new THREE.Mesh(dyeSplashGeo, artHaloMat);
-          aura.scale.set(1.65, 1.85, 0.5);
-          ag.add(fr, frontArt, backArt, aura);
-          ag.rotation.y = Math.sin(t * 9 + qi) * 0.65;
-          ag.rotation.z = Math.cos(t * 7 + qi) * 0.22;
-          ag.scale.setScalar(q.back ? 1.25 : 1.05);
-          g.add(ag);
-          if (Math.random() < 0.65) spawnSparks(g.position.x, g.position.y, 1, Math.random() < 0.7 ? 0xe62058 : 0xf2c85c, 1.9, 0.35, 0.85);
+          const item = takeShot('art');
+          item.g.position.set(sxw, syw, 0.48);
+          item.fr.material = q.back ? dyeMatBack : artFrameMat;
+          const artMat = artFaceMats[Math.abs(Math.floor(q.vx * 3) + qi) % artFaceMats.length];
+          item.frontArt.material = item.backArt.material = artMat;
+          item.ag.rotation.set(0, Math.sin(t * 9 + qi) * 0.65, Math.cos(t * 7 + qi) * 0.22);
+          item.ag.scale.setScalar(q.back ? 1.25 : 1.05);
+          if (!lobby && Math.random() < 0.65) spawnSparks(sxw, syw, 1, Math.random() < 0.7 ? 0xe62058 : 0xf2c85c, 1.9, 0.35, 0.85);
         } else if (q.kind === 3) {
-          // Adi serves a tennis ball. The harder it has been hit back, the longer its tail.
-          const b = new THREE.Mesh(tennisGeo, tennisMat); b.rotation.set(t * 11, t * 7, 0); const s2 = q.back ? 1.25 : 1; b.scale.setScalar(s2); g.add(b);
-          const tail = new THREE.Mesh(rushGeo, tennisTail); tail.scale.set(Math.sign(q.vx || 1) * (0.7 + (q.k || 1) * 0.35), 0.2 * s2, 1); tail.rotation.z = Math.atan2(-q.vy, Math.abs(q.vx)) * Math.sign(q.vx || 1); g.add(tail);
+          const item = takeShot('ball');
+          item.g.position.set(sxw, syw, 0.48);
+          item.b.rotation.set(t * 11, t * 7, 0);
+          const s2 = q.back ? 1.25 : 1;
+          item.b.scale.setScalar(s2);
+          item.tail.scale.set(Math.sign(q.vx || 1) * (0.7 + (q.k || 1) * 0.35), 0.2 * s2, 1);
+          item.tail.rotation.z = Math.atan2(-q.vy, Math.abs(q.vx)) * Math.sign(q.vx || 1);
         } else if (q.kind === 4) {
-          // A red pepper, tumbling, with its own heat behind it
-          const c = new THREE.Group(); c.add(new THREE.Mesh(pepperGeo[0], pepperMats[0]), new THREE.Mesh(pepperGeo[1], pepperMats[1])); c.rotation.set(0.4, 0, -t * 13 * Math.sign(q.vx || 1)); c.scale.setScalar(q.back ? 1.25 : 1.1); g.add(c);
-          const tail = new THREE.Mesh(rushGeo, pepperTail); tail.scale.set(Math.sign(q.vx || 1) * 0.95, 0.3, 1); tail.position.z = -0.12; tail.rotation.z = Math.atan2(-q.vy, Math.abs(q.vx)) * Math.sign(q.vx || 1); g.add(tail);
-          if (Math.random() < 0.5) spawnSparks(g.position.x, g.position.y, 1, Math.random() < 0.5 ? 0xff5a1c : 0xffc04a, 1.5, 0.3, 0.7);
+          const item = takeShot('pepper');
+          item.g.position.set(sxw, syw, 0.48);
+          item.c.rotation.set(0.4, 0, -t * 13 * Math.sign(q.vx || 1));
+          item.c.scale.setScalar(q.back ? 1.25 : 1.1);
+          item.tail.scale.set(Math.sign(q.vx || 1) * 0.95, 0.3, 1);
+          item.tail.rotation.z = Math.atan2(-q.vy, Math.abs(q.vx)) * Math.sign(q.vx || 1);
+          if (!lobby && Math.random() < 0.5) spawnSparks(sxw, syw, 1, Math.random() < 0.5 ? 0xff5a1c : 0xffc04a, 1.5, 0.3, 0.7);
         } else {
-          // SAAD SHOOTS SPINNING EMERALD-GREEN HAIR COLOR DYE BOTTLES!
-          const bGrp = new THREE.Group();
-          const body = new THREE.Mesh(dyeBottleGeo, q.back ? dyeMatBack : dyeMatGreen);
-          const lbl = new THREE.Mesh(dyeLabelGeo, dyeMatLabel);
-          const noz = new THREE.Mesh(dyeNozzleGeo, dyeMatNozzle);
-          noz.position.y = 0.27;
-          const aura = new THREE.Mesh(dyeSplashGeo, dyeMatAura);
-          aura.scale.setScalar(1.15 + Math.sin(t * 28) * 0.15);
-          bGrp.add(body, lbl, noz, aura);
-          bGrp.rotation.z = -t * 16 * Math.sign(q.vx || 1);
-          bGrp.rotation.x = 0.35;
-          g.add(bGrp);
-          if (Math.random() < 0.65) spawnSparks(g.position.x, g.position.y, 1, 0x16f5b0, 1.8, 0.32, 0.85);
+          const item = takeShot('dye');
+          item.g.position.set(sxw, syw, 0.48);
+          item.body.material = q.back ? dyeMatBack : dyeMatGreen;
+          item.aura.scale.setScalar(1.15 + Math.sin(t * 28) * 0.15);
+          item.bGrp.rotation.set(0.35, 0, -t * 16 * Math.sign(q.vx || 1));
+          if (!lobby && Math.random() < 0.65) spawnSparks(sxw, syw, 1, 0x16f5b0, 1.8, 0.32, 0.85);
         }
-        shotGroup.add(g);
       }
       for (const f of s.fires) {
         if (f.left <= 1) continue;
-        // Landed Kitten becomes a hilarious spinning fiery scratching-cat scuffle hazard!
-        const fg = new THREE.Group();
+        const item = takeShot('fire');
         const fade = Math.min(1, f.left / 18);
-        fg.position.set(toWorldX(f.x), toWorldY(f.y) + 0.30, 0.14);
-        const kit = buildFlyingKitten(Math.floor(Math.abs(f.x)));
-        kit.scale.setScalar(1.05 * fade);
-        kit.position.y = Math.abs(Math.sin(t * 24 + f.x)) * 0.18;
-        kit.rotation.y = t * 14 + f.x;
-        const puff = new THREE.Mesh(fireGeo, fireOuterMat);
-        puff.scale.set(1.7 * fade, (0.9 + Math.sin(t * 22 + f.x) * 0.25) * fade, 1.2 * fade);
-        fg.add(puff, kit);
-        shotGroup.add(fg);
+        item.g.position.set(toWorldX(f.x), toWorldY(f.y) + 0.30, 0.14);
+        const v = Math.abs(Math.floor(Math.abs(f.x))) % kitHeadMats.length;
+        item.kit.userData.head.material = kitHeadMats[v];
+        item.kit.userData.body.material = kitBodyMats[v];
+        item.kit.scale.setScalar(1.05 * fade);
+        item.kit.position.y = Math.abs(Math.sin(t * 24 + f.x)) * 0.18;
+        item.kit.rotation.set(0, t * 14 + f.x, 0);
+        item.puff.scale.set(1.7 * fade, (0.9 + Math.sin(t * 22 + f.x) * 0.25) * fade, 1.2 * fade);
       }
+      hideUnusedShots();
       // Clem's breakable floating frames!
       for (const id in marks) {
         const m = marks[id]; const list = s.notes.filter((o) => s.who[o.of] === id).slice(-4); m.count = list.length;
@@ -2444,18 +2633,35 @@ export function createView(canvas, sharp, still = () => false) {
       // Sync 3D Parachute Gear drops!
       drawGear(s.gear, GEAR, t, toWorldX, toWorldY);
 
-      // Update dynamic particles, rings & tumbling 3D falling stage chunks
-      sparks = sparks.filter((sp) => {
+      // Update instanced sparks (1 draw call for up to 180 sparks, 0 material allocations!)
+      let liveSparks = 0;
+      for (let i = sparks.length - 1; i >= 0; i -= 1) {
+        const sp = sparks[i];
         sp.life -= dt;
-        sp.m.position.x += sp.vx * dt;
-        sp.m.position.y += sp.vy * dt;
-        sp.m.position.z += sp.vz * dt;
+        if (sp.life <= 0) {
+          sparks[i] = sparks[sparks.length - 1];
+          sparks.pop();
+          continue;
+        }
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.z += sp.vz * dt;
         sp.vy -= 9.5 * dt;
-        sp.m.rotation.x += dt * 7; sp.m.rotation.y += dt * 9;
-        sp.m.scale.setScalar(Math.max(0.01, (sp.life / sp.max) * 1.1));
-        if (sp.life <= 0) { fxGroup.remove(sp.m); return false; }
-        return true;
-      });
+        sp.rx += dt * 7; sp.ry += dt * 9;
+        _sparkAt.position.set(sp.x, sp.y, sp.z);
+        _sparkAt.rotation.set(sp.rx, sp.ry, 0);
+        _sparkAt.scale.setScalar(Math.max(0.01, (sp.life / sp.max) * 1.1 * sp.big));
+        _sparkAt.updateMatrix();
+        sparkInst.setMatrixAt(liveSparks, _sparkAt.matrix);
+        sparkInst.setColorAt(liveSparks, _sparkCol.setHex(sp.hex));
+        liveSparks += 1;
+      }
+      sparkInst.count = liveSparks;
+      sparkInst.visible = liveSparks > 0;
+      if (liveSparks > 0) {
+        sparkInst.instanceMatrix.needsUpdate = true;
+        if (sparkInst.instanceColor) sparkInst.instanceColor.needsUpdate = true;
+      }
       if (!still()) {
         s.p.forEach((p, i) => {
           if (!(p.dash || p.rush || p.leap) || s.stop) return; const way = p.dash ? p.way : p.aim; const high = p.dash ? 1.95 : 3; const tint = p.dash ? TINT_HEX[s.who[i]] : GLOW[s.who[i]];
@@ -2475,7 +2681,7 @@ export function createView(canvas, sharp, still = () => false) {
       rings = rings.filter((r) => {
         r.left -= dt;
         const f = 1 - r.left / r.max;
-        r.m.scale.setScalar(0.25 + f * (r.flat ? 2.6 : 1.7));
+        r.m.scale.setScalar(0.25 + f * (r.scaleMax ?? (r.flat ? 2.6 : 1.7)));
         r.m.material.opacity = Math.max(0, 1 - f);
         if (r.left <= 0) { fxGroup.remove(r.m); r.m.material.dispose(); return false; }
         return true;
@@ -2489,13 +2695,15 @@ export function createView(canvas, sharp, still = () => false) {
         return true;
       });
 
-      // Player indicator floating above own character (hidden once transformed into a towering boss)
+      // Player indicator floating above own character (above Dye Hard / status halos so icons never collide)
       const seen = me >= 0 && fighters.ready([s.who[me]]); // no arrow over an empty place
       if (seen && s.phase !== 'point' && !s.p[me].solo) {
         const mp = s.p[me];
+        const meTop = (HEAD_TOP[s.who[me]] || 2.08) - (mp.low ? 0.24 : 0);
+        const meLift = mp.mark > 0 ? 0.72 : ((mp.bruise > 0 || mp.guardBreak > 0 || mp.daze > 0) ? 0.42 : 0.34);
         meArrow.visible = true;
         meArrow.material.color.setHex(TINT_HEX[s.who[me]]);
-        meArrow.position.set(toWorldX(mp.x), toWorldY(mp.y) + 2.38 + Math.sin(t * 5) * 0.08, 0.50);
+        meArrow.position.set(toWorldX(mp.x), toWorldY(mp.y) + meTop + meLift + Math.sin(t * 5) * 0.08, 0.50);
         meArrow.rotation.y = t * 2.5;
       } else {
         meArrow.visible = false;
@@ -2517,7 +2725,8 @@ export function createView(canvas, sharp, still = () => false) {
       const distY = (spanY * 0.5) / Math.tan(vFovRad * 0.5) / free;
       const distX = (spanX * 0.5) / (Math.tan(vFovRad * 0.5) * camera.aspect);
       const maxZ = camera.aspect < 1 ? Math.min(58, 31 / Math.max(0.42, camera.aspect * 0.95)) : 31;
-      let tz = Math.max(10.2, Math.min(maxZ, Math.max(distX, distY)), Math.min(maxZ / free, distY));
+      const minZ = (!touchPad && camera.aspect >= 1) ? 13.4 : 10.2;
+      let tz = Math.max(minZ, Math.min(maxZ, Math.max(distX, distY)), Math.min(maxZ / free, distY));
 
       if (s.phase === 'ready') {
         // First the land all around, then down to the stage that stands in it.
@@ -2657,7 +2866,9 @@ export function createView(canvas, sharp, still = () => false) {
     },
 
     clear() {
-      for (const sp of sparks) fxGroup.remove(sp.m);
+      sparkInst.count = 0; sparkInst.visible = false;
+      resetShots(); hideUnusedShots();
+      for (const sb of spotBeams) sb.m.visible = false;
       for (const r of [...rings, ...rushes, ...claws]) { fxGroup.remove(r.m); r.m.material.dispose(); }
       for (const fl of falling) fxGroup.remove(fl.m);
       for (const pr of props3d) fxGroup.remove(pr.m);

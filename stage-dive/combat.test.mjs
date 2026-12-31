@@ -1201,3 +1201,96 @@ test('what is drawn is what the rules say: boards, columns and exits come from t
   assert.match(text('main.js'), /R\.newPlace\(s\)/, 'the button takes the same way as the end of a round');
 });
 
+test('mobile HUD stays visible during non-blocking .line banners and READY/BOSS labels sit >= 10px in a flex top row outside the meter bar', () => {
+  const html = text('index.html');
+  const css = text('stage-dive.css');
+  const main = text('main.js');
+  assert.match(main, /\$\('hud'\)\.classList\.toggle\('off',\s*!!note\s*&&\s*!note\.line\s*&&\s*touch\.matches\)/, 'non-blocking .line banners must not hide the mobile HUD');
+  assert.doesNotMatch(html, /<span class="solo">[^<]*<i[^>]*><\/i>\s*<em class="ready-tag">/, 'ready-tag must not be crammed inside the 7px .solo bar');
+  assert.match(html, /<span class="top"><b class="name"><\/b><em class="ready-tag"><\/em><span class="won">/, 'HUD top row wraps name, ready-tag, and round picks cleanly');
+  const tagRule = css.match(/\.ready-tag\s*\{([^}]+)\}/);
+  assert.ok(tagRule, '.ready-tag CSS rule must exist');
+  const fontMatch = tagRule[1].match(/font(?:-size)?:[^;]*?(\d+(?:\.\d+)?)px/);
+  assert.ok(fontMatch && Number(fontMatch[1]) >= 10, `.ready-tag font size must be >= 10px, got ${fontMatch?.[0]}`);
+  const touchTag = css.match(/\.touch \.ready-tag\s*\{([^}]+)\}/);
+  const touchFont = touchTag?.[1].match(/font(?:-size)?:[^;]*?(\d+(?:\.\d+)?)px/);
+  assert.ok(touchFont && Number(touchFont[1]) >= 10, `.touch .ready-tag font size must be >= 10px, got ${touchFont?.[0]}`);
+  assert.match(css, /--b:\s*clamp\(50px,\s*min\(calc\(var\(--h\) \* 0\.175\),\s*calc\(var\(--w\) \* 0\.095\)\),\s*84px\)/, 'touch controls bound by both viewport height and width');
+  assert.match(css, /\.side \.top\s*\{[\s\S]*?display:\s*flex/, 'HUD top row uses flex layout so READY/BOSS never overlaps round indicators');
+  assert.match(css, /@container \(max-width:\s*740px\)/, 'compact phone HUD extends cleanly through 740px wide screens');
+  const callRule = css.match(/\.touch #call\s*\{([^}]+)\}/);
+  assert.ok(callRule, '.touch #call CSS rule must exist');
+  const pxMatch = callRule[1].match(/calc\((\d+)px/);
+  assert.ok(pxMatch && Number(pxMatch[1]) >= 96, `.touch #call bottom clearance must be >= 96px to clear #hud + .status, got ${pxMatch?.[0]}`);
+});
+
+test('Dye Hard marker sits above every fighter head height and boss guard shields fit each boss silhouette without low-shield clipping', () => {
+  const v3 = text('view3d.js');
+  assert.doesNotMatch(v3, /markGrp\.position\.set\(px,\s*py \+ \(dp\.solo \? 3\.55 : 1\.72\)/, 'Dye Hard marker must not sit at hardcoded 1.72m face height');
+  assert.match(v3, /const HEAD_TOP = \{/, 'view3d defines per-fighter standing head heights');
+  assert.match(v3, /const BOSS_SHIELD = \{/, 'view3d defines per-boss fitted guard shield envelopes');
+  for (const id of Object.keys(R.CAST)) {
+    assert.match(v3, new RegExp(`BOSS_SHIELD\\s*=\\s*\\{[\\s\\S]*?\\b${id}\\s*:`), `BOSS_SHIELD must have an entry for ${id}`);
+    assert.match(v3, new RegExp(`HEAD_TOP\\s*=\\s*\\{[\\s\\S]*?\\b${id}\\s*:`), `HEAD_TOP must have an entry for ${id}`);
+  }
+  assert.match(v3, /fxC\.shieldGrp\.scale\.set\(/, 'boss shield uses non-uniform silhouette-fitted scaling');
+  assert.match(v3, /const k = 0\.96 \+ frac \* 0\.08/, 'low/depleted boss shield never shrinks inside the boss silhouette');
+});
+
+test('projectiles & sparks are pooled/instanced, stage props are batched, and menu scales down rendering via setLobby', () => {
+  const v3 = text('view3d.js');
+  const main = text('main.js');
+  assert.doesNotMatch(v3, /while \(shotGroup\.children\.length\) shotGroup\.remove/, 'projectiles must be pooled instead of rebuilt every frame');
+  assert.match(v3, /function mergePartGeos\(/, 'stage/prop/crowd geometry is batched via mergePartGeos');
+  assert.match(v3, /sparkInst\s*=\s*new THREE\.InstancedMesh\(/, 'sparks render via a single InstancedMesh draw call');
+  assert.match(v3, /setLobby\(/, 'view3d exposes setLobby to reduce menu GPU cost');
+  assert.match(main, /view\.setLobby\(/, 'main.js toggles lobby rendering mode when entering/leaving home screen');
+});
+
+test('boneLocalY computes exact root-local bone height without full-tree updateMatrixWorld(true) in poseFighter foot anchoring', async () => {
+  const THREE = await import('./lib/three.module.js');
+  const f3 = await import('./fighters3d.js');
+  assert.equal(typeof f3.boneLocalY, 'function', 'fighters3d exports boneLocalY helper');
+  const root = new THREE.Group();
+  root.position.set(3.2, -1.4, 0.44);
+  root.rotation.set(0.15, 0.7, -0.08);
+  root.scale.set(1.3, 1.365, 1.3);
+  const pelvis = new THREE.Bone(); pelvis.position.set(0, 0.72, 0.02); pelvis.rotation.set(0.32, -0.18, 0.05);
+  const thigh = new THREE.Bone(); thigh.position.set(-0.14, -0.06, 0); thigh.rotation.set(-0.85, 0.1, 0.04);
+  const shin = new THREE.Bone(); shin.position.set(0, -0.34, 0); shin.rotation.set(1.25, 0, -0.02);
+  const foot = new THREE.Bone(); foot.position.set(0, -0.31, 0.04); foot.rotation.set(-0.4, 0.05, 0);
+  root.add(pelvis); pelvis.add(thigh); thigh.add(shin); shin.add(foot);
+  root.updateMatrixWorld(true);
+  const expected = new THREE.Vector3();
+  foot.getWorldPosition(expected);
+  root.worldToLocal(expected);
+  const actual = f3.boneLocalY(foot, root);
+  assert.ok(Math.abs(actual - expected.y) < 1e-5, `boneLocalY=${actual} must match worldToLocal=${expected.y}`);
+  const src = text('fighters3d.js');
+  const anchorBlock = src.slice(src.indexOf('Anchor grounded soles'), src.indexOf('if (bones.Weapon)'));
+  assert.doesNotMatch(anchorBlock, /updateMatrixWorld\(true\)/, 'foot anchoring must not trigger a full-tree updateMatrixWorld(true)');
+});
+
+test('concert atmosphere, platform depth occlusion, dual-boss spotlights, open crowd rail, and single boss title work cleanly with open landscapes', () => {
+  const v3 = text('view3d.js');
+  const f3 = text('fighters3d.js');
+  assert.match(v3, /spotBeams/, 'view3d renders volumetric tracking spotlight beams');
+  assert.match(v3, /const bothBoss = s\.p\[0\]\.solo > 0 && s\.p\[1\]\.solo > 0/, 'simultaneous boss transformations split spotlights 1-to-1');
+  assert.match(v3, /function spawnAmpWave\(/, 'view3d triggers bass shockwave waves off Marshall amp stacks on heavy impacts');
+  assert.match(v3, /frontFans/, 'view3d brings cheering front-barricade fans into view during fights');
+  assert.match(v3, /FRONT_SLOTS\s*=\s*\[\s*\{ col: midCol - 4,/, 'front-row fans stay centered relative to W/2 inside the open center pit bay');
+  assert.doesNotMatch(v3, /word\(exits\(s\)\[who\]/, 'boss reveal uses one cinematic title instead of duplicated announcements');
+  assert.doesNotMatch(v3, /SAAD_CRIES\s*=\s*\[[^\]]*SKULL OCTOPUS/, 'ongoing pit cries must not duplicate boss reveal announcements');
+  assert.doesNotMatch(v3, /ADAM_CRIES\s*=\s*\[[^\]]*MEGATRON/, 'ongoing pit cries must not duplicate boss reveal announcements');
+  assert.doesNotMatch(v3, /CLEM_CRIES\s*=\s*\[[^\]]*PAIN CANVAS/, 'ongoing pit cries must not duplicate boss reveal announcements');
+  assert.match(v3, /cryCD = Math\.max\(cryCD,\s*2\.4\)/, 'boss reveal suppresses pit cries during the cinematic title window');
+  assert.match(v3, /s\.p\[up\]\.solo < 360/, 'ongoing boss pit cries wait until the transformation title clears');
+  assert.doesNotMatch(v3, /word\(x,\s*y - 34,\s*'STICKY!'/, 'STICKY! callout sits cleanly above the Dye Hard pick marker');
+  assert.match(v3, /const deckDepth = 1\.88;[^\n]*\r?\n\s*const deckCenterZ = -1\.00;/, 'amp riser deck stays behind foreground fighter Z-plane');
+  assert.match(v3, /topRail\.position\.set\(0,\s*-0\.045,\s*-0\.34\)/, 'overhead truss landing rails stay behind foreground fighter Z-plane');
+  assert.match(v3, /const minZ = \(!touchPad && camera\.aspect >= 1\) \? 13\.4 : 10\.2/, 'desktop fight camera keeps stage-front crowd framed cleanly');
+  assert.match(f3, /uRimCol/, 'fighters3d injects subtle colored Fresnel rim lighting');
+  assert.match(f3, /uRimPow/, 'fighters3d dynamically drives fighter rim intensity');
+});
+
+

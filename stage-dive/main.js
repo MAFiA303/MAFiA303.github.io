@@ -1,6 +1,6 @@
 import * as R from './sim.js?v=17';
-import { createView, describeVenue } from './view3d.js?v=34';
-import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=31';
+import { createView, describeVenue } from './view3d.js?v=35';
+import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=32';
 import { createDuel, goOn } from './duel.js?v=17';
 import { connect, newCode, isCode } from './link.js?v=6';
 import { createButtons, createSteps } from './buttons.js?v=4';
@@ -321,6 +321,7 @@ const sides = [0, 1].map((i) => {
     hpBar: n.querySelector('.hurt i'),
     solo: n.querySelector('.solo i'),
     row: n.querySelector('.solo'),
+    readyTag: n.querySelector('.ready-tag'),
     shots: [...n.querySelectorAll('.shots i')],
     got: n.querySelector('.got'),
     had: '',
@@ -364,6 +365,11 @@ function bars() {
     const isActive = p.solo > 0;
     q.row.classList.toggle('banked', isBanked);
     q.row.classList.toggle('active', isActive);
+    if (q.readyTag) {
+      put(q.readyTag, isActive ? 'BOSS' : isBanked ? 'READY' : '');
+      q.readyTag.classList.toggle('active', isActive);
+      q.readyTag.classList.toggle('banked', isBanked);
+    }
 
     const shots = R.loaded(p, id) || (p.solo && id === 'clem' ? s.notes.filter((n) => n.of === i).length : p.ammo);
     q.shots.forEach((n, k) => n.classList.toggle('on', shots > k));
@@ -443,7 +449,8 @@ function show({ home = false, note = null }) {
     row.append(...list.flatMap(([k, what]) => { const n = document.createElement('kbd'); n.textContent = k; return [n, ` ${what} `]; }));
     return row;
   }));
-  $('hud').classList.toggle('off', !!note && touch.matches);
+  $('hud').classList.toggle('off', !!note && !note.line && touch.matches);
+  view.setLobby(home);
   fit();
 }
 
@@ -465,6 +472,7 @@ function begin(next, who, seat, seed = Math.random() * 2 ** 31) {
   wantsMore = false; stuck = 0; solos = 0; joke = ''; sorry = false; netRtt = null;
   if (next !== 'daily') dailyRun = null;
   view.clear();
+  view.setLobby(next === 'home');
   minds = [{ r: 5 + (seed | 0) }, { r: 9 + (seed | 0) }];
 }
 
@@ -719,7 +727,7 @@ let lastLobby = 0; let before = 0; const steps = createSteps();
 function frame(now) {
   requestAnimationFrame(frame);
   if (mode === 'home') {
-    if (now - lastLobby < 1000 / 30 - 0.6) return;
+    if (now - lastLobby < 1000 / 20 - 0.6) return;
     lastLobby = now;
   }
   const took = (now - before) / 1000;

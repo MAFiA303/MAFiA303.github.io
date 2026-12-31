@@ -15,7 +15,7 @@ import { buildAdi, adiPose } from './adi.js?v=2';
 import { makeMoose } from './moose.js?v=3';
 import { buildJassmin, jassminPose } from './jassmin.js?v=1';
 import { makeStreetCat } from './streetcat.js?v=2';
-import { W, FLOOR, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, MEAL, STAMPEDE_WIND, POUNCE_WIND } from './sim.js?v=17';
+import { W, FLOOR, FULL, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, MEAL, STAMPEDE_WIND, POUNCE_WIND } from './sim.js?v=17';
 
 export const TINT = { saad: '#35e0c0', sharkas: '#ff9234', clem: '#e64878', adi: '#d4e83a', jassmin: '#ff6f5e' };
 const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, adi: 0xd4e83a, jassmin: 0xff6f5e };
@@ -38,6 +38,20 @@ const _qWorld = new THREE.Quaternion();
 const _qLocal = new THREE.Quaternion();
 const _qTarget = new THREE.Quaternion();
 const _axis = new THREE.Vector3();
+const _chainV = new THREE.Vector3();
+
+// Exact root-local Y coordinate of a bone by walking only its local ancestor chain (4 bones)
+// instead of running a full-subtree rig.root.updateMatrixWorld(true) + worldToLocal inversion!
+export function boneLocalY(bone, stopRoot) {
+  _chainV.set(0, 0, 0);
+  let cur = bone;
+  while (cur && cur !== stopRoot) {
+    cur.updateMatrix();
+    _chainV.applyMatrix4(cur.matrix);
+    cur = cur.parent;
+  }
+  return _chainV.y;
+}
 
 // Guitar-local grip sockets (Lefty Saad: headstock -X, body +X; Righty Adam & Clem: mirrored in X so body is -X, neck +X!)
 const SOCK_NECK = new THREE.Vector3(-0.08, 0.0, -0.02);
@@ -355,11 +369,10 @@ function stylizeRig(root, addOutlines = true, isBoss = false) {
 
   root.traverse((o) => {
     if (!o.isMesh || o.userData.isOutline || o.userData.bare) return;
-    o.castShadow = true;
-    o.receiveShadow = true;
-
     const isGuitar = o.name.includes('Guitar') || o.name.includes('Gtr');
     const isSmall = o.name.includes('Btn') || o.name.includes('Frog') || o.name.includes('Chain') || o.name.includes('Gazyr') || o.name.includes('Sparks');
+    o.castShadow = !isSmall && !isGuitar;
+    o.receiveShadow = true;
 
     if (isBoss) {
       // Keep Skull Octopus glossy neon lacquer & Cat-Megatron brushed silver metallic armor crisp & vivid!
@@ -416,15 +429,19 @@ function stylizeRig(root, addOutlines = true, isBoss = false) {
   return headMat;
 }
 
-// Nail polish on whoever Jassmin has hit: up to six coats, each a stroke round one part of the body, with drips. The strokes
-// are placed on the standing body, so they stay where they are however somebody moves. coats: how many are on.
-function takePolish(m, coats) {
+// Nail polish + subtle colored concert Fresnel rim lighting separating dark outfits from arenas (0 extra draw calls!)
+function takePolish(m, coats, rimCol, rimPow, rimMul = 1.0) {
   if (!m.isMeshToonMaterial || m.vertexColors) return; const before = m.onBeforeCompile; const half = m.name === 'Saad_HairHalf';
+  const mulUniform = { value: rimMul };
   m.onBeforeCompile = (s, renderer) => {
-    before.call(m, s, renderer); s.uniforms.uCoats = coats;
+    before.call(m, s, renderer);
+    s.uniforms.uCoats = coats;
+    s.uniforms.uRimCol = rimCol;
+    s.uniforms.uRimPow = rimPow;
+    s.uniforms.uRimMul = mulUniform;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRest; varying vec3 vBody;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBody = aRest;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vBody; uniform float uCoats;
+      varying vec3 vBody; uniform float uCoats; uniform vec3 uRimCol; uniform float uRimPow; uniform float uRimMul;
       float stroke(vec3 mid, vec3 way, float wide, float along, float k) {
         float on = clamp(uCoats - k, 0.0, 1.0); if (on <= 0.0) return 0.0;
         float d = dot(vBody - mid, normalize(way)); float edge = 0.006 * sin(along * 95.0 + k) + 0.004 * sin(along * 231.0);
@@ -440,15 +457,21 @@ function takePolish(m, coats) {
         m = max(m, stroke(vec3(0.4, 0.845, 0.0), vec3(-0.88, 0.46, 0.0), 0.05, vBody.z, 4.0) * step(0.21, x));
         return max(m, stroke(vec3(0.0, 1.36, 0.0), vec3(0.4, 0.91, 0.0), 0.036, along, 5.0) * step(1.05, y));
       }`).replace('#include <color_fragment>', '#include <color_fragment>\nfloat wet = uCoats > 0.0 ? polish() : 0.0; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.004, 0.022), wet);')
-      .replace('#include <opaque_fragment>', 'outgoingLight += wet * (vec3(0.05, 0.0, 0.002) + 0.6 * pow(max(0.0, dot(normal, normalize(vec3(0.25, 0.6, 0.75)))), 36.0));\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', `outgoingLight += wet * (vec3(0.05, 0.0, 0.002) + 0.6 * pow(max(0.0, dot(normal, normalize(vec3(0.25, 0.6, 0.75)))), 36.0));
+      float rimF = smoothstep(0.40, 0.90, 1.0 - max(0.0, dot(normal, geometryViewDir)));
+      float rimUp = smoothstep(-0.35, 0.65, normal.y) * 0.55 + 0.45;
+      outgoingLight += uRimCol * (rimF * rimF * uRimPow * uRimMul * rimUp);
+      #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => (half ? 'polish on half green hair' : 'polish');
+  m.customProgramCacheKey = () => (half ? 'polish-rim on half green hair' : 'polish-rim');
 }
 
 function prepRigData(root, addOutlines = true, isBoss = false) {
   root.updateMatrixWorld(true);
   const headMat = stylizeRig(root, addOutlines, isBoss);
   const coats = { value: 0 };
+  const rimCol = { value: new THREE.Color(0xffffff) };
+  const rimPow = { value: 0.48 };
   if (!isBoss) {
     const home = root.matrixWorld.clone().invert(); const place = new THREE.Matrix4(); // where every point sits on the standing body
     root.traverse((o) => { if (!o.isMesh || o.userData.isOutline || o.geometry.attributes.aRest) return; o.geometry.setAttribute('aRest', o.isSkinnedMesh ? o.geometry.attributes.position : o.geometry.attributes.position.clone().applyMatrix4(place.multiplyMatrices(home, o.matrixWorld))); });
@@ -470,7 +493,7 @@ function prepRigData(root, addOutlines = true, isBoss = false) {
       for (const m of mList) {
         if (m && !mats.includes(m)) {
           if (m.color && !m.userData.origColor) m.userData.origColor = m.color.clone();
-          if (!isBoss) takePolish(m, coats);
+          if (!isBoss) takePolish(m, coats, rimCol, rimPow, m === headMat ? 0.28 : 1.0);
           mats.push(m);
         }
       }
@@ -505,7 +528,7 @@ function prepRigData(root, addOutlines = true, isBoss = false) {
     root.worldToLocal(fL); root.worldToLocal(fR);
     footRestY = Math.min(fL.y, fR.y);
   }
-  return { root, bones, mats, ik, headMat, coats, curExpr: 'idle', footRestY };
+  return { root, bones, mats, ik, headMat, coats, rimCol, rimPow, curExpr: 'idle', footRestY };
 }
 
 // Offscreen 3D cartoon studio portrait snapshot cache (rendered live from the cartoon GLBs!)
@@ -795,6 +818,10 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
     const dyeBlend = Math.min(1, Math.max(me.dyed * 0.85, p.sticky > 0 ? Math.min(1, p.sticky / 60) : 0));
     const heat = p.hot > 0 ? Math.min(1, p.hot / 24) * (0.86 + Math.sin(me.t * 21) * 0.14) : 0; // red all over, flickering
     if (rig.coats) rig.coats.value = p.paint > rig.coats.value ? Math.min(p.paint, rig.coats.value + dt * 7) : p.paint; // brushed on, not switched on
+    if (rig.rimCol && rig.rimPow) {
+      rig.rimCol.value.setHex(TINT_HEX[id] || 0xffffff);
+      rig.rimPow.value = (p.charge >= FULL || p.heavy) ? 0.72 : 0.50;
+    }
     const bleedGlow = p.bleed > 0 ? 0.18 + Math.sin(me.t * 16) * 0.08 : 0;
     const bruiseGlow = p.bruise > 0 ? 0.16 + Math.sin(me.t * 12) * 0.06 : 0;
     for (const m of activeMats) {
@@ -1186,12 +1213,9 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
     driveBone(bones.ShinR,  ...shR, bRate);
     driveBone(bones.FootR,  ...ftR, bRate);
 
-    // Anchor grounded soles to the stage floor across all 5 fighters (including Adi & Jassmin pose overrides!)
+    // Anchor grounded soles to the stage floor across all 5 fighters (walking only the 4-bone leg chain!)
     if (p.ground && !p.roll && p.move !== SLIDE && !p.carried && !p.stun && bones.Pelvis && bones.FootL && bones.FootR && rig.footRestY !== undefined) {
-      rig.root.updateMatrixWorld(true);
-      bones.FootL.getWorldPosition(_fL); bones.FootR.getWorldPosition(_fR);
-      rig.root.worldToLocal(_fL); rig.root.worldToLocal(_fR);
-      const minFootY = Math.min(_fL.y, _fR.y);
+      const minFootY = Math.min(boneLocalY(bones.FootL, rig.root), boneLocalY(bones.FootR, rig.root));
       if (minFootY < rig.footRestY) {
         bones.Pelvis.position.y += Math.min(0.42, rig.footRestY - minFootY);
       }
