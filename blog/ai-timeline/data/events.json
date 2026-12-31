@@ -16643,6 +16643,146 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-50dd9c0c8210964b",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "AI-powered approach could unlock more powerful magnets for fusion energy",
+      "shortTitle": "AI-powered approach could…",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "MIT News AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "MIT researchers developed a way to simulate the effect of microstructural defects in the superconducting magnets that enable smaller fusion reactors.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "MIT News AI",
+          "url": "https://news.mit.edu/2026/ai-powered-approach-could-unlock-more-powerful-magnets-fusion-energy-1231"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-c63b89b5cd01be89",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "Grok 5 and River-1-Base",
+      "shortTitle": "Grok 5 and River-1-Base",
+      "category": "models",
+      "region": "Global",
+      "org": "Simon Willison",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "It's the last day of 2026 and two separate labs are rushing out one last model.",
+      "details": [
+        "SpaceX Super Intelligence (they embraced the \"SI\" embarrassment by renaming from SpaceXSI earlier this year - the name switched in their Terms of Service on October 12th ) just announced Grok 5."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Simon Willison",
+          "url": "https://simonwillison.net/2026/Dec/31/grok-5-river-1/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-58c9aaacdb16caa3",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "Anthropic confirms failed cyberattacks amid Google AI breach",
+      "shortTitle": "Anthropic confirms failed…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Anthropic has confirmed that it was targeted in unsuccessful cyberattacks around the same time hackers breached Google and stole code from two of its Gemini AI models.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/anthropic-confirms-failed-cyberattacks-amid-google-ai-breach/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-58bff2b7022783af",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "Vail Resorts data breach exposed personal info of 8.9 million guests",
+      "shortTitle": "Vail Resorts data breach…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Nearly 9 million email addresses from Vail Resorts' systems have been leaked after the Inception extortion gang published stolen data.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/vail-resorts-data-breach-exposed-personal-info-of-89-million-guests/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-016367f8df8f297f",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "Zoho confirms data breach after hackers compromise employee accounts",
+      "shortTitle": "Zoho confirms data breach…",
+      "category": "security",
+      "region": "Global",
+      "org": "BleepingComputer",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Zoho has disclosed a data breach after hackers compromised the work accounts of two employees through a social engineering attack.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/zoho-confirms-data-breach-after-hackers-compromise-employee-accounts/"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-dfc2bca2489a669a",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "ZeroTier Discloses Breach Linked to Suspected Zero-Day, Urges Users to Recreate Networks",
+      "shortTitle": "ZeroTier Discloses Breach…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "ZeroTier has disclosed details of a breach that involved unauthorized access to its systems by leveraging a suspected zero-day vulnerability in its Legacy Central platform.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/zerotier-discloses-breach-linked-to.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
