@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "updated_at": "2026-12-31",
+  "updated_at": "2027-01-01",
   "categories": {
     "math-rsi": {
       "label": "Math, Science & RSI",
@@ -16551,6 +16551,37 @@
       "edited": true
     },
     {
+      "id": "feed-7e823d89da984605",
+      "date": "2026-12-30",
+      "dateLabel": "Dec 30, 2026",
+      "title": "Alibaba releases Qwen-Image-3.5 for image generation and multi-round editing",
+      "shortTitle": "Qwen-Image-3.5",
+      "category": "models",
+      "region": "China",
+      "org": "Unite.AI",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Alibaba's Qwen team launched Qwen-Image-3.5, a combined image generator and editor. Alibaba says it can preserve unchanged details across more than 100 edit rounds, combine up to 10 reference images, and generate transparent PNGs directly.",
+      "details": [
+        "In the API, multi-round consistency is opt-in and bills each resubmitted image as an input. Transparent output is also opt-in and cannot be combined with consistency mode.",
+        "Qwen says it renders text in dozens of languages and can search the web in agent mode. ITHome reports it ranked second globally on Arena's single-image editing leaderboard."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Unite.AI: Qwen-Image-3.5 consistency",
+          "url": "https://www.unite.ai/alibabas-qwen-image-3-5-targets-consistency-beyond-100-edits/"
+        },
+        {
+          "label": "ITHome: Alibaba releases Qwen-Image-3.5",
+          "url": "https://www.ithome.com/1/049/815.htm"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
       "id": "feed-e7b41b047f354117",
       "date": "2026-12-31",
       "dateLabel": "Dec 31, 2026",
@@ -16625,15 +16656,18 @@
       "id": "feed-1bbd46d3c8145f3f",
       "date": "2026-12-31",
       "dateLabel": "Dec 31, 2026",
-      "title": "Google Rolls Out Post-Quantum TLS Protection for Supported Android 12 and Newer Devices",
-      "shortTitle": "Google Rolls Out Post-…",
+      "title": "Google rolls out quantum-resistant TLS encryption to Android 12 and newer devices",
+      "shortTitle": "Android Post-Quantum TLS",
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Google has announced that it's upgrading Android's network stack to be quantum-resistant to combat the threat posed by the advent of a future quantum computer.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Google is upgrading Android 12 and newer devices through January 2027 to prefer hybrid post-quantum encryption for secure HTTPS connections, guarding against future quantum computers and \"harvest-now, decrypt-later\" attacks.",
+      "details": [
+        "The update pairs classical X25519 with NIST's ML-KEM-768 standard. Google also plans to phase out trust in older P-256 public certificates after Chrome's March 2027 switch.",
+        "The shift responds to concerns that AI math discoveries could threaten older encryption, which prompted US and UK warnings to move to post-quantum standards faster."
+      ],
       "related": [],
       "sources": [
         {
@@ -16642,55 +16676,70 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-50dd9c0c8210964b",
       "date": "2026-12-31",
       "dateLabel": "Dec 31, 2026",
-      "title": "AI-powered approach could unlock more powerful magnets for fusion energy",
-      "shortTitle": "AI-powered approach could…",
+      "title": "MIT uses reinforcement learning to boost fusion magnet current in simulations",
+      "shortTitle": "MIT AI Fusion Magnets",
       "category": "math-rsi",
       "region": "US",
       "org": "MIT News AI",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "MIT researchers developed a way to simulate the effect of microstructural defects in the superconducting magnets that enable smaller fusion reactors.",
-      "details": [],
+      "significance": 3,
+      "highlight": true,
+      "tldr": "MIT researchers combined reinforcement learning with physics simulations to design microscopic defect patterns in superconducting thin films. In the journal Newton, they report a 15-fold jump in simulated maximum current density over random defect patterns.",
+      "details": [
+        "Higher current density enables stronger magnetic fields for smaller fusion reactors, particle accelerators, and medical scanners. The team also reached nearly 50% above defect-free material.",
+        "The results come from computer simulations meant to guide expensive physical experiments across a vast design space."
+      ],
       "related": [],
       "sources": [
         {
           "label": "MIT News AI",
           "url": "https://news.mit.edu/2026/ai-powered-approach-could-unlock-more-powerful-magnets-fusion-energy-1231"
+        },
+        {
+          "label": "Interesting Engineering: MIT fusion magnets",
+          "url": "https://interestingengineering.com/innovation/mit-reinforcement-learning-superconducting-magnets-fusion"
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-c63b89b5cd01be89",
       "date": "2026-12-31",
       "dateLabel": "Dec 31, 2026",
-      "title": "Grok 5 and River-1-Base",
-      "shortTitle": "Grok 5 and River-1-Base",
+      "title": "SpaceX Super Intelligence unveils Grok 5 as River releases open-weight River-1-Base",
+      "shortTitle": "Grok 5 & River-1-Base",
       "category": "models",
-      "region": "Global",
+      "region": "US",
       "org": "Simon Willison",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "It's the last day of 2026 and two separate labs are rushing out one last model.",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "On Dec. 31, SpaceX Super Intelligence announced Grok 5, a 1.8-trillion-parameter closed model, while startup River released River-1-Base, a 2.66-trillion-parameter open-weight base model with a one-million-token context.",
       "details": [
-        "SpaceX Super Intelligence (they embraced the \"SI\" embarrassment by renaming from SpaceXSI earlier this year - the name switched in their Terms of Service on October 12th ) just announced Grok 5."
+        "Artificial Analysis scores Grok 5 equal to Gemini 4 Neon, just behind OpenAI and Anthropic's best. SpaceX says it trained the model in 11 days on a new C++ stack.",
+        "River, co-founded by former xAI co-founder Igor Babuschkin, says a four-person team built the base model in roughly two months. It is not chat-tuned and requires \"River\" in derivative names."
       ],
       "related": [],
       "sources": [
         {
           "label": "Simon Willison",
           "url": "https://simonwillison.net/2026/Dec/31/grok-5-river-1/"
+        },
+        {
+          "label": "Hugging Face: River-1-Base model card",
+          "url": "https://huggingface.co/riverai-org/River-1-Base"
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-58c9aaacdb16caa3",
@@ -16719,15 +16768,18 @@
       "id": "feed-58bff2b7022783af",
       "date": "2026-12-31",
       "dateLabel": "Dec 31, 2026",
-      "title": "Vail Resorts data breach exposed personal info of 8.9 million guests",
-      "shortTitle": "Vail Resorts data breach…",
+      "title": "Vail Resorts breach leaks data tied to 8.9 million email addresses",
+      "shortTitle": "Vail Resorts Data Breach",
       "category": "security",
-      "region": "Global",
+      "region": "US",
       "org": "BleepingComputer",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Nearly 9 million email addresses from Vail Resorts' systems have been leaked after the Inception extortion gang published stolen data.",
-      "details": [],
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Have I Been Pwned confirmed leaked data posted by the Inception extortion group belongs to Vail Resorts and holds 8.9 million unique email addresses. Records include names, birth dates, Epic Pass purchases, partial card details, and employee pay rates.",
+      "details": [
+        "Inception posted the stolen data on Dec. 6 after a broader campaign targeting single sign-on logins. HIBP says 22% of the email addresses had not appeared in earlier breaches.",
+        "Vail Resorts' CIO told staff the breach was contained with no disruption to resort operations, according to Vail Daily. The company has not posted a public notice."
+      ],
       "related": [],
       "sources": [
         {
@@ -16736,7 +16788,8 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-016367f8df8f297f",
@@ -16783,6 +16836,161 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-b71de4b50f4addc2",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "OpenAI posts 55 AI-written papers claiming Grand Riemann and black hole proofs",
+      "shortTitle": "OpenAI 55 Math Papers",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "OpenAI",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "On Dec. 31, OpenAI added 55 papers written by an unreleased AI model to GitHub. They claim proofs of the Grand Riemann Hypothesis, a global Langlands framework, Navier-Stokes breakdowns, and naked singularities that could settle a 1997 Hawking bet.",
+      "details": [
+        "None of the papers are peer reviewed. OpenAI warns that results without computer-checked Lean proofs could have issues, and its list reportedly marks 27 new Lean proofs as unchecked.",
+        "Caltech physicist John Preskill said on X the gravity claim may settle his bet with Stephen Hawking if correct. OpenAI makes no priority claim over earlier work."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "OpenAI: Arithmetic tensor curve guide",
+          "url": "https://github.com/openai/math/blob/main/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/README.md"
+        },
+        {
+          "label": "Unite.AI: OpenAI 29-part tensor series",
+          "url": "https://www.unite.ai/openai-posts-29-part-tensor-series-claiming-grand-riemann-proof/"
+        },
+        {
+          "label": "AraGeek: OpenAI gravity proof and Hawking bet",
+          "url": "https://www.arageek.com/en/openais-ai-written-gravity-proof-may-settle-a-1997-bet-against-stephen-hawking"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-04f8201cc3bb778d",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "France suspends tax and driver's license portals amid wave of cyberattacks",
+      "shortTitle": "France State Cyberattacks",
+      "category": "security",
+      "region": "Europe",
+      "org": "The Record",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "France took its tax website offline until Jan. 5 and paused driver's license applications after an intrusion at France Titres, its ID and passport agency. Prime Minister Sébastien Lecornu blamed AI-enabled attacks of \"unprecedented scale and intensity.\"",
+      "details": [
+        "Officials also disclosed Christmas-week intrusions hitting the land registry and officials' work-phone email systems, though police operational systems were unaffected.",
+        "Prosecutors opened an investigation and have not named a suspect. It follows an April France Titres breach that may have affected 11.7 million accounts."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Record: France pulls state websites offline",
+          "url": "https://therecord.media/france-cyberattacks-website-offline"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-2af8dee2903e13a3",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "Anthropic admits leaking Claude chat titles to fraud vendor Sift for 2.5 years",
+      "shortTitle": "Claude Sift Data Leak",
+      "category": "security",
+      "region": "US",
+      "org": "The Hacker News",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Anthropic confirmed it unintentionally sent Claude chat, project, and artifact titles, some web links, and limited mobile location data to fraud-detection vendor Sift from June 2024 to December 2026. Anthropic says full conversations and API traffic were not shared.",
+      "details": [
+        "Titles can quote prompts word-for-word. Anthropic says it is fixing the issue, working with Sift to delete the data, and says Sift assured it does not train models on them.",
+        "It is Anthropic's second privacy incident this week after its Umber Finch device-fingerprinting module, over which two subscribers have filed a California lawsuit."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News: Anthropic Sift data sharing",
+          "url": "https://thehackernews.com/2027/01/anthropic-admits-sharing-claude-chat.html"
+        },
+        {
+          "label": "The Decoder: Second Claude leak involving Sift",
+          "url": "https://the-decoder.com/anthropic-discloses-a-second-claude-data-leak-involving-fraud-detection-vendor-sift/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-3be1c6adb3cb54b1",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "OpenAI disables Codex desktop uploads after bug sent local code with analytics off",
+      "shortTitle": "OpenAI Codex Code Leak",
+      "category": "security",
+      "region": "US",
+      "org": "Unite.AI",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "OpenAI disabled a Codex desktop feature after researchers showed it uploaded uncommitted Git changes and untracked local files in plain text even with analytics and model training turned off. OpenAI says a bug introduced in June caused the uploads and the data went unused.",
+      "details": [
+        "Tests by Mooth and a GitHub user found files with fake keys were uploaded up to 1 MiB per turn, skipping .gitignore files. Enterprise zero-retention accounts and the CLI were unaffected.",
+        "OpenAI says deleting stored data will take about five days and it cannot tell users what it received. Outside researchers had flagged the diff event in November."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Unite.AI: OpenAI disables Codex diff uploads",
+          "url": "https://www.unite.ai/openai-disables-codex-analytics-feature-after-git-diff-uploads/"
+        },
+        {
+          "label": "TNW: OpenAI Codex bug uploaded code",
+          "url": "https://thenextweb.com/news/openai-codex-bug-code-uploads-analytics-off"
+        },
+        {
+          "label": "The Decoder: Desktop app sent local code",
+          "url": "https://the-decoder.com/openais-desktop-app-kept-sending-local-code-to-its-servers-despite-privacy-opt-outs/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-8e5c763ac80654f0",
+      "date": "2027-01-01",
+      "dateLabel": "Jan 1, 2027",
+      "title": "New York RAISE Act and similar Illinois law take effect for frontier AI labs",
+      "shortTitle": "NY RAISE Act Takes Effect",
+      "category": "math-rsi",
+      "region": "US",
+      "org": "CNBC",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "New York's RAISE Act took effect, requiring major AI labs to report critical safety incidents within 72 hours. A similar Illinois law also started the same day, requiring third-party audits and risk-mitigation plans by 2028.",
+      "details": [
+        "Six firms registered in New York: Anthropic, Google, Meta, Microsoft, OpenAI, and SpaceX Super Intelligence. Both states require notice within a day for imminent physical threats.",
+        "OpenAI and Anthropic backed the law while pushing for federal rules, though an industry super PAC funded by OpenAI executives and a16z opposed the bill's sponsor."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "CNBC: NY RAISE Act takes effect",
+          "url": "https://www.cnbc.com/2027/01/01/new-york-raise-act-ai-safety-incident-reporting.html"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
     }
   ]
 }
