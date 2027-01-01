@@ -16991,6 +16991,171 @@
       "automated": true,
       "verified": false,
       "edited": true
+    },
+    {
+      "id": "feed-3943d765791e5478",
+      "date": "2027-01-01",
+      "dateLabel": "Jan 1, 2027",
+      "title": "Go\\'eland: A Concurrent, Certifying, and Complete Tableau-Based First-Order Theorem Prover",
+      "shortTitle": "Theorem Prover",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.LO (Logic / Lean 4)",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Free-variable tableaux provide a natural framework for automated reasoning on first-order formulas, but eager branch closure raises a fundamental completeness issue: instantiating variables shared by several branches may prevent the remaining branches from closing.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.LO (Logic / Lean 4)",
+          "url": "https://arxiv.org/abs/2612.50718"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-cbef15c500ba5067",
+      "date": "2027-01-01",
+      "dateLabel": "Jan 1, 2027",
+      "title": "Robust-RSI: Fault Repair in Autonomous Model Training for Recursive Self-Improvement",
+      "shortTitle": "Recursive Self-Improvement",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Autonomous model training offers a promising path toward recursive self-improvement (RSI).",
+      "details": [
+        "As agents train stronger models, the training pipelines behind them become the foundation for subsequent rounds, carrying forward any unnoticed faults."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2612.50976"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-222994fca2a8cc54",
+      "date": "2027-01-01",
+      "dateLabel": "Jan 1, 2027",
+      "title": "Piccolo-1.5: Multimodal Decision Models through Data-Driven Recursive Self-Improvement",
+      "shortTitle": "Recursive Self-Improvement",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "arXiv cs.AI",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Building on Piccolo 1.0, we present Piccolo-1.5, a family of 4B, 9B, and 27B multimodal decision models.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "arXiv cs.AI",
+          "url": "https://arxiv.org/abs/2611.24651"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-f70d61ed017db5a8",
+      "date": "2027-01-01",
+      "dateLabel": "Jan 1, 2027",
+      "title": "AI-Powered Autonomous Pentesting in 2027: Why Proof of Exploit Beats Vulnerability Count",
+      "shortTitle": "AI-Powered Autonomous…",
+      "category": "math-rsi",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Over the past few years, as frontier AI labs have fundamentally changed how vulnerabilities are discovered and how defenders do their daily work, autonomous penetration testing has become a critical part of enterprise security strategies.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2027/01/ai-powered-autonomous-pentesting-in.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-98d3e29258be9eec",
+      "date": "2027-01-01",
+      "dateLabel": "Jan 1, 2027",
+      "title": "Foxit Confirms Admin Console Breach, Urges Microsoft Entra Users to Revoke App Secrets",
+      "shortTitle": "Foxit Confirms Admin…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Foxit has disclosed that it has been the target of a coordinated cyber attack targeting its systems, including Foxit Admin Console, following reports of mass malicious sign-ins to FoxIT PDF SSO applications.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2027/01/foxit-confirms-admin-console-breach.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-64e59c38ea92d225",
+      "date": "2027-01-01",
+      "dateLabel": "Jan 1, 2027",
+      "title": "Zapier Breach Exposes Customer Records and May Have Compromised API Keys and Access Tokens",
+      "shortTitle": "Zapier Breach Exposes…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Business process automation platform Zapier has disclosed a security incident involving customer records and configuration data.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2027/01/zapier-breach-exposes-customer-records.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
+    },
+    {
+      "id": "feed-466411540763a744",
+      "date": "2027-01-01",
+      "dateLabel": "Jan 1, 2027",
+      "title": "ThreatsDay: FBI Data Breach, Record OpenSSH Fixes, AI-Run Ransomware and 17 More Stories",
+      "shortTitle": "ThreatsDay: FBI Data…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "Some of the software showing up in this week's crime reports is stuff you'd happily pay for.",
+      "details": [
+        "Remote support tools, for one."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2027/01/threatsday-fbi-data-breach-record.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
