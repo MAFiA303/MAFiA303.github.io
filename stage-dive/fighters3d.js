@@ -17,7 +17,8 @@ import { buildAdi, adiPose } from './adi.js?v=3';
 import { makeMoose } from './moose.js?v=4';
 import { buildJassmin, jassminPose } from './jassmin.js?v=2';
 import { makeStreetCat } from './streetcat.js?v=3';
-import { buildBursheh, burshehPose } from './bursheh.js?v=1';
+import { groomAdam } from './adam.js?v=1';
+import { buildBursheh, burshehPose } from './bursheh.js?v=2';
 import { makeVampire } from './vampire.js?v=1';
 import { W, FLOOR, FULL, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, MEAL, STAMPEDE_WIND, POUNCE_WIND, BITE_WIND, FLIGHT } from './sim.js?v=18';
 
@@ -361,7 +362,7 @@ function stylizeRig(root, addOutlines = true, isBoss = false) {
   root.traverse((o) => {
     if (!o.isMesh || o.userData.isOutline || o.userData.bare) return;
     const isGuitar = o.name.includes('Guitar') || o.name.includes('Gtr');
-    const isSmall = o.name.includes('Btn') || o.name.includes('Frog') || o.name.includes('Chain') || o.name.includes('Gazyr') || o.name.includes('Sparks');
+    const isSmall = o.name.includes('Btn') || o.name.includes('Frog') || o.name.includes('Chain') || o.name.includes('Gazyr') || o.name.includes('Trim') || o.name.includes('Sparks');
     o.castShadow = !isSmall && !isGuitar;
     o.receiveShadow = true;
 
@@ -634,7 +635,7 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
   }));
 
   // Preload dynamic cartoon expression textures including joyful victory ^ ^ eyes!
-  for (const [id, file, ver] of [['saad', 'saad_face_%.png', 9], ['sharkas', 'adam_face_%.png', 9], ['clem', 'clem_face_%.png', 13], ['bursheh', 'bursheh_face_%.webp', 1], ['adi', 'adi_face_%.png', 2]]) {
+  for (const [id, file, ver] of [['saad', 'saad_face_%.png', 9], ['sharkas', 'adam_face_%.png', 10], ['clem', 'clem_face_%.png', 13], ['bursheh', 'bursheh_face_%.webp', 2], ['adi', 'adi_face_%.png', 2]]) {
     for (const expr of ['idle', 'attack', 'hurt', 'win']) {
       texLoader.load(`./assets/${file.replace('%', expr)}?v=${ver}`, (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
@@ -697,10 +698,10 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
   for (const [id, file] of ROSTER_FILES) {
     model(file).then((gltf) => {
       if (id === 'saad') makeAdi(cloneSkinned(gltf.scene)); // before this one is dressed
-      if (id === 'sharkas') makeBursheh(cloneSkinned(gltf.scene));
+      if (id === 'sharkas') { makeBursheh(cloneSkinned(gltf.scene)); makeAdam(gltf.scene); return; }
       if (id === 'clem') { slim = cloneSkinned(gltf.scene); cleanClem(gltf.scene); if (wanted) makeJassmin(); } // before this one is dressed, too
       try { renderPortraitSnapshot(id, gltf.scene); } catch (e) { console.warn('Portrait snapshot:', e); }
-      if (id === 'sharkas' || id === 'clem') mirrorWeaponX(gltf.scene); // ONLY Saad Mafia is lefty!
+      if (id === 'clem') mirrorWeaponX(gltf.scene); // ONLY Saad Mafia is lefty!
       templates[id] = dressed(gltf.scene);
       for (const fn of portraitCallbacks) fn();
     }).catch((err) => { for (const who of STANDS_ON[id]) gone.add(who); console.error(`Failed to load ${file}:`, err); });
@@ -730,9 +731,18 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
     }).catch((err) => { gone.add('adi'); console.error('Failed to load Adi:', err); });
   }
 
+  // Adam's own body, groomed. His card is made with the same face that he fights with.
+  function makeAdam(body) {
+    insist(() => texLoader.loadAsync('./assets/adam_face_idle.png?v=10')).then((tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; groomAdam(body, tex);
+      try { renderPortraitSnapshot('sharkas', body); } catch (e) { console.warn('Portrait snapshot:', e); }
+      mirrorWeaponX(body); templates.sharkas = dressed(body); for (const fn of portraitCallbacks) fn();
+    }).catch((err) => { gone.add('sharkas'); console.error('Failed to load Adam:', err); });
+  }
+
   // Bursheh stands on Adam's, because both are broad.
   function makeBursheh(body) {
-    insist(() => texLoader.loadAsync('./assets/bursheh_face_idle.webp?v=1')).then((tex) => {
+    insist(() => texLoader.loadAsync('./assets/bursheh_face_idle.webp?v=2')).then((tex) => {
       tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; const made = buildBursheh(body, TOON_GRADIENT, tex);
       try { renderPortraitSnapshot('bursheh', made); } catch (e) { console.warn('Portrait snapshot:', e); }
       templates.bursheh = Object.assign(dressed(made), { held: ['cable', 'ears', 'battery'].map((k) => made.getObjectByName(`Bursheh_Held_${k}`)) }); for (const fn of portraitCallbacks) fn();

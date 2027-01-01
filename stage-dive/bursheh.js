@@ -41,20 +41,26 @@ export function thing(kind, thick = '0.05') { const g = new THREE.Group(); const
 
 /* ---------- Hair and beard ---------- */
 
+// Adam's head is almost a ball. Bursheh's is longer and slimmer, with flat cheeks. Head, hair, beard, nose and in-ears all go through this, so they still fit each other.
+// 1.04 is the chin: above it he gets taller, below it the beard keeps its length.
+const narrow = (y) => 0.87 - 0.03 * ease(clamp((1.2 - y) / 0.14)); const TALL = 1.075; const slim = (v) => { v.x *= narrow(v.y); v.y = v.y > 1.04 ? 1.04 + (v.y - 1.04) * TALL : v.y; return v; };
+const slimmed = (g) => { const { position: p, normal: n } = g.attributes; const v = v3(); for (let i = 0; i < p.count; i += 1) { const y = p.getY(i); if (n) { v.fromBufferAttribute(n, i); v.x /= narrow(y); if (y > 1.04) v.y /= TALL; v.normalize(); n.setXYZ(i, v.x, v.y, v.z); } slim(v.fromBufferAttribute(p, i)); p.setXYZ(i, v.x, v.y, v.z); } p.needsUpdate = true; return g; };
 const HEAD = { x: 0, y: 1.255, z: -0.012 }; const SKULL = { x: 0.186, y: 0.181, z: 0.183 }; const [ROOT, MID, GREY] = ['#0c0a0a', '#25201e', '#6d7377'].map((c) => new THREE.Color(c));
 const on = (f, e, r = 1) => v3(HEAD.x + SKULL.x * r * Math.cos(e) * Math.sin(f), HEAD.y + SKULL.y * r * Math.sin(e), HEAD.z + SKULL.z * r * Math.cos(e) * Math.cos(f)); // f: round the head, 0 the face. e: up, 0 the height of the ears
 const along = (list, x) => { let i = 0; while (i < list.length - 2 && x > list[i + 1][0]) i += 1; const [[x0, a], [x1, b]] = [list[i], list[i + 1]]; return mix(a, b, ease(clamp((x - x0) / (x1 - x0)))); };
-// Where the hair begins: a high forehead, further back at the temples, a narrow strip in front of the ear, down to the neck behind it.
-const LINE = [[0, 0.93], [0.3, 0.92], [0.62, 1.02], [0.9, 0.94], [1.12, 0.66], [1.3, 0.34], [1.42, -0.1], [1.52, -0.12], [1.62, 0.12], [1.95, 0.1], [2.15, -0.35], [2.5, -0.62], [PI, -0.7]];
+// Where the hair begins: a high forehead, nearly straight across, then straight down on both sides of the face to the beard, over the ear, and down to the neck behind it.
+const LINE = [[0, 0.82], [0.35, 0.81], [0.62, 0.85], [0.86, 0.81], [1.02, 0.62], [1.07, 0.36], [1.1, 0.08], [1.15, -0.3], [1.46, -0.3], [1.55, -0.1], [1.64, 0.12], [1.78, 0.06], [1.92, -0.4], [2.2, -0.56], [2.6, -0.66], [PI, -0.7]];
 function grid(rows, cols, at) { const pos = []; const ix = []; for (let i = 0; i <= rows; i += 1) for (let k = 0; k <= cols; k += 1) { const p = at(i / rows, k / cols); pos.push(p.x, p.y, p.z); } const w = cols + 1; for (let i = 0; i < rows; i += 1) for (let k = 0; k < cols; k += 1) { const a = i * w + k; ix.push(a, a + 1, a + w, a + 1, a + w + 1, a + w); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; }
 const dyed = (g, paint) => { const p = g.attributes.position; const col = []; const c = new THREE.Color(); for (let i = 0; i < p.count; i += 1) { paint(c, p.getX(i), p.getY(i), p.getZ(i)); col.push(c.r, c.g, c.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g; };
 const TIE = v3(-0.03, 1.128, -0.213);
 const away = (c) => v3(c.x - HEAD.x, c.y - HEAD.y, c.z - HEAD.z).normalize();
 function combed() { // tight to the head, every strand on its way to the tie
-  const list = [dyed(grid(14, 64, (s, k) => { const f = (k - 0.5) * PI * 2; const e0 = along(LINE, Math.abs(f)); return on(f, mix(e0, PI / 2, s), s < 0.01 ? 0.955 : 1 + Math.sin(s * PI) * 0.012); }), (c) => c.copy(ROOT))];
+  const around = (k) => { const q = Math.abs(k - 0.5) * 2; return Math.sign(k - 0.5) * (q < 0.24 ? q * 3.54 : q < 0.5 ? 0.85 + (q - 0.24) * 1.35 : 1.2 + (q - 0.5) * 3.883); }; // closest together where the edge runs down beside the face
+  const list = [dyed(grid(14, 92, (s, k) => { const f = around(k); const e0 = along(LINE, Math.abs(f)); return on(f, mix(e0, PI / 2, s), s < 0.01 ? 0.955 : 1 + Math.sin(s * PI) * 0.012); }), (c) => c.copy(ROOT))];
   for (let i = -10; i <= 10; i += 1) { const f0 = i * 0.118; const e0 = along(LINE, Math.abs(f0)) + 0.02; const a = on(f0, e0).sub(v3(HEAD.x, HEAD.y, HEAD.z)); const b = TIE.clone().sub(v3(HEAD.x, HEAD.y, HEAD.z)); const line = [];
     for (let n = 0; n <= 7; n += 1) { const k = n / 7; const flat = (q) => v3(q.x / SKULL.x, q.y / SKULL.y, q.z / SKULL.z); const [p, q] = [flat(a).normalize(), flat(b).normalize()]; const w = Math.acos(Math.max(-1, Math.min(1, p.dot(q)))); const d = p.multiplyScalar(Math.sin((1 - k) * w) / Math.sin(w)).addScaledVector(q, Math.sin(k * w) / Math.sin(w)); const r = (n ? 1.012 : 0.985) + (i % 2 ? 0.014 : 0) * Math.sin(k * PI); line.push([HEAD.x + d.x * SKULL.x * r, HEAD.y + d.y * SKULL.y * r, HEAD.z + d.z * SKULL.z * r]); }
     list.push(strand(line, [0.012, 0.03, 0.036, 0.034, 0.028, 0.018], [0.006, 0.013, 0.015, 0.015, 0.013, 0.01], { n: 7, steps: 16, face: away, tint: (k) => ROOT.clone().lerp(MID, Math.sin(k * PI) * (i % 3 ? 0.55 : 0.95)) })); }
+  for (let i = 0; i < 7; i += 1) { const a = (i / 7) * PI * 2; const [u, w] = [Math.cos(a), Math.sin(a)]; list.push(strand([[-0.012 + u * 0.06, 1.172 + w * 0.042, -0.132], [-0.018 + u * 0.05, 1.156 + w * 0.036, -0.172], [-0.026 + u * 0.028, 1.137 + w * 0.022, -0.2], [TIE.x + u * 0.014, TIE.y + w * 0.012, TIE.z - 0.008]], [0.03, 0.034, 0.024, 0.016], [0.02, 0.024, 0.018, 0.013], { n: 7, steps: 9, face: v3(u, w, 0.01).normalize(), tint: (k) => ROOT.clone().lerp(MID, 0.25 + k * 0.4) })); } // and together into the tie
   return weld(list);
 }
 function tail() { // thick, a little wavy, over the back of his right shoulder
@@ -63,7 +69,7 @@ function tail() { // thick, a little wavy, over the back of his right shoulder
   return weld(list);
 }
 // The beard: a full body from ear to ear under the cheeks, two halves of a moustache, and the long locks that hang from it.
-const JAW = [[0, 1.104], [0.24, 1.112], [0.46, 1.146], [0.8, 1.158], [1.12, 1.166], [1.32, 1.2], [1.5, 1.262]]; // its upper edge: how high, going round from the middle of the lip to the ear
+const JAW = [[0, 1.104], [0.24, 1.112], [0.46, 1.146], [0.8, 1.156], [1.0, 1.164], [1.13, 1.196], [1.22, 1.246], [1.5, 1.262]]; // its upper edge: how high, going round from the middle of the lip to the ear
 const WIDE = [[0.9, 0.03], [0.92, 0.09], [0.95, 0.135], [1.0, 0.17], [1.06, 0.184], [1.12, 0.186], [1.25, 0.182]]; const DEEP = [[0.9, 0.03], [0.92, 0.075], [0.95, 0.105], [1.0, 0.134], [1.06, 0.153], [1.12, 0.163], [1.25, 0.164]]; const FORE = [[0.9, 0.115], [0.95, 0.088], [1.02, 0.046], [1.08, 0.02], [1.16, 0.004], [1.25, 0]];
 const jaw = (f, y, r = 1) => v3(Math.sin(f) * along(WIDE, y) * r, y, along(FORE, y) + Math.cos(f) * along(DEEP, y) * r);
 function full() { // what sits on the face and does not move
@@ -106,18 +112,19 @@ function shiny(steps, name, color, much) {
 // Takes a fresh copy of Adam's body and turns it into Bursheh. steps: the bands of light all fighters are painted with.
 export function buildBursheh(root, steps, face) {
   const gone = []; root.traverse((o) => { if (o.isMesh && /Beard|Belt|Buckle|Btn|Coat|Cuff|Gazyr|Guitar|Gtr|Lapel|Papakha|Collar|VNeck/.test(o.name)) gone.push(o); }); for (const o of gone) o.removeFromParent();
-  const bones = {}; root.traverse((o) => { if (o.isBone) bones[o.name] = o; }); root.updateMatrixWorld(true); const joint = (name, parent, at) => { const b = new THREE.Bone(); b.name = name; bones[parent].add(b); b.position.copy(bones[parent].worldToLocal(at.clone())); bones[name] = b; }; joint('Beard', 'Head', v3(0, 1.085, 0.09)); joint('HairR', 'Head', TIE); root.updateMatrixWorld(true);
+  const bones = {}; root.traverse((o) => { if (o.isBone) bones[o.name] = o; }); root.updateMatrixWorld(true); const joint = (name, parent, at) => { const b = new THREE.Bone(); b.name = name; bones[parent].add(b); b.position.copy(bones[parent].worldToLocal(at.clone())); bones[name] = b; }; joint('Beard', 'Head', slim(v3(0, 1.085, 0.09))); joint('HairR', 'Head', slim(TIE.clone())); root.updateMatrixWorld(true);
   const back = root.matrixWorld.clone().invert(); let body = null; root.traverse((o) => { if (/Torso/.test(o.name)) body = o; });
   const paint = new Map(); const mat = (hex) => { if (!paint.has(hex)) { const m = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.85 }); m.name = `Bursheh_${hex.toString(16)}`; paint.set(hex, m); } return paint.get(hex); }; const hide = shiny(steps, 'leather', LEATHER, 1); const lacquer = shiny(steps, 'lacquer', 0x14181b, 1.25);
   root.traverse((o) => {
     if (!o.isMesh) return; const n = o.name;
+    if (/Head$|Ear[LR]$/.test(n)) o.geometry = slimmed(o.geometry.clone());
     if (/Head$/.test(n)) { o.material = o.material.clone(); o.material.map = face || null; return; }
     if (/Torso/.test(n)) { o.geometry = o.geometry.clone(); const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 1) { p.setX(i, p.getX(i) * 0.93); p.setZ(i, p.getZ(i) * 0.95); } p.needsUpdate = true; } // room for the jacket
     o.material = /Arm|Forearm/i.test(n) ? hide : mat(/Sole/.test(n) ? SOLE : /Boot/.test(n) ? BOOT : /Thigh|Shin/.test(n) ? CARGO : /Torso/.test(n) ? SHIRT : SKIN);
   });
   // Whatever hangs on the same bone and looks the same is drawn in one go: he has far more small parts than anybody else.
   const polish = new Map(); const shine = (hex) => { if (!polish.has(hex)) polish.set(hex, gloss(hex)); return polish.get(hex); }; const parts = new Map(); const into = (key, more, g) => { if (!parts.has(key)) parts.set(key, { ...more, list: [] }); parts.get(key).list.push(g); };
-  const put = (bone, g, look, line = ink) => { g.applyMatrix4(back.clone().multiply(bones[bone].matrixWorld).invert()); const m = typeof look === 'number' ? mat(look) : look; into(`${bone} ${m.uuid} ${line?.uuid}`, { bone, look: m, line }, g); };
+  const put = (bone, g, look, line = ink) => { if (/^(Head|Beard|HairR)$/.test(bone)) slimmed(g); g.applyMatrix4(back.clone().multiply(bones[bone].matrixWorld).invert()); const m = typeof look === 'number' ? mat(look) : look; into(`${bone} ${m.uuid} ${line?.uuid}`, { bone, look: m, line }, g); };
   const order = body.skeleton.bones; const cloth = (g, look, chain) => { const p = g.attributes.position; const [ix, w] = [[], []]; const q = v3(); for (let i = 0; i < p.count; i += 1) { const [a, b, k] = chain(q.fromBufferAttribute(p, i)); ix.push(order.indexOf(bones[a]), order.indexOf(bones[b]), 0, 0); w.push(1 - k, k, 0, 0); } g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(ix, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(w, 4)); const m = typeof look === 'number' ? mat(look) : look; into(`cloth ${m.uuid}`, { look: m }, g); };
   const trunk = (q) => (q.y > 0.89 ? ['Chest', 'Chest', 0] : q.y > 0.74 ? ['Spine', 'Chest', (q.y - 0.74) / 0.15] : ['Pelvis', 'Spine', clamp((q.y - 0.6) / 0.14)]);
 
@@ -152,7 +159,7 @@ export function buildBursheh(root, steps, face) {
 
   // A nose that somebody could find in the dark, and everything that grows
   put('Head', weld(strand([[0, 1.25, 0.15], [0, 1.222, 0.168], [0, 1.19, 0.186], [0, 1.172, 0.184]], [0.01, 0.0145, 0.02, 0.012], [0.008, 0.013, 0.018, 0.01], { n: 10, steps: 10, face: v3(1, 0, 0.01) }), egg(0.018, 1.175, 0.166, 0.0125, 0.011, 0.014), egg(-0.018, 1.175, 0.166, 0.0125, 0.011, 0.014)), SKIN, null);
-  const locks = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: steps, side: THREE.DoubleSide }); locks.name = 'Bursheh_Hair'; put('Head', combed(), locks, thin); put('HairR', tail(), locks, thin); put('HairR', new THREE.TorusGeometry(0.033, 0.0125, 8, 18).rotateX(0.95).translate(TIE.x - 0.004, TIE.y - 0.012, TIE.z - 0.014), RED, null); put('Head', full(), locks, thin); put('Beard', long(), locks, thin);
+  const locks = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: steps, side: THREE.DoubleSide }); locks.name = 'Bursheh_Hair'; put('Head', combed(), locks, thin); put('HairR', tail(), locks, thin); put('Head', new THREE.TorusGeometry(0.033, 0.0125, 8, 18).rotateX(0.95).translate(TIE.x - 0.004, TIE.y - 0.012, TIE.z - 0.014), RED, null); put('Head', full(), locks, thin); put('Beard', long(), locks, thin);
 
   for (const [g, look, line] of bass(lacquer)) put('Weapon', g, look, line);
   for (const { bone, look, line, list } of parts.values()) {

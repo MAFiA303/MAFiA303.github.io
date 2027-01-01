@@ -7,7 +7,7 @@
 
 import * as THREE from './lib/three.module.js';
 import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, GEAR, PAW_WARN, SLIDE, BIT, edges, exits, fallen, floors, walls, whole, springs, venueLayout, rigAt, world } from './sim.js?v=18';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=33';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=34';
 import { pictures, catPaw, GLOW, BEHIND, softDisc } from './bosses.js?v=9';
 import { drawCues } from './power-cues.js?v=10';
 import { createGear } from './gear3d.js?v=2';
@@ -16,7 +16,7 @@ import { createAdiFans } from './geese.js?v=1';
 import { createJassminFans } from './salon.js?v=2';
 import { chili, chiliLook } from './jassmin.js?v=2';
 import { createBurshehFans } from './crew.js?v=1';
-import { thing } from './bursheh.js?v=1';
+import { thing } from './bursheh.js?v=2';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 import { createPlaces, PLACES } from './places.js?v=1';
 import { GROUND } from './land.js?v=1';

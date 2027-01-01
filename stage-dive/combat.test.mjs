@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
 import * as R from './sim.js';
 import { createDuel, goOn } from './duel.js';
 import { createButtons, createSteps } from './buttons.js';
@@ -879,6 +880,41 @@ test('the Street Cat, the Moose and the Vampire have every bone the game moves, 
     for (let i = 0; i < weights.length; i += 4) { assert.equal(weights[i] + weights[i + 1] + weights[i + 2] + weights[i + 3], 255, `${file}, point ${i / 4}: its bones pull it apart`); assert.ok(Math.max(joints[i], joints[i + 1], joints[i + 2], joints[i + 3]) < names.length); }
     assert.ok(g.accessors[part.indices].count / 3 < 36000 && b.length < 800 * 1024, `${file} got too heavy`);
   }
+});
+
+/* ---------- They look like themselves ---------- */
+
+// A body from its file, as the page gets it, but without its pictures: those need a browser.
+async function bodyOf(file) {
+  const { GLTFLoader } = await import('./lib/GLTFLoader.js'); const b = readFileSync(new URL(`./assets/${file}`, import.meta.url)); const size = b.readUInt32LE(12); const g = JSON.parse(b.toString('utf8', 20, 20 + size)); const rest = b.subarray(20 + size);
+  for (const k of ['textures', 'images', 'samplers', 'extensionsUsed', 'extensionsRequired']) delete g[k]; for (const m of g.materials) { for (const k of Object.keys(m)) if (/Texture|extensions/.test(k)) delete m[k]; for (const k of Object.keys(m.pbrMetallicRoughness || {})) if (/Texture/.test(k)) delete m.pbrMetallicRoughness[k]; }
+  let json = JSON.stringify(g); while (Buffer.byteLength(json) % 4) json += ' '; const head = Buffer.alloc(20); head.write('glTF'); head.writeUInt32LE(2, 4); head.writeUInt32LE(20 + Buffer.byteLength(json) + rest.length, 8); head.writeUInt32LE(Buffer.byteLength(json), 12); head.write('JSON', 16);
+  const all = new Uint8Array(Buffer.concat([head, Buffer.from(json), rest])); return (await new GLTFLoader().parseAsync(all.buffer, '')).scene;
+}
+// Every point of it, standing still: which piece it belongs to, what that is made of, and where it is. y 1.04 is the chin.
+function pointsOf(root) { root.updateMatrixWorld(true); const list = []; root.traverse((o) => { if (!o.isMesh || o.userData.isOutline) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 1) { const v = o.position.clone().fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); list.push({ of: o.name, look: o.material.name, on: o.parent?.name, x: v.x, y: v.y, z: v.z }); } }); return list; }
+const reach = (list, k) => { const all = list.map((q) => q[k]); return [all.reduce((a, b) => Math.min(a, b)), all.reduce((a, b) => Math.max(a, b))]; };
+
+test('below Adam\u2019s short beard come his neck and a white collar, and only then the black coat', async () => {
+  const { groomAdam } = await import('./adam.js'); const all = pointsOf(groomAdam(await bodyOf('adam.glb'), null)); assert.ok(!all.some((q) => /Beard/.test(q.of)), 'his beard is painted on his face. Nothing hangs from it over his clothes');
+  const front = all.filter((q) => q.z > 0.04 && Math.abs(q.x) < 0.1); const top = (name) => reach(front.filter((q) => name.test(q.of)), 'y')[1]; const [chin] = reach(front.filter((q) => /Head$/.test(q.of)), 'y'); const coat = top(/Torso|Lapel|Trim_Coat/);
+  assert.ok(coat < chin - 0.025, `the coat goes up to ${coat.toFixed(3)}, his chin is at ${chin.toFixed(3)}: they look like one piece`); assert.ok(top(/Trim_Shirt/) > coat + 0.01, 'the white collar stands higher than the coat');
+});
+
+test('Adam\u2019s beard is thin in all four of his faces: cheeks and mouth are free of it', () => {
+  for (const face of ['idle', 'attack', 'hurt', 'win']) {
+    const b = readFileSync(new URL(`./assets/adam_face_${face}.png`, import.meta.url)); const [w, h, deep] = [b.readUInt32BE(16), b.readUInt32BE(20), { 2: 3, 3: 1, 6: 4 }[b[25]]]; const parts = []; let paint = null; for (let at = 8; at < b.length; at += 12 + b.readUInt32BE(at)) { const [kind, all] = [b.toString('latin1', at + 4, at + 8), b.subarray(at + 8, at + 8 + b.readUInt32BE(at))]; if (kind === 'IDAT') parts.push(all); if (kind === 'PLTE') paint = all; }
+    const raw = inflateSync(Buffer.concat(parts)); const row = w * deep; const px = Buffer.alloc(row * h); // as PNG packs it: every line says how it was made from its neighbours
+    for (let y = 0; y < h; y += 1) { const how = raw[y * (row + 1)]; for (let x = 0; x < row; x += 1) { const left = x < deep ? 0 : px[y * row + x - deep]; const up = y ? px[(y - 1) * row + x] : 0; const both = y && x >= deep ? px[(y - 1) * row + x - deep] : 0; const p = left + up - both; const near = [left, up, both].reduce((a, c) => (Math.abs(p - c) < Math.abs(p - a) ? c : a)); px[y * row + x] = raw[y * (row + 1) + 1 + x] + [0, left, up, (left + up) >> 1, near][how]; } }
+    const light = (x, y) => { const q = px[(y * w + x) * deep]; return (paint ? paint[q * 3] : q) > 150; }; for (const [x, y] of [[120, 372], [392, 372], [70, 300], [442, 300], [206, 410], [306, 410]]) assert.ok(light(x, y), `${face}: there is beard at ${x}, ${y}`); assert.ok(!light(256, 480) && !light(100, 450), `${face}: and there it has to be`);
+  }
+});
+
+test('Bursheh\u2019s head is longer than it is wide, everything on it still fits, and his hair runs into the tie', async () => {
+  const { buildBursheh } = await import('./bursheh.js'); const ratio = (list) => { const [[a, b], [c, d]] = [reach(list, 'x'), reach(list, 'y')]; return (b - a) / (d - c); }; const near = (a, list) => Math.sqrt(list.reduce((m, q) => Math.min(m, (q.x - a.x) ** 2 + (q.y - a.y) ** 2 + (q.z - a.z) ** 2), 9));
+  const ball = ratio(pointsOf(await bodyOf('adam.glb')).filter((q) => /Head$/.test(q.of))); const all = pointsOf(buildBursheh(await bodyOf('adam.glb'), null, null)); const long = ratio(all.filter((q) => /Head$/.test(q.of))); assert.ok(ball > 0.9 && long < 0.79, `as wide as ${long.toFixed(2)} of its height, Adam's ${ball.toFixed(2)}`);
+  const head = all.filter((q) => q.on === 'Head'); const hair = head.filter((q) => q.look === 'Bursheh_Hair'); const tie = head.filter((q) => q.look === 'Bursheh_e0262e'); assert.ok(tie.length, 'the tie sits on his head, or it comes off when the ponytail swings'); assert.ok(tie.every((q) => near(q, hair) < 0.05), 'there is a gap between his hair and the tie');
+  const ears = all.filter((q) => /Ear[LR]$/.test(q.of)); const buds = head.filter((q) => q.look === '' && Math.abs(q.x) > 0.13 && q.y > 1.18 && q.y < 1.25 && q.z > -0.02); assert.ok(buds.length && buds.every((q) => near(q, ears) < 0.05), 'his in-ears float beside his ears');
 });
 
 test('every file the page loads is asked for under one address, so that nobody loads it twice', () => {
