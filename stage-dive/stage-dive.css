@@ -13,6 +13,7 @@
   --adam: #ff9234;
   --clem: #e64878;
   --bursheh: #6ca6ff;
+  --hazza3: #bd93ff;
   --adi: #d4e83a;
   --jassmin: #ff6f5e;
   --head: 'Lexend', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
@@ -171,6 +172,7 @@ kbd {
 .side[data-who=sharkas] { --c: var(--adam); }
 .side[data-who=clem] { --c: var(--clem); }
 .side[data-who=bursheh] { --c: var(--bursheh); }
+.side[data-who=hazza3] { --c: var(--hazza3); }
 .side[data-who=adi] { --c: var(--adi); }
 .side[data-who=jassmin] { --c: var(--jassmin); }
 
@@ -302,6 +304,7 @@ kbd {
 .status .broken { background: #ffb844; }
 .status .hot { background: #ff7a2e; }
 .status .zap { background: #ffe14a; }
+.status .goo { background: #ffc83a; }
 .status .marked { background: #26ffba; color: #05160f; }
 .status .empty { background: #5a2622; color: #ffaaa0; border-color: #ff6a54; }
 
@@ -381,7 +384,8 @@ h1 {
 }
 section p { color: var(--dim); font-size: 14px; text-wrap: balance; }
 
-/* Room for six cards, each with its two lines, so that the box stays as it is when the sixth one turns up */
+/* Room for seven cards, each with its two lines, so that the box stays as it is when the seventh one turns up */
+#home { width: min(700px, 100% - 24px); }
 #who { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; width: 100%; }
 #who button {
   display: grid;
@@ -412,6 +416,7 @@ section p { color: var(--dim); font-size: 14px; text-wrap: balance; }
 #who [data-who=sharkas][aria-pressed=true] { border-color: var(--adam); background: rgba(255, 146, 52, 0.12); }
 #who [data-who=clem][aria-pressed=true] { border-color: var(--clem); background: rgba(230, 72, 120, 0.14); }
 #who [data-who=bursheh][aria-pressed=true] { border-color: var(--bursheh); background: rgba(108, 166, 255, 0.14); }
+#who [data-who=hazza3][aria-pressed=true] { border-color: var(--hazza3); background: rgba(189, 147, 255, 0.14); }
 #who [data-who=adi][aria-pressed=true] { border-color: var(--adi); background: rgba(212, 232, 58, 0.11); }
 #who [data-who=jassmin][aria-pressed=true] { border-color: var(--jassmin); background: rgba(255, 111, 94, 0.13); }
 #who [aria-pressed=true] small { color: var(--ink); }
@@ -436,6 +441,7 @@ section p { color: var(--dim); font-size: 14px; text-wrap: balance; }
 #vs [data-who=sharkas][aria-pressed=true] { border-color: var(--adam); color: var(--adam); background: rgba(255, 146, 52, 0.12); }
 #vs [data-who=clem][aria-pressed=true] { border-color: var(--clem); color: var(--clem); background: rgba(230, 72, 120, 0.14); }
 #vs [data-who=bursheh][aria-pressed=true] { border-color: var(--bursheh); color: var(--bursheh); background: rgba(108, 166, 255, 0.14); }
+#vs [data-who=hazza3][aria-pressed=true] { border-color: var(--hazza3); color: var(--hazza3); background: rgba(189, 147, 255, 0.14); }
 #vs [data-who=adi][aria-pressed=true] { border-color: var(--adi); color: var(--adi); background: rgba(212, 232, 58, 0.11); }
 #vs [data-who=jassmin][aria-pressed=true] { border-color: var(--jassmin); color: var(--jassmin); background: rgba(255, 111, 94, 0.13); }
 
@@ -670,12 +676,15 @@ header #net { flex: none; }
 .low section { gap: 8px; padding: 12px 16px; }
 .low h1 { font-size: 28px; }
 .low #who canvas { width: 48px; height: 48px; }
+.low #who button { padding-inline: 1px; }
+.low #who span { font-size: clamp(12.5px, 2.4cqw, 17px); }
+.low #who small { font-size: clamp(9px, 1.5cqw, 11px); }
 .low #home > p { display: none; }
 /* Opponent and level share a line on a phone. That leaves room for buttons a thumb can hit, and nothing has to be scrolled. */
 .low #home { grid-template-columns: auto auto; justify-content: space-between; column-gap: 9px; }
 .low #home > :not(#vs, #diff) { grid-column: 1 / -1; }
 .low :is(#vs, #diff) { gap: 3px; flex-wrap: nowrap; }
-.low :is(#vs, #diff) button { min-height: 32px; padding: 4px 5.5px; }
+.low :is(#vs, #diff) button { min-height: 32px; padding: 4px clamp(2.5px, 0.55cqw, 6px); font-size: clamp(10.5px, 1.75cqw, 12px); }
 .touch :is(#vs, #diff, #extras) button { position: relative; }
 .touch :is(#vs, #diff, #extras) button::after { content: ''; position: absolute; inset: -5px -2px; }
 
@@ -704,9 +713,7 @@ header #net { flex: none; }
 .low #home, .low #note { max-height: calc(var(--h) - 48px - var(--st) - var(--sb)); overflow: auto; }
 @media (max-height: 360px), (max-width: 360px) {
   .low #home { gap: 5px; padding: 8px 10px; }
-  .low #who button { padding: 4px; }
+  .low #who button { padding: 4px 1px; }
   .low #who canvas { width: 38px; height: 38px; }
-  .low #who span { font-size: 14px; }
-  .low #who small { font-size: 10px; }
   .low #home h1 { font-size: 23px; }
 }

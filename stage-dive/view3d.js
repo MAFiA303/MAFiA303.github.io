@@ -6,35 +6,38 @@
 // - High-DPI 2D overlay for floating combat callouts & Smash-style off-screen recovery badges.
 
 import * as THREE from './lib/three.module.js';
-import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, GEAR, PAW_WARN, SLIDE, BIT, edges, exits, fallen, floors, walls, whole, springs, venueLayout, rigAt, world } from './sim.js?v=18';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=34';
-import { pictures, catPaw, GLOW, BEHIND, softDisc } from './bosses.js?v=9';
-import { drawCues } from './power-cues.js?v=10';
+import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, GEAR, PAW_WARN, SLIDE, BIT, edges, exits, fallen, floors, walls, whole, springs, venueLayout, rigAt, world } from './sim.js?v=19';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=35';
+import { pictures, catPaw, GLOW, BEHIND, softDisc } from './bosses.js?v=10';
+import { drawCues } from './power-cues.js?v=11';
 import { createGear } from './gear3d.js?v=2';
-import { mapleLeaf } from './moose.js?v=4';
+import { mapleLeaf } from './moose.js?v=5';
 import { createAdiFans } from './geese.js?v=1';
 import { createJassminFans } from './salon.js?v=2';
 import { chili, chiliLook } from './jassmin.js?v=2';
 import { createBurshehFans } from './crew.js?v=1';
-import { thing } from './bursheh.js?v=2';
+import { thing } from './bursheh.js?v=3';
+import { dish } from './hazza3.js?v=1';
+import { createHazzaFans } from './diner.js?v=1';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 import { createPlaces, PLACES } from './places.js?v=1';
 import { GROUND } from './land.js?v=1';
 
 export { TINT };
 
-const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, bursheh: 0x6ca6ff, adi: 0xd4e83a, jassmin: 0xff6f5e };
-const SPOT = { bursheh: 0xdde8ff, adi: 0xd6e4ff, jassmin: 0xffe6dc }; // ball yellow turns skin green, pepper red turns it raw, and blue turns it cold
-const TALL = { bursheh: 1.35, adi: 1.45, jassmin: 1.4 }; // how far a boss reaches above a fighter
+const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, bursheh: 0x6ca6ff, hazza3: 0xbd93ff, adi: 0xd4e83a, jassmin: 0xff6f5e };
+const SPOT = { bursheh: 0xdde8ff, hazza3: 0xfff0e0, adi: 0xd6e4ff, jassmin: 0xffe6dc }; // ball yellow turns skin green, pepper red turns it raw, and blue turns it cold
+const TALL = { bursheh: 1.35, hazza3: 1.4, adi: 1.45, jassmin: 1.4 }; // how far a boss reaches above a fighter
 // Standing visual top heights (world meters above stage floor) measured from live 3D rigs so overhead markers never cover faces/hats
-const HEAD_TOP = { saad: 1.94, sharkas: 2.12, clem: 2.06, bursheh: 1.96, adi: 2.14, jassmin: 2.18 };
-const BOSS_HEAD_TOP = { saad: 3.12, sharkas: 3.55, clem: 4.18, bursheh: 3.62, adi: 4.10, jassmin: 3.25 };
+const HEAD_TOP = { saad: 1.94, sharkas: 2.12, clem: 2.06, bursheh: 1.96, hazza3: 2.08, adi: 2.14, jassmin: 2.18 };
+const BOSS_HEAD_TOP = { saad: 3.12, sharkas: 3.55, clem: 4.18, bursheh: 3.62, hazza3: 3.5, adi: 4.10, jassmin: 3.25 };
 // Per-boss non-uniform guard shield ellipsoid envelopes (cy, rx, ry, rz) fitted to each boss silhouette (shieldGeo radius = 1.06)
 const BOSS_SHIELD = {
   saad:    { cy: 1.44, rx: 2.60, ry: 1.58, rz: 1.85 }, // Skull Octopus: hugs skull crown cleanly even at low shield, encloses all 4 tentacles
   sharkas: { cy: 1.58, rx: 2.68, ry: 1.72, rz: 1.85 }, // Cat-Megatron: encloses armored shoulders + Fusion Cannon
   clem:    { cy: 2.08, rx: 2.18, ry: 1.92, rz: 1.60 }, // Pain Canvas: encloses tall ornate frame + clawed arms
   bursheh: { cy: 1.88, rx: 2.32, ry: 1.98, rz: 1.90 }, // The Vampire: encloses his collar, the hem of the robe and both elbows
+  hazza3:  { cy: 1.80, rx: 2.60, ry: 1.90, rz: 1.90 }, // The Orange Brute: encloses his shoulders and both fists
   adi:     { cy: 2.18, rx: 2.65, ry: 2.22, rz: 1.95 }, // The Moose: encloses broad tennis-racket antlers + body
   jassmin: { cy: 1.48, rx: 2.52, ry: 1.64, rz: 1.85 }, // Street Cat: encloses crouched feline, claws & bristling tail
 };
@@ -84,12 +87,16 @@ const JASSMIN_CARRY = ['NO APPOINTMENT!', 'NEXT, PLEASE!', 'MILK, NOT WATER!'];
 const BURSHEH_CRIES = ['CHECK, ONE, TWO!', 'I CAN HEAR THE BASS!', 'IS THIS THING ON?', 'THE BEARD!', 'GUITARS DOWN, PLEASE!', 'WHO HAS MY TORCH?', 'NEEDS MORE TAPE!', 'BURSHEEEEH!'];
 const BURSHEH_SAVE = ['MIND THE BEARD!', 'HE HAS THE CABLES!', 'BACK TO THE DESK!', 'WE NEED HIM FOR SOUND!'];
 const BURSHEH_CARRY = ['MUTED!', 'WRONG CHANNEL!', 'NOT ON THE LIST!'];
+const HAZZA_CRIES = ['HAZZAAAA!', 'ONE WITH CHEESE!', 'IS THAT MINE?', 'EXTRA GREASE!', 'WHERE ARE THE FRIES?', 'I ORDERED AN HOUR AGO!', 'KETCHUP!', 'THIRTY MINUTES OR FREE!'];
+const HAZZA_SAVE = ['ORDER UP!', 'STILL WARM!', 'FIVE SECOND RULE!', 'HAZZAAAA!'];
+const HAZZA_CARRY = ['WRONG ADDRESS!', 'NO TIP!', 'RETURN TO SENDER!'];
 // What each side of the pit shouts, and in which colour. boss: over the stage. rise: from the pit.
 const PIT_TALK = {
   saad: { tone: '#ff8ab8', cries: SAAD_CRIES, save: SAAD_SAVE, carry: SAAD_CARRY, merch: 'FREE SHIRT! (€45)', boss: 'THE SKULL OCTOPUS!', rise: 'THE SKULL OCTOPUS RISES!' },
   sharkas: { tone: '#ffd878', cries: ADAM_CRIES, save: ADAM_SAVE, carry: ADAM_CARRY, merch: 'THE DEAD BUY MERCH!', boss: 'MEGATRON OF CATS!', rise: 'ALL HAIL MEGATRON OF CATS!' },
   clem: { tone: '#ff6a98', cries: CLEM_CRIES, save: CLEM_SAVE, carry: CLEM_CARRY, merch: 'SIGNED PRINT! (€80)', boss: 'THE PAIN CANVAS!', rise: 'ART IS PAIN!' },
   bursheh: { tone: '#9cc4ff', cries: BURSHEH_CRIES, save: BURSHEH_SAVE, carry: BURSHEH_CARRY, merch: 'FREE EARPLUGS! (€20)', boss: 'THE VAMPIRE!', rise: 'WHO OPENED THE FLIGHT CASE?' },
+  hazza3: { tone: '#d4b8ff', cries: HAZZA_CRIES, save: HAZZA_SAVE, carry: HAZZA_CARRY, merch: 'FREE NAPKIN! (€10)', boss: 'THE ORANGE BRUTE!', rise: 'HE SKIPPED LUNCH!' },
   adi: { tone: '#dff06a', cries: ADI_CRIES, save: ADI_SAVE, carry: ADI_CARRY, merch: 'FREE HEADBAND! (€15)', boss: 'THE MOOSE!', rise: 'SORRY IN ADVANCE!' },
   jassmin: { tone: '#ff9a86', cries: JASSMIN_CRIES, save: JASSMIN_SAVE, carry: JASSMIN_CARRY, merch: 'FREE MANICURE! (€35)', boss: 'THE STREET CAT!', rise: 'IT FOLLOWED HER HOME!' },
 };
@@ -1568,10 +1575,21 @@ export function createView(canvas, sharp, still = () => false) {
   const roseStemMat = new THREE.MeshToonMaterial({ color: 0x2f5a2c, gradientMap: TOON_GRADIENT });
   const roseBudMats = [0x8e0f1e, 0x6d0a18].map((color) => new THREE.MeshToonMaterial({ color, gradientMap: TOON_GRADIENT, emissive: color, emissiveIntensity: 0.25, side: THREE.DoubleSide }));
 
-  const KIT_TAIL = Object.fromEntries([['cable', 0x6ca6ff], ['ears', 0xbcd4ff], ['battery', 0xffe14a]].map(([k, color]) => [k, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })]));
+  const KIT_TAIL = Object.fromEntries([['cable', 0x6ca6ff], ['ears', 0xbcd4ff], ['battery', 0xffe14a], ['pizza', 0xffc24a], ['burger', 0xffb060]].map(([k, color]) => [k, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })]));
+
+  // Melted cheese on the floor: a shiny puddle, and in it what is left of the burger. And the strings of it that hold somebody by the shoes
+  const cheeseMat = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.translate(128, 64); const blob = (k, fill) => { g.beginPath(); for (let i = 0; i <= 48; i += 1) { const a = (i / 48) * Math.PI * 2; const r = (1 + Math.sin(a * 3 + 1) * 0.1 + Math.sin(a * 7) * 0.07) * k; g.lineTo(Math.cos(a) * 104 * r, Math.sin(a) * 46 * r); } g.fillStyle = fill; g.fill(); }; blob(1.06, 'rgba(92,48,6,.6)'); blob(1, 'rgba(255,184,40,.94)'); blob(0.8, 'rgba(255,214,92,.9)'); g.strokeStyle = 'rgba(255,248,222,.95)'; g.lineCap = 'round'; g.lineWidth = 7; g.beginPath(); g.ellipse(-8, -6, 70, 26, 0, 3.5, 4.5); g.stroke(); g.lineWidth = 5; g.beginPath(); g.ellipse(6, 4, 74, 27, 0, 0.3, 0.9); g.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }); })();
+  const cheeseGeo = new THREE.PlaneGeometry(2.1, 1.05).rotateX(-Math.PI / 2); const spills = []; const stringMat = new THREE.MeshToonMaterial({ color: 0xffc83a, gradientMap: TOON_GRADIENT, emissive: 0xffb020, emissiveIntensity: 0.28 });
+  const stringGeo = mergeGeometries(Array.from({ length: 11 }, (_, i) => { const a = i * 2.4; const r = 0.3 + (i % 3) * 0.1; const side = Math.cos(a) < 0 ? -1 : 1; const high = 0.34 + (i % 4) * 0.13; return new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[Math.cos(a) * r, 0, Math.sin(a) * r * 0.5], [Math.cos(a) * r * 0.72 + side * 0.05, high * 0.3, Math.sin(a) * r * 0.36], [side * 0.17, high, Math.sin(a) * 0.08]].map((p) => new THREE.Vector3(...p))), 7, 0.021 - (i % 3) * 0.004, 5); }));
+  const held = [0, 1].map(() => { const g = new THREE.Group(); const under = new THREE.Mesh(cheeseGeo, cheeseMat); under.scale.setScalar(0.72); g.add(under, new THREE.Mesh(stringGeo, stringMat)); g.visible = false; scene.add(g); return g; });
+  function showSpills(s) {
+    let n = 0; for (const q of s.puddles) { if (!q.slick) continue; if (!spills[n]) { const g = new THREE.Group(); const burger = dish('burger', '0.06'); burger.scale.set(0.62, 0.3, 0.62); burger.position.set(0.1, 0.1, -0.05); burger.rotation.set(0.1, 0.6, 0.07); g.add(new THREE.Mesh(cheeseGeo, cheeseMat), burger); g.renderOrder = 2; scene.add(g); spills.push(g); }
+      const g = spills[n]; const grow = Math.min(1, (260 - q.left) / 7 + 0.3) * Math.min(1, q.left / 26); g.visible = true; g.position.set(toWorldX(q.x), toWorldY(q.y) + 0.018, 0.34); g.scale.setScalar(Math.max(0.01, grow)); n += 1; } for (; n < spills.length; n += 1) spills[n].visible = false;
+    held.forEach((g, i) => { const p = s.p[i]; g.visible = Boolean(p.goo > 0 && p.ground && !p.carried && s.phase === 'fight'); if (!g.visible) return; const big = p.solo ? 1.9 : 1; g.position.set(toWorldX(p.x), toWorldY(p.y) + 0.02, p.solo ? 0.82 : 0.46); const pull = still() ? 1 : 1 + Math.sin(p.goo * 0.9) * 0.16; g.children[1].scale.set(big, big * pull, big); g.children[0].scale.setScalar(0.72 * big); });
+  }
 
   // ---------- REUSABLE PROJECTILE & FIRE HAZARD POOLS (zero per-frame mesh reconstruction!) ----------
-  const shotPools = { dye: [], kit: [], art: [], ball: [], pepper: [], cable: [], ears: [], battery: [], fire: [] };
+  const shotPools = { dye: [], kit: [], art: [], ball: [], pepper: [], cable: [], ears: [], battery: [], pizza: [], burger: [], fire: [] };
   function takeShot(kind) {
     const pool = shotPools[kind];
     let item = pool.find((o) => !o.used);
@@ -1601,8 +1619,8 @@ export function createView(canvas, sharp, still = () => false) {
         const tail = new THREE.Mesh(rushGeo, pepperTail); tail.position.z = -0.12;
         g.add(c, tail);
         item = { g, c, tail, used: false };
-      } else if (kind === 'cable' || kind === 'ears' || kind === 'battery') {
-        const c = thing(kind); const tail = new THREE.Mesh(rushGeo, KIT_TAIL[kind]); tail.position.z = -0.12;
+      } else if (KIT_TAIL[kind]) {
+        const c = kind === 'pizza' || kind === 'burger' ? dish(kind) : thing(kind); const tail = new THREE.Mesh(rushGeo, KIT_TAIL[kind]); tail.position.z = -0.12;
         g.add(c, tail);
         item = { g, c, tail, used: false };
       } else if (kind === 'fire') {
@@ -1912,6 +1930,11 @@ export function createView(canvas, sharp, still = () => false) {
       if (what === 'clack') spawnSparks(wx, wy, 9, 0xffe98a, 3.4, 0.35, 0.7);
       if (what === 'zap') { spawnSparks(wx, wy, 22, 0xffe98a, 6, 0.45, 0.9); spawnSparks(wx, wy, 10, 0x9cc8ff, 5, 0.4, 0.9); spawnRing(wx, wy, 0x8fc0ff, false); shake = Math.max(shake, 0.2); bang = { x: wx, y: wy, left: 0.3, col: 0x9cc8ff, k: 8 }; word(x, y - 50, 'ELECTROCUTED!', '#ffe96a', 16, 1.05); }
       if (what === 'jolt') { spawnSparks(wx, wy, 10, 0xffe98a, 4.4, 0.35, 0.75); bang = { x: wx, y: wy, left: 0.14, col: 0x9cc8ff, k: 5 }; word(x, y - 46, 'BZZT', '#ffe96a', 13, 0.6); }
+      if (what === 'goo') { spawnSparks(wx, wy, 20, 0xffd24a, 5, 0.55, 1.1); spawnSparks(wx, wy, 8, 0xd8402c, 4, 0.5, 1); spawnRing(wx, wy, 0xffd24a, false); word(x, y - 42, 'STUCK!', '#ffd24a', 16, 0.9); }
+      if (what === 'loose') spawnSparks(wx, wy + 0.1, 10, 0xffd24a, 3.6, 0.4, 0.9);
+      if (what === 'plop') { spawnSparks(wx, wy + 0.1, 12, 0xf0a040, 3.4, 0.45, 1); spawnSparks(wx, wy + 0.1, 5, 0x7ac84a, 3, 0.45, 0.9); }
+      if (what === 'catch') { spawnSparks(wx, wy, 6, 0xffe08a, 2.2, 0.3, 0.6); word(x, y - 34, 'CAUGHT!', '#d4b8ff', 13, 0.7); }
+      if (what === 'slam') { shake = still() ? 0 : 0.7; spawnSparks(wx, wy + 0.1, 30, 0xff9a3c, 7, 0.6, 1.5); spawnSparks(wx, wy + 0.1, 16, 0xb89a78, 4.4, 0.9, 2.2); spawnRing(wx, wy + 0.1, 0xff8a2a, true); bang = { x: wx, y: wy + 0.4, left: 0.26, col: 0xff8a2a, k: 10 }; dips.ampPulse = Math.max(dips.ampPulse, 1.2); }
       if (what === 'bats') { spawnSparks(wx, wy, 18, 0x4a070c, 5, 0.6, 1.5); spawnRing(wx, wy, 0xb0202a, false); shake = Math.max(shake, 0.16); }
       if (what === 'bite') { spawnSparks(wx, wy, 16, 0xc8102a, 5, 0.5, 1.1); spawnRing(wx, wy, 0xff3a2a, false); shake = Math.max(shake, 0.3); word(x, y - 30, 'BITTEN!', '#ff7a6a', 17, 1); }
       if (what === 'sip') { spawnSparks(wx, wy, 8, 0xc8102a, 3.2, 0.5, 0.9); shake = Math.max(shake, 0.1); if (k === 1) word(s.p[who].x, s.p[who].y - 128, 'THANK YOU', '#8df0a8', 15, 1); }
@@ -2140,6 +2163,7 @@ export function createView(canvas, sharp, still = () => false) {
       const { cut } = curLayout; const loosen = loose && lost < 3 ? [0, 1].map((k) => cut[lost + 1] - Math.max(cut[lost], s.chips[k])) : [0, 0]; // how many pieces on either side fall next
       const wob = () => (loose && !still() ? rand(-0.04, 0.04) : 0);
 
+      const waves = s.shots.filter((q) => q.kind === 10 && q.y === FLOOR); const heave = (x) => { let up = 0; let tilt = 0; for (const q of waves) { const d = (x - q.x) / 42; const h = Math.exp(-d * d) * Math.min(1, q.left / 7); up += h; tilt += h * d; } return [up * 0.62, tilt * 0.55]; }; // where the brute's wave is right now the boards stand up
       let alivePlanks = 0;
       let crackPlanks = 0;
       for (let idx = 0; idx < plankCount; idx += 1) {
@@ -2148,11 +2172,11 @@ export function createView(canvas, sharp, still = () => false) {
         const activeIdx = Math.round((px - a) / PIECE);
         const totalActive = Math.round((z - a) / PIECE);
         const breaking = Boolean(loose && (lost > 2 || activeIdx < loosen[0] || activeIdx >= totalActive - loosen[1]));
-        plankAt.position.set(plankBaseXs[idx] + (breaking ? wob() : 0), breaking ? -Math.abs(wob()) : 0, stageZ);
+        const [up, tilt] = waves.length ? heave(px + PIECE / 2) : [0, 0]; plankAt.position.set(plankBaseXs[idx] + (breaking ? wob() : 0), (breaking ? -Math.abs(wob()) : 0) + up, stageZ); plankAt.rotation.z = tilt;
         plankAt.updateMatrix();
         for (const im of plankInsts) im.setMatrixAt(alivePlanks, plankAt.matrix);
         alivePlanks += 1;
-        if (breaking) {
+        if (breaking || up > 0.3) {
           plankCrackInst.setMatrixAt(crackPlanks, plankAt.matrix);
           crackPlanks += 1;
           mats.crackGlow.emissiveIntensity = 1.6 + Math.sin(t * 24) * 1.1;
@@ -2362,6 +2386,7 @@ export function createView(canvas, sharp, still = () => false) {
           if (dp.bleed > 0 && Math.random() < dt * 14) {
             spawnSparks(px + rand(-0.28, 0.28), py + rand(0.4, 1.45), 1, 0xe01c34, 1.6, 0.4, 0.8);
           }
+          if (dp.goo > 0 && Math.random() < dt * 14) spawnSparks(px + rand(-0.3, 0.3), py + rand(0.2, 1.2), 1, 0xffd24a, 1.1, 0.42, 0.8);
           if (s.who[i] === 'jassmin' && dp.eat > 14 && dp.eat < 30 && Math.random() < dt * 20) spawnSparks(px + dp.face * 0.3, py + 1.75, 1, 0xff3a1c, 1.2, 0.3, 0.5); // crumbs
           if (dp.move === SLIDE && dp.ground && Math.random() < dt * 28) {
             spawnSparks(px - dp.face * 0.3, py + 0.08, 1, 0xcabca4, 2.2, 0.32, 0.85);
@@ -2399,6 +2424,11 @@ export function createView(canvas, sharp, still = () => false) {
         const fan = createBurshehFans({ steps: TOON_GRADIENT, face: cMatArtistHead, head: cHeadGeo, sign: makeSignMat });
         for (const fm of fanMeshes) { fm.bursheh = fan(fm.col * 2 + fm.row, fm.col + fm.row * 3); fm.grp.add(fm.bursheh); }
         for (const ff of frontFans) { ff.bursheh = fan(ff.col * 2, ff.col + 2); ff.grp.add(ff.bursheh); }
+      }
+      if (s.who.includes('hazza3') && !fanMeshes[0].hazza3) { // and the kitchen
+        const fan = createHazzaFans({ steps: TOON_GRADIENT, face: cMatArtistHead, head: cHeadGeo, sign: makeSignMat });
+        for (const fm of fanMeshes) { fm.hazza3 = fan(fm.col * 2 + fm.row, fm.col + fm.row * 3); fm.grp.add(fm.hazza3); }
+        for (const ff of frontFans) { ff.hazza3 = fan(ff.col * 2 + 1, ff.col + 2); ff.grp.add(ff.hazza3); }
       }
       const hideBackRow = lobby || tier >= 1;
       const thinCrowd = lobby || tier >= 2;
@@ -2542,6 +2572,12 @@ export function createView(canvas, sharp, still = () => false) {
           item.tail.scale.set(Math.sign(q.vx || 1) * 0.95, 0.3, 1);
           item.tail.rotation.z = Math.atan2(-q.vy, Math.abs(q.vx)) * Math.sign(q.vx || 1);
           if (!lobby && Math.random() < 0.5) spawnSparks(sxw, syw, 1, Math.random() < 0.5 ? 0xff5a1c : 0xffc04a, 1.5, 0.3, 0.7);
+        } else if (q.kind === 10) { // the brute's wave has no body: the boards are its body, see heave
+          if (fresh && !still()) { const way = Math.sign(q.vx); spawnSparks(sxw + way * 0.2, syw + 0.3, 3, Math.random() < 0.5 ? 0xff9a3c : 0x8a6a4a, 4.6, 0.5, 1.5); if (Math.random() < 0.5) spawnSparks(sxw - way * 0.5, syw + 0.15, 1, 0xb89a78, 2, 0.8, 2.4); }
+        } else if (q.kind > 7) { // the pizza whirls flat and leans towards us, the burger tumbles
+          const kind = q.kind === 8 ? 'pizza' : 'burger'; const item = takeShot(kind); const way = Math.sign(q.vx || 1); item.g.position.set(sxw, syw, 0.5);
+          if (kind === 'pizza') item.c.rotation.set(0.72, -t * 17 * way, 0); else item.c.rotation.set(0.35, 0.3, -t * 8.5 * way); item.c.scale.setScalar((kind === 'pizza' ? 0.78 : 0.6) * (q.back ? 1.2 : 1));
+          item.tail.scale.set(way * Math.min(1, Math.abs(q.vx) / 6), 0.17, 1); item.tail.rotation.z = Math.atan2(-q.vy, Math.abs(q.vx)) * way; if (!lobby && Math.random() < 0.34) spawnSparks(sxw, syw - 0.1, 1, kind === 'pizza' ? 0xffd25a : 0xf0a040, 1.1, 0.4, 0.6);
         } else if (q.kind > 4) { // Bursheh's: the cable and the in-ears whirl flat through the air, the battery tumbles
           const kind = ['cable', 'ears', 'battery'][q.kind - 5]; const item = takeShot(kind); const way = Math.sign(q.vx || 1);
           item.g.position.set(sxw, syw, 0.48); item.c.rotation.set(kind === 'battery' ? 0.3 : 0.15, kind === 'battery' ? 0.4 : 0, -t * (kind === 'battery' ? 15 : 12) * way); item.c.scale.setScalar({ cable: 0.72, ears: 0.62, battery: 0.56 }[kind] * (q.back ? 1.2 : 1));
@@ -2570,7 +2606,7 @@ export function createView(canvas, sharp, still = () => false) {
         item.kit.rotation.set(0, t * 14 + f.x, 0);
         item.puff.scale.set(1.7 * fade, (0.9 + Math.sin(t * 22 + f.x) * 0.25) * fade, 1.2 * fade);
       }
-      hideUnusedShots(); arcGeo.setDrawRange(0, arcs * EACH); arcMesh.visible = arcs > 0; if (arcs) { arcAt.needsUpdate = true; arcCol.needsUpdate = true; }
+      showSpills(s); hideUnusedShots(); arcGeo.setDrawRange(0, arcs * EACH); arcMesh.visible = arcs > 0; if (arcs) { arcAt.needsUpdate = true; arcCol.needsUpdate = true; }
       // Clem's breakable floating frames!
       for (const id in marks) {
         const m = marks[id]; const list = s.notes.filter((o) => s.who[o.of] === id).slice(-4); m.count = list.length;

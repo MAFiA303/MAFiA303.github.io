@@ -13,8 +13,8 @@ const mix = (a, b, k) => a + (b - a) * k; const clamp = (v) => Math.max(0, Math.
 const [SKIN, LEATHER, SHIRT, PLACKET, CARGO, FLAP, BOOT, SOLE, STEEL, TAPE, PEARL] = [0xdca177, 0x15161a, 0x1b1f2a, 0x232836, 0x1b1e26, 0x252a35, 0x0f1014, 0x34373f, 0xc9ced6, 0x8d949b, 0xf1eee6];
 const RED = 0xe0262e; const BLUE = 0x2f7fe8; const YELLOW = 0xf4c420;
 const ink = outline('0.0075'); const thin = outline('0.0042');
-const tube = (points, r, n = 20, closed = false, sides = 7) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => (p.isVector3 ? p : v3(...p))), closed), n, r, sides, closed);
-const rod = (r, h, n = 14, r2 = r) => new THREE.CylinderGeometry(r, r2, h, n); const box = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+export const tube = (points, r, n = 20, closed = false, sides = 7) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => (p.isVector3 ? p : v3(...p))), closed), n, r, sides, closed);
+export const rod = (r, h, n = 14, r2 = r) => new THREE.CylinderGeometry(r, r2, h, n); export const box = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 const print = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 
 /* ---------- What he throws ---------- */
@@ -50,8 +50,8 @@ const on = (f, e, r = 1) => v3(HEAD.x + SKULL.x * r * Math.cos(e) * Math.sin(f),
 const along = (list, x) => { let i = 0; while (i < list.length - 2 && x > list[i + 1][0]) i += 1; const [[x0, a], [x1, b]] = [list[i], list[i + 1]]; return mix(a, b, ease(clamp((x - x0) / (x1 - x0)))); };
 // Where the hair begins: a high forehead, nearly straight across, then straight down on both sides of the face to the beard, over the ear, and down to the neck behind it.
 const LINE = [[0, 0.82], [0.35, 0.81], [0.62, 0.85], [0.86, 0.81], [1.02, 0.62], [1.07, 0.36], [1.1, 0.08], [1.15, -0.3], [1.46, -0.3], [1.55, -0.1], [1.64, 0.12], [1.78, 0.06], [1.92, -0.4], [2.2, -0.56], [2.6, -0.66], [PI, -0.7]];
-function grid(rows, cols, at) { const pos = []; const ix = []; for (let i = 0; i <= rows; i += 1) for (let k = 0; k <= cols; k += 1) { const p = at(i / rows, k / cols); pos.push(p.x, p.y, p.z); } const w = cols + 1; for (let i = 0; i < rows; i += 1) for (let k = 0; k < cols; k += 1) { const a = i * w + k; ix.push(a, a + 1, a + w, a + 1, a + w + 1, a + w); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; }
-const dyed = (g, paint) => { const p = g.attributes.position; const col = []; const c = new THREE.Color(); for (let i = 0; i < p.count; i += 1) { paint(c, p.getX(i), p.getY(i), p.getZ(i)); col.push(c.r, c.g, c.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g; };
+export function grid(rows, cols, at) { const pos = []; const ix = []; for (let i = 0; i <= rows; i += 1) for (let k = 0; k <= cols; k += 1) { const p = at(i / rows, k / cols); pos.push(p.x, p.y, p.z); } const w = cols + 1; for (let i = 0; i < rows; i += 1) for (let k = 0; k < cols; k += 1) { const a = i * w + k; ix.push(a, a + 1, a + w, a + 1, a + w + 1, a + w); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; }
+export const dyed = (g, paint) => { const p = g.attributes.position; const col = []; const c = new THREE.Color(); for (let i = 0; i < p.count; i += 1) { paint(c, p.getX(i), p.getY(i), p.getZ(i)); col.push(c.r, c.g, c.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g; };
 const TIE = v3(-0.03, 1.128, -0.213);
 const away = (c) => v3(c.x - HEAD.x, c.y - HEAD.y, c.z - HEAD.z).normalize();
 function combed() { // tight to the head, every strand on its way to the tie
@@ -104,7 +104,7 @@ function bass(shine) {
 }
 
 // Leather, and the lacquer of the bass, take the light in hard bright patches. The bands of light come from the same table as for everybody else.
-function shiny(steps, name, color, much) {
+export function shiny(steps, name, color, much) {
   const m = new THREE.MeshToonMaterial({ color, gradientMap: steps, side: THREE.DoubleSide }); m.name = `Bursheh_${name}`; m.userData.own = name;
   m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float lit1 = max(0.0, dot(normal, normalize(vec3(-0.38, 0.56, 0.74)))); float lit2 = max(0.0, dot(normal, normalize(vec3(0.72, 0.34, 0.6)))); outgoingLight += ${much.toFixed(2)} * (vec3(0.036, 0.042, 0.052) * smoothstep(0.86, 0.93, lit1) + vec3(0.09, 0.1, 0.122) * smoothstep(0.964, 0.984, lit1) + vec3(0.036, 0.042, 0.054) * smoothstep(0.93, 0.965, lit2));\n#include <opaque_fragment>`); }; return m;
 }
@@ -175,13 +175,13 @@ export function buildBursheh(root, steps, face) {
 
 
 // Which part of a stroke he is in: drawn back (pull), through it (hit), and h, which lets go again at the end.
-function stroke(p, c, m) { const k = c.pace * (p.quick ? 0.8 : 1); const w = Math.max(1, Math.round(m.wind * k)); const rest = clamp((p.mt - w - m.open) / Math.max(1, Math.round(m.rest * k))); const hit = p.mt > w ? out(clamp((p.mt - w) / Math.min(m.open, 6))) : 0; return { pull: p.mt <= w ? out(clamp((p.mt + 1) / w)) : 1, hit, h: hit * (1 - (rest > 0.5 ? out((rest - 0.5) * 2) : 0)), live: p.mt > w && p.mt <= w + m.open }; }
+export function stroke(p, c, m) { const k = c.pace * (p.quick ? 0.8 : 1); const w = Math.max(1, Math.round(m.wind * k)); const rest = clamp((p.mt - w - m.open) / Math.max(1, Math.round(m.rest * k))); const hit = p.mt > w ? out(clamp((p.mt - w) / Math.min(m.open, 6))) : 0; return { pull: p.mt <= w ? out(clamp((p.mt + 1) / w)) : 1, hit, h: hit * (1 - (rest > 0.5 ? out((rest - 0.5) * 2) : 0)), live: p.mt > w && p.mt <= w + m.open }; }
 // He has the bass by the top of its neck, in his right hand (the arm called L: the names are as the crowd sees him). Where that
 // hand is, and which way the heavy end points: tilt 0 is straight up, positive is forward, turn swings it to his left. two: the other hand helps.
 const GRIP = -0.32; const HELP = -0.06;
-function axe(hand, tilt, turn = 0, { two = false, roll = PI / 2 } = {}) {
+export function axe(hand, tilt, turn = 0, { two = false, roll = PI / 2, grip = GRIP, help = HELP } = {}) {
   const [cz, sz, ct, st, cy, sy] = [Math.cos(roll), Math.sin(roll), Math.cos(tilt), Math.sin(tilt), Math.cos(turn), Math.sin(turn)]; const [x, y, z] = [cz, sz * ct, sz * st]; const way = [x * cy + z * sy, y, -x * sy + z * cy];
-  return { wPos: hand.map((v, i) => v - GRIP * way[i]), wRot: [tilt, turn, roll], modeL: [GRIP, 0, 0, 1], handL: 'fist', ...(two ? { modeR: [HELP, 0, 0, 1], handR: 'fist' } : { handR: 'pick' }) };
+  return { wPos: hand.map((v, i) => v - grip * way[i]), wRot: [tilt, turn, roll], modeL: [grip, 0, 0, 1], handL: 'fist', ...(two ? { modeR: [help, 0, 0, 1], handR: 'fist' } : { handR: 'pick' }) };
 }
 // The way one really plays it: neck to his left, his right hand over the strings. beat: how far the fingers are through a note.
 const plays = (t, loud = 1) => { const beat = Math.sin(t * 7.4); const a = 0.42; return { wPos: [0.25, 0.9 + beat * 0.006, 0.27], wRot: [0.1, 0, PI + a], modeL: [0.47, 0.02 + beat * 0.022 * loud, 0.05, 1], handL: 'pick', modeR: [-0.3 + Math.sin(t * 1.85) * 0.05, 0, -0.02, 1], handR: 'grip' }; };

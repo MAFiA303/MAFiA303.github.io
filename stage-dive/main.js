@@ -1,22 +1,22 @@
-import * as R from './sim.js?v=18';
-import { createView, describeVenue } from './view3d.js?v=37';
-import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=34';
-import { createDuel, goOn } from './duel.js?v=18';
+import * as R from './sim.js?v=19';
+import { createView, describeVenue } from './view3d.js?v=38';
+import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=35';
+import { createDuel, goOn } from './duel.js?v=19';
 import { connect, newCode, isCode } from './link.js?v=6';
 import { createButtons, createSteps } from './buttons.js?v=4';
 import { icon } from '../kvlt/draw.js?v=29';
 import { WORLDS } from '../kvlt/bands.js?v=29';
 import { play, wake, hush, setSound, setTune } from '../kvlt/sound.js?v=29';
-import { createStageDiveTelemetry } from './telemetry.js?v=3';
+import { createStageDiveTelemetry } from './telemetry.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
 const touch = matchMedia('(pointer: coarse)');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const view = createView($('view'), $('words'), () => calm.matches);
-const ROSTER = ['saad', 'sharkas', 'clem', 'bursheh', 'adi'];
-const NAME = { saad: 'Saad', sharkas: 'Adam', clem: 'Clem', bursheh: 'Bursheh', adi: 'Adi', jassmin: 'Jassmin' };
-const STUDIO = { saad: '#0d2124', sharkas: '#24160e', clem: '#240c16', bursheh: '#24374f', adi: '#122038', jassmin: '#2b1110' };
+const ROSTER = ['saad', 'sharkas', 'clem', 'bursheh', 'adi', 'hazza3'];
+const NAME = { saad: 'Saad', sharkas: 'Adam', clem: 'Clem', bursheh: 'Bursheh', adi: 'Adi', hazza3: 'Hazza3', jassmin: 'Jassmin' };
+const STUDIO = { saad: '#0d2124', sharkas: '#24160e', clem: '#240c16', bursheh: '#24374f', adi: '#122038', hazza3: '#33265a', jassmin: '#2b1110' };
 const other = (who) => ROSTER[(ROSTER.indexOf(who) + 1) % ROSTER.length];
 const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
 const put = (n, words) => { if (n.textContent !== words) n.textContent = words; };
@@ -60,7 +60,7 @@ function dailySpec(tag) {
   let h = 2166136261;
   for (let i = 0; i < tag.length; i += 1) h = Math.imul(h ^ tag.charCodeAt(i), 16777619);
   const seed = (h >>> 0) || 1;
-  const pub = ['saad', 'sharkas', 'clem', 'adi', ...(tag < 'daily-20270102' ? [] : ['bursheh'])]; // he joined on that day. Older links still mean the same fight
+  const pub = ['saad', 'sharkas', 'clem', 'adi', ...(tag < 'daily-20270102' ? [] : ['bursheh']), ...(tag < 'daily-20270103' ? [] : ['hazza3'])]; // they joined on those days. Older links still mean the same fight
   const p0 = pub[seed % pub.length];
   const p1 = pub[(seed + 1 + ((seed >>> 3) % 3)) % pub.length];
   const diffs = ['normal', 'hard', 'hard', 'normal', 'expert', 'normal'];
@@ -150,7 +150,7 @@ setTune(WORLDS.orphic.tune);
 $('sound').addEventListener('click', () => { loud = !loud; store('stage-dive-mute', loud ? '0' : '1'); drawSound(); wake(); $('sound').blur(); });
 
 const NOISE = {
-  frame: () => play('tap'), shatter: () => play('glass'), blast: () => play('drop'), scream: () => play('glass'), stampede: () => play('drop'), splat: () => play('tap'), dye: () => play('buy'), dyePop: () => play('gear'), empty: () => play('tap'), spring: () => play('tap', true), smash: () => play('drop'), chip: () => play('drop'), block: () => play('tap', true), break: () => play('glass'), ko: () => play('drop'), miss: () => play('tap'), hot: () => play('buy'), sear: () => play('tap'), douse: () => play('tap', true), chili: () => play('tap'), eat: () => play('gear'), paint: () => play('tap', true), pounce: () => play('drop'), claw: () => play('buy'), zap: () => { play('tap', true); play('buy'); }, jolt: () => play('tap', true), clack: () => play('tap'), bats: () => play('drop'), bite: () => play('buy'), sip: () => play('tap'), bleed: () => play('buy'), scratch: () => play('tap'), bruise: () => play('buy'), daze: () => play('glass'),
+  frame: () => play('tap'), shatter: () => play('glass'), blast: () => play('drop'), scream: () => play('glass'), stampede: () => play('drop'), splat: () => play('tap'), dye: () => play('buy'), dyePop: () => play('gear'), empty: () => play('tap'), spring: () => play('tap', true), smash: () => play('drop'), chip: () => play('drop'), block: () => play('tap', true), break: () => play('glass'), ko: () => play('drop'), miss: () => play('tap'), hot: () => play('buy'), sear: () => play('tap'), douse: () => play('tap', true), chili: () => play('tap'), eat: () => play('gear'), paint: () => play('tap', true), pounce: () => play('drop'), claw: () => play('buy'), zap: () => { play('tap', true); play('buy'); }, jolt: () => play('tap', true), clack: () => play('tap'), bats: () => play('drop'), bite: () => play('buy'), sip: () => play('tap'), goo: () => { play('tap'); play('buy'); }, loose: () => play('tap', true), plop: () => play('tap'), catch: () => play('tap', true), slam: () => play('drop'), bleed: () => play('buy'), scratch: () => play('tap'), bruise: () => play('buy'), daze: () => play('glass'),
   swing: (who, k) => { if (k !== R.JAB2) play('tap'); }, shoot: () => play('tap'), tug: () => play('tap'),
   hurt: (who, k) => play(k > 7 ? 'drop' : 'buy'), bat: () => play('tap', true), clash: () => { play('tap', true); play('buy'); },
   throw: () => play('tap', true), caught: () => play('buy'), quake: () => play('drop'), take: () => play('gear'),
@@ -192,6 +192,13 @@ const GONE = {
     'Bursheh went to buy batteries',
     'Nobody heard the bassist leave',
   ],
+  hazza3: [
+    'Hazza3 is outside, finishing the pizza',
+    'Somebody ordered Hazza3 to go',
+    'Hazza3 went to get the fries',
+    'The puffer jacket broke the fall',
+    'Hazza3 will be there in thirty minutes',
+  ],
   adi: [
     'Adi is outside, still running',
     'Adi said sorry and left',
@@ -227,7 +234,7 @@ function happened(what, who, x, y, k) {
   }
   if (what === 'throw' && who === 0 && dailyRun) dailyRun.rescued = true;
   if (what === 'fight' && dailyRun?.done) show({}); // the next round is on, and nothing lies over it
-  if ((what === 'dye' || what === 'bleed' || what === 'daze' || what === 'bruise' || what === 'hot' || what === 'zap') && who === 0 && dailyRun) dailyRun.didStatus = true;
+  if ((what === 'dye' || what === 'bleed' || what === 'daze' || what === 'bruise' || what === 'hot' || what === 'zap' || what === 'goo') && who === 0 && dailyRun) dailyRun.didStatus = true;
   if (what === 'over' && dailyRun && mode === 'daily') { if (dailyRun.done) dailyDone(); else checkDailyComplete(); }
   if (what === 'over' && matchActive && PLAY_MODES.has(mode)) {
     matchActive = false;
@@ -274,9 +281,9 @@ function dailyDone() {
 
 /* ---------- Words & Hybrid Bottom Battle HUD ---------- */
 
-const CROWD = { saad: 'The goth girls are yours', sharkas: 'Mums, trees, cats and the dead are yours', clem: 'The dark artists & choir are yours', bursheh: 'The sound crew and the speakers are yours', adi: 'The geese and the running club are yours' };
-const SPECIAL = { sharkas: 'Cannon', bursheh: 'Bite', adi: 'Stampede', jassmin: 'Pounce' };
-const BOSS_NAME = { saad: 'Skull Octopus', sharkas: 'Megatron of Cats', clem: 'Pain Canvas', bursheh: 'The Vampire', adi: 'The Moose', jassmin: 'Street Cat' };
+const CROWD = { saad: 'The goth girls are yours', sharkas: 'Mums, trees, cats and the dead are yours', clem: 'The dark artists & choir are yours', bursheh: 'The sound crew and the speakers are yours', adi: 'The geese and the running club are yours', hazza3: 'The cooks and the fries are yours' };
+const SPECIAL = { sharkas: 'Cannon', bursheh: 'Bite', adi: 'Stampede', hazza3: 'Smash', jassmin: 'Pounce' };
+const BOSS_NAME = { saad: 'Skull Octopus', sharkas: 'Megatron of Cats', clem: 'Pain Canvas', bursheh: 'The Vampire', adi: 'The Moose', hazza3: 'The Orange Brute', jassmin: 'Street Cat' };
 const KEYNAMES = {
   warm: [[['WASD', 'move'], ['S', 'block'], ['S+J', 'lift'], ['Run+S+J', 'slide'], ['J', 'hit'], ['K', 'shoot'], ['L', 'dash'], ['I', 'boss']]],
   pair: [[['WASD', 'move'], ['S', 'block'], ['F', 'hit'], ['G', 'shoot'], ['H', 'dash'], ['T', 'boss']], [['Arrows', 'move'], ['↓', 'block'], ['K', 'hit'], ['L', 'shoot'], [';', 'dash'], ['O', 'boss']]],
@@ -431,6 +438,7 @@ function bars() {
     if (p.daze > 0) tags.push(['daze', `MISS ×${p.daze}`]);
     if (p.hot > 0) tags.push(['hot', 'BURN']);
     if (p.zap > 0) tags.push(['zap', 'SHOCK']);
+    if (p.goo > 0) tags.push(['goo', 'STUCK']);
     if (p.guardBreak > 0) tags.push(['broken', 'BROKEN']);
     else if (p.low && !p.guard) tags.push(['empty', 'NO SHIELD']);
     const statusKey = tags.map((x) => x.join(':')).join('|');

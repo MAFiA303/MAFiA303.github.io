@@ -1,4 +1,4 @@
-import { PAW_WARN, CANNON_WIND, SCREAM_WIND, STAMPEDE_WIND, HOOK_RANGE, POUNCE_WIND, BITE_WIND, FLIGHT, BITE, FLOOR, course, roost, edges } from './sim.js?v=18';
+import { PAW_WARN, CANNON_WIND, SCREAM_WIND, STAMPEDE_WIND, HOOK_RANGE, POUNCE_WIND, BITE_WIND, SLAM_WIND, FLIGHT, BITE, FLOOR, course, swell, roost, edges } from './sim.js?v=19';
 
 // Crisp stage-anchored combat telegraphs (windup warnings & aiming lanes).
 // Active beams, scream rifts and hooks render as true 3D volumetric meshes in view3d.js.
@@ -92,17 +92,19 @@ export function drawCues(g, s, project, dpr) {
       const size = (7 + k * 6) * dpr; const top = y0 - size * 2.9; for (const [c, grow] of [['rgba(8, 6, 8, 0.85)', 1.5], [p.bats ? '#fff4ea' : '#ff8a74', 1]]) { g.fillStyle = c; for (const side of [-1, 1]) { const [fx, w] = [x0 + side * r * 0.84, size * 0.42 * grow]; g.beginPath(); g.moveTo(fx - w, top - (grow - 1) * size * 0.5); g.quadraticCurveTo(fx, top - size * 0.35, fx + w, top - (grow - 1) * size * 0.5); g.quadraticCurveTo(fx + w * 0.55, top + size * 0.9, fx + side * w * 0.1, top + size * (1.5 + (grow - 1) * 0.6)); g.quadraticCurveTo(fx - w * 0.55, top + size * 0.9, fx - w, top - (grow - 1) * size * 0.5); g.fill(); } } // two teeth over it
     }
 
-    // 5. The Moose and the street cat throw themselves forward. The boards they are going to sweep light up, as far as anybody
+    // 5. The Moose and the street cat throw themselves forward, and the brute sends a wave through the floor. The boards they are going to sweep light up, as far as anybody
     //    can be hit, and fill until it starts. All of it comes from the rules of the fight, so it is also right in dye and at an edge.
-    if ((id === 'adi' || id === 'jassmin') && p.cast) {
-      const cat = id === 'jassmin'; const k = 1 - p.cast / (cat ? POUNCE_WIND : STAMPEDE_WIND); const { places, to, y } = course(s, i); const [a, z] = edges(s);
-      const end = y === FLOOR && z > a ? Math.max(a, Math.min(z, to)) : to; const [glow, bright] = cat ? ['255, 74, 40', '#fff0dc'] : ['96, 200, 255', '#f0faff'];
+    if ((id === 'adi' || id === 'jassmin' || id === 'hazza3') && p.cast) {
+      const cat = id === 'jassmin'; const brute = id === 'hazza3'; const k = 1 - p.cast / (cat ? POUNCE_WIND : brute ? SLAM_WIND : STAMPEDE_WIND); const { places, to, y } = brute ? { ...swell(s, i), to: swell(s, i).end } : course(s, i); const [a, z] = edges(s);
+      const end = y === FLOOR && z > a ? Math.max(a, Math.min(z, to)) : to; const [glow, bright] = cat ? ['255, 74, 40', '#fff0dc'] : brute ? ['255, 138, 30', '#fff2d8'] : ['96, 200, 255', '#f0faff'];
       const strip = (from, till, deep, fill, edge) => { const [x0, y0] = project(from, y); const [x1, y1] = project(till, y); const d = deep * dpr; const r = Math.sign(x1 - x0) * d * 1.6; g.setLineDash([]); g.beginPath(); g.moveTo(x0, y0 - d * 0.45); g.lineTo(x1 - r, y1 - d); g.quadraticCurveTo(x1, y1 - d, x1, y1); g.quadraticCurveTo(x1, y1 + d, x1 - r, y1 + d); g.lineTo(x0, y0 + d * 0.45); g.closePath(); g.fillStyle = fill; g.fill(); if (edge) { g.lineWidth = 1.8 * dpr; g.strokeStyle = edge; g.stroke(); } };
       strip(p.x, end, 10, 'rgba(8, 6, 8, 0.62)', null); strip(p.x, end, 8, `rgba(${glow}, 0.3)`, `rgba(${glow}, 0.95)`); strip(p.x, p.x + (end - p.x) * Math.min(1, k * 1.08), 6.5, `rgba(${glow}, ${(0.5 + k * 0.35).toFixed(2)})`, null);
       const color = k > 0.7 ? bright : `rgb(${glow})`; const [ex, ey] = project(end, y); const way = Math.sign(project(end + p.aim, y)[0] - ex) || 1;
       if (cat) { // the way through the air, and three claws where it comes down
         g.beginPath(); places.forEach(([x, h], n) => g[n ? 'lineTo' : 'moveTo'](...project(x + p.aim * 16, h - 26))); for (const [c, w, dots] of [['rgba(8, 6, 8, 0.7)', 4.4, []], [color, 1.8 + k, [6 * dpr, 5 * dpr]]]) { g.setLineDash(dots); g.lineWidth = w * dpr; g.strokeStyle = c; g.stroke(); }
         const size = (11 + k * 7) * dpr; for (const [c, w] of [['rgba(8, 6, 8, 0.8)', 6], [color, 2.6 + k * 1.2]]) for (let q = 0; q < 3; q += 1) { const x = ex - way * (9 + q * 9) * dpr; line([x + way * size * 0.35, ey - size * 1.9], [x - way * size * 0.35, ey - size * 0.35], c, w); }
+      } else if (brute) { // boards that stand up, all along the way
+        const [sx] = project(p.x + p.aim * 30, y); const size = (9 + k * 5) * dpr; for (const [c, w] of [['rgba(8, 6, 8, 0.8)', 5.6], [color, 2.4 + k]]) { g.setLineDash([]); g.lineWidth = w * dpr; g.strokeStyle = c; g.beginPath(); for (let q = 1; q < 5; q += 1) { const x = sx + (ex - sx) * (q / 4.4); g.moveTo(x - size * 0.9, ey - size * 0.35); g.lineTo(x, ey - size * (1.15 + k * 0.7)); g.lineTo(x + size * 0.9, ey - size * 0.35); } g.stroke(); }
       } else for (const [c, w] of [['rgba(8, 6, 8, 0.8)', 5.6], [color, 2.4 + k]]) { g.setLineDash([]); g.lineWidth = w * dpr; g.strokeStyle = c; g.beginPath(); for (let q = 0; q < 3; q += 1) { const x = ex - way * (4 + q * 12) * dpr; const size = (8 + k * 3) * dpr; g.moveTo(x - way * size, ey - size * 2.9); g.lineTo(x, ey - size * 1.7); g.lineTo(x - way * size, ey - size * 0.5); } g.stroke(); }
     }
   }

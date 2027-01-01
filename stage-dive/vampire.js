@@ -4,7 +4,7 @@
 
 import * as THREE from './lib/three.module.js';
 import { strand, weld, plain } from './jassmin.js?v=2';
-import { fetchBeast, glowDot, mix, clamp, ease } from './beast.js?v=2';
+import { fetchBeast, glowDot, mix, clamp, ease } from './beast.js?v=3';
 
 const PI = Math.PI; const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); const UP = v3(0, 1, 0);
 const [BONE, GUM, GOLD, GEM, SILVER, LEATHER, WAX, FLAME] = [0xe9dfc8, 0x5a1018, 0x9a7029, 0xb00d1c, 0x56555f, 0x17151c, 0xc2a468, 0xffc768];

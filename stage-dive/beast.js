@@ -3,7 +3,7 @@
 
 import * as THREE from './lib/three.module.js';
 import { GLTFLoader } from './lib/GLTFLoader.js';
-import { softDisc } from './bosses.js?v=9';
+import { softDisc } from './bosses.js?v=10';
 import { outline } from './ink.js?v=1';
 
 const files = new GLTFLoader(); const v3 = (x, y, z) => new THREE.Vector3(x, y, z); export const mix = (a, b, k) => a + (b - a) * k; export const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v)); export const ease = (k) => k * k * (3 - 2 * k);

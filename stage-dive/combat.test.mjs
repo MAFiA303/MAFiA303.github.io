@@ -452,7 +452,7 @@ test('view3d combat shield and FX visibility flags always coerce to strict boole
 });
 
 test('delayed online inputs converge on the same fight through simultaneous bosses across all fighters', () => {
-  for (const roster of [['saad', 'clem'], ['sharkas', 'saad'], ['clem', 'adi'], ['adi', 'sharkas'], ['jassmin', 'saad'], ['adi', 'jassmin'], ['bursheh', 'saad'], ['jassmin', 'bursheh']]) {
+  for (const roster of [['saad', 'clem'], ['sharkas', 'saad'], ['clem', 'adi'], ['adi', 'sharkas'], ['jassmin', 'saad'], ['adi', 'jassmin'], ['bursheh', 'saad'], ['jassmin', 'bursheh'], ['hazza3', 'saad'], ['bursheh', 'hazza3']]) {
     const start = R.create(912, roster);
     start.phase = 'fight';
     start.p.forEach((p) => { p.charge = R.FULL; });
@@ -717,6 +717,71 @@ test('the ring that warns of the bats is where somebody who stands still is bitt
   const s = arena('bursheh', true, 'saad'); s.p[0].x = 220; s.p[1].x = 960; let sips = 0; for (let n = 0; n < 90; n += 1) R.step(s, [n ? 0 : R.SHOOT, 0], (what) => { if (what === 'sip') sips += 1; }); assert.equal(sips, 0, 'too far for bats');
 });
 
+/* ---------- Hazza3, who throws his dinner ---------- */
+
+const [PIZZA, BURGER, WAVE] = [8, 9, 10];
+// He throws one thing, they stand still. kit: 0 a pizza, 1 a burger.
+function served(kit, { foe = 'saad', guard = 0, own = {}, them = {}, steps = 40 } = {}) {
+  const s = arena('hazza3', false, foe); Object.assign(s.p[0], { kit, ...own }); Object.assign(s.p[1], { x: 620, ...them }); const said = [];
+  for (let n = 0; n < steps; n += 1) R.step(s, [n ? 0 : R.SHOOT, guard], (what, who, x, y, k) => said.push({ what, who, x, y, k })); return { s, said, heard: (what) => said.filter((q) => q.what === what).length };
+}
+
+test('Hazza3 is no secret, and he throws a pizza, then a burger, then a pizza again', () => {
+  for (const tag of text('index.html').match(/<button[^>]*data-who="hazza3"[^>]*>/g)) assert.doesNotMatch(tag, /\bhidden\b/); assert.match(text('main.js').match(/const ROSTER = \[([^\]]*)\];/)[1], /'hazza3'/);
+  const s = arena('hazza3', false, 'saad'); s.p[1].x = 980; s.p[1].safe = 9999; const got = []; for (let n = 0; n < 3; n += 1) { s.p[0].ammo = 3; for (let k = 0; k < 21; k += 1) R.step(s, [k ? 0 : R.SHOOT, 0], (what, who, x, y, kind) => { if (what === 'shoot') got.push(kind); }); } assert.deepEqual(got, [PIZZA, BURGER, PIZZA]);
+});
+
+test('a pizza comes back to him like a frisbee, and if he catches it he can throw it again', () => {
+  for (const way of [1, -1]) {
+    const s = arena('hazza3', false, 'saad'); Object.assign(s.p[0], { x: 600 - way * 200, face: way }); s.p[1].x = 600 + way * 330; s.p[1].safe = 9999; let far = 0; let caught = 0; let after = 0;
+    for (let n = 0; n < 130; n += 1) { R.step(s, [n ? 0 : R.SHOOT, 0], (what) => { if (what === 'catch') caught += 1; }); const q = s.shots[0]; if (q) far = Math.max(far, (q.x - s.p[0].x) * way); if (n === 20) after = s.p[0].ammo; }
+    assert.ok(far > 190 && far < 300, `it flies ${far.toFixed(0)} px`); assert.equal(after, 2); assert.equal(caught, 1); assert.equal(s.p[0].ammo, 3); assert.equal(s.shots.length, 0);
+  }
+  const s = arena('hazza3', false, 'saad'); s.p[0].x = 420; Object.assign(s.p[1], { x: 540, safe: 60 }); let hit = 0; for (let n = 0; n < 130 && !hit; n += 1) { R.step(s, [n ? 0 : R.SHOOT, 0]); if (s.p[1].hp < 100) hit = n; } assert.ok(hit > 60, 'on its way back it hits from behind'); assert.ok(s.p[1].vx < 0, 'and pushes them towards him');
+});
+
+test('everything he throws sticks: whoever is hit stands glued to the floor for a moment, and can only hit and shoot', () => {
+  for (const kit of [0, 1]) { const { s, heard } = served(kit, { foe: 'sharkas', steps: 30 }); const p = s.p[1]; assert.equal(heard('goo'), 1, `throw ${kit}`); assert.ok(p.goo > 0); assert.equal(p.sticky + p.bleed + p.hot + p.daze + p.bruise + p.zap, 0, 'nothing of what the others do'); let held = 0; while (p.stun || !p.ground) run(s, 1); const { x } = p; while (p.goo && held < 200) { run(s, 1, 0, R.RIGHT | (held % 9 ? 0 : R.JUMP)); held += 1; assert.ok(Math.abs(p.x - x) < 2 && p.ground, 'the shoes do not move'); } assert.ok(held > 22 && held < 46, `held for ${held} steps, about half a second`); run(s, 20, 0, R.RIGHT); assert.ok(p.x > x + 20, 'and then off they go'); }
+  const s = arena('hazza3', false, 'saad'); Object.assign(s.p[1], { x: 540, face: -1, goo: 30 }); run(s, 9, 0, R.HIT); assert.ok(s.p[0].hp < 100, 'the hands are free'); const g = arena('hazza3', false, 'saad'); g.p[1].goo = 30; run(g, 4, 0, R.DOWN); assert.equal(g.p[1].guard, 0, 'but there is no guard'); run(g, 4, 0, R.DASH | R.LEFT); assert.equal(g.p[1].dash, 0);
+});
+
+test('nobody can be held for ever: a blow tears them loose, and for a while nothing sticks to them again', () => {
+  const s = arena('hazza3', false, 'saad'); s.p[1].x = 620; let longest = 0; let now = 0; let free = 0; for (let n = 0; n < 900; n += 1) { s.p[0].ammo = 3; Object.assign(s.p[0], { x: 500 }); Object.assign(s.p[1], { hp: 100, wear: 0 }); run(s, 1, n % 18 ? 0 : R.SHOOT); now = s.p[1].goo ? now + 1 : 0; longest = Math.max(longest, now); if (!s.p[1].goo) free += 1; } assert.ok(longest < 75, `${longest} steps at a time`); assert.ok(free > 450, `free for ${free} of 900 steps`);
+  const b = arena('hazza3', false, 'saad'); Object.assign(b.p[1], { x: 540, goo: 30 }); run(b, 8, R.HIT); assert.equal(b.p[1].goo, 0); const big = arena('hazza3', false, 'sharkas'); Object.assign(big.p[1], { x: 620, solo: 400 }); big.p[0].kit = 0; let most = 0; for (let n = 0; n < 30; n += 1) { run(big, 1, n ? 0 : R.SHOOT); most = Math.max(most, big.p[1].goo); } assert.ok(most > 0 && most <= R.GOO / 2, 'a boss tears loose twice as fast');
+});
+
+test('a burger that lands leaves melted cheese for the other one, never for him, and it holds only once', () => {
+  const s = arena('hazza3', false, 'saad'); s.p[0].kit = 1; s.p[1].x = 960; run(s, 1, R.SHOOT); run(s, 70); assert.equal(s.puddles.length, 1); const { x, slick, of } = s.puddles[0]; assert.ok(slick && of === 0); s.p[0].x = x; run(s, 3); assert.equal(s.p[0].goo, 0); assert.equal(s.puddles.length, 1); s.p[0].x = 420; Object.assign(s.p[1], { x, y: R.FLOOR }); run(s, 2); assert.ok(s.p[1].goo > 20 && !s.p[1].sticky); assert.equal(s.puddles.length, 0);
+  const t = arena('hazza3', false, 'saad'); t.p[0].kit = 1; t.p[1].x = 960; run(t, 1, R.SHOOT); run(t, 400); assert.equal(t.puddles.length, 0, 'and it dries up');
+});
+
+test('a guard keeps the food off, a shirt from the merch table cleans up, and hit back it is his own problem', () => {
+  for (const kit of [0, 1]) for (const x of [550, 600, 660]) { const { s, heard } = served(kit, { guard: R.DOWN, them: { x }, steps: 46 }); assert.ok(heard('block') >= 1 || (kit && heard('plop')), `throw ${kit} at ${x}`); assert.equal(s.p[1].goo, 0); assert.ok(s.p[1].hp > 96); } // a burger may also fly over somebody who ducks behind a guard
+  const s = arena('hazza3', false, 'saad'); s.p[1].goo = 30; s.gear.push({ x: s.p[1].x, y: R.FLOOR - 20, kind: R.GEAR.indexOf('merch'), down: 0, left: 300 }); run(s, 2); assert.equal(s.p[1].goo, 0);
+  const b = arena('hazza3', false, 'saad'); b.shots.push({ x: 560, y: R.FLOOR - 30, vx: -7, vy: 0, of: 1, fire: 0, kind: PIZZA, left: 60, k: 1, back: 1, turn: 0 }); run(b, 14); assert.ok(b.p[0].goo > 0);
+});
+
+/* ---------- The Orange Brute ---------- */
+
+test('the brute sends a wave through the boards: it throws up whoever stands there, and not whoever jumps or guards', () => {
+  const smash = (them, way = 1, x = 130) => { const s = arena('hazza3', true, 'saad'); Object.assign(s.p[0], { x: 600 - way * 100, face: way }); s.p[1].x = s.p[0].x + way * x; const said = []; let high = 0; for (let n = 0; n < 90; n += 1) { const near = s.shots.find((q) => q.kind === WAVE && Math.abs(q.x - s.p[1].x) < 62); R.step(s, [n ? 0 : R.SHOOT, typeof them === 'function' ? them(near) : them], (what) => said.push(what)); high = Math.max(high, R.FLOOR - s.p[1].y); } return { s, said, high }; };
+  for (const way of [1, -1]) { const { s, said, high } = smash(0, way); assert.equal(said.filter((w) => w === 'slam').length, 1); assert.equal(s.p[0].shells, 1); assert.ok(s.p[1].hp <= 82 && s.p[1].hp > 50, `${s.p[1].hp} left`); assert.ok(high > 90, `thrown ${high.toFixed(0)} px up`); }
+  assert.equal(smash((near) => (near ? R.JUMP : 0)).s.p[1].hp, 100, 'over it'); const held = smash(R.DOWN); assert.ok(held.said.includes('block') && held.s.p[1].hp > 90, 'and a guard holds'); assert.equal(smash(0, 1, 420).s.p[1].hp, 100, 'it does not run for ever');
+});
+
+test('the wave stays on the floor it started on, ends where that ends, and the warning shows exactly that', () => {
+  for (const way of [1, -1]) for (const x of [420, 600, 820]) {
+    const s = arena('hazza3', true, 'saad'); Object.assign(s.p[0], { x, face: way }); Object.assign(s.p[1], { x: way > 0 ? 215 : 985, y: 60, safe: 9999 }); let shown = null; let last = null; for (let n = 0; n < 110; n += 1) { R.step(s, [n ? 0 : R.SHOOT, 0]); if (s.p[0].cast === 1) shown = R.swell(s, 0); const q = s.shots.find((o) => o.kind === WAVE); if (q) { assert.equal(q.y, R.FLOOR); last = q.x; } } const [a, z] = R.edges(s);
+    assert.ok(last >= a - 8 && last <= z + 8, 'never past the end of the boards'); assert.ok(Math.abs(shown.to - last) < 9, `shown to ${shown.to.toFixed(0)}, ran to ${last.toFixed(0)}`);
+  }
+  const high = stageWith((q) => q.amps.some((o) => o.w > 120)); const s = R.create(high, ['hazza3', 'saad']); s.phase = 'fight'; s.next = 9999; const q = R.venueLayout(s).amps.find((o) => o.w > 120); Object.assign(s.p[0], { x: q.cx - 30, y: q.y, solo: 400, face: 1 }); Object.assign(s.p[1], { x: q.cx + 30, y: R.FLOOR }); let hit = 0; for (let n = 0; n < 90; n += 1) { R.step(s, [n ? 0 : R.SHOOT, 0]); if (s.p[1].hp < 100) hit = 1; } assert.equal(hit, 0, 'from up there nobody down here is hit');
+});
+
+test('the computer jumps over the wave, the better it is the more often', () => {
+  const hits = (level) => { let n = 0; for (let seed = 1; seed <= 40; seed += 1) { const s = arena('saad', false, 'hazza3'); s.p[0].x = 480; Object.assign(s.p[1], { x: 680, face: -1, solo: 400, aim: -1, cast: 20 }); const mind = { r: seed * 91 + 5 }; for (let k = 0; k < 70; k += 1) R.step(s, [R.computer(s, 0, mind, level), 0], (what, who) => { if (what === 'hurt' && who === 0) n += 1; }); } return n; };
+  const [easy, expert] = ['easy', 'expert'].map(hits); assert.ok(expert < easy * 0.75, `easy is hit ${easy} times in 40, expert ${expert}`);
+});
+
 // The loop of the page itself, with a screen that draws `fps` times a second and hears of its buttons just before it draws.
 // todo: [when, 'down' or 'up', button]. Says what the fight saw of a button: how often it went down, and its longest hold in steps.
 function playAt(fps, todo, { how = 'key', ms = 1500, s = arena('saad', false, 'clem'), watch = R.HIT, each = () => {} } = {}) {
@@ -870,9 +935,9 @@ test('no boss is much stronger than the others when both sides have one ready', 
   for (const id of ids) { const part = won[id] / of[id]; assert.ok(part > 0.42 && part < 0.58, `${id} wins ${Math.round(part * 100)}% of ${of[id]} fights with a boss on both sides. Chance alone moves this by 3: play some thousand before changing a number, and then only one at a time`); }
 });
 
-test('the Street Cat, the Moose and the Vampire have every bone the game moves, and stay small enough for a phone', () => {
+test('the Street Cat, the Moose, the Vampire and the Orange Brute have every bone the game moves, and stay small enough for a phone', () => {
   const sides = (...list) => list.flatMap((b) => [`${b}L`, `${b}R`]); const both = sides('Arm', 'Fore', 'Paw', 'Thigh', 'Shin', 'Hock').concat('Body', 'Chest', 'Hips', 'Neck', 'Head', 'Jaw', 'Tail1'); const cloth = [...sides('Arm', 'Fore', 'Paw', 'Fing', 'Tip', 'Thumb', 'Hair', 'Cape'), 'HairL2', 'HairR2', 'CapeL2', 'CapeR2', ...[0, 1, 2, 3, 4, 5].flatMap((i) => [`Skirt${i}`, `Hem${i}`])];
-  for (const [file, code, more] of [['streetcat.glb', 'streetcat.js', [...both, 'Tail2', 'Tail3', 'Tail4', 'Tail5', 'Tail6']], ['moose.glb', 'moose.js', [...both, 'Bell']], ['vampire.glb', 'vampire.js', cloth]]) {
+  for (const [file, code, more] of [['streetcat.glb', 'streetcat.js', [...both, 'Tail2', 'Tail3', 'Tail4', 'Tail5', 'Tail6']], ['moose.glb', 'moose.js', [...both, 'Bell']], ['vampire.glb', 'vampire.js', cloth], ['brute.glb', 'brute.js', ['Body', 'Spine', 'Chest', 'Neck', 'Head', 'Jaw', 'HairB', 'HairB2', ...sides('Arm', 'Fore', 'Paw', 'Thigh', 'Shin', 'Hock', 'Hair'), 'HairL2', 'HairR2']]]) {
     const b = readFileSync(new URL(`./assets/${file}`, import.meta.url)); assert.equal(b.toString('latin1', 0, 4), 'glTF'); const size = b.readUInt32LE(12); const g = JSON.parse(b.toString('utf8', 20, 20 + size)); const bin = b.subarray(28 + size);
     const names = g.skins[0].joints.map((i) => g.nodes[i].name); for (const n of more) assert.ok(names.includes(n), `${file} has no bone ${n}`);
     for (const [, n] of text(code).matchAll(/bones\.([A-Z]\w*)/g)) assert.ok(names.includes(n), `${code} moves ${n}, which ${file} does not have`);
@@ -917,10 +982,37 @@ test('Bursheh\u2019s head is longer than it is wide, everything on it still fits
   const ears = all.filter((q) => /Ear[LR]$/.test(q.of)); const buds = head.filter((q) => q.look === '' && Math.abs(q.x) > 0.13 && q.y > 1.18 && q.y < 1.25 && q.z > -0.02); assert.ok(buds.length && buds.every((q) => near(q, ears) < 0.05), 'his in-ears float beside his ears');
 });
 
+/* ---------- Everybody can really be built ---------- */
+
+// The game builds its figures in the browser, and when one cannot be built it only says so quietly. Here the same code runs with the files from
+// this folder, on a canvas that takes every stroke and keeps none.
+async function asInTheBrowser(go) {
+  const pen = () => new Proxy({}, { get: (o, k) => (k in o ? o[k] : (...a) => (/ImageData$/.test(String(k)) ? { data: new Uint8ClampedArray(4 * a.at(-2) * a.at(-1)) } : k === 'measureText' ? { width: 10 } : { addColorStop() {} })), set: (o, k, v) => { o[k] = v; return true; } });
+  const all = { document: { createElement: () => ({ width: 1, height: 1, style: {}, getContext: pen }) }, Request: class { constructor(url) { this.url = url; } }, ProgressEvent: class {}, fetch: async (q) => new Response(readFileSync(new URL(q.url.replace(/\?.*/, ''), import.meta.url))) };
+  const was = Object.keys(all).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]); for (const [k, value] of Object.entries(all)) Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+  try { return await go(); } finally { for (const [k, own] of was) if (own) Object.defineProperty(globalThis, k, own); else delete globalThis[k]; }
+}
+const whole = (root, what) => { root.updateMatrixWorld(true); root.traverse((o) => assert.ok(o.matrixWorld.elements.every(Number.isFinite), `${what}: ${o.name || o.type} is nowhere`)); };
+
+test('every boss that is put together in the browser can be, and no moment of a fight tears it apart', () => asInTheBrowser(async () => {
+  const moments = [{}, { go: 1, stride: 2.1 }, { pull: 1, which: 1 }, { blow: 1, which: -1 }, { pull: 1, big: true }, { blow: 1, big: true }, { wind: 0.7 }, { slam: 1 }, { charge: 1, go: 1 }, { leap: true }, { rake: 4 }, { sip: 14 }, { rise: 0.3 }, { flight: { k: 0.4, from: [0, 1], to: [3, 1], arc: 1, z: 0.8 } }, { guard: 1 }, { air: true, vy: 4 }, { stun: 1 }, { roar: 1 }, { still: true, go: 1 }];
+  for (const [file, make] of [['moose', 'makeMoose'], ['streetcat', 'makeStreetCat'], ['vampire', 'makeVampire'], ['brute', 'makeBrute']]) {
+    const boss = await (await import(`./${file}.js`))[make](null); let t = 0; for (const how of moments) for (const face of [1, -1]) { for (let n = 0; n < 4; n += 1) boss.look.update(t += 1 / 60, { jaw: 0.5, hit: n & 1, how: { face, ...how } }); whole(boss.root, `${file} at ${JSON.stringify(how)}`); }
+  }
+}));
+
+test('every fighter who is dressed in the browser can be, and has a pose for every moment', () => asInTheBrowser(async () => {
+  for (const [id, body, make, pose] of [['adi', 'saad', 'buildAdi', 'adiPose'], ['jassmin', 'clem', 'buildJassmin', 'jassminPose'], ['bursheh', 'adam', 'buildBursheh', 'burshehPose'], ['hazza3', 'saad', 'buildHazza3', 'hazzaPose']]) {
+    const code = await import(`./${id}.js`); whole(code[make](await bodyOf(`${body}.glb`), null, null), id); const s = R.create(3, [id, 'clem']); const clean = JSON.stringify(s.p[0]);
+    const moments = [{}, { vx: 3 }, { vx: -3 }, { low: 1, guard: 1 }, { ground: 0, vy: -4 }, { ground: 0, vy: 5 }, { stun: 12 }, { dash: 5, vx: 7 }, { roll: 6 }, { carried: 1 }, { cast: 5 }, ...Object.entries(R.MOVES).flatMap(([m, { wind, open, rest }]) => [0, 1].flatMap((kit) => [0, 1, wind, wind + open, wind + open + rest - 1].map((mt) => ({ move: +m, mt, kit }))))];
+    for (const q of moments) for (const win of [false, true]) { const made = code[pose](Object.assign(JSON.parse(clean), q), { way: 1.3, t: 0.8, fast: 0.4, win, waits: 20, M: R.MOVES, cast: R.CAST[id], meal: 0 }); for (const [k, v] of Object.entries(made || {})) for (const x of [v].flat()) if (typeof x !== 'string' && typeof x !== 'boolean' && x !== null && x !== undefined) assert.ok(Number.isFinite(x), `${id} at ${JSON.stringify(q)}: ${k} is ${x}`); }
+  }
+}));
+
 test('every file the page loads is asked for under one address, so that nobody loads it twice', () => {
   const tags = {}; const read = new Set(); const todo = ['index.html']; // from the page on to everything it asks for. The old flat version (view.js, fighters.js) is still in the folder, but no page asks for it
   while (todo.length) { const file = todo.pop(); if (read.has(file)) continue; read.add(file); for (const [, name, tag] of text(file).matchAll(/['"](?:\.\/)?((?:assets\/)?[\w-]+\.(?:js|css|glb))(\?v=\d+)?['"]/g)) { (tags[name] ||= new Set()).add(tag || 'none'); if (/\.js$/.test(name) && existsSync(new URL(`./${name}`, import.meta.url))) todo.push(name); } }
-  for (const must of ['main.js', 'sim.js', 'view3d.js', 'streetcat.js', 'moose.js', 'beast.js', 'assets/streetcat.glb', 'assets/moose.glb', 'bursheh.js', 'vampire.js', 'crew.js', 'assets/vampire.glb']) assert.ok(tags[must], `${must} is part of the page`);
+  for (const must of ['main.js', 'sim.js', 'view3d.js', 'streetcat.js', 'moose.js', 'beast.js', 'assets/streetcat.glb', 'assets/moose.glb', 'bursheh.js', 'vampire.js', 'crew.js', 'assets/vampire.glb', 'hazza3.js', 'brute.js', 'diner.js', 'assets/brute.glb']) assert.ok(tags[must], `${must} is part of the page`);
   for (const [name, all] of Object.entries(tags)) assert.equal(all.size, 1, `${name} is asked for as ${[...all].join(' and ')}`);
 });
 
