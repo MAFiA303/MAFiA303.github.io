@@ -85,7 +85,7 @@
       let w = innerWidth / k; let h = innerHeight / k; const { classList, style } = document.documentElement;
       // On a phone the game always lies on its side, also where the browser cannot turn the screen itself.
       const touch = matchMedia('(pointer: coarse)').matches; const turned = touch && h > w; if (turned) [w, h] = [h, w];
-      classList.toggle('touch', touch); classList.toggle('turned', turned); classList.toggle('low', touch && h <= 500);
+      classList.toggle('touch', touch); classList.toggle('turned', turned); classList.toggle('low', touch && h <= 500); classList.toggle('short', h <= 760 && !(touch && h <= 500));
       style.setProperty('--k', k); style.setProperty('--w', `${w}px`); style.setProperty('--h', `${h}px`); return { k, w, h, turned };
     }
     fitPage();
@@ -126,7 +126,7 @@
       }
     });
   </script>
-  <link rel="stylesheet" href="./stage-dive.css?v=22">
+  <link rel="stylesheet" href="./stage-dive.css?v=23">
   <script type="module" src="./main.js?v=44"></script>
 </head>
 <body>
