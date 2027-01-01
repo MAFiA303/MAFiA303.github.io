@@ -21,8 +21,8 @@ import { groomAdam } from './adam.js?v=1';
 import { buildBursheh, burshehPose } from './bursheh.js?v=3';
 import { buildHazza3, hazzaPose } from './hazza3.js?v=1';
 import { makeBrute } from './brute.js?v=2';
-import { makeVampire } from './vampire.js?v=3';
-import { W, FLOOR, FULL, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, MEAL, STAMPEDE_WIND, POUNCE_WIND, BITE_WIND, FLIGHT, SLAM_WIND } from './sim.js?v=19';
+import { makeVampire } from './vampire.js?v=4';
+import { W, FLOOR, FULL, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, MEAL, STAMPEDE_WIND, POUNCE_WIND, BITE_WIND, FLIGHT, SLAM_WIND } from './sim.js?v=21';
 
 export const TINT = { saad: '#35e0c0', sharkas: '#ff9234', clem: '#e64878', bursheh: '#6ca6ff', hazza3: '#bd93ff', adi: '#d4e83a', jassmin: '#ff6f5e' };
 const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, bursheh: 0x6ca6ff, hazza3: 0xbd93ff, adi: 0xd4e83a, jassmin: 0xff6f5e };
@@ -635,14 +635,41 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
     hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0, rush: 0, rise: 1, jaw: 0,
   }));
 
+  const PUBLIC_FIGHTERS = ['saad', 'sharkas', 'clem', 'bursheh', 'adi', 'hazza3'];
+  const progressListeners = new Set();
+  const notifyProgress = () => { for (const fn of progressListeners) fn(); };
+  const decodeMs = {};
+  const nowMs = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+
   // Preload dynamic cartoon expression textures including joyful victory ^ ^ eyes!
-  for (const [id, file, ver] of [['saad', 'saad_face_%.png', 9], ['sharkas', 'adam_face_%.png', 10], ['clem', 'clem_face_%.png', 13], ['bursheh', 'bursheh_face_%.webp', 2], ['hazza3', 'hazza3_face_%.webp', 1], ['adi', 'adi_face_%.png', 2]]) {
+  // Cache one shared promise per (id, expr) so fighter builders reuse the exact same request & texture.
+  const FACE_SPECS = [
+    ['saad', 'saad_face_%.png', 9],
+    ['sharkas', 'adam_face_%.png', 10],
+    ['clem', 'clem_face_%.png', 13],
+    ['bursheh', 'bursheh_face_%.webp', 2],
+    ['hazza3', 'hazza3_face_%.webp', 1],
+    ['adi', 'adi_face_%.png', 2],
+  ];
+  const facePromises = {};
+  const loadFaceExpr = (id, file, ver, expr) => {
+    const key = `${id}:${expr}`;
+    if (facePromises[key]) return facePromises[key];
+    const url = `./assets/${file.replace('%', expr)}?v=${ver}`;
+    facePromises[key] = insist(() => texLoader.loadAsync(url)).then((tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.flipY = false;
+      exprMaps[id][expr] = tex;
+      return tex;
+    }).catch((err) => {
+      delete facePromises[key];
+      throw err;
+    });
+    return facePromises[key];
+  };
+  for (const [id, file, ver] of FACE_SPECS) {
     for (const expr of ['idle', 'attack', 'hurt', 'win']) {
-      texLoader.load(`./assets/${file.replace('%', expr)}?v=${ver}`, (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.flipY = false;
-        exprMaps[id][expr] = tex;
-      });
+      loadFaceExpr(id, file, ver, expr).catch(() => {});
     }
   }
 
@@ -689,10 +716,17 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
     ['sharkas', './assets/adam.glb?v=9', './assets/cat_megatron.glb?v=11'],
     ['clem', './assets/clem.glb?v=13', './assets/pain_canvas.glb?v=13'],
   ];
+  const baseScenes = {};
   const requested = new Set(); let slim = null; let secret = false; let wanted = false;
-  const gone = new Set(); const STANDS_ON = { saad: ['saad', 'adi', 'hazza3'], sharkas: ['sharkas', 'bursheh'], clem: ['clem', 'jassmin'] }; // whose body never came: four of them stand on somebody else's
-  for (const [id, file] of ROSTER_FILES) {
+  const gone = new Set(); const bossGone = new Set(); const simpleBosses = new Set();
+  const STANDS_ON = { saad: ['saad', 'adi', 'hazza3'], sharkas: ['sharkas', 'bursheh'], clem: ['clem', 'jassmin'] }; // whose body never came: four of them stand on somebody else's
+
+  function loadBase(id, file) {
+    const t0 = nowMs();
     model(file).then((gltf) => {
+      decodeMs[`base:${id}`] = Math.round(nowMs() - t0);
+      baseScenes[id] = gltf.scene;
+      for (const who of STANDS_ON[id]) gone.delete(who);
       if (id === 'saad') { makeAdi(cloneSkinned(gltf.scene)); makeHazza3(cloneSkinned(gltf.scene)); } // before this one is dressed
       if (id === 'sharkas') { makeBursheh(cloneSkinned(gltf.scene)); makeAdam(gltf.scene); return; }
       if (id === 'clem') { slim = cloneSkinned(gltf.scene); cleanClem(gltf.scene); if (wanted) makeJassmin(); } // before this one is dressed, too
@@ -700,58 +734,105 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
       if (id === 'clem') mirrorWeaponX(gltf.scene); // ONLY Saad Mafia is lefty!
       templates[id] = dressed(gltf.scene);
       for (const fn of portraitCallbacks) fn();
-    }).catch((err) => { for (const who of STANDS_ON[id]) gone.add(who); console.error(`Failed to load ${file}:`, err); });
+      notifyProgress();
+    }).catch((err) => {
+      for (const who of STANDS_ON[id]) if (!templates[who]) gone.add(who);
+      console.error(`Failed to load ${file}:`, err);
+      notifyProgress();
+    });
   }
+  for (const [id, file] of ROSTER_FILES) loadBase(id, file);
+
   function loadBoss(id) {
-    if (requested.has(id)) return;
+    if (requested.has(id) || bossTemplates[id]) return;
     requested.add(id);
+    bossGone.delete(id);
+    const t0 = nowMs();
     const build = { adi: makeMoose, jassmin: makeStreetCat, bursheh: makeVampire, hazza3: makeBrute }[id];
     if (build) {
-      insist(() => build(TOON_GRADIENT)).then((made) => { bossTemplates[id] = made; for (const r of rigs) if (r?.id === id) attachBossToRig(r); }).catch((err) => console.error(`Failed to build the boss of ${id}:`, err));
+      insist(() => build(TOON_GRADIENT)).then((made) => {
+        decodeMs[`boss:${id}`] = Math.round(nowMs() - t0);
+        bossTemplates[id] = made;
+        bossGone.delete(id);
+        for (const r of rigs) if (r?.id === id) attachBossToRig(r);
+        notifyProgress();
+      }).catch((err) => {
+        bossGone.add(id);
+        requested.delete(id);
+        console.error(`Failed to build the boss of ${id}:`, err);
+        notifyProgress();
+      });
       return;
     }
     const bossFile = ROSTER_FILES.find((f) => f[0] === id)?.[2];
     if (!bossFile) return;
     model(bossFile).then((gltf) => {
+      decodeMs[`boss:${id}`] = Math.round(nowMs() - t0);
       const rig = prepRigData(gltf.scene, true, true); rig.look = dressBoss(id, rig.root, rig.bones); bossTemplates[id] = rig;
+      bossGone.delete(id);
       for (const r of rigs) if (r && r.id === id) attachBossToRig(r);
-    }).catch((err) => console.error(`Failed to load ${bossFile}:`, err));
+      notifyProgress();
+    }).catch((err) => {
+      bossGone.add(id);
+      requested.delete(id);
+      console.error(`Failed to load ${bossFile}:`, err);
+      notifyProgress();
+    });
+  }
+  // In the real browser runtime, start preloading all 6 public bosses immediately at startup so
+  // transformations are already decoded & warmed before the first fight! (Skip when fetchModel test stub is injected.)
+  if (!fetchModel) {
+    for (const id of PUBLIC_FIGHTERS) loadBoss(id);
   }
 
   // Adi stands on the same skeleton, with a face and everything else of his own.
   function makeAdi(body) {
-    insist(() => texLoader.loadAsync('./assets/adi_face_idle.png?v=2')).then((tex) => {
-      tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; const scene3 = buildAdi(body); scene3.traverse((o) => { if (o.isMesh && /Head$/.test(o.name)) { o.material = o.material.clone(); o.material.map = tex; } });
+    const t0 = nowMs();
+    loadFaceExpr('adi', 'adi_face_%.png', 2, 'idle').then((tex) => {
+      const scene3 = buildAdi(body); scene3.traverse((o) => { if (o.isMesh && /Head$/.test(o.name)) { o.material = o.material.clone(); o.material.map = tex; } });
       try { renderPortraitSnapshot('adi', scene3); } catch (e) { console.warn('Portrait snapshot:', e); }
-      templates.adi = dressed(scene3); for (const fn of portraitCallbacks) fn();
-    }).catch((err) => { gone.add('adi'); console.error('Failed to load Adi:', err); });
+      templates.adi = dressed(scene3); gone.delete('adi'); decodeMs['build:adi'] = Math.round(nowMs() - t0);
+      for (const fn of portraitCallbacks) fn();
+      notifyProgress();
+    }).catch((err) => { gone.add('adi'); console.error('Failed to load Adi:', err); notifyProgress(); });
   }
 
   // Adam's own body, groomed. His card is made with the same face that he fights with.
   function makeAdam(body) {
-    insist(() => texLoader.loadAsync('./assets/adam_face_idle.png?v=10')).then((tex) => {
-      tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; groomAdam(body, tex);
+    const t0 = nowMs();
+    loadFaceExpr('sharkas', 'adam_face_%.png', 10, 'idle').then((tex) => {
+      groomAdam(body, tex);
       try { renderPortraitSnapshot('sharkas', body); } catch (e) { console.warn('Portrait snapshot:', e); }
-      mirrorWeaponX(body); templates.sharkas = dressed(body); for (const fn of portraitCallbacks) fn();
-    }).catch((err) => { gone.add('sharkas'); console.error('Failed to load Adam:', err); });
+      mirrorWeaponX(body); templates.sharkas = dressed(body); gone.delete('sharkas'); decodeMs['build:sharkas'] = Math.round(nowMs() - t0);
+      for (const fn of portraitCallbacks) fn();
+      notifyProgress();
+    }).catch((err) => { gone.add('sharkas'); console.error('Failed to load Adam:', err); notifyProgress(); });
   }
 
   // Bursheh stands on Adam's, because both are broad.
   function makeBursheh(body) {
-    insist(() => texLoader.loadAsync('./assets/bursheh_face_idle.webp?v=2')).then((tex) => {
-      tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; const made = buildBursheh(body, TOON_GRADIENT, tex);
+    const t0 = nowMs();
+    loadFaceExpr('bursheh', 'bursheh_face_%.webp', 2, 'idle').then((tex) => {
+      const made = buildBursheh(body, TOON_GRADIENT, tex);
       try { renderPortraitSnapshot('bursheh', made); } catch (e) { console.warn('Portrait snapshot:', e); }
-      templates.bursheh = Object.assign(dressed(made), { held: ['cable', 'ears', 'battery'].map((k) => made.getObjectByName(`Bursheh_Held_${k}`)) }); for (const fn of portraitCallbacks) fn();
-    }).catch((err) => { gone.add('bursheh'); console.error('Failed to load Bursheh:', err); });
+      templates.bursheh = Object.assign(dressed(made), { held: ['cable', 'ears', 'battery'].map((k) => made.getObjectByName(`Bursheh_Held_${k}`)) });
+      gone.delete('bursheh'); decodeMs['build:bursheh'] = Math.round(nowMs() - t0);
+      for (const fn of portraitCallbacks) fn();
+      notifyProgress();
+    }).catch((err) => { gone.add('bursheh'); console.error('Failed to load Bursheh:', err); notifyProgress(); });
   }
 
   // Hazza3 stands on Saad's body like Adi, because both are slim. He only gets slimmer.
   function makeHazza3(body) {
-    insist(() => texLoader.loadAsync('./assets/hazza3_face_idle.webp?v=1')).then((tex) => {
-      tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; const made = buildHazza3(body, TOON_GRADIENT, tex);
+    const t0 = nowMs();
+    loadFaceExpr('hazza3', 'hazza3_face_%.webp', 1, 'idle').then((tex) => {
+      const made = buildHazza3(body, TOON_GRADIENT, tex);
       try { renderPortraitSnapshot('hazza3', made); } catch (e) { console.warn('Portrait snapshot:', e); }
-      templates.hazza3 = Object.assign(dressed(made), { held: ['pizza', 'burger'].map((k) => made.getObjectByName(`Hazza_Held_${k}`)) }); for (const fn of portraitCallbacks) fn();
-    }).catch((err) => { gone.add('hazza3'); console.error('Failed to load Hazza3:', err); });
+      templates.hazza3 = Object.assign(dressed(made), { held: ['pizza', 'burger'].map((k) => made.getObjectByName(`Hazza_Held_${k}`)) });
+      gone.delete('hazza3'); decodeMs['build:hazza3'] = Math.round(nowMs() - t0);
+      for (const fn of portraitCallbacks) fn();
+      notifyProgress();
+    }).catch((err) => { gone.add('hazza3'); console.error('Failed to load Hazza3:', err); notifyProgress(); });
   }
 
   // Jassmin is only loaded once somebody has found her, or plays against somebody who has.
@@ -765,6 +846,8 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
       try { renderPortraitSnapshot('jassmin', body); } catch (e) { console.warn('Portrait snapshot:', e); }
       templates.jassmin = Object.assign(dressed(body), { pepper: body.getObjectByName('Jassmin_Pepper') }); for (const fn of portraitCallbacks) fn();
       warm(body);
+      if (!fetchModel) loadBoss('jassmin');
+      notifyProgress();
     }
   }
 
@@ -1314,8 +1397,76 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
       if (what === 'grab') me.white = 0.06;
     },
     meet: makeJassmin,
+    preloadBoss: loadBoss,
     ready: (who) => who.every((id) => !!templates[id]), // can they go on stage?
+    bossReady: (who) => who.every((id) => !!bossTemplates[id] || simpleBosses.has(id)),
     lost: (who) => who.some((id) => gone.has(id) && !templates[id]), // or will one of them never come?
+    bossLost: (who) => who.some((id) => bossGone.has(id) && !bossTemplates[id] && !simpleBosses.has(id)),
+    loadStatus() {
+      const readyFighters = PUBLIC_FIGHTERS.filter((id) => !!templates[id]);
+      const readyBosses = PUBLIC_FIGHTERS.filter((id) => !!bossTemplates[id] || simpleBosses.has(id));
+      const fightersFailed = PUBLIC_FIGHTERS.filter((id) => gone.has(id) && !templates[id]);
+      const bossesFailed = PUBLIC_FIGHTERS.filter((id) => bossGone.has(id) && !bossTemplates[id] && !simpleBosses.has(id));
+      return {
+        fightersDone: readyFighters.length,
+        fightersTotal: PUBLIC_FIGHTERS.length,
+        bossesDone: readyBosses.length,
+        bossesTotal: PUBLIC_FIGHTERS.length,
+        readyFighters,
+        readyBosses,
+        fightersFailed,
+        bossesFailed,
+        simpleBosses: [...simpleBosses],
+        decodeMs: { ...decodeMs },
+      };
+    },
+    onProgress(cb) {
+      progressListeners.add(cb);
+      return () => progressListeners.delete(cb);
+    },
+    retryFailed() {
+      for (const [id, file] of ROSTER_FILES) {
+        if (!baseScenes[id] && STANDS_ON[id].some((who) => gone.has(who) && !templates[who])) {
+          for (const who of STANDS_ON[id]) gone.delete(who);
+          loadBase(id, file);
+        } else if (baseScenes[id]) {
+          if (id === 'saad' && !templates.adi) { gone.delete('adi'); makeAdi(cloneSkinned(baseScenes.saad)); }
+          if (id === 'saad' && !templates.hazza3) { gone.delete('hazza3'); makeHazza3(cloneSkinned(baseScenes.saad)); }
+          if (id === 'sharkas' && !templates.bursheh) { gone.delete('bursheh'); makeBursheh(cloneSkinned(baseScenes.sharkas)); }
+          if (id === 'sharkas' && !templates.sharkas) { gone.delete('sharkas'); makeAdam(cloneSkinned(baseScenes.sharkas)); }
+        }
+      }
+      for (const id of PUBLIC_FIGHTERS) {
+        if (!bossTemplates[id] && !simpleBosses.has(id)) {
+          requested.delete(id);
+          bossGone.delete(id);
+          loadBoss(id);
+        }
+      }
+      notifyProgress();
+    },
+    allowSimpleBosses(ids = PUBLIC_FIGHTERS) {
+      for (const id of ids) {
+        if (!bossTemplates[id]) { simpleBosses.add(id); bossGone.delete(id); }
+      }
+      notifyProgress();
+    },
+    getWarmTargets(ids = PUBLIC_FIGHTERS) {
+      const roots = [];
+      const bossRoots = [];
+      const textures = [];
+      for (const id of ids) {
+        if (templates[id]?.root) roots.push(templates[id].root);
+        if (bossTemplates[id]?.root) {
+          bossRoots.push({ id, inst: bossTemplates[id] });
+          bossTemplates[id].warm = true;
+        }
+        if (exprMaps[id]) {
+          for (const tex of Object.values(exprMaps[id])) if (tex) textures.push(tex);
+        }
+      }
+      return { roots, bossRoots, textures };
+    },
     clear() {
       for (let i = 0; i < 2; i += 1) {
         Object.assign(each[i], { flip: 0, squash: 0, white: 0, dyed: 0, hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0, rise: 1, jaw: 0 });

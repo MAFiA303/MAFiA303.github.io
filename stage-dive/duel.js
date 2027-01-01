@@ -1,7 +1,7 @@
 // Keeps two devices in the same fight. Each one plays on at once with a guess about the other's buttons (the
 // ones that were down last) and, when the real ones arrive and were different, goes back and plays it again.
 
-import { step, copy, sum } from './sim.js?v=19';
+import { step, copy, sum } from './sim.js?v=21';
 
 const LATE = 2; // own buttons count two steps later, which hides most of the way there
 const AHEAD = 9; // how many steps to play on guesses before waiting
@@ -85,3 +85,9 @@ export const unpack = (s) => copy({ ...s, fans: Uint8Array.from(s.fans) });
 // The same fight, after the line was gone for a moment. Both count the steps from nothing again, or they could not compare them.
 // A short countdown, and on it goes; but a round that is decided stays decided, and is not decided a second time.
 export function goOn(state) { const s = unpack(state); s.t = 0; if (s.phase === 'fight') Object.assign(s, { phase: 'ready', wait: 45 }); return s; }
+
+// Fresh online fights stay paused at phase === 'ready', t === 0 until BOTH local preparation AND remote ready arrive.
+export function canAdvanceOnlineReady({ localReady, peerReady, phase, t }) {
+  if (phase === 'ready' && t === 0) return Boolean(localReady && peerReady);
+  return true;
+}

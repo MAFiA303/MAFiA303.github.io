@@ -21,8 +21,13 @@ const FIGHTERS = new Set(['saad', 'sharkas', 'clem', 'bursheh', 'adi', 'hazza3',
 // The log turns away a whole visit that names anybody else. Whoever is new is added here after the log has learned the name.
 const LOGGED = new Set(['saad', 'sharkas', 'clem', 'bursheh', 'adi', 'hazza3', 'jassmin']);
 const known = (map) => Object.fromEntries(Object.entries(map).filter(([who]) => LOGGED.has(who)));
-const MODES = new Set(['cpu', 'online', 'practice', 'daily', 'pair']);
-const DIFFS = new Set(['easy', 'normal', 'hard', 'expert']);
+// MODES lists all modes valid for GA4 events (excludes loading, home exhibition, watch, and warm-up drills).
+// LOGGED_MODES matches the deployed Firestore security-rules allowlist (`firestore.rules` `isValidModeCountMap`)
+// so adding 'tower' to GA4 never causes Firestore to reject the session document before rules are updated.
+const MODES = new Set(['cpu', 'online', 'practice', 'daily', 'pair', 'tower']);
+const LOGGED_MODES = new Set(['cpu', 'online', 'practice', 'daily', 'pair']);
+const knownModes = (map) => Object.fromEntries(Object.entries(map).filter(([m]) => LOGGED_MODES.has(m)));
+const DIFFS = new Set(['easy', 'normal', 'normal_plus', 'hard', 'expert']);
 const MAX_COUNT = 5000;
 
 function validFighter(id) {
@@ -70,7 +75,7 @@ export function createStageDiveTelemetry({
       lastCharacter: LOGGED.has(lastCharacter) ? lastCharacter : '',
       characters: known(characters),
       bosses: known(bosses),
-      modes: { ...modes },
+      modes: knownModes(modes),
       matches,
       wins,
       jassminUnlocked: unlockedJassmin,

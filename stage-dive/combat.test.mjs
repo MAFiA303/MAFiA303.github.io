@@ -451,37 +451,87 @@ test('view3d combat shield and FX visibility flags always coerce to strict boole
   assert.match(source, /const breaking = Boolean\(/);
 });
 
-test('delayed online inputs converge on the same fight through simultaneous bosses across all fighters', () => {
-  for (const roster of [['saad', 'clem'], ['sharkas', 'saad'], ['clem', 'adi'], ['adi', 'sharkas'], ['jassmin', 'saad'], ['adi', 'jassmin'], ['bursheh', 'saad'], ['jassmin', 'bursheh'], ['hazza3', 'saad'], ['bursheh', 'hazza3']]) {
-    const start = R.create(912, roster);
+test('delayed online inputs converge on the same fight through simultaneous bosses across all 21 pairings in both seat orders', () => {
+  const ids = Object.keys(R.CAST);
+  const pairs = [];
+  for (let i = 0; i < ids.length; i += 1) {
+    for (let j = i + 1; j < ids.length; j += 1) {
+      pairs.push([ids[i], ids[j]], [ids[j], ids[i]]);
+    }
+  }
+  assert.equal(pairs.length, 42, 'all 21 distinct pairings in both seat orders');
+
+  const seenEffects = new Set();
+  const seenBossSpecials = new Set();
+  let totalDamagePairs = 0;
+  let totalMeterPairs = 0;
+  let totalScoreEvents = 0;
+
+  for (let idx = 0; idx < pairs.length; idx += 1) {
+    const roster = pairs[idx];
+    const start = R.create(912 + idx * 17, roster);
     start.phase = 'fight';
-    start.p.forEach((p) => { p.charge = R.FULL; });
+    start.p.forEach((p) => { p.charge = R.FULL - 90; });
     const queue = [[], []];
     const peers = [0, 1].map((me) => createDuel({
       state: R.copy(start), me, send: (m) => queue[1 - me].push(structuredClone(m)),
     }));
     const expected = R.copy(start);
-    const press = (id, t) => {
-      if (t < 0 || t > 800) return 0;
-      if (!t) return R.SOLO;
-      if (id === 'saad') return t % 85 < 25 ? R.HIT : 0;
-      if (id === 'sharkas') return t % 120 === 63 ? R.SHOOT : 0;
-      if (id === 'adi') return t % 115 === 55 ? R.SHOOT : t % 75 === 22 ? R.HIT : 0;
-      if (id === 'jassmin') return t % 90 === 40 ? R.SHOOT : t % 200 === 150 ? R.DOWN | R.SHOOT : t % 60 === 22 ? R.HIT : t % 50 < 20 ? R.RIGHT : 0;
-      if (id === 'bursheh') return t % 70 === 30 ? R.SHOOT : t % 60 === 12 ? R.HIT : t % 90 < 30 ? R.LEFT : 0;
-      return [55, 80].includes(t % 155) ? R.SHOOT : t % 155 === 99 ? R.HIT : 0;
+    const pairEvents = new Set();
+    const record = (what, who) => {
+      pairEvents.add(what);
+      seenEffects.add(what);
+      if (['grab', 'blast', 'scream', 'stampede', 'pounce', 'bats', 'slam', 'bite', 'sip'].includes(what)) seenBossSpecials.add(`${roster[who] || 'any'}:${what}`);
     };
-    for (let t = 0; t < 900; t += 1) {
+    const press = (id, t, seat) => {
+      if (t < 0 || t > 760) return 0;
+      const towards = seat === 0 ? R.RIGHT : R.LEFT;
+      if (t < 240) {
+        // Normal combat phase so signature shots & statuses fire before boss activation
+        if (t % 38 === 4) return R.SHOOT | towards;
+        if (id === 'jassmin' && t === 170) return R.DOWN | R.SHOOT;
+        if (t % 32 === 16) return R.HIT | towards;
+        return t % 28 < 14 ? towards : 0;
+      }
+      if (t >= 240 && t % 40 === 0) return R.SOLO;
+      if (id === 'saad') return t % 85 < 25 ? R.HIT | towards : towards;
+      if (id === 'sharkas') return t % 110 === 45 ? R.SHOOT | towards : t % 45 === 15 ? R.HIT | towards : towards;
+      if (id === 'adi') return t % 105 === 40 ? R.SHOOT | towards : t % 55 === 18 ? R.HIT | towards : towards;
+      if (id === 'jassmin') return t % 95 === 35 ? R.SHOOT | towards : t % 55 === 18 ? R.HIT | towards : towards;
+      if (id === 'bursheh') return t % 85 === 30 ? R.SHOOT | towards : t % 50 === 15 ? R.HIT | towards : towards;
+      if (id === 'hazza3') return t % 90 === 32 ? R.SHOOT | towards : t % 50 === 16 ? R.HIT | towards : towards;
+      return [40, 62].includes(t % 130) ? R.SHOOT | towards : t % 130 === 84 ? R.HIT | towards : towards;
+    };
+    let hadDamage = false;
+    let hadMeterGain = false;
+    for (let t = 0; t < 820; t += 1) {
       peers.forEach((peer, i) => {
         if (queue[i].length >= 5) peer.hear(queue[i].shift());
-        assert.equal(peer.tick(press(roster[i], t)), true);
+        assert.equal(peer.tick(press(roster[i], t, i)), true);
       });
-      R.step(expected, roster.map((id) => press(id, t - 2)));
+      R.step(expected, roster.map((id, i) => press(id, t - 2, i)), record);
+      if (expected.p[0].hp < R.MAX_HP || expected.p[1].hp < R.MAX_HP) hadDamage = true;
+      if (expected.p[0].charge > start.p[0].charge || expected.p[1].charge > start.p[1].charge || expected.p[0].solo > 0 || expected.p[1].solo > 0) hadMeterGain = true;
     }
+    if (hadDamage) totalDamagePairs += 1;
+    if (hadMeterGain) totalMeterPairs += 1;
+    if (expected.score[0] + expected.score[1] > 0) totalScoreEvents += 1;
+    assert.ok(pairEvents.has('solo'), `${roster.join(' vs ')}: boss transformation must actually occur`);
+    assert.ok(hadDamage || expected.score[0] + expected.score[1] > 0, `${roster.join(' vs ')}: combat damage or scoring must actually occur`);
     for (const peer of peers) {
-      assert.deepEqual(peer.state, expected);
+      assert.deepEqual(peer.state, expected, `${roster.join(' vs ')}: confirmed rollback state must match expected`);
+      assert.equal(R.sum(peer.state), R.sum(expected));
+      assert.deepEqual(peer.state.p.map((p) => p.hp), expected.p.map((p) => p.hp));
+      assert.deepEqual(peer.state.p.map((p) => p.charge), expected.p.map((p) => p.charge));
+      assert.deepEqual(peer.state.score, expected.score);
       assert.equal(peer.off, 0);
     }
+  }
+  assert.equal(totalDamagePairs, 42, 'every pairing must deal real combat damage');
+  assert.equal(totalMeterPairs, 42, 'every pairing must earn/spend meter');
+  assert.ok(totalScoreEvents > 0, 'at least some pairings must score a point under rollback');
+  for (const eff of ['shoot', 'hurt', 'solo', 'zap', 'goo', 'dye', 'bleed', 'daze', 'bruise', 'hot', 'bats', 'slam', 'stampede', 'pounce', 'blast', 'frame']) {
+    assert.ok(seenEffects.has(eff), `rollback sweep must actually trigger effect "${eff}"`);
   }
 });
 
@@ -920,6 +970,142 @@ test('the way drawn for a pounce is the way it takes, also down from a platform'
     for (let n = 0; n < 90; n += 1) { R.step(s, [n ? 0 : R.SHOOT, 0]); if (s.p[0].cast === R.POUNCE_WIND - 1) said = R.course(s, 0).places; if (s.p[0].leap) went.push([s.p[0].x, s.p[0].y]); }
     assert.ok(went.length > 10); went.forEach(([x, h], n) => { const [px, ph] = said[n]; assert.ok(Math.hypot(px - x, ph - h) < 1.5, `venue ${seed}, step ${n}: drawn at ${px.toFixed(0)}, ${ph.toFixed(0)}, really at ${x.toFixed(0)}, ${h.toFixed(0)}`); });
   }
+});
+
+test('course() distinguishes Hazza3 burger cheese from Saad slowing dye across flat boards, platforms, edges, expiry, and post-escape immunity', () => {
+  const PLAT = stageWith((q) => q.amps.length && q.amps.some((o) => o.w > 110 && !q.springs.some((sp) => sp.cx === o.cx)));
+  const runCase = (who, foe, stage, configure, foeX, foeY = R.FLOOR) => {
+    const s = R.create(stage, [who, foe]);
+    s.phase = 'fight'; s.next = 9999; s.p[0].solo = 480;
+    const { way } = configure(s);
+    s.p[0].face = way;
+    if (foeX === null) { s.p[1].x = way > 0 ? 210 : 990; s.p[1].y = 40; s.p[1].safe = 9999; }
+    else { s.p[1].x = foeX; s.p[1].y = foeY; s.p[1].ground = 1; s.p[1].stun = 0; s.p[1].safe = 0; }
+    let firstWarn = null; let lastWarn = null; let hit = false; let gotGoo = false; let gotSticky = false;
+    for (let n = 0; n < 90; n += 1) {
+      R.step(s, [n === 0 ? R.SHOOT : 0, 0]);
+      if (s.p[0].cast > 0) { const w = R.course(s, 0); if (!firstWarn) firstWarn = w; lastWarn = w; }
+      if (s.p[0].goo > 0) gotGoo = true;
+      if (s.p[0].sticky > 0) gotSticky = true;
+      if (foeX !== null && s.p[1].hp < 100) hit = true;
+    }
+    return { firstWarn, lastWarn, hit, gotGoo, gotSticky, edges: R.edges(s), way };
+  };
+
+  for (const way of [1, -1]) {
+    const from = 600 - way * 180;
+    const cases = [
+      // Confirmed discrepancy: Hazza3 burger cheese on flat boards must NOT slow Adi's Stampede warning
+      { name: 'adi cheese mid-path', who: 'adi', foe: 'hazza3', stage: PLAIN, expectGoo: true, expectSticky: false, cfg: (s) => { s.p[0].x = from; s.puddles.push({ of: 1, x: from + way * 60, y: R.FLOOR, left: 260, slick: 1 }); return { way }; } },
+      // Cheese under windup with initial velocity: goo zeroes vx cleanly with no mid-windup warning jump
+      { name: 'adi cheese under windup vx', who: 'adi', foe: 'hazza3', stage: PLAIN, expectGoo: true, expectSticky: false, cfg: (s) => { s.p[0].x = from; s.p[0].vx = way * 3.5; s.puddles.push({ of: 1, x: from, y: R.FLOOR, left: 260, slick: 1 }); return { way }; } },
+      // Jassmin Pounce with cheese at takeoff (with vx), at landing, and under post-escape wiped immunity
+      { name: 'jassmin cheese takeoff vx', who: 'jassmin', foe: 'hazza3', stage: PLAIN, expectGoo: true, expectSticky: false, cfg: (s) => { s.p[0].x = from; s.p[0].vx = way * 3.0; s.puddles.push({ of: 1, x: from, y: R.FLOOR, left: 260, slick: 1 }); return { way }; } },
+      { name: 'jassmin cheese landing', who: 'jassmin', foe: 'hazza3', stage: PLAIN, expectGoo: true, expectSticky: false, cfg: (s) => { s.p[0].x = from; s.puddles.push({ of: 1, x: from + way * 195, y: R.FLOOR, left: 260, slick: 1 }); return { way }; } },
+      { name: 'adi wiped cheese immunity', who: 'adi', foe: 'hazza3', stage: PLAIN, expectGoo: false, expectSticky: false, cfg: (s) => { s.p[0].x = from; s.p[0].vx = way * 3.5; s.p[0].wiped = 40; s.puddles.push({ of: 1, x: from, y: R.FLOOR, left: 260, slick: 1 }); return { way }; } },
+      { name: 'jassmin wiped cheese immunity', who: 'jassmin', foe: 'hazza3', stage: PLAIN, expectGoo: false, expectSticky: false, cfg: (s) => { s.p[0].x = from; s.p[0].vx = way * 3.0; s.p[0].wiped = 40; s.puddles.push({ of: 1, x: from, y: R.FLOOR, left: 260, slick: 1 }); return { way }; } },
+      // Real Saad dye still slows properly (distinct from cheese!)
+      { name: 'adi real dye mid-path', who: 'adi', foe: 'saad', stage: PLAIN, expectGoo: false, expectSticky: true, cfg: (s) => { s.p[0].x = from; s.puddles.push({ of: 1, x: from + way * 60, y: R.FLOOR, left: 300 }); return { way }; } },
+      { name: 'jassmin real dye takeoff', who: 'jassmin', foe: 'saad', stage: PLAIN, expectGoo: false, expectSticky: true, cfg: (s) => { s.p[0].x = from; s.puddles.push({ of: 1, x: from, y: R.FLOOR, left: 300 }); return { way }; } },
+      // Expiring cheese & dye during windup predict the expired state on tick 0 without snapping
+      { name: 'adi expiring cheese', who: 'adi', foe: 'hazza3', stage: PLAIN, expectGoo: false, expectSticky: false, cfg: (s) => { s.p[0].x = from; s.puddles.push({ of: 1, x: from + way * 60, y: R.FLOOR, left: 5, slick: 1 }); return { way }; } },
+      { name: 'adi expiring dye', who: 'adi', foe: 'saad', stage: PLAIN, expectGoo: false, expectSticky: false, cfg: (s) => { s.p[0].x = from; s.puddles.push({ of: 1, x: from + way * 60, y: R.FLOOR, left: 5 }); return { way }; } },
+      // Elevated platform with cheese
+      { name: 'adi platform cheese', who: 'adi', foe: 'hazza3', stage: PLAT, expectGoo: true, expectSticky: false, cfg: (s) => { const amp = R.venueLayout(s).amps.find((o) => o.w > 110); s.p[0].x = amp.cx - way * 25; s.p[0].y = amp.y; s.puddles.push({ of: 1, x: amp.cx + way * 15, y: amp.y, left: 260, slick: 1 }); return { way }; } },
+      // Near stage edge with cheese
+      { name: 'adi near edge cheese', who: 'adi', foe: 'hazza3', stage: PLAIN, nearEdge: true, expectGoo: true, expectSticky: false, cfg: (s) => { const [a, z] = R.edges(s); const start = way > 0 ? z - 150 : a + 150; s.p[0].x = start; s.puddles.push({ of: 1, x: start + way * 50, y: R.FLOOR, left: 260, slick: 1 }); return { way }; } },
+    ];
+    for (const tc of cases) {
+      const base = runCase(tc.who, tc.foe, tc.stage, tc.cfg, null);
+      assert.equal(base.gotGoo, tc.expectGoo, `${tc.name} (${way}): goo distinction preserved`);
+      assert.equal(base.gotSticky, tc.expectSticky, `${tc.name} (${way}): sticky distinction preserved`);
+      assert.ok(Math.abs(base.firstWarn.to - base.lastWarn.to) < 1.5, `${tc.name} (${way}): first warning (${base.firstWarn.to.toFixed(1)}) must not snap to last (${base.lastWarn.to.toFixed(1)})`);
+      const [a, z] = base.edges;
+      const clamped = base.lastWarn.y === R.FLOOR ? Math.max(a, Math.min(z, base.lastWarn.to)) : base.lastWarn.to;
+      assert.equal(runCase(tc.who, tc.foe, tc.stage, tc.cfg, clamped - way * 2, base.lastWarn.y).hit, true, `${tc.name} (${way}): 2px inside warning must hit`);
+      if (!tc.nearEdge) {
+        assert.equal(runCase(tc.who, tc.foe, tc.stage, tc.cfg, clamped + way * 2, base.lastWarn.y).hit, false, `${tc.name} (${way}): 2px outside warning must NOT hit`);
+      }
+    }
+  }
+});
+
+test('Vampire Bite tracks movement until takeoff then locks, respects wake-up, escape, block, healing cap, and late throw inputs', () => {
+  // 1. Tracks until takeoff, then locks strictly during flight
+  const tr = arena('bursheh', true, 'saad'); tr.p[0].x = 450; tr.p[1].x = 600;
+  const castAt = []; const batsAt = [];
+  for (let n = 0; n < 50; n += 1) {
+    R.step(tr, [n === 0 ? R.SHOOT : 0, R.RIGHT]);
+    if (tr.p[0].cast > 0) castAt.push(R.roost(tr, 0).at);
+    if (tr.p[0].bats > 0) batsAt.push(R.roost(tr, 0).at);
+  }
+  assert.ok(castAt.at(-1) > castAt[0] + 20, 'target ring follows opponent throughout windup');
+  assert.ok(batsAt.every((x) => Math.abs(x - batsAt[0]) < 0.01), 'target locks once bats take off');
+
+  // 2. Wake-up invulnerability (safe > 0) avoids Bite and leaves full 24-tick whiff recovery
+  const wk = arena('bursheh', true, 'saad'); wk.p[0].x = 450; wk.p[1].x = 600;
+  let recAtLand = 0;
+  for (let n = 0; n < 45; n += 1) {
+    const wasBats = wk.p[0].bats;
+    if (wasBats === 1) wk.p[1].safe = 5;
+    R.step(wk, [n === 0 ? R.SHOOT : 0, 0]);
+    if (wasBats === 1 && wk.p[0].bats === 0) recAtLand = wk.p[0].recover;
+  }
+  assert.equal(wk.p[1].hp, R.MAX_HP);
+  assert.equal(recAtLand, 24, 'whiff against wake-up safe frames leaves full recovery');
+
+  // 3. Escape on takeoff via walk, dash, or jump
+  for (const btn of [R.RIGHT, R.RIGHT | R.DASH, R.JUMP]) {
+    const es = arena('bursheh', true, 'saad'); es.p[0].x = 450; es.p[1].x = 600;
+    for (let n = 0; n < 70; n += 1) R.step(es, [n === 0 ? R.SHOOT : 0, es.p[0].bats > 0 ? btn : 0]);
+    assert.equal(es.p[1].hp, R.MAX_HP, `escape input ${btn} avoids Bite`);
+  }
+
+  // 4. Healing caps strictly at MAX_HP and does not over-drain a low-HP victim during sips
+  const cap = arena('bursheh', true, 'saad'); cap.p[0].hp = 96; cap.p[0].x = 450; cap.p[1].x = 600;
+  for (let n = 0; n < 100; n += 1) R.step(cap, [n === 0 ? R.SHOOT : 0, 0]);
+  assert.equal(cap.p[0].hp, R.MAX_HP, 'Bite healing caps at MAX_HP');
+  const low = arena('bursheh', true, 'saad'); low.p[0].hp = 50; low.p[0].x = 450; low.p[1].x = 600; low.p[1].hp = 6;
+  for (let n = 0; n < 100; n += 1) R.step(low, [n === 0 ? R.SHOOT : 0, 0]);
+  assert.ok(low.p[0].hp <= 55, 'low-HP victim cannot heal more than drained before final throw');
+  assert.equal(low.phase, 'point');
+
+  // 5. Late inputs during windup/bats cannot cancel; late directional hold during sip steers throw
+  for (const dirBtn of [R.LEFT, R.RIGHT]) {
+    const lt = arena('bursheh', true, 'saad'); lt.p[0].x = 450; lt.p[1].x = 600;
+    let throwVx = 0;
+    for (let n = 0; n < 110; n += 1) {
+      const inp = n === 0 ? R.SHOOT : lt.p[0].sip > 0 ? dirBtn : (lt.p[0].cast > 0 || lt.p[0].bats > 0 ? (R.LEFT | R.JUMP | R.HIT | R.DASH) : 0);
+      R.step(lt, [inp, 0]);
+      if (n > 50 && lt.p[0].sip === 0 && Math.abs(lt.p[1].vx) > 0 && !throwVx) throwVx = lt.p[1].vx;
+    }
+    assert.equal(Math.sign(throwVx), dirBtn === R.LEFT ? -1 : 1, 'late direction during sip steers final throw');
+  }
+});
+
+test('Orange Brute Smash isolates platform heights and ignores late inputs during windup', () => {
+  const MULTI = stageWith((q) => q.amps.length >= 1 && q.balconies.length >= 1);
+  const amp = R.venueLayout({ venue: MULTI }).amps[0];
+  // Floor Smash does not hit opponent standing on elevated amp
+  const fl = R.create(MULTI, ['hazza3', 'saad']); fl.phase = 'fight'; fl.next = 9999; fl.p[0].solo = 480;
+  Object.assign(fl.p[0], { x: amp.cx - 80, y: R.FLOOR, ground: 1, face: 1 });
+  Object.assign(fl.p[1], { x: amp.cx, y: amp.y, ground: 1 });
+  for (let n = 0; n < 70; n += 1) R.step(fl, [n === 0 ? R.SHOOT : 0, 0]);
+  assert.equal(fl.p[1].hp, R.MAX_HP, 'floor wave does not hit fighter on elevated amp');
+
+  // Late inputs during Smash windup cannot flip aim or cancel the wave
+  const late = arena('hazza3', true, 'saad'); late.p[0].x = 480; late.p[0].face = 1; late.p[1].x = 610;
+  let aimFlipped = false; let waveDir = 0;
+  for (let n = 0; n < 70; n += 1) {
+    const spam = n > 0 && n < 25 ? (R.LEFT | R.JUMP | R.HIT | R.DASH | R.SHOOT) : 0;
+    R.step(late, [n === 0 ? R.RIGHT | R.SHOOT : spam, 0]);
+    if (late.p[0].cast > 0 && late.p[0].aim !== 1) aimFlipped = true;
+    const q = late.shots.find((o) => o.kind === WAVE);
+    if (q) waveDir = Math.sign(q.vx);
+  }
+  assert.equal(aimFlipped, false, 'late inputs during Smash windup must not flip aim');
+  assert.equal(waveDir, 1);
+  assert.ok(late.p[1].hp < R.MAX_HP, 'Smash still connects forward despite late input spam');
 });
 
 /* ---------- Equal bosses, and the two sculpted animals ---------- */
@@ -1519,5 +1705,366 @@ test('concert atmosphere, platform depth occlusion, dual-boss spotlights, open c
   assert.match(f3, /uRimCol/, 'fighters3d injects subtle colored Fresnel rim lighting');
   assert.match(f3, /uRimPow/, 'fighters3d dynamically drives fighter rim intensity');
 });
+
+test('narrow and short desktop windows wrap the 7-fighter picker and opponent row, scroll panels vertically, and keep combat prompts clear of health bars', () => {
+  const css = text('stage-dive.css');
+  assert.match(css, /body\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/, 'body grid must constrain columns to viewport width so Practice headers never push #hud off-screen');
+  assert.match(css, /section\s*\{[\s\S]*?overflow-y:\s*auto/, 'panels must allow vertical scrolling on short windows');
+  assert.match(css, /#home\s*\{[\s\S]*?container:\s*panel\s*\/\s*inline-size/, '#home establishes an inline-size container for responsive picker wrapping');
+  assert.match(css, /@container\s+panel\s*\(max-width:\s*600px\)[\s\S]*?#who\s*\{[\s\S]*?grid-auto-flow:\s*row/, '#who wraps cleanly on narrow panels instead of overflowing horizontally');
+  assert.match(css, /#vs\s*\{[^}]*flex-wrap:\s*wrap/, '#vs wraps opponent pills on narrow panels');
+  const callRule = css.match(/(?:^|\n)#call\s*\{([^}]+)\}/);
+  assert.ok(callRule, '#call CSS rule must exist');
+  assert.match(callRule[1], /align-content:\s*start/, 'desktop #call anchors hints to the open sky lane above fighters');
+  assert.match(callRule[1], /inset:\s*var\(--call-top,\s*\d+px\)\s+12px\s+max\(20%,\s*12\dpx\)/, 'desktop #call stays below #keys and reserves bottom clearance above #hud');
+});
+
+test('Fight Tower schedule covers all 6 public picks across 30 dates with distinct opening venues, rotated headliners, zero secrets, and clean checkpoint/storage/ranking behavior', async () => {
+  const T = await import('./tower.js');
+  assert.deepEqual(T.PUBLIC_ROSTER, ['saad', 'sharkas', 'clem', 'bursheh', 'adi', 'hazza3']);
+
+  const dates = Array.from({ length: 30 }, (_, n) => {
+    const d = new Date(Date.UTC(2027, 0, 1 + n));
+    return T.utcDayTag(d);
+  });
+
+  for (const fighter of T.PUBLIC_ROSTER) {
+    const headliners = new Set();
+    for (const day of dates) {
+      const a = T.buildTowerSchedule(day, fighter);
+      const b = T.buildTowerSchedule(day, fighter);
+      assert.deepEqual(a, b, `${day}/${fighter}: deterministic schedule`);
+      assert.equal(a.fighter, fighter);
+      assert.equal(a.stops.length, 5);
+      const rivals = a.stops.map((st) => st.rival);
+      assert.equal(new Set(rivals).size, 5, `${day}/${fighter}: 5 distinct rivals`);
+      assert.ok(!rivals.includes(fighter), `${day}/${fighter}: no mirror fight`);
+      assert.ok(!rivals.includes('jassmin'), `${day}/${fighter}: secret fighter never in tower`);
+      assert.equal(new Set(a.stops.map((st) => st.worldIdx)).size, 5, `${day}/${fighter}: 5 distinct opening worlds`);
+      a.stops.forEach((st) => assert.equal(R.world({ venue: st.venueSeed }), st.worldIdx, 'venueSeed matches worldIdx'));
+      assert.deepEqual(a.stops.map((st) => st.wins), [1, 1, 1, 2, 2], '7-9 decided rounds pacing');
+      assert.equal(a.stops[2].diff, 'normal_plus', 'Stop 3 uses intermediate Tower Mid CPU');
+      assert.equal(a.stops[4].headliner, true, 'Stop 5 is Headliner');
+      headliners.add(a.stops[4].rival);
+    }
+    assert.equal(headliners.size, 5, `${fighter}: all 5 rivals rotate through Headliner over 30 days`);
+  }
+
+  // Attempting to build a schedule with secret fighter falls back to public roster
+  const secretSched = T.buildTowerSchedule('20270101', 'jassmin');
+  assert.ok(T.PUBLIC_ROSTER.includes(secretSched.fighter));
+  assert.ok(!secretSched.stops.some((st) => st.rival === 'jassmin'));
+
+  // Checkpoints, retries, midnight rollover, and personal best ranking
+  const sched = T.buildTowerSchedule('20270101', 'saad');
+  let run = T.createTowerRun(sched);
+  run = T.recordStopWin(run, 1800);
+  run = T.recordStopLoss(run, 1200);
+  assert.equal(run.stopIdx, 1, 'loss preserves earlier cleared stop');
+  assert.deepEqual(run.cleared, [0]);
+  assert.equal(run.retries, 1);
+  assert.equal(run.activeTicks, 3000);
+  assert.equal(T.isStaleDayRun(run, '20270101'), false);
+  assert.equal(T.isStaleDayRun(run, '20270102'), true, 'midnight rollover flags yesterday’s unfinished run');
+
+  // Ranking: fewer retries always wins over faster time; ties broken by activeTicks; unreliable never beats reliable
+  assert.ok(T.compareTowerRank({ retries: 0, activeTicks: 9000, reliable: true }, { retries: 1, activeTicks: 4000, reliable: true }) < 0);
+  assert.ok(T.compareTowerRank({ retries: 1, activeTicks: 4000, reliable: true }, { retries: 1, activeTicks: 5000, reliable: true }) < 0);
+  assert.ok(T.compareTowerRank({ retries: 2, activeTicks: 9000, reliable: true }, { retries: 0, activeTicks: 1000, reliable: false }) < 0);
+
+  // Storage failure resilience (private browsing / QuotaExceededError)
+  const brokenStorage = {
+    getItem() { throw new Error('denied'); },
+    setItem() { throw new Error('quota'); },
+    removeItem() { throw new Error('denied'); },
+  };
+  assert.equal(T.loadActiveTowerRun(brokenStorage), null);
+  assert.equal(T.saveActiveTowerRun(brokenStorage, run), false);
+  assert.equal(T.saveTowerBest(brokenStorage, '20270101', 'saad', { retries: 0, activeTicks: 5000, reliable: true }).isNewBest, true);
+
+  // Share hashes stay distinct from legacy daily links
+  const h = T.formatTowerHash('20270101', 'bursheh');
+  assert.equal(h, 'tower-20270101-bursheh');
+  assert.equal(T.isTowerHash(h), true);
+  assert.equal(T.isTowerHash('daily-20270101'), false);
+  assert.deepEqual(T.parseTowerHash(h), { day: '20270101', fighter: 'bursheh' });
+
+  // Exhibition rotation deck: public-only, 6 without replacement per 3 draws, no consecutive pair repeat, 8 worlds without replacement
+  let seed = 42;
+  const rng = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  const deck = T.createExhibitionDeck(rng);
+  const draws = Array.from({ length: 24 }, () => deck.next());
+  for (let c = 0; c < draws.length; c += 3) {
+    const six = draws.slice(c, c + 3).flatMap((d) => d.who);
+    assert.equal(new Set(six).size, 6, `cycle ${c / 3}: every public fighter appears once in 3 exhibitions`);
+    assert.ok(!six.includes('jassmin'), 'secret fighter never enters AI exhibition');
+  }
+  const pairKey = (w) => (w[0] < w[1] ? `${w[0]}|${w[1]}` : `${w[1]}|${w[0]}`);
+  for (let i = 1; i < draws.length; i += 1) {
+    assert.notEqual(pairKey(draws[i].who), pairKey(draws[i - 1].who), 'never repeats last exhibition pair in reverse');
+  }
+  for (let c = 0; c < 24; c += 8) {
+    const ws = draws.slice(c, c + 8).map((d) => R.world({ venue: d.venueSeed }));
+    assert.equal(new Set(ws).size, 8, `venue cycle ${c / 8}: all 8 worlds appear before repeating`);
+  }
+});
+
+test('solo step options enforce custom winTarget, double-KO replay, and hazard-free drills without changing online step() determinism', () => {
+  // 1-round Tower stop finishes match at 1 win
+  const t1 = R.create(77, ['saad', 'hazza3']);
+  t1.phase = 'fight'; t1.p[1].hp = 1; t1.p[1].x = t1.p[0].x + 32;
+  for (let n = 0; n < 160; n += 1) R.step(t1, [n < 5 ? R.HIT : 0, 0], () => {}, { winTarget: 1 });
+  assert.equal(t1.phase, 'over', 'winTarget=1 ends match after 1 won round');
+  assert.deepEqual(t1.score, [1, 0]);
+
+  // Double KO replays the round without awarding progress even with winTarget=1
+  const dk = R.create(77, ['saad', 'hazza3']);
+  dk.phase = 'fight'; dk.p[0].hp = 0; dk.p[1].hp = 0;
+  R.step(dk, [0, 0], () => {}, { winTarget: 1 });
+  assert.deepEqual(dk.score, [0, 0], 'double KO awards no point');
+  assert.equal(dk.phase, 'ready', 'double KO replays the round');
+
+  // Hazard-free Practice / Warm-up drill suppresses stage collapses & random drops over 3,000 ticks
+  const dr = R.create(77, ['saad', 'hazza3']);
+  dr.phase = 'fight';
+  for (let n = 0; n < 3000; n += 1) R.step(dr, [0, 0], () => {}, { noHazards: true, drillReset: true, keepPlace: true });
+  assert.equal(R.fallen(dr), 0, 'noHazards drill never triggers stage collapse');
+  assert.equal(dr.gear.length, 0, 'noHazards drill never spawns random gear drops');
+
+  // Default 3-arg step() for online multiplayer remains strictly identical & first-to-3
+  const o1 = R.create(77, ['saad', 'hazza3']);
+  const o2 = R.create(77, ['saad', 'hazza3']);
+  o1.phase = 'fight'; o2.phase = 'fight'; o1.p[1].hp = 1; o2.p[1].hp = 1; o1.p[1].x = o1.p[0].x + 32; o2.p[1].x = o2.p[0].x + 32;
+  for (let n = 0; n < 160; n += 1) {
+    R.step(o1, [n < 5 ? R.HIT : 0, 0]);
+    R.step(o2, [n < 5 ? R.HIT : 0, 0]);
+  }
+  assert.equal(R.sum(o1), R.sum(o2));
+  assert.notEqual(o1.phase, 'over', 'default online rules remain first-to-3');
+});
+
+test('telemetry allows tower GA4 events while keeping Firestore mode snapshot within deployed allowlist and excluding non-play modes', async () => {
+  const { createStageDiveTelemetry } = await import('./telemetry.js');
+  const sent = [];
+  const snapshots = [];
+  const fakeWin = {
+    location: { hostname: 'mafium.com', protocol: 'https:', host: 'mafium.com', pathname: '/stage-dive/', search: '', hash: '' },
+    navigator: { language: 'en-US', userAgent: 'Mozilla/5.0' },
+    document: { referrer: '', visibilityState: 'visible', addEventListener() {}, removeEventListener() {} },
+    performance: { now: () => 1000 },
+    matchMedia: () => ({ matches: false }),
+    gtag: (_cmd, name, params) => sent.push({ name, params }),
+    addEventListener() {}, removeEventListener() {},
+  };
+  const tel = createStageDiveTelemetry({
+    win: fakeWin,
+    doc: fakeWin.document,
+    location: fakeWin.location,
+    bootDelayMs: 0,
+    heartbeatMs: 0,
+    adapter: {
+      async createSession(_id, payload) { snapshots.push(payload); return { uid: 'u1', token: 't1' }; },
+      async updateSession(_id, fields) { snapshots.push(fields); return { uid: 'u1', token: 't1' }; },
+    },
+  });
+  tel.trackMatchStart({ mode: 'home', character: 'saad', opponent: 'clem' });
+  tel.trackMatchStart({ mode: 'watch', character: 'saad', opponent: 'clem' });
+  tel.trackMatchStart({ mode: 'warmup', character: 'saad', opponent: 'clem' });
+  tel.trackMatchStart({ mode: 'tower', character: 'saad', opponent: 'hazza3', difficulty: 'normal_plus' });
+  tel.trackMatchStart({ mode: 'practice', character: 'saad', opponent: 'hazza3' });
+  await tel.flush({ force: true });
+  await tel.flush({ force: true });
+  tel.dispose();
+  const starts = sent.filter((e) => e.name === 'match_start').map((e) => e.params.mode);
+  assert.deepEqual(starts, ['tower', 'practice'], 'GA4 tracks tower & practice while ignoring home/watch/warmup');
+  const latest = snapshots.at(-1);
+  assert.ok(latest, 'Firestore snapshot written');
+  assert.equal(latest.modes.tower, undefined, 'Firestore modes map omits tower until firestore.rules allowlist is deployed');
+  assert.equal(latest.modes.practice, 1, 'Firestore modes map keeps allowed modes');
+});
+
+test('Orange Brute Smash on elevated platforms keeps its supporting deck intact, travels to the edge, respects jump/block, while other boss slams still break platforms', () => {
+  const stageWith = (fits) => {
+    for (let v = 1; v < 9999; v += 1) if (fits(R.venueLayout({ venue: v }))) return v;
+    throw new Error('no such stage');
+  };
+  const MULTI = stageWith((q) => q.amps.some((o) => o.w >= 110) && q.balconies.some((o) => o.w >= 110));
+  const ly = R.venueLayout({ venue: MULTI });
+  const ampIdx = ly.amps.findIndex((o) => o.w >= 110);
+  const balIdx = ly.balconies.findIndex((o) => o.w >= 110);
+
+  for (const [kind, idx, plat] of [['amp', ampIdx, ly.amps[ampIdx]], ['bridge', balIdx, ly.balconies[balIdx]]]) {
+    for (const way of [1, -1]) {
+      const startX = plat.cx - way * (plat.w / 2 - 14);
+      const foeX = plat.cx + way * (plat.w / 2 - 18);
+
+      // 1. Grounded opponent on the same elevated platform gets hit, deck stays intact, wave stops at platform edge
+      const s = R.create(MULTI, ['hazza3', 'saad']);
+      s.phase = 'fight'; s.next = 9999;
+      s.p[0].solo = 480; s.p[0].x = startX; s.p[0].y = plat.y; s.p[0].ground = 1; s.p[0].face = way;
+      s.p[1].x = foeX; s.p[1].y = plat.y; s.p[1].ground = 1; s.p[1].face = -way;
+      let waveTicks = 0; let waveMinX = Infinity; let waveMaxX = -Infinity;
+      for (let n = 0; n < 70; n += 1) {
+        R.step(s, [n === 0 ? (way > 0 ? R.RIGHT : R.LEFT) | R.SHOOT : 0, 0]);
+        const q = s.shots.find((o) => o.kind === 10);
+        if (q) {
+          waveTicks += 1;
+          waveMinX = Math.min(waveMinX, q.x);
+          waveMaxX = Math.max(waveMaxX, q.x);
+        }
+      }
+      assert.ok(R.whole(s, kind, idx), `${kind} (${way}): supporting platform must stay intact on Brute Smash`);
+      assert.ok(waveTicks >= 4, `${kind} (${way}): Smash wave must travel across elevated platform (got ${waveTicks} ticks)`);
+      assert.ok(waveMinX >= plat.cx - plat.w / 2 && waveMaxX <= plat.cx + plat.w / 2, `${kind} (${way}): Smash wave must stop at platform edge`);
+      assert.ok(s.p[1].hp <= 80, `${kind} (${way}): grounded opponent on same platform must take Smash damage (hp=${s.p[1].hp})`);
+
+      // 2. Jumping opponent on the same elevated platform clears the wave cleanly
+      const jmp = R.create(MULTI, ['hazza3', 'saad']);
+      jmp.phase = 'fight'; jmp.next = 9999;
+      jmp.p[0].solo = 480; jmp.p[0].x = startX; jmp.p[0].y = plat.y; jmp.p[0].ground = 1; jmp.p[0].face = way;
+      jmp.p[1].x = foeX; jmp.p[1].y = plat.y; jmp.p[1].ground = 1; jmp.p[1].face = -way;
+      for (let n = 0; n < 70; n += 1) {
+        const foeJump = n >= R.SLAM_WIND - 3 && n <= R.SLAM_WIND + 8 ? R.JUMP : 0;
+        R.step(jmp, [n === 0 ? (way > 0 ? R.RIGHT : R.LEFT) | R.SHOOT : 0, foeJump]);
+      }
+      assert.ok(R.whole(jmp, kind, idx), `${kind} (${way}) jump: supporting platform intact`);
+      assert.equal(jmp.p[1].hp, 100, `${kind} (${way}) jump: jumping opponent must evade elevated Smash wave`);
+
+      // 3. Blocking opponent on the same elevated platform guards the wave (takes only block chip / shield drain)
+      const blk = R.create(MULTI, ['hazza3', 'saad']);
+      blk.phase = 'fight'; blk.next = 9999;
+      blk.p[0].solo = 480; blk.p[0].x = startX; blk.p[0].y = plat.y; blk.p[0].ground = 1; blk.p[0].face = way;
+      blk.p[1].x = foeX; blk.p[1].y = plat.y; blk.p[1].ground = 1; blk.p[1].face = -way;
+      let blocked = false;
+      for (let n = 0; n < 70; n += 1) {
+        R.step(blk, [n === 0 ? (way > 0 ? R.RIGHT : R.LEFT) | R.SHOOT : 0, R.DOWN], (w) => { if (w === 'block') blocked = true; });
+      }
+      assert.ok(R.whole(blk, kind, idx), `${kind} (${way}) block: supporting platform intact`);
+      assert.ok(blocked, `${kind} (${way}) block: guarding opponent must block elevated Smash wave`);
+      assert.ok(blk.p[1].hp >= 95, `${kind} (${way}) block: blocked wave deals chip only (hp=${blk.p[1].hp})`);
+      assert.ok(blk.p[1].shield < 100, `${kind} (${way}) block: shield drains on block`);
+    }
+  }
+
+  // 4. Other boss attacks (e.g. boss aerial down-smash quake landing on a balcony) MUST still destroy elevated platforms
+  const qk = R.create(MULTI, ['hazza3', 'saad']);
+  const bal = ly.balconies[balIdx];
+  qk.phase = 'fight'; qk.next = 9999;
+  qk.p[0].solo = 480; qk.p[0].x = bal.cx; qk.p[0].y = bal.y - 36; qk.p[0].ground = 0; qk.p[0].vy = 0;
+  qk.p[1].x = 240; qk.p[1].y = R.FLOOR;
+  for (let n = 0; n < 40; n += 1) R.step(qk, [n === 0 ? R.DOWN | R.HIT : 0, 0]);
+  assert.ok(!R.whole(qk, 'bridge', balIdx), 'boss aerial SMASH quake landing on a balcony must still shatter the platform');
+});
+
+test('online readiness gates countdown until BOTH local and remote ready arrive for the same matchId', async () => {
+  const { canAdvanceOnlineReady } = await import('./duel.js');
+  // Full 2x2 truth table at fresh start (phase='ready', t=0)
+  assert.equal(canAdvanceOnlineReady({ localReady: false, peerReady: false, phase: 'ready', t: 0 }), false);
+  assert.equal(canAdvanceOnlineReady({ localReady: true, peerReady: false, phase: 'ready', t: 0 }), false);
+  assert.equal(canAdvanceOnlineReady({ localReady: false, peerReady: true, phase: 'ready', t: 0 }), false, 'remote ready must never bypass local preparation');
+  assert.equal(canAdvanceOnlineReady({ localReady: true, peerReady: true, phase: 'ready', t: 0 }), true);
+  // Once match is underway or resumed, gating does not block active ticks
+  assert.equal(canAdvanceOnlineReady({ localReady: false, peerReady: true, phase: 'ready', t: 1 }), true);
+  assert.equal(canAdvanceOnlineReady({ localReady: false, peerReady: false, phase: 'fight', t: 0 }), true);
+
+  const main = text('main.js');
+  assert.match(main, /!canAdvanceOnlineReady\(\{\s*localReady:\s*localReadySent,\s*peerReady,\s*phase:\s*s\.phase,\s*t:\s*s\.t\s*\}\)/, 'main.js must use canAdvanceOnlineReady');
+  assert.doesNotMatch(main, /if \(!peerReady && !localReadySent\) return true;/, 'broken && bypass must be gone');
+  assert.match(main, /line\.send\(\{\s*ready:\s*true,\s*mid\s*\},\s*true\)/, 'ready handshake tags matchId');
+  assert.match(main, /if \(!m\.mid \|\| m\.mid === matchId\) peerReady = true;/, 'stale ready messages from prior matchId are ignored');
+});
+
+test('shared Fight Tower links preserve date/fighter without clobbering saved runs, and mid-fight reload forfeits rank and counts a retry', async () => {
+  const T = await import('./tower.js');
+  const map = new Map();
+  const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => map.set(k, String(v)), removeItem: (k) => map.delete(k) };
+
+  // 1. Shared link resolution never gets overwritten by today's date or an existing saved run
+  const saved = T.recordStopWin(T.createTowerRun(T.buildTowerSchedule('20270101', 'saad')), 600);
+  assert.deepEqual(
+    T.resolveTowerSelection({ shared: { day: '20261225', fighter: 'clem' }, savedRun: null, today: '20270101', defaultFighter: 'saad' }),
+    { day: '20261225', fighter: 'clem', shared: true },
+    'shared link with no saved run keeps exact shared date and fighter',
+  );
+  assert.deepEqual(
+    T.resolveTowerSelection({ shared: { day: '20261225', fighter: 'clem' }, savedRun: saved, today: '20270101', defaultFighter: 'saad' }),
+    { day: '20261225', fighter: 'clem', shared: true },
+    'shared link with conflicting saved run keeps shared date and fighter without overwriting saved run',
+  );
+  assert.deepEqual(
+    T.resolveTowerSelection({ shared: null, savedRun: saved, today: '20270101', defaultFighter: 'hazza3' }),
+    { day: '20270101', fighter: 'saad', shared: false },
+    'normal open resumes unfinished saved run',
+  );
+  assert.deepEqual(
+    T.resolveTowerSelection({ shared: null, savedRun: null, today: '20270101', defaultFighter: 'hazza3' }),
+    { day: '20270101', fighter: 'hazza3', shared: false },
+    'normal open without saved run uses today UTC',
+  );
+
+  // 2. Mid-fight reload exploit prevention: launch persists inFight=true; reloading resolves to +1 retry & reliable=false
+  const sched = T.buildTowerSchedule('20270101', 'hazza3');
+  let run = T.createTowerRun(sched);
+  run = T.recordStopWin(T.markStopStarted(run), 400); // Stop 1 clean win -> inFight cleared
+  assert.equal(run.inFight, false);
+  assert.equal(run.reliable, true);
+  assert.equal(run.retries, 0);
+
+  // Start Stop 2 and simulate abrupt browser reload mid-fight
+  run = T.markStopStarted(run);
+  T.saveActiveTowerRun(storage, run);
+  const reloaded = T.loadActiveTowerRun(storage);
+  assert.equal(reloaded.inFight, true, 'inFight flag survives reload in storage');
+  const resolved = T.resolveInterruptedRun(reloaded);
+  assert.equal(resolved.inFight, false, 'inFight cleared once resolved so subsequent reload does not double-count');
+  assert.equal(resolved.retries, 1, 'interrupted mid-fight reload counts as a retry');
+  assert.equal(resolved.reliable, false, 'interrupted mid-fight reload forfeits ranked eligibility');
+  assert.equal(T.resolveInterruptedRun(resolved).retries, 1, 'idempotent once resolved');
+
+  // Even if completed afterward in fewer ticks, an interrupted run NEVER beats a clean ranked best
+  const cleanBest = { retries: 2, activeTicks: 9000, reliable: true };
+  T.saveTowerBest(storage, '20270101', 'hazza3', cleanBest);
+  const dirtyFinish = { ...resolved, activeTicks: 1200, completed: true };
+  const afterSave = T.saveTowerBest(storage, '20270101', 'hazza3', dirtyFinish);
+  assert.equal(afterSave.isNewBest, false);
+  assert.equal(afterSave.best.retries, 2);
+  assert.equal(afterSave.best.reliable, true);
+
+  const main = text('main.js');
+  assert.match(main, /openSetup\('tower',\s*\{\s*sharedTower:\s*parsed\s*\}\)/, 'openFromHash passes parsed shared tower into openSetup');
+  assert.match(main, /if \(towerRun\?\.inFight\)\s*\{\s*towerRun = resolveInterruptedRun\(towerRun\);/, 'startup resolves interrupted in-fight reloads');
+  assert.match(main, /towerRun = markStopStarted\(towerRun\);/, 'launchTowerStop persists inFight before fight starts');
+});
+
+test('background GPU warming stays isolated offscreen, pre-warms world shaders, keeps warm indicator until allWarm, and logs fought Tower stop telemetry before advancing', () => {
+  const v3 = text('view3d.js');
+  const main = text('main.js');
+  const places = text('places.js');
+  assert.match(places, /build\.paints = paint;/, 'places.js exposes shared world paints for startup pre-compilation');
+  assert.match(v3, /const warmScene = new THREE\.Scene\(\);/, 'view3d isolates background GPU preparation in a separate offscreen warmScene');
+  assert.match(v3, /const hostScene = useLiveScene \? scene : warmScene;/, 'post-reveal warm-up never adds temporary meshes to live scene');
+  assert.match(v3, /if \(prevParent && !useLiveScene\) return;/, 'post-reveal warm-up never mutates mounted live fighters');
+  assert.match(v3, /const wp = buildPlace\.paints;/, 'firstSharedPass pre-compiles all 8 worlds shared paints');
+  assert.match(v3, /warmStatus\(\)/, 'view3d exposes honest GPU warmStatus()');
+  assert.match(main, /const stillWarming = !ws\.allWarm/, 'loading edge indicator stays visible until actual GPU preparation finishes');
+  assert.match(main, /allowScene:\s*true/, 'only pre-reveal startup pass touches live scene');
+  // Telemetry order check: foughtTowerStop & trackMatchEnd MUST run before handleTowerFightOver() advances stopIdx
+  const overAt = main.indexOf("if (what === 'over')");
+  const overBlock = main.slice(overAt, main.indexOf("if (what === 'solo'", overAt));
+  assert.ok(overBlock.indexOf('telemetry.trackMatchEnd(') > 0 && overBlock.indexOf('handleTowerFightOver(') > overBlock.indexOf('telemetry.trackMatchEnd('), 'Tower telemetry must record the fought stop difficulty BEFORE handleTowerFightOver() advances stopIdx');
+});
+
+test('compact home dock avoids orphan Watch rows and victory poster features the victorious fighter with flat hairline craft', () => {
+  const html = text('index.html');
+  const css = text('stage-dive.css');
+  assert.match(html, /<canvas id="tc-portrait"/, 'victory poster includes a dedicated victorious fighter portrait canvas');
+  assert.match(html, /<progress id="boot-bar" max="13"/, 'boot progress accounts for opening GPU preparation beyond raw 12/12 decode');
+  assert.match(css, /#dock\s*\{[\s\S]*?flex-wrap:\s*nowrap;/, 'home dock stays on one single row at 520px+ so Watch never sits alone');
+  assert.match(css, /@media \(max-width:\s*519px\)\s*\{[\s\S]*?#dock\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/, 'narrow portrait home dock uses a balanced 2x2 grid');
+  assert.doesNotMatch(css, /backdrop-filter:\s*blur/, 'reading panels use flat matte hardware surfaces without glassmorphism blur');
+  assert.doesNotMatch(css, /\.poster-stats\s*\{/, 'victory poster replaces boxed 3-column SaaS KPI tiles with concert-poster typography');
+});
+
+
 
 

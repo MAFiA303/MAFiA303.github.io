@@ -6,10 +6,10 @@
 // - High-DPI 2D overlay for floating combat callouts & Smash-style off-screen recovery badges.
 
 import * as THREE from './lib/three.module.js';
-import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, GEAR, PAW_WARN, SLIDE, BIT, edges, exits, fallen, floors, walls, whole, springs, venueLayout, rigAt, world } from './sim.js?v=19';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=36';
+import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, GEAR, PAW_WARN, SLIDE, BIT, edges, exits, fallen, floors, walls, whole, springs, venueLayout, rigAt, world } from './sim.js?v=21';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=38';
 import { pictures, catPaw, GLOW, BEHIND, softDisc } from './bosses.js?v=11';
-import { drawCues } from './power-cues.js?v=11';
+import { drawCues } from './power-cues.js?v=13';
 import { createGear } from './gear3d.js?v=2';
 import { mapleLeaf } from './moose.js?v=6';
 import { createAdiFans } from './geese.js?v=1';
@@ -20,7 +20,7 @@ import { thing } from './bursheh.js?v=3';
 import { dish } from './hazza3.js?v=1';
 import { createHazzaFans } from './diner.js?v=1';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
-import { createPlaces, PLACES } from './places.js?v=1';
+import { createPlaces, PLACES } from './places.js?v=2';
 import { GROUND } from './land.js?v=1';
 
 export { TINT };
@@ -485,6 +485,7 @@ const clamp1 = (k) => Math.max(-1, Math.min(1, k));
 export function createView(canvas, sharp, still = () => false) {
   const screen = sharp.getContext('2d');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.debug.checkShaderErrors = false; // avoids synchronous gl.getProgramInfoLog pipeline flushes on first shader use (ANGLE/D3D11)
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap; // the soft one is gone from three.js and was swapped for this one in the middle of the first picture
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -794,7 +795,7 @@ export function createView(canvas, sharp, still = () => false) {
 
     // 1. Another landscape, and the light that belongs to it
     if (oriEnv) { scene.remove(oriEnv.group); oriEnv.dispose(); }
-    oriEnv = buildPlace(world(s), vSeed); scene.add(oriEnv.group); const { look } = oriEnv;
+    oriEnv = buildPlace(world(s), vSeed); scene.add(oriEnv.group); initObjectTextures(oriEnv.group); const { look } = oriEnv;
     scene.fog.density = look.thick; keyLight.color.setHex(look.key); hemi.color.setHex(look.air[0]); hemi.groundColor.setHex(look.air[1]); gateLight.color.setHex(look.gate);
     mats.woodDeck.color.setHex(look.deck); mats.goldRail.color.setHex(look.rail); mats.goldRail.emissive.setHex(look.shine);
 
@@ -1482,9 +1483,44 @@ export function createView(canvas, sharp, still = () => false) {
   let bang = { x: 0, y: 0, left: 0, col: 0xffe0a0, k: 0 };
   let dots = 1;
   let inked = false;
-  const camState = { x: 0, y: 2.2, z: 24, covered: 0 };
-  let covered = 0; let barred = 0; let beside = 0; let touchPad = false;
+  const camState = { x: 0, y: 2.2, z: 24, covered: 0, left: 0 };
+  let covered = 0; let barred = 0; let beside = 0; let leftInset = 0; let touchPad = false;
+  let headlinerName = '';
   const _proj = new THREE.Vector3(); const _size = new THREE.Vector2();
+
+  // Reusable illuminated 3D Headliner stage banner for Fight Tower Stop 5 (zero per-frame allocations)
+  const headlinerCanvas = document.createElement('canvas');
+  headlinerCanvas.width = 512; headlinerCanvas.height = 112;
+  const headlinerTex = new THREE.CanvasTexture(headlinerCanvas);
+  headlinerTex.colorSpace = THREE.SRGBColorSpace;
+  const headlinerMat = new THREE.MeshBasicMaterial({ map: headlinerTex, transparent: true, toneMapped: false, depthWrite: false });
+  const headlinerMesh = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.56), headlinerMat);
+  headlinerMesh.position.set(0, 5.1, -2.55);
+  headlinerMesh.visible = false;
+  scene.add(headlinerMesh);
+  function paintHeadliner(name) {
+    const clean = String(name || '').trim();
+    if (clean === headlinerName) return;
+    headlinerName = clean;
+    headlinerMesh.visible = Boolean(clean);
+    if (!clean) return;
+    const g = headlinerCanvas.getContext('2d');
+    g.clearRect(0, 0, 512, 112);
+    g.fillStyle = 'rgba(10, 14, 18, 0.84)';
+    g.strokeStyle = 'rgba(243, 207, 124, 0.92)';
+    g.lineWidth = 4;
+    g.fillRect(6, 6, 500, 100);
+    g.strokeRect(6, 6, 500, 100);
+    g.textAlign = 'center';
+    g.fillStyle = '#f3cf7c';
+    g.font = "700 18px 'IBM Plex Mono', ui-monospace, monospace";
+    g.fillText('TONIGHT’S HEADLINER', 256, 36);
+    g.fillStyle = '#f7f5ef';
+    g.font = "800 44px 'Lexend', 'Segoe UI', system-ui, sans-serif";
+    g.fillText(clean.toUpperCase(), 256, 86, 472);
+    headlinerTex.needsUpdate = true;
+    renderer.initTexture(headlinerTex);
+  }
 
   // Cute 3D heart & tossed-rose meshes for Saad's goth fans (kvlt/goths.js!)
   const heartShape = new THREE.Shape();
@@ -1790,6 +1826,377 @@ export function createView(canvas, sharp, still = () => false) {
     applyQuality();
   }
 
+  const PUBLIC_IDS = ['saad', 'sharkas', 'clem', 'bursheh', 'adi', 'hazza3'];
+  const warmedFighters = new Set();
+  const warmedBosses = new Set();
+  const warmedWorlds = new Set();
+  let warmedShared = false;
+  let warmedAllWorlds = false;
+  let warmChain = Promise.resolve();
+  let pendingWarmDraw = null;
+  const warmStats = { compileMs: {}, totalWarmMs: 0 };
+
+  // Dedicated isolated offscreen warm-up scene mirroring the live scene's exact light counts & FogExp2
+  // ([1 Dir, 6 Point, 2 Spot, 1 Hemi] + FogExp2) so background GPU preparation NEVER places temporary
+  // fighters, bosses, or white shock-skeleton meshes inside the visible exhibition scene!
+  const warmScene = new THREE.Scene();
+  warmScene.fog = new THREE.FogExp2(0x071316, 0.0155);
+  warmScene.add(new THREE.HemisphereLight(0x6da0b0, 0x16100c, 0.56));
+  const warmKeyLight = new THREE.DirectionalLight(0xfff0d6, 2.05);
+  warmKeyLight.position.set(3.5, 14, 11);
+  warmKeyLight.castShadow = true;
+  warmKeyLight.shadow.mapSize.set(512, 256);
+  warmScene.add(warmKeyLight);
+  for (let i = 0; i < 6; i += 1) { const pl = new THREE.PointLight(0xffffff, 1, 12, 1.4); pl.position.set(i - 2.5, 3, 2); warmScene.add(pl); }
+  for (let i = 0; i < 2; i += 1) { const sl = new THREE.SpotLight(0xffffff, 1, 20, Math.PI * 0.24, 0.55, 1.2); sl.position.set(i ? 6 : -6, 10, 4); warmScene.add(sl); }
+  const warmCam = new THREE.PerspectiveCamera(42, 16 / 9, 0.2, 120);
+  warmCam.position.set(0, 2.2, 20);
+  warmCam.lookAt(0, 1.0, 0);
+
+  function warmStatus() {
+    const fDone = PUBLIC_IDS.filter((id) => warmedFighters.has(id)).length;
+    const bDone = PUBLIC_IDS.filter((id) => warmedBosses.has(id)).length;
+    return {
+      shared: warmedShared,
+      worlds: warmedAllWorlds,
+      fightersDone: fDone,
+      fightersTotal: PUBLIC_IDS.length,
+      bossesDone: bDone,
+      bossesTotal: PUBLIC_IDS.length,
+      allWarm: warmedShared && warmedAllWorlds && fDone === PUBLIC_IDS.length && bDone === PUBLIC_IDS.length,
+    };
+  }
+
+  function initObjectTextures(obj) {
+    if (!obj) return;
+    const seen = new Set();
+    const visitMat = (m) => {
+      if (!m || seen.has(m)) return;
+      seen.add(m);
+      for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'bumpMap', 'emissiveMap', 'alphaMap', 'gradientMap']) {
+        if (m[key] && !seen.has(m[key])) {
+          seen.add(m[key]);
+          try { renderer.initTexture(m[key]); } catch { /* ignore */ }
+        }
+      }
+    };
+    obj.traverse((o) => {
+      if (!o.material) return;
+      if (Array.isArray(o.material)) o.material.forEach(visitMat);
+      else visitMat(o.material);
+    });
+  }
+
+  function ensureSpecialFans(whoList) {
+    if (whoList.includes('jassmin') && !fanMeshes[0].jassmin) { // her people come when she does
+      const fan = createJassminFans({ steps: TOON_GRADIENT, face: cMatArtistHead, head: cHeadGeo, sign: makeSignMat });
+      for (const fm of fanMeshes) { fm.jassmin = fan(fm.col * 2 + fm.row, fm.col + fm.row * 3); fm.jassmin.visible = false; fm.grp.add(fm.jassmin); }
+      for (const ff of frontFans) { ff.jassmin = fan(ff.col * 3 + 1, ff.col + 2); ff.jassmin.visible = false; ff.grp.add(ff.jassmin); }
+    }
+    if (whoList.includes('bursheh') && !fanMeshes[0].bursheh) { // and so do his
+      const fan = createBurshehFans({ steps: TOON_GRADIENT, face: cMatArtistHead, head: cHeadGeo, sign: makeSignMat });
+      for (const fm of fanMeshes) { fm.bursheh = fan(fm.col * 2 + fm.row, fm.col + fm.row * 3); fm.bursheh.visible = false; fm.grp.add(fm.bursheh); }
+      for (const ff of frontFans) { ff.bursheh = fan(ff.col * 2, ff.col + 2); ff.bursheh.visible = false; ff.grp.add(ff.bursheh); }
+    }
+    if (whoList.includes('hazza3') && !fanMeshes[0].hazza3) { // and the kitchen
+      const fan = createHazzaFans({ steps: TOON_GRADIENT, face: cMatArtistHead, head: cHeadGeo, sign: makeSignMat });
+      for (const fm of fanMeshes) { fm.hazza3 = fan(fm.col * 2 + fm.row, fm.col + fm.row * 3); fm.hazza3.visible = false; fm.grp.add(fm.hazza3); }
+      for (const ff of frontFans) { ff.hazza3 = fan(ff.col * 2 + 1, ff.col + 2); ff.hazza3.visible = false; ff.grp.add(ff.hazza3); }
+    }
+  }
+
+  async function runWarmUp(ids = PUBLIC_IDS, { venue = null, allowScene = false } = {}) {
+    const tStart = performance.now();
+    const worldChanged = venue != null && !warmedAllWorlds && !warmedWorlds.has(world({ venue }));
+    if (venue != null) ensureVenue({ venue });
+    ensureSpecialFans(ids);
+
+    const firstSharedPass = !warmedShared;
+    const useLiveScene = Boolean(allowScene && firstSharedPass);
+    const neededIds = firstSharedPass
+      ? ids
+      : ids.filter((id) => !warmedFighters.has(id) || !warmedBosses.has(id));
+    if (!firstSharedPass && !worldChanged && neededIds.length === 0) return 0;
+
+    // Pre-allocate 1 representative mesh per public projectile pool + 1 cheese spill + transient FX + all 8 worlds' shared paints once
+    const tempShots = [];
+    const tempFxMeshes = [];
+    const tempWorldGeos = [];
+    const tempWorldMats = [];
+    const worldWarmHost = useLiveScene ? fxGroup : warmScene;
+    if (firstSharedPass) {
+      warmedShared = true;
+      for (const kind of ['dye', 'kit', 'art', 'ball', 'cable', 'ears', 'battery', 'pizza', 'burger', 'fire']) {
+        const item = takeShot(kind);
+        item.g.position.set(0, 1.2, 0.5);
+        tempShots.push(item);
+      }
+      if (!spills[0]) {
+        const g = new THREE.Group();
+        const burger = dish('burger', '0.06');
+        burger.scale.set(0.62, 0.3, 0.62);
+        burger.position.set(0.1, 0.1, -0.05);
+        burger.rotation.set(0.1, 0.6, 0.07);
+        g.add(new THREE.Mesh(cheeseGeo, cheeseMat), burger);
+        g.renderOrder = 2;
+        g.visible = false;
+        scene.add(g);
+        spills.push(g);
+      }
+      // Warm every transient FX geometry + material variant (spawnRing, spawnRush, falling wood chunks/decks, dye splats, maple/heart/claw)
+      const ringWarmMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+      const rushWarmMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+      const clawWarmMat = new THREE.MeshBasicMaterial({ map: clawTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+      for (const [geo, mat, ownedMat] of [
+        [ringGeo, ringWarmMat, true],
+        [rushGeo, rushWarmMat, true],
+        [clawGeo, clawWarmMat, true],
+        [chunkGeo, mats.woodDeck, false],
+        [fallingDeck, mats.woodDeck, false],
+        [splatGeo, dyeSplatMat, false],
+        [mapleGeo, mapleMat, false],
+        [heartGeo, heartMats[0], false],
+      ]) {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(0, 1.2, 0.5);
+        worldWarmHost.add(m);
+        tempFxMeshes.push([m, ownedMat ? mat : null, worldWarmHost]);
+      }
+
+      // Pre-compile ALL 8 worlds' shared paints (solid/both plain & instanced, bright, water, curtain, lamps, sky, unlit disc)
+      // so rotating to any unseen world of the 8 venues never stalls with a full-scene compile!
+      const wp = buildPlace.paints;
+      if (wp) {
+        const triGeo = new THREE.BufferGeometry();
+        triGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.2, 0, 0, 0, 0.2, 0], 3));
+        triGeo.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1], 3));
+        triGeo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2));
+        tempWorldGeos.push(triGeo);
+        const ptGeo = new THREE.BufferGeometry();
+        ptGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 1, -4], 3));
+        ptGeo.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1], 3));
+        ptGeo.setAttribute('size', new THREE.Float32BufferAttribute([2], 1));
+        ptGeo.setAttribute('beat', new THREE.Float32BufferAttribute([1, 0], 2));
+        tempWorldGeos.push(ptGeo);
+        const skyWarmMat = new THREE.MeshBasicMaterial({ map: glowTex, fog: false, toneMapped: false, depthWrite: false });
+        const discWarmMat = new THREE.MeshBasicMaterial({ color: 0xf0525a, fog: false, toneMapped: false });
+        const patchWarmMat = new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffffff, transparent: true, opacity: 0.5, fog: false, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+        tempWorldMats.push(skyWarmMat, discWarmMat, patchWarmMat);
+        const addW = (obj) => { obj.position.set(0, 1, -4); worldWarmHost.add(obj); tempFxMeshes.push([obj, null, worldWarmHost]); };
+        for (const m of [wp.solid, wp.both, wp.bright, wp.water, wp.curtain, skyWarmMat, discWarmMat, patchWarmMat]) {
+          addW(new THREE.Mesh(triGeo, m));
+        }
+        for (const m of [wp.solid, wp.both]) {
+          const im = new THREE.InstancedMesh(triGeo, m, 1);
+          im.setMatrixAt(0, new THREE.Matrix4());
+          im.setColorAt(0, new THREE.Color(0xffffff));
+          addW(im);
+        }
+        addW(new THREE.Points(ptGeo, wp.lamps));
+      }
+    }
+
+    const { roots, bossRoots, textures } = fighters.getWarmTargets(neededIds);
+    for (const tex of textures) { try { renderer.initTexture(tex); } catch { /* ignore */ } }
+
+    // Stage unmounted roots & bosses strictly in the isolated offscreen warmScene when live scene is visible
+    // (only touch live scene during initial pre-reveal boot when #boot covers the canvas and frame() is paused).
+    const hostScene = useLiveScene ? scene : warmScene;
+    const hostCam = useLiveScene ? camera : warmCam;
+    const hostKey = useLiveScene ? keyLight : warmKeyLight;
+    const warmGroup = new THREE.Group();
+    const mountedTargets = [];
+    const restore = [];
+    const stageRoot = (obj, xPos) => {
+      if (!obj) return;
+      const prevParent = obj.parent;
+      // Never mutate or re-parent live mounted objects while the exhibition is visible!
+      if (prevParent && !useLiveScene) return;
+      const prevPos = obj.position.clone();
+      initObjectTextures(obj);
+      const childStates = [];
+      obj.traverse((o) => {
+        childStates.push([o, o.visible, o.isInstancedMesh ? o.count : null]);
+        o.visible = true;
+        if (o.isInstancedMesh && o.count < 1) o.count = 1;
+      });
+      if (!prevParent) {
+        obj.position.set(xPos, 0, 0.44);
+        warmGroup.add(obj);
+      } else {
+        mountedTargets.push(obj);
+      }
+      restore.push(() => {
+        for (const [o, vis, cnt] of childStates) {
+          o.visible = vis;
+          if (cnt !== null) o.count = cnt;
+        }
+        if (!prevParent) {
+          warmGroup.remove(obj);
+          obj.position.copy(prevPos);
+        }
+      });
+    };
+
+    roots.forEach((r, idx) => stageRoot(r, -2 + (idx % 3) * 2));
+    bossRoots.forEach(({ inst }, idx) => {
+      if (inst.root.parent && !useLiveScene) return;
+      try {
+        inst.look?.update?.(0.1, { jaw: 0.4, hit: 1, rise: 1, how: { face: idx % 2 ? -1 : 1, cast: 6, wind: 0.5, roar: 1 }, still: false });
+      } catch { /* ignore */ }
+      stageRoot(inst.root, idx % 2 === 0 ? -2.4 : 2.4);
+    });
+    hostScene.add(warmGroup);
+
+    // Toggle representative boss & combat effects on ONLY during initial pre-reveal live-scene pass
+    const prevLobby = lobby;
+    const prevCastShadow = hostKey.castShadow;
+    const prevBeams = spotBeams.map((sb) => sb.m.visible);
+    const prevBehind = behind.map((h) => [h.visible, h.material.opacity]);
+    const prevShields = combatFx.map((cf) => [cf.shieldGrp.visible, cf.emptyRing.visible, cf.markGrp.visible, cf.starGrp.visible, cf.dazeGrp.visible]);
+    const prevHeld = held.map((h) => h.visible);
+    const prevSpill = spills[0]?.visible ?? false;
+    const prevFlame = flames[0]?.[0]?.visible ?? false;
+    const prevSparkVis = sparkInst.visible;
+    const prevSparkCount = sparkInst.count;
+    const prevPawVis = paws[0]?.visible ?? false;
+    const prevClemCount = marks.clem ? marks.clem.count : 0;
+    const prevBf = bossFx.map((bf) => [bf.beamGrp.visible, bf.riftMesh.visible, bf.riftRingA.visible, bf.riftRingB.visible, bf.hookMesh.visible, bf.hookTip.visible]);
+    const prevHeadlinerVis = headlinerMesh.visible;
+    const prevCamPos = camera.position.clone();
+    const prevCamQuat = camera.quaternion.clone();
+
+    if (useLiveScene) {
+      spotBeams.forEach((sb) => { sb.m.visible = true; });
+      behind.forEach((h) => { h.visible = true; h.material.opacity = 0.5; });
+      combatFx.forEach((cf) => { cf.shieldGrp.visible = true; cf.emptyRing.visible = true; cf.markGrp.visible = true; cf.starGrp.visible = true; cf.dazeGrp.visible = true; });
+      held.forEach((h) => { h.visible = true; });
+      if (spills[0]) spills[0].visible = true;
+      if (flames[0]?.[0]) flames[0][0].visible = true;
+      if (paws[0]) { paws[0].position.set(0, 0, 0.44); paws[0].visible = true; }
+      if (marks.clem) marks.clem.count = Math.max(1, prevClemCount);
+      bossFx.forEach((bf) => { bf.beamGrp.visible = true; bf.riftMesh.visible = true; bf.riftRingA.visible = true; bf.riftRingB.visible = true; bf.hookMesh.visible = true; bf.hookTip.visible = true; });
+      headlinerMesh.visible = true;
+      sparkInst.count = Math.max(1, prevSparkCount);
+      sparkInst.visible = true;
+      camera.position.set(0, 2.2, 20);
+      camera.lookAt(0, 1.0, 0);
+      camera.clearViewOffset();
+    }
+
+    // Compile shadow-off (Tier 1/2) FIRST, then shadow-on (Tier 0) LAST against LIVE `scene` as targetScene
+    // (Three.js compileAsync(obj, cam, targetScene) compiles obj synchronously against targetScene's exact lights/fog
+    // WITHOUT adding warmGroup to live scene — zero ghost fighters, zero shadow flicker across awaits!).
+    // Then materialize real default-framebuffer (ACESFilmic + sRGB + MSAA) hardware PSOs with a 2x2 scissor draw
+    // of isolated warmScene scheduled synchronously right before the live frame draw inside view.draw()
+    // so ZERO warm pixels can ever be composited to the screen and ZERO duplicate offscreen RT programs are created!
+    try {
+      const compileTargets = useLiveScene ? [scene] : [warmGroup, ...mountedTargets];
+      const prevRT = renderer.getRenderTarget();
+      const drawWarm = renderer.render.bind(renderer);
+
+      for (const shadowOn of [false, true]) {
+        const savedLiveShadow = keyLight.castShadow;
+        keyLight.castShadow = shadowOn;
+        warmKeyLight.castShadow = shadowOn;
+        renderer.setRenderTarget(prevRT);
+        const pending = [];
+        for (const tObj of compileTargets) {
+          if (typeof renderer.compileAsync === 'function') {
+            pending.push(renderer.compileAsync(tObj, useLiveScene ? camera : warmCam, scene));
+          } else {
+            renderer.compile(tObj, useLiveScene ? camera : warmCam, scene);
+          }
+        }
+        // Restore live keyLight.castShadow synchronously BEFORE awaiting parallel shader completion so live frames never flicker!
+        if (!useLiveScene) keyLight.castShadow = savedLiveShadow;
+        if (pending.length) await Promise.all(pending);
+        // Trigger WebGLProgram.onFirstUse() upfront so cachedUniforms & cachedAttributes are ready before the first live draw
+        if (renderer.info.programs) {
+          for (const prog of renderer.info.programs) {
+            try { prog.getUniforms?.(); } catch { /* ignore */ }
+          }
+        }
+        if (useLiveScene) {
+          keyLight.castShadow = shadowOn;
+          renderer.setRenderTarget(prevRT);
+          renderer.setScissor(0, 0, 2, 2);
+          renderer.setScissorTest(true);
+          drawWarm(hostScene, hostCam);
+          renderer.setScissorTest(false);
+        } else {
+          await new Promise((resolve) => {
+            let done = false;
+            const finish = () => {
+              if (done) return;
+              done = true;
+              clearTimeout(timer);
+              if (pendingWarmDraw === runStep) pendingWarmDraw = null;
+              resolve();
+            };
+            const timer = setTimeout(finish, 250);
+            const runStep = () => {
+              const savedScissor = renderer.getScissorTest();
+              renderer.setRenderTarget(null);
+              renderer.setScissor(0, 0, 2, 2);
+              renderer.setScissorTest(true);
+              drawWarm(hostScene, hostCam);
+              renderer.setScissorTest(savedScissor);
+              finish();
+            };
+            pendingWarmDraw = runStep;
+          });
+        }
+      }
+    } catch { /* fallback if context unavailable */ } finally {
+      pendingWarmDraw = null;
+      renderer.setScissorTest(false);
+      restore.forEach((fn) => fn());
+      hostScene.remove(warmGroup);
+      for (const item of tempShots) { item.used = false; item.g.visible = false; }
+      for (const [m, ownedMat, host] of tempFxMeshes) { host.remove(m); ownedMat?.dispose(); }
+      for (const g of tempWorldGeos) g.dispose();
+      for (const m of tempWorldMats) m.dispose();
+      if (useLiveScene) {
+        spotBeams.forEach((sb, i) => { sb.m.visible = prevBeams[i]; });
+        behind.forEach((h, i) => { [h.visible, h.material.opacity] = prevBehind[i]; });
+        combatFx.forEach((cf, i) => { [cf.shieldGrp.visible, cf.emptyRing.visible, cf.markGrp.visible, cf.starGrp.visible, cf.dazeGrp.visible] = prevShields[i]; });
+        held.forEach((h, i) => { h.visible = prevHeld[i]; });
+        if (spills[0]) spills[0].visible = prevSpill;
+        if (flames[0]?.[0]) flames[0][0].visible = prevFlame;
+        if (paws[0]) paws[0].visible = prevPawVis;
+        if (marks.clem) marks.clem.count = prevClemCount;
+        bossFx.forEach((bf, i) => {
+          [bf.beamGrp.visible, bf.riftMesh.visible, bf.riftRingA.visible, bf.riftRingB.visible, bf.hookMesh.visible, bf.hookTip.visible] = prevBf[i];
+        });
+        headlinerMesh.visible = prevHeadlinerVis;
+        sparkInst.count = prevSparkCount;
+        sparkInst.visible = prevSparkVis;
+        lobby = prevLobby;
+        camera.position.copy(prevCamPos);
+        camera.quaternion.copy(prevCamQuat);
+      }
+      hostKey.castShadow = prevCastShadow;
+    }
+
+    if (firstSharedPass && buildPlace.paints) warmedAllWorlds = true;
+    for (const id of neededIds) {
+      if (fighters.ready([id])) warmedFighters.add(id);
+      if (fighters.bossReady([id])) warmedBosses.add(id);
+    }
+    if (curVenueSeed >= 0) warmedWorlds.add(world({ venue: curVenueSeed }));
+    const elapsedWarm = Math.round(performance.now() - tStart);
+    warmStats.compileMs[ids.join(',')] = elapsedWarm;
+    warmStats.totalWarmMs += elapsedWarm;
+    if (useLiveScene) prepared = `${lobby} ${tier} ${curVenueSeed} ${ids.slice(0, 2)} true`;
+    return elapsedWarm;
+  }
+
+  function warmUpAssets(ids = PUBLIC_IDS, opts = {}) {
+    warmChain = warmChain.then(() => runWarmUp(ids, opts), () => runWarmUp(ids, opts));
+    return warmChain;
+  }
+
   return {
     size(cw, ch, k) {
       dots = k;
@@ -1802,13 +2209,49 @@ export function createView(canvas, sharp, still = () => false) {
       camera.updateProjectionMatrix();
     },
     get fine() { return renderer.getPixelRatio(); },
-    get stats() { return { ...renderer.info.memory, ...renderer.info.render, tier, lobby }; },
+    get stats() { return { ...renderer.info.memory, ...renderer.info.render, programs: renderer.info.programs?.length || 0, tier, lobby, warmStats: { ...warmStats }, warmStatus: warmStatus(), liveSceneChildren: scene.children.length, warmSceneChildren: warmScene.children.length }; },
     setLobby,
     keepUp,
+    setHeadliner: paintHeadliner,
+    prepareVenue(venueSeed) { ensureVenue({ venue: venueSeed }); },
+    warmUpAssets,
+    warmStatus,
+    waitWarm() { return warmChain; },
+    // Count visible top-level fighter/boss character roots inside the live scene (must never exceed 2 — verifies zero ghost models!)
+    visibleLiveFighters() {
+      let n = 0;
+      for (const ch of scene.children) {
+        if (!ch.visible) continue;
+        let hasSkinned = false;
+        ch.traverse((o) => { if (o.visible && o.isSkinnedMesh) hasSkinned = true; });
+        if (hasSkinned) n += 1;
+      }
+      return n;
+    },
     meet: fighters.meet, ready: fighters.ready, lost: fighters.lost,
+    bossReady: fighters.bossReady, bossLost: fighters.bossLost,
+    preloadBoss: fighters.preloadBoss,
+    loadStatus: fighters.loadStatus,
+    onLoadProgress: fighters.onProgress,
+    retryLoad: fighters.retryFailed,
+    useSimpleBosses: fighters.allowSimpleBosses,
     get cam() { return camState; },
-    // how much of the lower edge lies under the score boxes, of the upper edge under the menu bar, of the right side under the round buttons
-    keepClear(px, top = 0, right = 0, pad = false) { covered = px; barred = top; beside = right; if (touchPad !== pad) { touchPad = pad; applyQuality(); } },
+    // Project both fighters' current screen-space bounding boxes (CSS pixels inside #screen) for layout/prompt clearance verification
+    projectFighters(s) {
+      const out = [];
+      for (const i of [0, 1]) {
+        const p = s.p[i]; const id = s.who[i];
+        const h = p.solo ? (BOSS_HEAD_TOP[id] || 3.4) : (HEAD_TOP[id] || 2.0);
+        const w = p.solo ? 1.55 : 0.72;
+        const wx = toWorldX(p.x); const wy = toWorldY(p.y);
+        const [xL, yT] = projectToScreen(wx - w, wy + h, 0.44);
+        const [xR, yB] = projectToScreen(wx + w, wy, 0.44);
+        out.push({ id, left: Math.min(xL, xR) / dots, right: Math.max(xL, xR) / dots, top: Math.min(yT, yB) / dots, bottom: Math.max(yT, yB) / dots });
+      }
+      return out;
+    },
+    // how much of the lower edge lies under the score boxes, of the upper edge under the menu bar, of the right side under the round buttons, and left side under a setup drawer
+    keepClear(px, top = 0, right = 0, pad = false, left = 0) { covered = px; barred = top; beside = right; leftInset = left; if (touchPad !== pad) { touchPad = pad; applyQuality(); } },
 
     event(what, who, x, y, s, k = 0) {
       fighters.event(what, who, k);
@@ -2112,9 +2555,11 @@ export function createView(canvas, sharp, still = () => false) {
       const lampIdx = s.p.findIndex((p, i) => p.solo && s.who[i] === 'sharkas');
       const bossUp = s.p.some((p) => p.solo); // Adam's lantern puts out every other lamp, the others only dim them
       dark += ((lampIdx >= 0 ? 1 : bossUp ? 0.7 : 0) - dark) * Math.min(1, dt * (bossUp ? 16 : 4));
-      hemi.intensity = 0.56 * (1 - dark * 0.62);
-      keyLight.intensity = 2.05 * (1 - dark * 0.8) + flash * 1.4;
-      gateLight.intensity = 26 * (1 - dark * 0.8);
+      const hlBoost = headlinerName ? 1.18 : 1;
+      hemi.intensity = 0.56 * (1 - dark * 0.62) * (headlinerName ? 1.08 : 1);
+      keyLight.intensity = 2.05 * (1 - dark * 0.8) * hlBoost + flash * 1.4;
+      gateLight.intensity = 26 * (1 - dark * 0.8) * (headlinerName ? 1.35 : 1);
+      if (headlinerMesh.visible) headlinerMesh.position.y = 5.1 + (still() ? 0 : Math.sin(t * 1.8) * 0.05);
       oriEnv.update(still() ? 0 : t, dark, renderer.getDrawingBufferSize(_size).y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))); scene.fog.color.setHex(oriEnv.look.fog).multiplyScalar(1 - dark * 0.62); scene.background.copy(scene.fog.color);
 
       // Tracking concert spotlights + volumetric beams: single boss gets both beams; simultaneous bosses each get their own!
@@ -2415,21 +2860,7 @@ export function createView(canvas, sharp, still = () => false) {
       lamps.instanceMatrix.needsUpdate = true;
       if (lamps.instanceColor) lamps.instanceColor.needsUpdate = true;
 
-      if (s.who.includes('jassmin') && !fanMeshes[0].jassmin) { // her people come when she does
-        const fan = createJassminFans({ steps: TOON_GRADIENT, face: cMatArtistHead, head: cHeadGeo, sign: makeSignMat });
-        for (const fm of fanMeshes) { fm.jassmin = fan(fm.col * 2 + fm.row, fm.col + fm.row * 3); fm.grp.add(fm.jassmin); }
-        for (const ff of frontFans) { ff.jassmin = fan(ff.col * 3 + 1, ff.col + 2); ff.grp.add(ff.jassmin); }
-      }
-      if (s.who.includes('bursheh') && !fanMeshes[0].bursheh) { // and so do his
-        const fan = createBurshehFans({ steps: TOON_GRADIENT, face: cMatArtistHead, head: cHeadGeo, sign: makeSignMat });
-        for (const fm of fanMeshes) { fm.bursheh = fan(fm.col * 2 + fm.row, fm.col + fm.row * 3); fm.grp.add(fm.bursheh); }
-        for (const ff of frontFans) { ff.bursheh = fan(ff.col * 2, ff.col + 2); ff.grp.add(ff.bursheh); }
-      }
-      if (s.who.includes('hazza3') && !fanMeshes[0].hazza3) { // and the kitchen
-        const fan = createHazzaFans({ steps: TOON_GRADIENT, face: cMatArtistHead, head: cHeadGeo, sign: makeSignMat });
-        for (const fm of fanMeshes) { fm.hazza3 = fan(fm.col * 2 + fm.row, fm.col + fm.row * 3); fm.grp.add(fm.hazza3); }
-        for (const ff of frontFans) { ff.hazza3 = fan(ff.col * 2 + 1, ff.col + 2); ff.grp.add(ff.hazza3); }
-      }
+      ensureSpecialFans(s.who);
       const hideBackRow = lobby || tier >= 1;
       const thinCrowd = lobby || tier >= 2;
       const animateFan = (fm, ph) => {
@@ -2838,6 +3269,7 @@ export function createView(canvas, sharp, still = () => false) {
       const rescue = touchPad && s.p.some((p) => p.carried);
       const safeBottom = rescue ? Math.max(covered, (sharp.height / dots) * 0.39) : covered;
       camState.covered += (safeBottom - camState.covered) * kCam;
+      camState.left += (leftInset - camState.left) * kCam;
 
       const jx = still() ? 0 : rand(-shake, shake) * 0.5;
       const jy = still() ? 0 : rand(-shake, shake) * 0.5;
@@ -2845,11 +3277,18 @@ export function createView(canvas, sharp, still = () => false) {
       camera.position.set(camState.x + jx, camState.y + 0.88 + jy, camState.z);
       camera.lookAt(camState.x, camState.y - 0.12, 0);
       const [fullW, fullH] = [sharp.width / dots, sharp.height / dots];
-      camera.setViewOffset(fullW, fullH, 0, camState.covered * 0.5, fullW, fullH);
+      camera.setViewOffset(fullW, fullH, -camState.left * 0.5, camState.covered * 0.5, fullW, fullH);
 
       // Whenever the stage changes, the graphics chip gets all of it at once and works on it side by side. One thing after the other, in the
       // middle of drawing, kept an iPhone waiting for many seconds on a first visit, and again when a boss came. The menu only needs what it shows.
-      const scenery = `${lobby} ${tier} ${s.venue} ${s.who} ${fighters.ready(s.who)}`; if (scenery !== prepared) { prepared = scenery; renderer.compile(lobby ? { traverse: (each) => scene.traverseVisible(each), traverseVisible() {} } : scene, camera, scene); }
+      const scenery = `${lobby} ${tier} ${s.venue} ${s.who} ${fighters.ready(s.who)}`;
+      const alreadyWarm = warmedShared && (warmedAllWorlds || warmedWorlds.has(world(s))) && s.who.every((id) => warmedFighters.has(id) && warmedBosses.has(id));
+      if (scenery !== prepared) { prepared = scenery; if (!alreadyWarm) { renderer.compile(lobby ? { traverse: (each) => scene.traverseVisible(each), traverseVisible() {} } : scene, camera, scene); if (!lobby) warmedWorlds.add(world(s)); } }
+      if (pendingWarmDraw) {
+        const runStep = pendingWarmDraw;
+        pendingWarmDraw = null;
+        try { runStep(); } catch { /* ignore */ }
+      }
       renderer.render(scene, camera);
 
       // ---------- HIGH-DPI 2D OVERLAY (Floating Words + Off-Screen Recovery Badges!) ----------

@@ -234,7 +234,7 @@ export const PLACES = [
 
 export function createPlaces(glow, emblem) {
   const paint = createPaints(); const shared = new Set(Object.values(paint)); const kept = new Set([glow, emblem]);
-  return function build(number, seed) {
+  function build(number, seed) {
     const look = PLACES[number]; const roll = dice(seed * 2654435761 | 1); const group = new THREE.Group(); const moves = []; const side = roll() < 0.5 ? -1 : 1;
     look.make({ roll, side, paint, glow, emblem, add: (o) => { group.add(o); return o; }, every: (f) => moves.push(f) });
     // what floats in the air, close enough to pass in front of the fight now and then
@@ -253,5 +253,7 @@ export function createPlaces(glow, emblem) {
         group.traverse((o) => { o.geometry?.dispose(); o.dispose?.(); if (o.material && !shared.has(o.material)) { if (o.material.map && !kept.has(o.material.map)) o.material.map.dispose(); o.material.dispose(); } });
       },
     };
-  };
+  }
+  build.paints = paint;
+  return build;
 }

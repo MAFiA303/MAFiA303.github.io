@@ -2,7 +2,7 @@
 // are down, so the same buttons must always give the same fight, to the last bit: no Math.random, no
 // sines, no clock, no page. Sixty steps are one second.
 
-export const VERSION = 14; // both players need the same rules
+export const VERSION = 15; // both players need the same rules
 export const SECOND = 1 / 60; // of one step
 export const W = 1200; export const H = 420; export const FLOOR = 290; export const PIT = 342; // the boards, and the hands of the crowd
 export const LEFT = 1; export const RIGHT = 2; export const JUMP = 4; export const HIT = 8; export const AGAIN = 16; export const DOWN = 32; export const SHOOT = 64; export const DASH = 128; export const SOLO = 256;
@@ -197,10 +197,10 @@ export function newPlace(s) {
   Object.assign(s, { seen: s.seen | 1 << next, venue: (1 + Math.floor(chance(s) * 2 ** 27)) * WORLDS + next, broken: 0, chips: [0, 0] }); const ly = venueLayout(s);
   s.fans = seats(ly); for (const p of s.p) p.x = Math.max(ly.from, Math.min(ly.to, p.x));
 }
-function newRound(s) {
+function newRound(s, keepPlace = false) {
   const keep = s.p.map((p) => p.charge); // what somebody has saved for the boss goes on into the next round, like in Mortal Kombat. A rematch empties it first
   Object.assign(s, { phase: 'ready', wait: 0, round: 0, stop: 0, won: -1, p: [fighter(0), fighter(1)], notes: [], hands: [], shots: [], fires: [], puddles: [], gear: [], next: 260 });
-  s.p.forEach((p, i) => { p.charge = Math.max(0, Math.min(FULL, keep[i])); }); newPlace(s);
+  s.p.forEach((p, i) => { p.charge = Math.max(0, Math.min(FULL, keep[i])); }); if (!keepPlace) newPlace(s);
 }
 // Out is who comes down behind the last fans, or is carried there. In the air one can still come back, however far out.
 const beyond = (s, x) => { const { left, right } = venueLayout(s); return x < left ? left - x : x > right ? x - right : 0; };
@@ -214,28 +214,39 @@ function falling(s) {
 }
 
 // buttons: [player 0, player 1]. say(what, who, x, y, strength) is for sounds and sparks only.
-export function step(s, buttons, say = () => {}) {
+// Optional solo-only `opts` ({ winTarget, noHazards, keepPlace }) never alters online state shape or sum(s).
+export function step(s, buttons, say = () => {}, opts = null) {
+  const winTarget = opts?.winTarget || WIN;
+  const noHazards = Boolean(opts?.noHazards);
+  const keepPlace = Boolean(opts?.keepPlace);
   s.t += 1; const down = [0, 1].map((i) => buttons[i] & ~s.last[i]); s.last = [buttons[0], buttons[1]];
   if (s.phase === 'over') {
     for (const i of [0, 1]) if (buttons[i] & AGAIN) s.again[i] = 1;
-    if (s.again[0] && s.again[1]) { s.score = [0, 0]; s.again = [0, 0]; s.p.forEach((p) => { p.charge = 0; }); newRound(s); } return;
+    if (s.again[0] && s.again[1]) { s.score = [0, 0]; s.again = [0, 0]; s.p.forEach((p) => { p.charge = 0; }); newRound(s, keepPlace); } return;
   }
   if (s.phase === 'ready') { s.wait += 1; if (s.wait >= 90) { s.phase = 'fight'; s.wait = 0; s.p.forEach((p, i) => { p.holdBlock = buttons[i] & HIT ? 1 : 0; p.held = 0; p.wantSolo = 0; }); say('fight', -1, W / 2, FLOOR); } return; }
-  if (s.phase === 'point') { s.wait += 1; falling(s); if (s.wait >= 130) { if (Math.max(...s.score) >= WIN) { s.phase = 'over'; s.wait = 0; say('over', s.won, W / 2, FLOOR); } else newRound(s); } return; }
+  if (s.phase === 'point') { s.wait += 1; falling(s); if (s.wait >= 130) { if (Math.max(...s.score) >= winTarget) { s.phase = 'over'; s.wait = 0; say('over', s.won, W / 2, FLOOR); } else newRound(s, keepPlace); } return; }
   for (const i of [0, 1]) {
     const p = s.p[i]; const d = down[i];
     if (d & JUMP) p.wantJump = 7; if (d & HIT) p.wantHit = 9; if (d & SHOOT) p.wantShoot = 9; if (d & DASH) p.wantDash = 7; if (d & SOLO) p.wantSolo = 7;
     if (buttons[i] & HIT) { if (!p.holdBlock) p.held += 1; } else { p.holdBlock = 0; p.held = 0; }
   }
   if (s.stop > 0) { s.stop -= 1; return; } // everything stands still for a moment when a hit lands
-  s.round += 1; for (const at of FALLS) { if (s.round === at - WARN) say('crack', -1, W / 2, FLOOR); if (s.round === at) say('fall', FALLS.indexOf(at), W / 2, FLOOR); }
+  s.round += 1;
+  if (noHazards) {
+    // Keep rig period (480) & passive meter parity intact while suppressing automatic stage collapses in idle drills.
+    if (s.round >= 1200) s.round -= 480;
+  } else {
+    for (const at of FALLS) { if (s.round === at - WARN) say('crack', -1, W / 2, FLOOR); if (s.round === at) say('fall', FALLS.indexOf(at), W / 2, FLOOR); }
+  }
   for (const i of [0, 1]) move(s, i, buttons[i], down[i], say);
-  fight(s, say); solos(s, say); flying(s, say); statuses(s, say); gear(s, say);
+  fight(s, say); solos(s, say); flying(s, say); statuses(s, say); if (!noHazards) gear(s, say);
   const ko = s.p.map((p) => p.hp <= 0);
   const out = s.p.map((p) => gone(s, p));
   const dead = [out[0] || ko[0], out[1] || ko[1]];
   if (dead[0] || dead[1]) {
-    if (dead[0] && dead[1]) { newRound(s); return; }
+    if (dead[0] && dead[1]) { newRound(s, keepPlace); return; }
+    if (opts?.drillReset) { newRound(s, true); s.p.forEach((p) => { p.charge = 0; }); s.phase = 'fight'; s.wait = 0; return; }
     s.won = dead[0] ? 1 : 0; s.score[s.won] += 1; s.phase = 'point'; s.wait = 0;
     const loser = s.p[1 - s.won]; const winner = s.p[s.won]; const at = [loser.x, Math.min(PIT, loser.y)]; const away = out[1 - s.won] ? (loser.x < MID ? -1 : 1) : loser.x < winner.x ? -1 : 1;
     Object.assign(winner, { stun: 0, move: 0, dash: 0, roll: 0, hang: 0, carried: 0 }); Object.assign(loser, { carried: 0, ground: 0, stun: 90, move: 0, dash: 0, roll: 0, hang: 0, low: 0, guard: 0 });
@@ -630,17 +641,47 @@ export const loaded = (p, who) => (p.solo > (NEEDS[who] ?? Infinity) ? p.shells 
 const LEAP = 6.6; const CHARGE = 11.5; const CLAWS = [16, 38]; const HORNS = [14, 32]; // speed; and where the claws and the antlers are, and how far they reach from there
 const dyed = (p) => (p.sticky > 0 ? 0.78 : 1); const sink = (p) => Math.min(7.4, p.vy + (p.stun ? 0.3 : p.vy < -1.3 ? 0.31 : p.vy < 1.1 ? 0.2 : 0.42));
 export function course(s, i) { // for somebody who is winding up: every place on the way, the last place where a still opponent is hit, and how high the ground is there
-  const p = { ...s.p[i] }; const cat = s.who[i] === 'jassmin'; const [a, z] = edges(s); const ground = floors(s); const dye = s.puddles.filter((q) => q.of !== i); const [ahead, wide] = cat ? CLAWS : HORNS; const places = []; let to = p.x;
+  const p = { ...s.p[i] }; const cat = s.who[i] === 'jassmin'; const [a, z] = edges(s); const ground = floors(s); const puddles = s.puddles.filter((q) => q.of !== i).map((q) => ({ ...q })); const [ahead, wide] = cat ? CLAWS : HORNS; const places = []; let to = p.x;
+  const tickMoveStart = () => {
+    if (p.safe > 0) p.safe -= 1;
+    if (p.sticky > 0) p.sticky -= 1;
+    if (p.wiped > 0) p.wiped -= 1;
+    if (p.goo > 0 && p.ground && !p.stun) { p.goo -= 1; p.vx = 0; if (!p.goo) p.wiped = WIPED; }
+  };
+  const tickStatuses = () => {
+    for (let k = puddles.length - 1; k >= 0; k -= 1) {
+      const pd = puddles[k]; pd.left -= 1;
+      if (pd.left <= 0 || (pd.y === FLOOR && (pd.x < a || pd.x > z))) { puddles.splice(k, 1); continue; }
+      if (p.ground && !p.carried && !p.safe && Math.abs(p.x - pd.x) < 28 && Math.abs(p.y - pd.y) < 5) {
+        if (!pd.slick) p.sticky = Math.max(p.sticky, 45);
+        else if (!p.wiped && !p.goo) { p.goo = p.solo ? GOO >> 1 : GOO; puddles.splice(k, 1); }
+      }
+    }
+  };
   const go = () => {
     const wasX = p.x; const was = p.y; if (!p.rush) p.vy = sink(p); p.x += p.vx; p.y += p.vy; const over = (p.aim < 0 && p.x < a + 6 && wasX >= a + 6) || (p.aim > 0 && p.x > z - 6 && wasX <= z - 6);
-    if (over && z > a && (p.rush ? p.ground : p.leap && was <= FLOOR)) { p.x = p.aim < 0 ? a + 6 : z - 6; p.rush = 0; }
-    p.ground = 0; if (p.vy >= 0) for (const [l, r, y] of ground) if (p.x >= l - 8 && p.x <= r + 8 && was <= y + 4.5 && p.y >= y - 1.5) { p.y = y; p.vy = 0; p.ground = 1; if (dye.some((q) => Math.abs(p.x - q.x) < 28 && Math.abs(y - q.y) < 5)) p.sticky = Math.max(p.sticky, 45); break; }
-    if (p.sticky > 0) p.sticky -= 1;
+    if (over && z > a && (p.rush ? p.ground : p.leap && was <= FLOOR)) { p.x = p.aim < 0 ? a + 6 : z - 6; if (p.rush) p.rush = 0; else p.vx = 0; }
+    p.ground = 0; if (p.vy >= 0) for (const [l, r, y] of ground) if (p.x >= l - 8 && p.x <= r + 8 && was <= y + 4.5 && p.y >= y - 1.5) { p.y = y; p.vy = 0; p.ground = 1; break; }
   };
-  if (p.sticky > 0) p.sticky -= 1;
-  for (; p.cast > 0; p.cast -= 1) { p.vx *= p.ground ? 0.83 : 0.95; go(); }
-  if (cat) { p.leap = 40; p.vy = -4.6; p.ground = 0; } else { p.rush = STAMPEDE_RUN; p.vy = 0; } places.push([p.x, p.y]);
-  while (cat ? p.leap > 0 && !p.ground : p.rush > 0) { if (cat) p.leap -= 1; else p.rush -= 1; p.vx = p.aim * (cat ? LEAP : CHARGE) * dyed(p); to = p.x + p.aim * (ahead + wide); if (!cat && !p.rush) break; go(); places.push([p.x, p.y]); }
+  for (; p.cast > 0; p.cast -= 1) {
+    tickMoveStart();
+    p.vx *= p.ground ? 0.83 : 0.95;
+    go();
+    if (p.cast === 1) { if (cat) { p.leap = 40; p.vy = -4.6; p.ground = 0; } else { p.rush = STAMPEDE_RUN; p.vy = 0; } }
+    tickStatuses();
+  }
+  if (!p.leap && !p.rush) { if (cat) { p.leap = 40; p.vy = -4.6; p.ground = 0; } else { p.rush = STAMPEDE_RUN; p.vy = 0; } }
+  places.push([p.x, p.y]);
+  while (cat ? p.leap > 0 && !p.ground : p.rush > 0) {
+    tickMoveStart();
+    if (cat) p.leap -= 1; else p.rush -= 1;
+    p.vx = p.aim * (cat ? LEAP : CHARGE) * dyed(p);
+    to = p.x + p.aim * (ahead + wide);
+    if (!cat && !p.rush) break;
+    go();
+    tickStatuses();
+    places.push([p.x, p.y]);
+  }
   return { places, to, y: p.y };
 }
 // The vampire flies to where the other one is at this moment, also up and down, and comes together again right behind them. He never
@@ -715,7 +756,7 @@ function firePower(s, i, say) {
   }
   if (who === 'jassmin') { Object.assign(p, { shells: p.shells - 1, leap: 40, vy: -4.6, ground: 0, late: 0, hop: 0, cool: 42 }); say('pounce', i, p.x, p.y); return; }
   if (who === 'bursheh') { const to = roost(s, i); Object.assign(p, { shells: p.shells - 1, bats: FLIGHT, safe: FLIGHT + 2, origin: p.x, level: p.y, end: to.x, level2: to.y, aim: to.aim, ground: 0, late: 0, hop: 0, cool: 42 }); say('bats', i, p.x, p.y - 40); return; }
-  if (who === 'hazza3') { const { from, y } = swell(s, i); Object.assign(p, { shells: p.shells - 1, recover: 22, cool: 46, fx: 18, vx: 0 }); s.stop = 5; smash(s, i, p.x - 46, p.x + 46, p.y - 14, p.y + 14, say, true); s.shots.push({ x: from, y, vx: p.aim * SURGE, vy: 0, of: i, fire: 0, kind: WAVE, left: RUN, k: 1, did: 0 }); say('slam', i, p.x + p.aim * 26, p.y); return; }
+  if (who === 'hazza3') { const { from, y } = swell(s, i); Object.assign(p, { shells: p.shells - 1, recover: 22, cool: 46, fx: 18, vx: 0 }); s.stop = 5; smash(s, i, p.x - 46, p.x + 46, p.y - 14, y < FLOOR ? y - 3 : p.y + 14, say, true); s.shots.push({ x: from, y, vx: p.aim * SURGE, vy: 0, of: i, fire: 0, kind: WAVE, left: RUN, k: 1, did: 0 }); say('slam', i, p.x + p.aim * 26, p.y); return; }
   const cannon = who === 'sharkas';
   if (cannon) {
     p.shells -= 1; p.origin = p.x; p.level = p.y - 34; p.end = p.x + p.aim * 560;
@@ -811,6 +852,7 @@ export const DIFFICULTIES = {
   hard: { id: 'hard', name: 'Headliner', short: 'Hard', sharp: 0.62, delay: 9, cadence: 4, block: 0.46, boss: 1.0, escapeMod: 10, back: 0.85 },
   expert: { id: 'expert', name: 'Encore', short: 'Expert', sharp: 0.78, delay: 6, cadence: 2, block: 0.64, boss: 1.15, escapeMod: 8, back: 1 },
 };
+export const TOWER_MID = { id: 'normal_plus', name: 'Support Act', short: 'Normal+', sharp: 0.49, delay: 15, cadence: 8, block: 0.35, boss: 0.78, escapeMod: 12, back: 0.75 };
 // How quickly the computer reaches for its special when the distance is right. Each boss should show what only it can do.
 const EAGER = { sharkas: 0.18, clem: 0.6, adi: 0.22, jassmin: 0.24, bursheh: 0.22, hazza3: 0.22 };
 // Somebody to warm up with while a friend is on the way. `mind` is a small object of its own.
@@ -826,7 +868,7 @@ export function computer(s, i, mind, sharp = 0.6) {
     if (Math.abs(dx) > 52) return way;
     return s.t % 42 < 4 ? way | HIT : 0;
   }
-  const cfg = typeof sharp === 'string' ? (DIFFICULTIES[sharp] || DIFFICULTIES.normal) : null;
+  const cfg = sharp && typeof sharp === 'object' ? sharp : typeof sharp === 'string' ? (DIFFICULTIES[sharp] || DIFFICULTIES.normal) : null;
   const skill = cfg ? cfg.sharp : sharp;
   const escapeMod = cfg ? cfg.escapeMod : (skill > 0.7 ? 8 : 13);
   if (p.carried) return s.t % escapeMod < 3 ? JUMP : 0;

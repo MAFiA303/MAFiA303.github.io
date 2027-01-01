@@ -22,6 +22,62 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- "print" first, so a slow or silent font server never holds up the page or the game. -->
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Lexend:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <style id="boot-style">
+    html, body { height: 100%; margin: 0; overflow: hidden; background: #070b0d; color: #f3f5ef; }
+    #boot {
+      position: fixed; inset: 0; z-index: 90;
+      display: grid; place-items: center; padding: 20px;
+      background: radial-gradient(circle at 50% 38%, #131c22 0%, #070b0d 72%);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: #f3f5ef;
+      transition: opacity 220ms ease;
+    }
+    #boot.out { opacity: 0; pointer-events: none; }
+    #boot[hidden] { display: none !important; }
+    .boot-box {
+      display: grid; justify-items: center; gap: 14px;
+      width: min(360px, 100%); text-align: center;
+    }
+    .boot-title {
+      margin: 0; font-size: clamp(30px, 6vw, 42px); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1; color: #f3cf7c;
+    }
+    #boot-amp { width: min(260px, 84vw); height: auto; display: block; }
+    #boot-amp .seg { fill: #1c242a; stroke: rgba(243, 245, 239, 0.16); stroke-width: 1; transition: fill 160ms ease; }
+    #boot-amp .seg.on { fill: #f3cf7c; stroke: #ffe6a8; }
+    #boot-amp .seg.boss { fill: #ff9234; stroke: #ffd294; }
+    #boot-bar {
+      appearance: none; -webkit-appearance: none;
+      width: min(240px, 80vw); height: 6px; border: 0; border-radius: 999px;
+      overflow: clip; background: rgba(243, 245, 239, 0.12);
+    }
+    #boot-bar::-webkit-progress-bar { background: transparent; }
+    #boot-bar::-webkit-progress-value { background: #f3cf7c; border-radius: 999px; transition: inline-size 180ms ease; }
+    #boot-bar::-moz-progress-bar { background: #f3cf7c; border-radius: 999px; }
+    #boot-msg {
+      margin: 0; min-height: 1.4em; font-size: 14px; font-weight: 600;
+      color: #c8d3ce; letter-spacing: 0.01em;
+    }
+    #boot-err {
+      display: grid; justify-items: center; gap: 10px;
+      width: 100%; padding: 12px 14px; border-radius: 8px;
+      background: rgba(24, 16, 14, 0.92); border: 1px solid rgba(255, 130, 96, 0.42);
+    }
+    #boot-err[hidden] { display: none !important; }
+    #boot-err p { margin: 0; font-size: 13px; color: #ffd4c4; line-height: 1.4; }
+    .boot-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .boot-btn {
+      min-height: 40px; padding: 8px 18px; border: 0; border-radius: 6px; cursor: pointer;
+      background: #f3cf7c; color: #171207; font: 800 14px/1 system-ui, sans-serif;
+    }
+    .boot-btn.alt {
+      background: rgba(243, 245, 239, 0.1); color: #f3f5ef;
+      border: 1px solid rgba(243, 245, 239, 0.28);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #boot, #boot-amp .seg, #boot-bar::-webkit-progress-value { transition: none !important; }
+    }
+  </style>
   <script>
     // Some phones open a page as a "desktop site": as wide as a computer, then shrunk to fit. --k undoes that.
     function fitPage() {
@@ -33,19 +89,97 @@
       style.setProperty('--k', k); style.setProperty('--w', `${w}px`); style.setProperty('--h', `${h}px`); return { k, w, h, turned };
     }
     fitPage();
+    // Guard WebGL availability and early module failures before 3D code runs, preserving invite/fighter/run on Retry.
+    window.__sdBoot = { ok: false, phase: 'Loading the stage…', startedAt: performance.now(), noWebGL: false };
+    window.__sdShowBootError = function (msg, simple) {
+      const box = document.getElementById('boot-err');
+      const txt = document.getElementById('boot-err-text');
+      const btn = document.getElementById('boot-simple');
+      if (txt) txt.textContent = msg;
+      if (btn) btn.hidden = !simple;
+      if (box) box.hidden = false;
+    };
+    window.addEventListener('DOMContentLoaded', function () {
+      const rBtn = document.getElementById('boot-retry');
+      if (rBtn && !rBtn.onclick) rBtn.onclick = function () { location.reload(); };
+      try {
+        const probe = document.createElement('canvas');
+        const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+        if (!gl) {
+          window.__sdBoot.noWebGL = true;
+          const m = document.getElementById('boot-msg');
+          if (m) m.textContent = '3D graphics unavailable';
+          window.__sdShowBootError('Stage Dive needs WebGL to draw the 3D stage. Enable hardware acceleration or try another browser, then retry.', false);
+          return;
+        }
+        gl.getExtension?.('WEBGL_lose_context')?.loseContext?.();
+      } catch { /* fallback to runtime check */ }
+      setTimeout(function () {
+        if (!window.__sdBoot.ok && !window.__sdBoot.noWebGL) {
+          window.__sdShowBootError(`Still stuck on: ${window.__sdBoot.phase}. Check your connection and retry.`, false);
+        }
+      }, 15000);
+    });
+    window.addEventListener('error', function (e) {
+      if (!window.__sdBoot.ok && !window.__sdBoot.noWebGL && e && /module|script|import|three|webgl/i.test(String(e.message || e.filename || ''))) {
+        window.__sdShowBootError(`Could not finish ${window.__sdBoot.phase.toLowerCase()}. Retry to reload while keeping your link and progress.`, false);
+      }
+    });
   </script>
-  <link rel="stylesheet" href="./stage-dive.css?v=18">
-  <script type="module" src="./main.js?v=41"></script>
+  <link rel="stylesheet" href="./stage-dive.css?v=21">
+  <script type="module" src="./main.js?v=44"></script>
 </head>
 <body>
+  <div id="boot">
+    <div class="boot-box">
+      <h1 class="boot-title">Stage Dive</h1>
+      <svg id="boot-amp" viewBox="0 0 260 92" aria-hidden="true">
+        <path d="M8 74 C44 74, 48 44, 82 44 L98 44" fill="none" stroke="#f3cf7c" stroke-width="3.5" stroke-linecap="round"/>
+        <rect x="92" y="39" width="14" height="10" rx="2" fill="#9daaa5"/>
+        <rect x="106" y="14" width="144" height="64" rx="7" fill="#11161a" stroke="rgba(243,245,239,0.28)" stroke-width="2"/>
+        <rect x="114" y="22" width="128" height="22" rx="3" fill="#0b0f13" stroke="rgba(243,245,239,0.14)" stroke-width="1"/>
+        <circle cx="122" cy="33" r="3" fill="#f3cf7c"/>
+        <rect id="boot-seg-0" class="seg" x="134" y="27" width="13" height="12" rx="2"/>
+        <rect id="boot-seg-1" class="seg" x="151" y="27" width="13" height="12" rx="2"/>
+        <rect id="boot-seg-2" class="seg" x="168" y="27" width="13" height="12" rx="2"/>
+        <rect id="boot-seg-3" class="seg" x="185" y="27" width="13" height="12" rx="2"/>
+        <rect id="boot-seg-4" class="seg" x="202" y="27" width="13" height="12" rx="2"/>
+        <rect id="boot-seg-5" class="seg" x="219" y="27" width="13" height="12" rx="2"/>
+        <rect x="114" y="51" width="128" height="20" rx="3" fill="#161c22"/>
+        <line x1="120" y1="57" x2="236" y2="57" stroke="rgba(243,245,239,0.1)" stroke-width="1.5"/>
+        <line x1="120" y1="64" x2="236" y2="64" stroke="rgba(243,245,239,0.1)" stroke-width="1.5"/>
+      </svg>
+      <progress id="boot-bar" max="13" value="0" aria-labelledby="boot-msg"></progress>
+      <p id="boot-msg" role="status" aria-live="polite">Loading the stage…</p>
+      <div id="boot-err" hidden role="alert">
+        <p id="boot-err-text"></p>
+        <div class="boot-acts">
+          <button type="button" id="boot-retry" class="boot-btn">Retry</button>
+          <button type="button" id="boot-simple" class="boot-btn alt" hidden>Continue with simple effects</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <header>
     <a href="../" class="brand">mafium.com</a>
-    <span></span>
+    <div id="home-bar" hidden>
+      <b class="stage-mark">Stage Dive</b>
+      <span class="sep" aria-hidden="true">·</span>
+      <span id="ex-match"></span>
+      <span class="sep ex-venue-sep" aria-hidden="true">·</span>
+      <span id="ex-venue"></span>
+    </div>
+    <span class="spacer"></span>
+    <span id="warm-pill" hidden role="status" aria-live="polite"></span>
     <span id="net" hidden></span>
+    <button type="button" id="tower-start-btn" class="go-mini" hidden>Start Fight 1</button>
+    <button type="button" id="tower-back-btn" class="go-mini" hidden>Back to Tower</button>
+    <button type="button" id="hazards" hidden>Hazards: Off</button>
     <button type="button" id="dummy" hidden>Dummy: Stand</button>
     <button type="button" id="charge" hidden>Fill boss</button>
+    <button type="button" id="watch-next" hidden>Next fight</button>
     <button type="button" id="venue">New venue</button>
-    <button type="button" id="sound">Mute</button>
+    <button type="button" id="sound">Sound</button>
     <button type="button" id="leave" hidden>Leave</button>
   </header>
   <main id="room">
@@ -81,19 +215,34 @@
       <p id="keys" hidden></p>
       <button type="button" class="go" id="again" hidden>Play again</button>
     </div>
-    <section id="home">
-      <h1>Stage Dive</h1>
-      <p>Knock your rival offstage. Your fans throw you back up. Theirs carry you out.</p>
-      <div id="who" role="group" aria-label="Who are you?">
-        <button type="button" data-who="saad"><span>Saad</span><small>Sticky dye<br>Skull Octopus</small></button>
-        <button type="button" data-who="sharkas"><span>Adam</span><small>Bleed kittens<br>Cat-Megatron</small></button>
-        <button type="button" data-who="clem"><span>Clem</span><small>Daze art<br>Pain Canvas</small></button>
-        <button type="button" data-who="bursheh"><span>Bursheh</span><small>Shock cables<br>The Vampire</small></button>
-        <button type="button" data-who="adi"><span>Adi</span><small>Bruise serves<br>The Moose</small></button>
-        <button type="button" data-who="hazza3"><span>Hazza3</span><small>Cheesy pizza<br>Orange Brute</small></button>
-        <button type="button" data-who="jassmin" hidden><span>Jassmin</span><small>Burn peppers<br>Street Cat</small></button>
+
+    <nav id="dock" aria-label="Game modes" hidden>
+      <button type="button" class="go" id="open-tower">Fight Tower</button>
+      <button type="button" class="dock-btn" id="open-friend">Play a Friend</button>
+      <button type="button" class="dock-btn" id="open-practice">Practice</button>
+      <button type="button" class="dock-btn" id="open-watch">Watch</button>
+      <button type="button" class="dock-btn" id="demo-toggle" hidden>Play demo</button>
+    </nav>
+
+    <div id="setup-scrim" hidden aria-hidden="true"></div>
+    <section id="home" role="dialog" aria-modal="false" aria-labelledby="setup-title" hidden>
+      <div class="setup-head">
+        <button type="button" id="setup-back" class="back-btn">← Back</button>
+        <h2 id="setup-title">Fight Tower</h2>
       </div>
-      <div id="vs" role="group" aria-label="Opponent">
+      <p id="setup-sub"></p>
+      <div id="who" role="group" aria-label="Choose your fighter">
+        <button type="button" data-who="saad"><span>Saad</span></button>
+        <button type="button" data-who="sharkas"><span>Adam</span></button>
+        <button type="button" data-who="clem"><span>Clem</span></button>
+        <button type="button" data-who="bursheh"><span>Bursheh</span></button>
+        <button type="button" data-who="adi"><span>Adi</span></button>
+        <button type="button" data-who="hazza3"><span>Hazza3</span></button>
+        <button type="button" data-who="jassmin" hidden><span>Jassmin</span></button>
+      </div>
+      <p id="who-detail"></p>
+
+      <div id="vs" role="group" aria-label="Opponent" hidden>
         <span>vs</span>
         <button type="button" data-who="saad">Saad</button>
         <button type="button" data-who="sharkas">Adam</button>
@@ -103,23 +252,62 @@
         <button type="button" data-who="hazza3">Hazza3</button>
         <button type="button" data-who="jassmin" hidden>Jassmin</button>
       </div>
-      <div id="diff" role="group" aria-label="CPU Difficulty">
-        <span>CPU</span>
-        <button type="button" data-diff="easy" title="Soundcheck · Relaxed openings">Easy</button>
-        <button type="button" data-diff="normal" title="Opening Act · Balanced">Normal</button>
-        <button type="button" data-diff="hard" title="Headliner · Aggressive">Hard</button>
-        <button type="button" data-diff="expert" title="Encore · Relentless">Expert</button>
+
+      <div id="panel-tower" class="setup-pane">
+        <div id="tower-meta"><span id="tower-date"></span><span id="tower-best"></span></div>
+        <ol id="tower-setlist" class="setlist" aria-label="Today's Fight Tower lineup"></ol>
+        <p id="tower-tip" class="tip"></p>
+        <div id="tower-warn" class="warn-box" hidden role="alert">
+          <p id="tower-warn-text"></p>
+          <div class="warn-acts">
+            <button type="button" id="tower-warn-yes" class="go-sm">Start today’s lineup</button>
+            <button type="button" id="tower-warn-no" class="sec-sm">Keep saved run</button>
+          </div>
+        </div>
+        <div class="setup-actions" id="tower-actions">
+          <button type="button" class="go" id="tower-go">Start tower</button>
+          <button type="button" class="sec-btn" id="tower-warm">Warm up</button>
+        </div>
+        <button type="button" class="link-btn" id="tower-reset" hidden>Start fresh lineup</button>
       </div>
-      <div id="modes">
-        <button type="button" class="go" id="cpu">Fight CPU</button>
-        <button type="button" class="go" id="online">Play a friend online</button>
+
+      <div id="panel-practice" class="setup-pane" hidden>
+        <div id="diff" role="group" aria-label="Difficulty">
+          <span>Mode</span>
+          <button type="button" data-diff="practice">Practice</button>
+          <button type="button" data-diff="easy">Easy</button>
+          <button type="button" data-diff="normal">Normal</button>
+          <button type="button" data-diff="hard">Hard</button>
+          <button type="button" data-diff="expert">Expert</button>
+        </div>
+        <div class="setup-actions">
+          <button type="button" class="go" id="single-go">Start Practice</button>
+        </div>
       </div>
-      <div id="extras">
-        <button type="button" id="practice">Practice</button>
-        <button type="button" id="daily">Daily Soundcheck</button>
-        <button type="button" id="pair">Two of us on this keyboard</button>
+
+      <div id="panel-friend" class="setup-pane" hidden>
+        <div class="setup-actions friend-acts">
+          <button type="button" class="go" id="online">Play online</button>
+          <button type="button" class="sec-btn" id="pair">Local · Two on this keyboard</button>
+        </div>
       </div>
     </section>
+
+    <section id="tower-card" hidden role="dialog" aria-modal="false" aria-labelledby="tc-title">
+      <div class="tc-head">
+        <canvas id="tc-portrait" width="256" height="256" hidden aria-hidden="true"></canvas>
+        <div class="tc-copy">
+          <span id="tc-kicker" class="kicker"></span>
+          <h2 id="tc-title"></h2>
+          <p id="tc-sub"></p>
+        </div>
+      </div>
+      <ol id="tc-setlist" class="setlist"></ol>
+      <p id="tc-stats" class="poster-meta" hidden></p>
+      <p id="tc-tip" class="tip"></p>
+      <div id="tc-actions" class="setup-actions"></div>
+    </section>
+
     <section id="note" hidden>
       <b id="note-title"></b>
       <p id="note-text"></p>
