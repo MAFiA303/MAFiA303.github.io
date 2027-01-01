@@ -1162,3 +1162,56 @@ header #net { flex: none; }
 @media (prefers-reduced-motion: reduce) {
   .go:active, .pct.kick, .won .on { transform: none; }
 }
+
+/* Fight Tower on a phone: fighters and Start on the left, the five fights as a list on the right, all on one screen */
+.low #home:has(> #panel-tower:not([hidden])) {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-rows: auto auto auto auto auto 1fr;
+  column-gap: 12px;
+  row-gap: 5px;
+}
+.low #home:has(> #panel-tower:not([hidden])) > #panel-tower { display: contents; }
+.low #home:has(> #panel-tower:not([hidden])) .setup-head { grid-area: 1 / 1; }
+.low #home:has(> #panel-tower:not([hidden])) #who {
+  grid-area: 2 / 1;
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.low #home:has(> #panel-tower:not([hidden])) #who:has([data-who=jassmin]:not([hidden])) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.low #home:has(> #panel-tower:not([hidden])) #who button { padding: 3px 1px; gap: 2px; }
+.low #home:has(> #panel-tower:not([hidden])) #who canvas { width: 32px; height: 32px; }
+.low #home:has(> #panel-tower:not([hidden])) #who span { font-size: 11px; }
+/* two lines are kept for the move and for the tip, so nothing jumps when the fighter changes */
+.low #home:has(> #panel-tower:not([hidden])) #who-detail {
+  grid-area: 3 / 1;
+  display: grid;
+  align-content: center;
+  min-height: 32px;
+  padding: 1px 0;
+  font-size: 11px;
+}
+.low #home:has(> #panel-tower:not([hidden])) #tower-actions { grid-area: 4 / 1; gap: 6px; flex-wrap: nowrap; }
+.low #home:has(> #panel-tower:not([hidden])) #tower-actions > * { flex: 1 1 0; min-width: 0; min-height: 38px; padding: 2px 4px; font-size: 13px; line-height: 1.15; white-space: normal; }
+.low #home:has(> #panel-tower:not([hidden])) #tower-reset { grid-area: 5 / 1; }
+.low #home:has(> #panel-tower:not([hidden])) #tower-meta { grid-area: 1 / 2; }
+.low #home:has(> #panel-tower:not([hidden])) .setlist { grid-area: 2 / 2 / span 3; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 3px; }
+.low #home:has(> #panel-tower:not([hidden])) .setlist li { grid-template-columns: 14px 26px minmax(0, 1fr) auto; padding: 2px 8px; gap: 6px; }
+.low #home:has(> #panel-tower:not([hidden])) .setlist canvas { width: 26px; height: 26px; }
+.low #home:has(> #panel-tower:not([hidden])) .tip { grid-area: 5 / 2 / span 2; align-self: start; min-height: 34px; padding-block: 2px; font-size: 11.5px; }
+/* the question about a saved run takes the lineup's place */
+.low #home:has(> #panel-tower:not([hidden])) #tower-warn:not([hidden]) { grid-area: 2 / 2 / span 3; align-self: start; }
+.low #home:has(> #panel-tower:not([hidden])):has(#tower-warn:not([hidden])) .setlist { display: none; }
+/* the smallest phones, about 320 points on the short side */
+@media (max-height: 340px), (orientation: portrait) and (max-width: 340px) {
+  .low #home:has(> #panel-tower:not([hidden])) { row-gap: 3px; padding-block: 6px; }
+  .low #home:has(> #panel-tower:not([hidden])) .back-btn { min-height: 28px; }
+  .low #home:has(> #panel-tower:not([hidden])) #who canvas { width: 24px; height: 24px; }
+  .low #home:has(> #panel-tower:not([hidden])) .setlist { gap: 2px; }
+  .low #home:has(> #panel-tower:not([hidden])) .setlist li { padding-block: 0; }
+  .low #home:has(> #panel-tower:not([hidden])) .setlist canvas { width: 22px; height: 22px; }
+  .low #home:has(> #panel-tower:not([hidden])) .sl-name { font-size: 12px; }
+  .low #home:has(> #panel-tower:not([hidden])) .sl-venue { font-size: 10px; line-height: 1.1; }
+  .low #home:has(> #panel-tower:not([hidden])) .tip { min-height: 28px; padding-block: 0; font-size: 10.5px; line-height: 1.25; }
+}
