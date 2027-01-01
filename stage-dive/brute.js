@@ -7,7 +7,7 @@ import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 import { knit } from './adi.js?v=3';
 import { shiny, grid } from './bursheh.js?v=3';
 import { sheet, weave, tassel } from './hazza3.js?v=1';
-import { fetchBeast, makeLeg, footfall, glowDot, mix, clamp, ease } from './beast.js?v=3';
+import { fetchBeast, makeLeg, footfall, glowDot, mix, clamp, ease } from './beast.js?v=4';
 
 const PI = Math.PI; const v3 = (x, y, z) => new THREE.Vector3(x, y, z); const out = (k) => 1 - (1 - k) ** 3;
 const plain = (g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (k !== 'position' && k !== 'normal') n.deleteAttribute(k); return n; }; const weld = (...l) => mergeGeometries(l.flat().map(plain));

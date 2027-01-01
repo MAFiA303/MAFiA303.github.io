@@ -12,16 +12,16 @@ import { GLTFLoader } from './lib/GLTFLoader.js';
 import { clone as cloneSkinned } from './lib/SkeletonUtils.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 import { outline } from './ink.js?v=1';
-import { dressBoss, GLOW } from './bosses.js?v=10';
+import { dressBoss, GLOW } from './bosses.js?v=11';
 import { buildAdi, adiPose } from './adi.js?v=3';
-import { makeMoose } from './moose.js?v=5';
+import { makeMoose } from './moose.js?v=6';
 import { buildJassmin, jassminPose } from './jassmin.js?v=2';
-import { makeStreetCat } from './streetcat.js?v=4';
+import { makeStreetCat } from './streetcat.js?v=5';
 import { groomAdam } from './adam.js?v=1';
 import { buildBursheh, burshehPose } from './bursheh.js?v=3';
 import { buildHazza3, hazzaPose } from './hazza3.js?v=1';
-import { makeBrute } from './brute.js?v=1';
-import { makeVampire } from './vampire.js?v=2';
+import { makeBrute } from './brute.js?v=2';
+import { makeVampire } from './vampire.js?v=3';
 import { W, FLOOR, FULL, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, MEAL, STAMPEDE_WIND, POUNCE_WIND, BITE_WIND, FLIGHT, SLAM_WIND } from './sim.js?v=19';
 
 export const TINT = { saad: '#35e0c0', sharkas: '#ff9234', clem: '#e64878', bursheh: '#6ca6ff', hazza3: '#bd93ff', adi: '#d4e83a', jassmin: '#ff6f5e' };
@@ -629,7 +629,6 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
   const exprMaps = { saad: {}, sharkas: {}, clem: {}, bursheh: {}, hazza3: {}, adi: {}, jassmin: {} };
   const rigs = [null, null];
   const trails = [null, null];
-  const bossTrails = [null, null];
   const auraLights = [0, 1].map(() => { const light = new THREE.PointLight(0xffffff, 0, 7.5, 1.4); scene.add(light); return light; }); // both from the start: one light more or less changes every surface on the stage
   const each = [0, 1].map(() => ({
     id: '', t: 0, way: 0, yaw: 0, spin: 0, flip: 0, idle: 0, squash: 0, white: 0, dyed: 0,
@@ -660,11 +659,10 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
     if (rigs[i]) {
       if (rigs[i].boss) rigs[i].group.remove(rigs[i].boss.root);
       scene.remove(rigs[i].group);
-      for (const tr of [trails[i], bossTrails[i]]) {
-        if (!tr) continue;
-        scene.remove(tr.mesh);
-        tr.mesh.geometry.dispose();
-        tr.mesh.material.dispose();
+      if (trails[i]) {
+        scene.remove(trails[i].mesh);
+        trails[i].mesh.geometry.dispose();
+        trails[i].mesh.material.dispose();
       }
     }
     const inst = templates[id];
@@ -676,10 +674,6 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
     const tr = createTrailMesh(id === 'jassmin' ? 0xe8102e : TINT_HEX[id]); // her brush leaves polish in the air
     scene.add(tr.mesh);
     trails[i] = tr;
-
-    const btr = createTrailMesh(GLOW[id]);
-    scene.add(btr.mesh);
-    bossTrails[i] = btr;
 
     rigs[i] = { id, group, boss: null, ...inst };
     attachBossToRig(rigs[i]);
@@ -821,7 +815,6 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
       me.wasSolo = isBossForm;
       if (isBossForm) me.rise = 0; else { me.morphPop = 1.0; me.squash = -0.35; }
       trails[i]?.clear();
-      bossTrails[i]?.clear();
     }
     me.morphPop = Math.max(0, me.morphPop - dt * 3.4);
     rig.root.visible = !isBossForm;
@@ -954,13 +947,10 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
         for (const [n, s2, c2, side] of [['L', s1, c1, -1], ['R', -s1, -c1, 1]]) { driveBone(bb[`Thigh${n}`], p.ground ? -s2 * 0.66 * go - 0.08 - blow * 0.2 : side < 0 ? -0.6 : -0.2, 0, side * 0.05, b); driveBone(bb[`Shin${n}`], p.ground ? Math.max(0.05, (c2 * 0.6 + 0.4) * go) + blow * 0.3 : 0.75, 0, 0, b); }
       }
       rig.boss.look.update(t, { jaw: me.jaw, hit: me.white > 0 ? 1 : 0, how });
-      const tips = { clem: ['ArmR2', 'ArmR1'], sharkas: p.move === JAB ? ['ForearmL', 'UpperArmL'] : ['Cannon', 'ForearmR'] }[id];
-      if (blow > 0.2 && !still && rig.boss.look.tip) { rig.boss.look.tip(_tipV, _nearV); bossTrails[i]?.push(_tipV, _nearV); } else if (blow > 0.2 && !still && tips && bb[tips[0]]) { group.updateMatrixWorld(true); bb[tips[0]].getWorldPosition(_tipV); bb[tips[1]].getWorldPosition(_nearV); _tipV.addScaledVector(_tipV.clone().sub(_nearV), 0.8); bossTrails[i]?.push(_tipV, _nearV); } else bossTrails[i]?.decay();
-      trails[i]?.decay();
+      trails[i]?.decay(); // what was left of his weapon's light. A boss has none: his arms are so big and so fast that only splinters of it were seen
       return;
     }
     me.jaw = 0;
-    bossTrails[i]?.decay();
 
     // ---------- POSE & 2-BONE IK TARGET SYNTHESIS (Calibrated to v5 Cute Chibi 1.45m Rig!) ----------
     const fast = Math.abs(p.vx);
@@ -1330,7 +1320,6 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
       for (let i = 0; i < 2; i += 1) {
         Object.assign(each[i], { flip: 0, squash: 0, white: 0, dyed: 0, hairSpring: 0, coatSpring: 0, hitRecoil: 0, wasSolo: false, morphPop: 0, rise: 1, jaw: 0 });
         trails[i]?.clear();
-        bossTrails[i]?.clear();
       }
     },
     update(s, dt, still) {

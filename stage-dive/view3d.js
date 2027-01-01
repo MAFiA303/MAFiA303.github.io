@@ -7,11 +7,11 @@
 
 import * as THREE from './lib/three.module.js';
 import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, GEAR, PAW_WARN, SLIDE, BIT, edges, exits, fallen, floors, walls, whole, springs, venueLayout, rigAt, world } from './sim.js?v=19';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=35';
-import { pictures, catPaw, GLOW, BEHIND, softDisc } from './bosses.js?v=10';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=36';
+import { pictures, catPaw, GLOW, BEHIND, softDisc } from './bosses.js?v=11';
 import { drawCues } from './power-cues.js?v=11';
 import { createGear } from './gear3d.js?v=2';
-import { mapleLeaf } from './moose.js?v=5';
+import { mapleLeaf } from './moose.js?v=6';
 import { createAdiFans } from './geese.js?v=1';
 import { createJassminFans } from './salon.js?v=2';
 import { chili, chiliLook } from './jassmin.js?v=2';

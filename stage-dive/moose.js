@@ -6,7 +6,7 @@ import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 import { knit } from './adi.js?v=3';
 import { strand } from './jassmin.js?v=2';
-import { fetchBeast, makeLeg, keepUp, footfall, glowDot, mix, clamp } from './beast.js?v=3';
+import { fetchBeast, makeLeg, keepUp, footfall, glowDot, mix, clamp } from './beast.js?v=4';
 
 const PI = Math.PI; const v3 = (x, y, z) => new THREE.Vector3(x, y, z); const out = (k) => 1 - (1 - k) ** 3;
 const [BONE, STRING, TAPE, WOOL, FRAME, ICE, GUM] = [0xa27c54, 'rgba(226,214,186,.9)', 0x9c2230, 0xd8caa8, 0x101318, 0x7feaff, 0x6b2430];
@@ -43,7 +43,7 @@ export async function makeMoose(steps) {
   /* ---------- How it moves ---------- */
 
   const legs = {}; for (const [n, s] of [['L', -1], ['R', 1]]) { legs[`F${n}`] = makeLeg(beast, [`Arm${n}`, `Fore${n}`, `Paw${n}`], [s * 0.36, 0, 0.62], -1); legs[`B${n}`] = makeLeg(beast, [`Thigh${n}`, `Shin${n}`, `Hock${n}`], [s * 0.31, 0, -0.68], 1); }
-  const snout = v3(0, -0.36, 0.72); const now = { low: 0, charge: 0, roar: 0, run: 0 }; const ends = [v3(), v3()]; let last = 0;
+  const snout = v3(0, -0.36, 0.72); const now = { low: 0, charge: 0, roar: 0, run: 0 }; let last = 0;
   const update = (t, { jaw = 0, hit = 0, how = {} } = {}) => {
     const { pull: drawn = 0, blow: struck = 0, which = 0, big = false, go = 0, stride = 0, roar = 0, wind = 0, charge = 0, air = false, vy = 0, stun = 0, face: way = 1, still = false } = how || {}; const pull = wind ? 0 : drawn; const blow = charge ? 0 : struck; const beat = still ? 0 : t; const dt = clamp(t - last, 0, 0.1); last = t; const soon = (k, want, fast) => { now[k] += (want - now[k]) * (still ? 1 : 1 - Math.exp(-dt * fast)); return now[k]; };
     flash(hit); const low = soon('low', wind, 22); const rush = soon('charge', charge ? 1 : 0, 30); const bell = soon('roar', roar, 14); const run = soon('run', air ? 0 : charge ? 1 : go * (1 - blow), 18); const up = Math.max(big ? pull * (1 - blow) : 0, bell * 0.85); const down = big ? blow : 0; const hook = big ? 0 : blow; const sgn = (which < 0 ? -1 : 1) * way;
@@ -65,9 +65,8 @@ export async function makeMoose(steps) {
     }
     const lit = Math.max(low, rush, blow, bell); for (const g of glares) { g.material.opacity = 0.36 + breathe * 0.05 + lit * 0.5; g.scale.setScalar(0.42 + lit * 0.42); }
     for (const p of breath) { const k = ((still ? 0.3 : t * (rush ? 1.3 : 0.6)) + p.userData.lag) % 1; const s = p.userData.lag * 7 % 2 < 1 ? -1 : 1; p.position.set(s * (0.1 + k * 0.2), -0.23 - k * 0.04 + k * k * 0.22, 0.88 + k * (0.55 + lit * 0.5)); p.scale.setScalar(0.12 + out(k) * (0.42 + lit * 0.34)); p.material.opacity = (1 - k) * (0.16 + lit * 0.26) * Math.min(1, k * 6); }
-    root.updateMatrixWorld(true); const a = antlers[sgn < 0 ? 0 : 1]; ends[0].set(0, 1.6, 0.1).applyMatrix4(a.matrixWorld); ends[1].set(0, 0.6, 0).applyMatrix4(a.matrixWorld);
   };
-  return { root, bones: {}, mats: [], look: { update, tip: (a, b) => { a.copy(ends[0]); b.copy(ends[1]); } } };
+  return { root, bones: {}, mats: [], look: { update } };
 }
 
 // A maple leaf: what the Moose leaves in the air behind it.

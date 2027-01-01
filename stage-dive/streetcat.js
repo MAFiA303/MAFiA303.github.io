@@ -5,7 +5,7 @@
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 import { strand } from './jassmin.js?v=2';
-import { fetchBeast, makeLeg, keepUp, footfall, glowDot, mix, clamp } from './beast.js?v=3';
+import { fetchBeast, makeLeg, keepUp, footfall, glowDot, mix, clamp } from './beast.js?v=4';
 
 const PI = Math.PI; const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const [NOSE, PINK, GUM, BONE, SCAR, POLISH, EAR, LID] = [0x2a1c22, 0x7a2a34, 0x8e1f2e, 0xe9dcbc, 0xa03a42, 0xd00e2c, 0x1b1722, 0x231e2c];
@@ -45,7 +45,7 @@ export async function makeStreetCat(steps) {
   /* ---------- How it moves ---------- */
 
   const legs = {}; for (const [n, s] of [['L', -1], ['R', 1]]) { legs[`F${n}`] = makeLeg(beast, [`Arm${n}`, `Fore${n}`, `Paw${n}`], [s * 0.31, 0, 0.72], -1); legs[`B${n}`] = makeLeg(beast, [`Thigh${n}`, `Shin${n}`, `Hock${n}`], [s * 0.265, 0, -0.34], 1); }
-  const snout = v3(0, -0.24, 0.5); const now = { low: 0, air: 0, rake: 0, roar: 0, run: 0 }; const ends = [v3(), v3()]; let last = 0;
+  const snout = v3(0, -0.24, 0.5); const now = { low: 0, air: 0, rake: 0, roar: 0, run: 0 }; let last = 0;
   const update = (t, { jaw = 0, hit = 0, how = {} } = {}) => {
     const { pull: drawn = 0, blow = 0, which = 0, big = false, wind = 0, go = 0, stride = 0, roar = 0, leap = false, rake = 0, air = false, vy = 0, stun = 0, face = 1, still = false } = how || {}; const pull = wind ? 0 : drawn; const beat = still ? 0 : t; const dt = clamp(t - last, 0, 0.1); last = t; const soon = (k, want, fast) => { now[k] += (want - now[k]) * (still ? 1 : 1 - Math.exp(-dt * fast)); return now[k]; };
     flash(hit); const low = soon('low', wind, 26); const fly = soon('air', leap ? 1 : 0, 30); const hang = soon('rake', rake ? 1 : 0, 26); const hiss = soon('roar', roar, 14); const run = soon('run', air || leap ? 0 : go * (1 - blow), 16); const up = big ? pull * (1 - blow) : 0; const down = big ? blow : 0; const swipe = big ? 0 : blow; const near = face > 0 ? 'L' : 'R'; const side = which < 0 ? (near === 'L' ? 'R' : 'L') : near; const sgn = side === 'L' ? -1 : 1;
@@ -75,7 +75,6 @@ export async function makeStreetCat(steps) {
     const spread = Math.max(low * 0.5, pull * 0.7, blow, hiss, fly, hang); for (const n of ['L', 'R']) claws[n].scale.set(1, 1, 1 + spread * 0.16);
     // The tail says what it is up to
     for (let i = 1; i <= 6; i += 1) { const k = i / 6; bones[`Tail${i}`].rotation.set((i > 1 ? -0.1 : 0.05) * low - (i > 2 ? 0.36 : 0.12) * Math.max(fly, blow * 0.7, run * 0.55) + Math.sin(beat * 1.3 - i * 0.6) * 0.05 + hiss * (i < 3 ? -0.3 : 0.06), Math.sin(beat * (1.5 + low * 7) - i * 0.75) * (0.07 + k * 0.17 + low * k * 0.2) * (1 - fly * 0.7), 0); bones[`Tail${i}`].scale.setScalar(i === 1 ? 1 + hiss * 0.35 : 1); }
-    root.updateMatrixWorld(true); const paw = bones[`Paw${side}`]; ends[0].set(0, -0.05, 0.62).applyMatrix4(paw.matrixWorld); ends[1].set(0, 0.05, -0.1).applyMatrix4(paw.matrixWorld);
   };
-  return { root, bones: {}, mats: [], look: { update, tip: (a, c) => { a.copy(ends[0]); c.copy(ends[1]); } } };
+  return { root, bones: {}, mats: [], look: { update } };
 }

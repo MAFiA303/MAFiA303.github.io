@@ -107,7 +107,7 @@ function logoArms(hurt) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(ix); const skin = new THREE.Mesh(g, logoSkin({}, hurt)); skin.frustumCulled = false; skin.castShadow = true;
   const cups = new THREE.InstancedMesh(new THREE.TorusGeometry(0.7, 0.24, 8, 20), logoSkin({ lift: 0.14 }, hurt), arms.length * CUPS); const holes = new THREE.InstancedMesh(new THREE.CircleGeometry(0.66, 20), new THREE.MeshBasicMaterial({ color: 0x050308 }), arms.length * CUPS); cups.frustumCulled = false; holes.frustumCulled = false;
   const group = new THREE.Group(); group.add(skin, cups, holes);
-  const at = new THREE.Object3D(); const [d, up, n, b, c, z, ahead, tip, near] = Array.from({ length: 9 }, () => v3()); const path = Array.from({ length: STEPS + 1 }, () => v3()); const ends = [v3(), v3()];
+  const at = new THREE.Object3D(); const [d, up, n, b, c, z, ahead, tip, near] = Array.from({ length: 9 }, () => v3()); const path = Array.from({ length: STEPS + 1 }, () => v3());
   // pull, blow: how far into a strike, 0 to 1. which: 0 both sides, or only the side it looks to (1) or the other (-1). open: 0 rolled up, 1 the logo.
   const pose = (t, { pull = 0, blow = 0, which = 0, open = 1, go = 0, face = 1, still = false } = {}) => {
     ahead.set(face, 0, 0).transformDirection(group.matrixWorld.clone().invert()); const beat = still ? 0 : t * 2.33; let cup = 0;
@@ -139,11 +139,10 @@ function logoArms(hurt) {
         const k = 0.24 + (q / (CUPS - 1)) * 0.64; const i = Math.round(k * STEPS); d.copy(path[Math.min(STEPS, i + 1)]).sub(path[Math.max(0, i - 1)]).normalize(); z.set(0, 0, 1); up.crossVectors(z, d).multiplyScalar(-m.side); up.multiplyScalar(0.82).addScaledVector(z, 0.58); up.addScaledVector(d, -up.dot(d)).normalize();
         const r = m.thick(i / STEPS); at.position.copy(path[i]).addScaledVector(up, r * 0.96); at.up.copy(d); at.lookAt(tip.copy(at.position).add(up)); at.scale.setScalar(r * 0.52); at.scale.y *= 1.15; at.updateMatrix(); cups.setMatrixAt(cup, at.matrix); at.position.addScaledVector(up, r * 0.05); at.updateMatrix(); holes.setMatrixAt(cup, at.matrix); cup += 1;
       }
-      if (m.low && (which === 0 ? m.side === face : m.side * face === which)) { ends[0].copy(path[STEPS]); ends[1].copy(path[STEPS - 10]); }
     });
     g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true; cups.instanceMatrix.needsUpdate = true; holes.instanceMatrix.needsUpdate = true;
   };
-  return { group, pose, tip: (a, e) => { a.copy(ends[0]).applyMatrix4(group.matrixWorld); e.copy(ends[1]).applyMatrix4(group.matrixWorld); } };
+  return { group, pose };
 }
 const each = (root, f) => root.traverse((o) => { if (o.isMesh && !o.userData.isOutline) o.material = Array.isArray(o.material) ? o.material.map((m) => f(m, o) || m) : f(o.material, o) || o.material; });
 
@@ -254,7 +253,7 @@ const DRESS = {
       p.needsUpdate = true; o.geometry.computeVertexNormals();
     });
     const arms = logoArms(hurt); root.updateMatrixWorld(true); arms.group.applyMatrix4(root.matrixWorld.clone().invert().multiply(bones.Skull.matrixWorld).invert()); bones.Skull.add(arms.group);
-    return { move: (t, how) => arms.pose(t, how), tip: arms.tip };
+    return { move: (t, how) => arms.pose(t, how) };
   },
   sharkas(root, hurt, bones) {
     // The coat of Kvlt's black cats, and eyes that shine in the dark
@@ -290,7 +289,6 @@ export function dressBoss(id, root, bones) {
   const hurt = { value: 0 }; const look = DRESS[id]?.(root, hurt, bones) || {}; const plain = []; root.traverse((o) => { if (o.isMesh && !o.userData.isOutline) for (const m of [].concat(o.material)) if (m.emissive && !m.userData.own && !plain.some((q) => q.m === m)) plain.push({ m, hex: m.emissive.getHex(), k: m.emissiveIntensity }); });
   let was = 0;
   return {
-    tip: look.tip,
     // how: what the arms are doing, for a boss that has its own. jaw: 0 shut to 1 wide open. hit: somebody has just struck it.
     update(t, { jaw = 0, hit = 0, how = null } = {}) {
       clock.value = t; hurt.value = hit; look.jaw?.(jaw); look.move?.(t, how || {});
