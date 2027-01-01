@@ -3,6 +3,7 @@
 
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
+import { outline } from './ink.js?v=1';
 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z); const PI = Math.PI;
 const SKIN = 0xb9764f; const NAVY = 0x1c2a40; const SHORTS = 0x14171d; const CREAM = 0xe6dcc6; const BALL = 0xd4e83a; const RED = 0xc8202c; const BLACK = 0x15171b;
@@ -10,8 +11,7 @@ const plain = (g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of
 const weld = (...list) => mergeGeometries(list.flat().map(plain));
 const ball = (x, y, z, a, b, c) => new THREE.SphereGeometry(1, 16, 12).scale(a, b, c).translate(x, y, z);
 const tube = (points, r, n = 20, closed = false) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => v3(...p)), closed), n, r, 7, closed);
-const ink = new THREE.MeshBasicMaterial({ color: 0x090b0f, side: THREE.BackSide });
-ink.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', 'transformed += normalize(normal) * 0.0075;\n#include <project_vertex>'); };
+const ink = outline(0.0075);
 // Wool, knitted in ribs: a round shape whose radius goes up and down all the way round.
 export function knit(profile, ribs = 30, deep = 0.006) {
   const g = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), ribs * 4); const p = g.attributes.position;

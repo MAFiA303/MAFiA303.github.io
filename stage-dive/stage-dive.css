@@ -12,6 +12,7 @@
   --saad: #35e0c0;
   --adam: #ff9234;
   --clem: #e64878;
+  --bursheh: #6ca6ff;
   --adi: #d4e83a;
   --jassmin: #ff6f5e;
   --head: 'Lexend', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
@@ -169,6 +170,7 @@ kbd {
 }
 .side[data-who=sharkas] { --c: var(--adam); }
 .side[data-who=clem] { --c: var(--clem); }
+.side[data-who=bursheh] { --c: var(--bursheh); }
 .side[data-who=adi] { --c: var(--adi); }
 .side[data-who=jassmin] { --c: var(--jassmin); }
 
@@ -299,6 +301,7 @@ kbd {
 .status .daze { background: #e82462; color: #fff; }
 .status .broken { background: #ffb844; }
 .status .hot { background: #ff7a2e; }
+.status .zap { background: #ffe14a; }
 .status .marked { background: #26ffba; color: #05160f; }
 .status .empty { background: #5a2622; color: #ffaaa0; border-color: #ff6a54; }
 
@@ -378,12 +381,13 @@ h1 {
 }
 section p { color: var(--dim); font-size: 14px; text-wrap: balance; }
 
-#who { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
+/* Room for six cards, each with its two lines, so that the box stays as it is when the sixth one turns up */
+#who { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; width: 100%; }
 #who button {
   display: grid;
   justify-items: center;
   gap: 4px;
-  padding: 10px 6px 9px;
+  padding: 10px 2px 9px;
   background: rgba(17, 22, 26, 0.88);
   border: 1.5px solid var(--line);
   border-radius: 8px;
@@ -407,6 +411,7 @@ section p { color: var(--dim); font-size: 14px; text-wrap: balance; }
 #who [data-who=saad][aria-pressed=true] { border-color: var(--saad); background: rgba(53, 224, 192, 0.11); }
 #who [data-who=sharkas][aria-pressed=true] { border-color: var(--adam); background: rgba(255, 146, 52, 0.12); }
 #who [data-who=clem][aria-pressed=true] { border-color: var(--clem); background: rgba(230, 72, 120, 0.14); }
+#who [data-who=bursheh][aria-pressed=true] { border-color: var(--bursheh); background: rgba(108, 166, 255, 0.14); }
 #who [data-who=adi][aria-pressed=true] { border-color: var(--adi); background: rgba(212, 232, 58, 0.11); }
 #who [data-who=jassmin][aria-pressed=true] { border-color: var(--jassmin); background: rgba(255, 111, 94, 0.13); }
 #who [aria-pressed=true] small { color: var(--ink); }
@@ -430,6 +435,7 @@ section p { color: var(--dim); font-size: 14px; text-wrap: balance; }
 #vs [data-who=saad][aria-pressed=true] { border-color: var(--saad); color: var(--saad); background: rgba(53, 224, 192, 0.12); }
 #vs [data-who=sharkas][aria-pressed=true] { border-color: var(--adam); color: var(--adam); background: rgba(255, 146, 52, 0.12); }
 #vs [data-who=clem][aria-pressed=true] { border-color: var(--clem); color: var(--clem); background: rgba(230, 72, 120, 0.14); }
+#vs [data-who=bursheh][aria-pressed=true] { border-color: var(--bursheh); color: var(--bursheh); background: rgba(108, 166, 255, 0.14); }
 #vs [data-who=adi][aria-pressed=true] { border-color: var(--adi); color: var(--adi); background: rgba(212, 232, 58, 0.11); }
 #vs [data-who=jassmin][aria-pressed=true] { border-color: var(--jassmin); color: var(--jassmin); background: rgba(255, 111, 94, 0.13); }
 
@@ -666,10 +672,10 @@ header #net { flex: none; }
 .low #who canvas { width: 48px; height: 48px; }
 .low #home > p { display: none; }
 /* Opponent and level share a line on a phone. That leaves room for buttons a thumb can hit, and nothing has to be scrolled. */
-.low #home { grid-template-columns: auto auto; justify-content: space-between; column-gap: 12px; }
+.low #home { grid-template-columns: auto auto; justify-content: space-between; column-gap: 9px; }
 .low #home > :not(#vs, #diff) { grid-column: 1 / -1; }
-.low :is(#vs, #diff) { gap: 4px; flex-wrap: nowrap; }
-.low :is(#vs, #diff) button { min-height: 32px; padding: 4px 8px; }
+.low :is(#vs, #diff) { gap: 3px; flex-wrap: nowrap; }
+.low :is(#vs, #diff) button { min-height: 32px; padding: 4px 5.5px; }
 .touch :is(#vs, #diff, #extras) button { position: relative; }
 .touch :is(#vs, #diff, #extras) button::after { content: ''; position: absolute; inset: -5px -2px; }
 

@@ -4,9 +4,9 @@
 
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
-import { knit } from './adi.js?v=2';
-import { strand } from './jassmin.js?v=1';
-import { fetchBeast, makeLeg, keepUp, footfall, glowDot, mix, clamp } from './beast.js?v=1';
+import { knit } from './adi.js?v=3';
+import { strand } from './jassmin.js?v=2';
+import { fetchBeast, makeLeg, keepUp, footfall, glowDot, mix, clamp } from './beast.js?v=2';
 
 const PI = Math.PI; const v3 = (x, y, z) => new THREE.Vector3(x, y, z); const out = (k) => 1 - (1 - k) ** 3;
 const [BONE, STRING, TAPE, WOOL, FRAME, ICE, GUM] = [0xa27c54, 'rgba(226,214,186,.9)', 0x9c2230, 0xd8caa8, 0x101318, 0x7feaff, 0x6b2430];

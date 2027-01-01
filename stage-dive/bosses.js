@@ -6,8 +6,8 @@ import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 
 // The light each one brings, and the light behind it.
-export const GLOW = { saad: 0xdf2b68, sharkas: 0xffa622, clem: 0xd8103c, adi: 0x8fcaf5, jassmin: 0xff5a38 };
-export const BEHIND = { saad: 0x5c3ab8, sharkas: 0xf0a830, clem: 0x7a0a1e, adi: 0x2a5f96, jassmin: 0x8c2a14 };
+export const GLOW = { saad: 0xdf2b68, sharkas: 0xffa622, clem: 0xd8103c, bursheh: 0xf0873a, adi: 0x8fcaf5, jassmin: 0xff5a38 };
+export const BEHIND = { saad: 0x5c3ab8, sharkas: 0xf0a830, clem: 0x7a0a1e, bursheh: 0x7a2c10, adi: 0x2a5f96, jassmin: 0x8c2a14 };
 
 // A soft round light, worked out point by point. stops: [how far from the middle, [red, green, blue, how solid]]. Safari sprinkles
 // noise over everything that is drawn on a canvas (so that nobody can be tracked by it), and in something this faint the noise shows as specks.

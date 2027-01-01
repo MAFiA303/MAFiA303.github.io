@@ -2,7 +2,7 @@
 
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
-import { chili, chiliLook } from './jassmin.js?v=1';
+import { chili, chiliLook } from './jassmin.js?v=2';
 
 const PI = Math.PI; const plain = (g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (k !== 'position' && k !== 'normal') n.deleteAttribute(k); return n; };
 const weld = (...l) => mergeGeometries(l.flat().map(plain)); const egg = (x, y, z, a, b, c) => new THREE.SphereGeometry(1, 12, 9).scale(a, b, c).translate(x, y, z); const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);

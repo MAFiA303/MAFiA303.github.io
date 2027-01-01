@@ -3,11 +3,11 @@
 
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
+import { outline } from './ink.js?v=1';
 
 const plain = (g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (k !== 'position' && k !== 'normal') n.deleteAttribute(k); return n; };
 const weld = (...list) => mergeGeometries(list.flat().map(plain), false);
-const ink = new THREE.MeshBasicMaterial({ color: 0x07090b, side: THREE.BackSide });
-ink.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', 'transformed += normalize(normal) * 0.03;\n#include <project_vertex>'); };
+const ink = outline(0.03, { color: 0x07090b });
 let bands = null;
 const paint = (color, glow = 0) => { if (!bands) { bands = new THREE.DataTexture(new Uint8Array([105, 170, 225]), 3, 1, THREE.RedFormat); bands.minFilter = THREE.NearestFilter; bands.magFilter = THREE.NearestFilter; bands.needsUpdate = true; } return new THREE.MeshToonMaterial({ color, gradientMap: bands, emissive: color, emissiveIntensity: glow }); };
 const part = (geometry, color, glow = 0.05, line = true) => { const g = new THREE.Group(); const m = new THREE.Mesh(geometry, paint(color, glow)); m.castShadow = true; g.add(m); if (line) g.add(new THREE.Mesh(geometry, ink)); return g; };

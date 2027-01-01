@@ -4,20 +4,20 @@
 
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
+import { outline } from './ink.js?v=1';
 
 const PI = Math.PI; const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, k) => a + (b - a) * k; const clamp = (v) => Math.max(0, Math.min(1, v)); const out = (k) => 1 - (1 - k) ** 3;
 const SKIN = 0xeabb99; const BLACK = 0x17151b; const KNIT = 0x1d1a22; const LEATHER = 0x0f0e12; const RED = 0xc4122c; const POLISH = 0xd00e2c; const STEM = 0x3f7a2c; const STEEL = 0xc9ced6;
 
-const plain = (g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'color') n.deleteAttribute(k); return n; };
-const weld = (...list) => mergeGeometries(list.flat().map(plain));
-const egg = (x, y, z, a, b, c) => new THREE.SphereGeometry(1, 14, 10).scale(a, b, c).translate(x, y, z);
-const outline = (thick) => { const m = new THREE.MeshBasicMaterial({ color: 0x090b0f, side: THREE.BackSide }); m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `transformed += normalize(normal) * ${thick};\n#include <project_vertex>`); }; m.customProgramCacheKey = () => `ink ${thick}`; return m; };
+export const plain = (g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'color') n.deleteAttribute(k); return n; };
+export const weld = (...list) => mergeGeometries(list.flat().map(plain));
+export const egg = (x, y, z, a, b, c) => new THREE.SphereGeometry(1, 14, 10).scale(a, b, c).translate(x, y, z);
 const ink = outline('0.0075'); const thin = outline('0.0045');
-const gloss = (color, shine = 0xffffff) => new THREE.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: 0.3, specular: shine, shininess: 70 });
+export const gloss = (color, shine = 0xffffff) => new THREE.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: 0.3, specular: shine, shininess: 70 });
 
 // A closed skin over rings. Each ring: centre, the two directions it lies in, and how wide it is along them.
-function skin(rings, n = 24, ribs = 0, deep = 0) {
+export function skin(rings, n = 24, ribs = 0, deep = 0) {
   const pos = []; const ix = [];
   for (const { c, a, b, ra, rb = ra } of rings) for (let k = 0; k < n; k += 1) { const f = (k / n) * PI * 2; const w = 1 + (ribs ? Math.cos(f * ribs) * deep : 0); const [x, y] = [Math.cos(f) * ra * w, Math.sin(f) * rb * w]; pos.push(c.x + a.x * x + b.x * y, c.y + a.y * x + b.y * y, c.z + a.z * x + b.z * y); }
   for (let i = 0; i < rings.length - 1; i += 1) for (let k = 0; k < n; k += 1) { const [p, q] = [i * n + k, i * n + ((k + 1) % n)]; ix.push(p, q, p + n, q, q + n, p + n); }

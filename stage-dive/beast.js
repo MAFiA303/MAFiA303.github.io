@@ -3,11 +3,11 @@
 
 import * as THREE from './lib/three.module.js';
 import { GLTFLoader } from './lib/GLTFLoader.js';
-import { softDisc } from './bosses.js?v=8';
+import { softDisc } from './bosses.js?v=9';
+import { outline } from './ink.js?v=1';
 
 const files = new GLTFLoader(); const v3 = (x, y, z) => new THREE.Vector3(x, y, z); export const mix = (a, b, k) => a + (b - a) * k; export const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v)); export const ease = (k) => k * k * (3 - 2 * k);
-// The black line round everything. bristle: how far the fur stands up right now, for the body only.
-export const ink = (thick, bristle = null) => { const m = new THREE.MeshBasicMaterial({ color: 0x07090b, side: THREE.BackSide }); m.onBeforeCompile = (s) => { if (bristle) { s.uniforms.uBristle = bristle; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 color; uniform float uBristle;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * (1.0 - color.a) * uBristle;'); } s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `transformed += normalize(${bristle ? 'objectNormal' : 'normal'}) * ${thick.toFixed(4)}${bristle ? ' * (0.3 + 0.7 * color.a)' : ''};\n#include <project_vertex>`); }; m.customProgramCacheKey = () => `beast ink ${thick} ${!!bristle}`; return m; };
+export const ink = (thick, bristle = null) => outline(thick, { color: 0x07090b, bristle });
 
 // Bands of light like everybody else on stage, and a thin shine along the edge, so that dark fur stands out from a dark stage.
 function coat(steps, shine, hurt, bristle) {

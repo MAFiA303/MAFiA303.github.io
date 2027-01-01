@@ -1,4 +1,4 @@
-import { PAW_WARN, CANNON_WIND, SCREAM_WIND, STAMPEDE_WIND, HOOK_RANGE, POUNCE_WIND, FLOOR, course, edges } from './sim.js?v=17';
+import { PAW_WARN, CANNON_WIND, SCREAM_WIND, STAMPEDE_WIND, HOOK_RANGE, POUNCE_WIND, BITE_WIND, FLIGHT, BITE, FLOOR, course, roost, edges } from './sim.js?v=18';
 
 // Crisp stage-anchored combat telegraphs (windup warnings & aiming lanes).
 // Active beams, scream rifts and hooks render as true 3D volumetric meshes in view3d.js.
@@ -81,6 +81,15 @@ export function drawCues(g, s, project, dpr) {
           line(project(a.x, a.y), project(b.x, b.y), 'rgba(255, 118, 142, 0.78)', 1.7, true);
         }
       }
+    }
+
+    // 6. The vampire: a ring under the other one's feet. It goes with them while he winds up, and stays where it is once the bats are out.
+    if (id === 'bursheh' && (p.cast || p.bats)) {
+      const { at, y } = roost(s, i); const k = p.bats ? 1 : 1 - p.cast / BITE_WIND; const close = p.bats ? 1 - p.bats / FLIGHT : 0; const [x0, y0] = project(at, y); const r = project(at + BITE, y)[0] - x0;
+      const ring = (size, fill, edge, wide) => { g.setLineDash([]); g.beginPath(); g.ellipse(x0, y0, r * size, r * size * 0.26, 0, 0, Math.PI * 2); if (fill) { g.fillStyle = fill; g.fill(); } if (edge) { g.lineWidth = wide * dpr; g.strokeStyle = edge; g.stroke(); } };
+      ring(1.06, 'rgba(8, 6, 8, 0.62)', null, 0); ring(Math.max(0.05, p.bats ? 1 : k), `rgba(190, 14, 34, ${(0.34 + k * 0.3).toFixed(2)})`, null, 0); ring(1, null, 'rgba(8, 6, 8, 0.8)', 5); ring(1, null, p.bats ? '#ffe9dc' : '#ff5a44', 2.2 + k * 1.2);
+      if (p.bats) ring(1 + (1 - close) * 0.9, null, 'rgba(255, 90, 68, 0.75)', 2); // it closes as they come
+      const size = (7 + k * 6) * dpr; const top = y0 - size * 2.9; for (const [c, grow] of [['rgba(8, 6, 8, 0.85)', 1.5], [p.bats ? '#fff4ea' : '#ff8a74', 1]]) { g.fillStyle = c; for (const side of [-1, 1]) { const [fx, w] = [x0 + side * r * 0.84, size * 0.42 * grow]; g.beginPath(); g.moveTo(fx - w, top - (grow - 1) * size * 0.5); g.quadraticCurveTo(fx, top - size * 0.35, fx + w, top - (grow - 1) * size * 0.5); g.quadraticCurveTo(fx + w * 0.55, top + size * 0.9, fx + side * w * 0.1, top + size * (1.5 + (grow - 1) * 0.6)); g.quadraticCurveTo(fx - w * 0.55, top + size * 0.9, fx - w, top - (grow - 1) * size * 0.5); g.fill(); } } // two teeth over it
     }
 
     // 5. The Moose and the street cat throw themselves forward. The boards they are going to sweep light up, as far as anybody

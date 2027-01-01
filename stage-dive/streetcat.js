@@ -4,8 +4,8 @@
 
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
-import { strand } from './jassmin.js?v=1';
-import { fetchBeast, makeLeg, keepUp, footfall, glowDot, mix, clamp } from './beast.js?v=1';
+import { strand } from './jassmin.js?v=2';
+import { fetchBeast, makeLeg, keepUp, footfall, glowDot, mix, clamp } from './beast.js?v=2';
 
 const PI = Math.PI; const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const [NOSE, PINK, GUM, BONE, SCAR, POLISH, EAR, LID] = [0x2a1c22, 0x7a2a34, 0x8e1f2e, 0xe9dcbc, 0xa03a42, 0xd00e2c, 0x1b1722, 0x231e2c];

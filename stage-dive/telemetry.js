@@ -17,7 +17,10 @@ export const STAGE_DIVE_FIREBASE_CONFIG = {
 export const STAGE_DIVE_DATABASE_ID = 'stage-dive-db';
 export const STAGE_DIVE_VISITED_KEY = 'stage-dive-visited-v1';
 
-const FIGHTERS = new Set(['saad', 'sharkas', 'clem', 'adi', 'jassmin']);
+const FIGHTERS = new Set(['saad', 'sharkas', 'clem', 'bursheh', 'adi', 'jassmin']);
+// The log turns away a whole visit that names anybody else. Whoever is new is added here after the log has learned the name.
+const LOGGED = new Set(['saad', 'sharkas', 'clem', 'adi', 'jassmin']);
+const known = (map) => Object.fromEntries(Object.entries(map).filter(([who]) => LOGGED.has(who)));
 const MODES = new Set(['cpu', 'online', 'practice', 'daily', 'pair']);
 const DIFFS = new Set(['easy', 'normal', 'hard', 'expert']);
 const MAX_COUNT = 5000;
@@ -64,9 +67,9 @@ export function createStageDiveTelemetry({
     measurementId,
     visitedKey: STAGE_DIVE_VISITED_KEY,
     getSnapshot: () => ({
-      lastCharacter,
-      characters: { ...characters },
-      bosses: { ...bosses },
+      lastCharacter: LOGGED.has(lastCharacter) ? lastCharacter : '',
+      characters: known(characters),
+      bosses: known(bosses),
       modes: { ...modes },
       matches,
       wins,

@@ -1,22 +1,22 @@
-import * as R from './sim.js?v=17';
-import { createView, describeVenue } from './view3d.js?v=35';
-import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=32';
-import { createDuel, goOn } from './duel.js?v=17';
+import * as R from './sim.js?v=18';
+import { createView, describeVenue } from './view3d.js?v=36';
+import { getPortrait3D, onPortraitsReady } from './fighters3d.js?v=33';
+import { createDuel, goOn } from './duel.js?v=18';
 import { connect, newCode, isCode } from './link.js?v=6';
 import { createButtons, createSteps } from './buttons.js?v=4';
 import { icon } from '../kvlt/draw.js?v=29';
 import { WORLDS } from '../kvlt/bands.js?v=29';
 import { play, wake, hush, setSound, setTune } from '../kvlt/sound.js?v=29';
-import { createStageDiveTelemetry } from './telemetry.js?v=1';
+import { createStageDiveTelemetry } from './telemetry.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
 const touch = matchMedia('(pointer: coarse)');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const view = createView($('view'), $('words'), () => calm.matches);
-const ROSTER = ['saad', 'sharkas', 'clem', 'adi'];
-const NAME = { saad: 'Saad', sharkas: 'Adam', clem: 'Clem', adi: 'Adi', jassmin: 'Jassmin' };
-const STUDIO = { saad: '#0d2124', sharkas: '#24160e', clem: '#240c16', adi: '#122038', jassmin: '#2b1110' };
+const ROSTER = ['saad', 'sharkas', 'clem', 'bursheh', 'adi'];
+const NAME = { saad: 'Saad', sharkas: 'Adam', clem: 'Clem', bursheh: 'Bursheh', adi: 'Adi', jassmin: 'Jassmin' };
+const STUDIO = { saad: '#0d2124', sharkas: '#24160e', clem: '#240c16', bursheh: '#24374f', adi: '#122038', jassmin: '#2b1110' };
 const other = (who) => ROSTER[(ROSTER.indexOf(who) + 1) % ROSTER.length];
 const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
 const put = (n, words) => { if (n.textContent !== words) n.textContent = words; };
@@ -35,7 +35,7 @@ const savedDiff = store('stage-dive-diff');
 let diff = DIFF_IDS.includes(savedDiff) ? savedDiff : 'easy';
 const DUMMIES = [['stand', 'Dummy: Stand'], ['block', 'Dummy: Block'], ['attack', 'Dummy: Attack']];
 let dummyIdx = 0;
-let minds = [{ r: 5 }, { r: 9 }]; let stuck = 0; let wantsMore = false; let sorry = false; let solos = 0; let rolls = 0; let meals = 0; let backs = 0; let away = false;
+let minds = [{ r: 5 }, { r: 9 }]; let stuck = 0; let wantsMore = false; let sorry = false; let solos = 0; let rolls = 0; let meals = 0; let backs = 0; let shocks = 0; let away = false;
 let matchId = 0; let reserved = null; let reserveTimer = 0; let hostWaitPick = 0; let netRtt = null; let dailyRun = null;
 const PLAY_MODES = new Set(['cpu', 'practice', 'daily', 'pair', 'online']);
 const telemetry = createStageDiveTelemetry({ initialCharacter: mine, jassminUnlocked: found });
@@ -60,7 +60,7 @@ function dailySpec(tag) {
   let h = 2166136261;
   for (let i = 0; i < tag.length; i += 1) h = Math.imul(h ^ tag.charCodeAt(i), 16777619);
   const seed = (h >>> 0) || 1;
-  const pub = ['saad', 'sharkas', 'clem', 'adi'];
+  const pub = ['saad', 'sharkas', 'clem', 'adi', ...(tag < 'daily-20270102' ? [] : ['bursheh'])]; // he joined on that day. Older links still mean the same fight
   const p0 = pub[seed % pub.length];
   const p1 = pub[(seed + 1 + ((seed >>> 3) % 3)) % pub.length];
   const diffs = ['normal', 'hard', 'hard', 'normal', 'expert', 'normal'];
@@ -150,7 +150,7 @@ setTune(WORLDS.orphic.tune);
 $('sound').addEventListener('click', () => { loud = !loud; store('stage-dive-mute', loud ? '0' : '1'); drawSound(); wake(); $('sound').blur(); });
 
 const NOISE = {
-  frame: () => play('tap'), shatter: () => play('glass'), blast: () => play('drop'), scream: () => play('glass'), stampede: () => play('drop'), splat: () => play('tap'), dye: () => play('buy'), dyePop: () => play('gear'), empty: () => play('tap'), spring: () => play('tap', true), smash: () => play('drop'), chip: () => play('drop'), block: () => play('tap', true), break: () => play('glass'), ko: () => play('drop'), miss: () => play('tap'), hot: () => play('buy'), sear: () => play('tap'), douse: () => play('tap', true), chili: () => play('tap'), eat: () => play('gear'), paint: () => play('tap', true), pounce: () => play('drop'), claw: () => play('buy'), bleed: () => play('buy'), scratch: () => play('tap'), bruise: () => play('buy'), daze: () => play('glass'),
+  frame: () => play('tap'), shatter: () => play('glass'), blast: () => play('drop'), scream: () => play('glass'), stampede: () => play('drop'), splat: () => play('tap'), dye: () => play('buy'), dyePop: () => play('gear'), empty: () => play('tap'), spring: () => play('tap', true), smash: () => play('drop'), chip: () => play('drop'), block: () => play('tap', true), break: () => play('glass'), ko: () => play('drop'), miss: () => play('tap'), hot: () => play('buy'), sear: () => play('tap'), douse: () => play('tap', true), chili: () => play('tap'), eat: () => play('gear'), paint: () => play('tap', true), pounce: () => play('drop'), claw: () => play('buy'), zap: () => { play('tap', true); play('buy'); }, jolt: () => play('tap', true), clack: () => play('tap'), bats: () => play('drop'), bite: () => play('buy'), sip: () => play('tap'), bleed: () => play('buy'), scratch: () => play('tap'), bruise: () => play('buy'), daze: () => play('glass'),
   swing: (who, k) => { if (k !== R.JAB2) play('tap'); }, shoot: () => play('tap'), tug: () => play('tap'),
   hurt: (who, k) => play(k > 7 ? 'drop' : 'buy'), bat: () => play('tap', true), clash: () => { play('tap', true); play('buy'); },
   throw: () => play('tap', true), caught: () => play('buy'), quake: () => play('drop'), take: () => play('gear'),
@@ -158,6 +158,7 @@ const NOISE = {
     const id = s.who[who];
     if (id === 'saad') play('solo', 'saad');
     else if (id === 'clem') { play('glass'); play('solo', 'clem'); }
+    else if (id === 'bursheh') { play('drop'); play('solo', 'bursheh'); }
     else play('drop');
   },
   grab: () => play('drop'), crack: () => play('buy'), fall: () => play('drop'), point: () => play('drop'), over: () => play('trophy'), bounce: () => play('tap'),
@@ -183,6 +184,13 @@ const GONE = {
     'Clem went outside to varnish the canvas',
     'The gallery critics carried Clem out',
     'Every dog in town asked for Clem’s setlist',
+  ],
+  bursheh: [
+    'Bursheh is outside, coiling cables',
+    'The beard left first, Bursheh right behind it',
+    'Somebody muted Bursheh',
+    'Bursheh went to buy batteries',
+    'Nobody heard the bassist leave',
   ],
   adi: [
     'Adi is outside, still running',
@@ -219,7 +227,7 @@ function happened(what, who, x, y, k) {
   }
   if (what === 'throw' && who === 0 && dailyRun) dailyRun.rescued = true;
   if (what === 'fight' && dailyRun?.done) show({}); // the next round is on, and nothing lies over it
-  if ((what === 'dye' || what === 'bleed' || what === 'daze' || what === 'bruise' || what === 'hot') && who === 0 && dailyRun) dailyRun.didStatus = true;
+  if ((what === 'dye' || what === 'bleed' || what === 'daze' || what === 'bruise' || what === 'hot' || what === 'zap') && who === 0 && dailyRun) dailyRun.didStatus = true;
   if (what === 'over' && dailyRun && mode === 'daily') { if (dailyRun.done) dailyDone(); else checkDailyComplete(); }
   if (what === 'over' && matchActive && PLAY_MODES.has(mode)) {
     matchActive = false;
@@ -246,6 +254,7 @@ function happened(what, who, x, y, k) {
   }
   if (what === 'solo' && who === me) solos += 1;
   if (what === 'douse' && who === me) rolls += 1;
+  if (what === 'zap' && me >= 0 && who === 1 - me) shocks += 1;
   if (what === 'eat' && who === me) meals += 1;
   if (who === me && me >= 0) { if (offStage(s.p[me])) away = true; else if (what === 'land' && away) { away = false; backs += 1; } }
 }
@@ -265,9 +274,9 @@ function dailyDone() {
 
 /* ---------- Words & Hybrid Bottom Battle HUD ---------- */
 
-const CROWD = { saad: 'The goth girls are yours', sharkas: 'Mums, trees, cats and the dead are yours', clem: 'The dark artists & choir are yours', adi: 'The geese and the running club are yours' };
-const SPECIAL = { sharkas: 'Cannon', adi: 'Stampede', jassmin: 'Pounce' };
-const BOSS_NAME = { saad: 'Skull Octopus', sharkas: 'Megatron of Cats', clem: 'Pain Canvas', adi: 'The Moose', jassmin: 'Street Cat' };
+const CROWD = { saad: 'The goth girls are yours', sharkas: 'Mums, trees, cats and the dead are yours', clem: 'The dark artists & choir are yours', bursheh: 'The sound crew and the speakers are yours', adi: 'The geese and the running club are yours' };
+const SPECIAL = { sharkas: 'Cannon', bursheh: 'Bite', adi: 'Stampede', jassmin: 'Pounce' };
+const BOSS_NAME = { saad: 'Skull Octopus', sharkas: 'Megatron of Cats', clem: 'Pain Canvas', bursheh: 'The Vampire', adi: 'The Moose', jassmin: 'Street Cat' };
 const KEYNAMES = {
   warm: [[['WASD', 'move'], ['S', 'block'], ['S+J', 'lift'], ['Run+S+J', 'slide'], ['J', 'hit'], ['K', 'shoot'], ['L', 'dash'], ['I', 'boss']]],
   pair: [[['WASD', 'move'], ['S', 'block'], ['F', 'hit'], ['G', 'shoot'], ['H', 'dash'], ['T', 'boss']], [['Arrows', 'move'], ['↓', 'block'], ['K', 'hit'], ['L', 'shoot'], [';', 'dash'], ['O', 'boss']]],
@@ -290,11 +299,13 @@ function fightHint() {
       messages.push(prefix + (p.hang ? `${touch.matches ? 'Hold on and tap' : 'Hold on and press'} ${jump} to climb up` : `Come back: ${jump}, then ${dash}`));
     } else if (p.solo && !s.stop) {
       if (id === 'saad' && (!p.cool || p.reel)) messages.push(prefix + (p.reel ? 'Aim the throw' : p.coil ? 'Release to hook' : p.cool ? '' : `Hold ${hit} to hook`));
-      const specials = R.loaded(p, id); if (specials && !p.cool && !p.cast && !p.rush && !p.leap && !p.rake) messages.push(`${prefix}${shoot} · ${SPECIAL[id]} ×${specials}`);
+      const specials = R.loaded(p, id); if (specials && !p.cool && !p.cast && !p.rush && !p.leap && !p.rake && !p.bats && !p.sip) messages.push(`${prefix}${shoot} · ${SPECIAL[id]} ×${specials}`);
       if (id === 'clem' && !p.cast && !p.cool) {
         const frames = s.notes.filter((n) => n.of === i).length;
         messages.push(prefix + (frames === 2 ? `${hit} · Scream` : `${shoot} · Place frame ${frames + 1}/2`));
       }
+    } else if (p.zap > 20 && !p.solo && (shocks < 4 || me < 0)) {
+      messages.push(`${prefix}${touch.matches ? 'Jump' : me < 0 && i ? '↑' : 'W'} · No current in the air`);
     } else if (p.hot > 30 && !p.solo && (rolls < 2 || me < 0)) {
       messages.push(`${prefix}Put it out: ${touch.matches ? 'down + Dash + side' : me < 0 && i ? '↓ + ; + ←/→' : 'S + L + A/D'}`);
     } else if (!p.solo && p.charge >= R.FULL && (solos < 2 || me < 0)) {
@@ -419,6 +430,7 @@ function bars() {
     if (p.bruise > 0) tags.push(['bruise', 'BRUISED']);
     if (p.daze > 0) tags.push(['daze', `MISS ×${p.daze}`]);
     if (p.hot > 0) tags.push(['hot', 'BURN']);
+    if (p.zap > 0) tags.push(['zap', 'SHOCK']);
     if (p.guardBreak > 0) tags.push(['broken', 'BROKEN']);
     else if (p.low && !p.guard) tags.push(['empty', 'NO SHIELD']);
     const statusKey = tags.map((x) => x.join(':')).join('|');

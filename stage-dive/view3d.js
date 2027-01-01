@@ -6,38 +6,42 @@
 // - High-DPI 2D overlay for floating combat callouts & Smash-style off-screen recovery badges.
 
 import * as THREE from './lib/three.module.js';
-import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, GEAR, PAW_WARN, SLIDE, BIT, edges, exits, fallen, floors, walls, whole, springs, venueLayout, rigAt, world } from './sim.js?v=17';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=32';
-import { pictures, catPaw, GLOW, BEHIND, softDisc } from './bosses.js?v=8';
-import { drawCues } from './power-cues.js?v=9';
-import { createGear } from './gear3d.js?v=1';
-import { mapleLeaf } from './moose.js?v=3';
+import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, GEAR, PAW_WARN, SLIDE, BIT, edges, exits, fallen, floors, walls, whole, springs, venueLayout, rigAt, world } from './sim.js?v=18';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=33';
+import { pictures, catPaw, GLOW, BEHIND, softDisc } from './bosses.js?v=9';
+import { drawCues } from './power-cues.js?v=10';
+import { createGear } from './gear3d.js?v=2';
+import { mapleLeaf } from './moose.js?v=4';
 import { createAdiFans } from './geese.js?v=1';
-import { createJassminFans } from './salon.js?v=1';
-import { chili, chiliLook } from './jassmin.js?v=1';
+import { createJassminFans } from './salon.js?v=2';
+import { chili, chiliLook } from './jassmin.js?v=2';
+import { createBurshehFans } from './crew.js?v=1';
+import { thing } from './bursheh.js?v=1';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 import { createPlaces, PLACES } from './places.js?v=1';
 import { GROUND } from './land.js?v=1';
 
 export { TINT };
 
-const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, adi: 0xd4e83a, jassmin: 0xff6f5e };
-const SPOT = { adi: 0xd6e4ff, jassmin: 0xffe6dc }; // ball yellow turns skin green, pepper red turns it raw
-const TALL = { adi: 1.45, jassmin: 1.4 }; // how far a boss reaches above a fighter
+const TINT_HEX = { saad: 0x35e0c0, sharkas: 0xff9234, clem: 0xe64878, bursheh: 0x6ca6ff, adi: 0xd4e83a, jassmin: 0xff6f5e };
+const SPOT = { bursheh: 0xdde8ff, adi: 0xd6e4ff, jassmin: 0xffe6dc }; // ball yellow turns skin green, pepper red turns it raw, and blue turns it cold
+const TALL = { bursheh: 1.35, adi: 1.45, jassmin: 1.4 }; // how far a boss reaches above a fighter
 // Standing visual top heights (world meters above stage floor) measured from live 3D rigs so overhead markers never cover faces/hats
-const HEAD_TOP = { saad: 1.94, sharkas: 2.12, clem: 2.06, adi: 2.14, jassmin: 2.18 };
-const BOSS_HEAD_TOP = { saad: 3.12, sharkas: 3.55, clem: 4.18, adi: 4.10, jassmin: 3.25 };
+const HEAD_TOP = { saad: 1.94, sharkas: 2.12, clem: 2.06, bursheh: 1.96, adi: 2.14, jassmin: 2.18 };
+const BOSS_HEAD_TOP = { saad: 3.12, sharkas: 3.55, clem: 4.18, bursheh: 3.62, adi: 4.10, jassmin: 3.25 };
 // Per-boss non-uniform guard shield ellipsoid envelopes (cy, rx, ry, rz) fitted to each boss silhouette (shieldGeo radius = 1.06)
 const BOSS_SHIELD = {
   saad:    { cy: 1.44, rx: 2.60, ry: 1.58, rz: 1.85 }, // Skull Octopus: hugs skull crown cleanly even at low shield, encloses all 4 tentacles
   sharkas: { cy: 1.58, rx: 2.68, ry: 1.72, rz: 1.85 }, // Cat-Megatron: encloses armored shoulders + Fusion Cannon
   clem:    { cy: 2.08, rx: 2.18, ry: 1.92, rz: 1.60 }, // Pain Canvas: encloses tall ornate frame + clawed arms
+  bursheh: { cy: 1.88, rx: 2.32, ry: 1.98, rz: 1.90 }, // The Vampire: encloses his collar, the hem of the robe and both elbows
   adi:     { cy: 2.18, rx: 2.65, ry: 2.22, rz: 1.95 }, // The Moose: encloses broad tennis-racket antlers + body
   jassmin: { cy: 1.48, rx: 2.52, ry: 1.64, rz: 1.85 }, // Street Cat: encloses crouched feline, claws & bristling tail
 };
 const LASTING = { pedal: 'Heavy hits', string: 'Triple shots', coffee: 'Double coffee', merch: 'New fans', star: 'Boss ready!' };
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
+const mix2 = (a, b, k) => a + (b - a) * k;
 
 // Safely normalize & merge an array of static BufferGeometries sharing a material, disposing intermediate buffers
 function mergePartGeos(geos) {
@@ -77,11 +81,15 @@ const CLEM_CARRY = ['DERIVATIVE!', 'NEEDS MORE DARKNESS!', 'WRONG GALLERY!'];
 const JASSMIN_CRIES = ['JASSMIIIIN!', 'TOO HOT!', 'PAINT ME NEXT!', 'MINE ARE STILL WET!', 'FEED THE CAT!', 'MORE PEPPERS!', 'RED, PLEASE!', 'WHOSE CAT IS THAT?'];
 const JASSMIN_SAVE = ['MIND THE NAILS!', 'JASSMIIIIN!', 'NINE LIVES!', 'NOT ON THE FLOOR!'];
 const JASSMIN_CARRY = ['NO APPOINTMENT!', 'NEXT, PLEASE!', 'MILK, NOT WATER!'];
+const BURSHEH_CRIES = ['CHECK, ONE, TWO!', 'I CAN HEAR THE BASS!', 'IS THIS THING ON?', 'THE BEARD!', 'GUITARS DOWN, PLEASE!', 'WHO HAS MY TORCH?', 'NEEDS MORE TAPE!', 'BURSHEEEEH!'];
+const BURSHEH_SAVE = ['MIND THE BEARD!', 'HE HAS THE CABLES!', 'BACK TO THE DESK!', 'WE NEED HIM FOR SOUND!'];
+const BURSHEH_CARRY = ['MUTED!', 'WRONG CHANNEL!', 'NOT ON THE LIST!'];
 // What each side of the pit shouts, and in which colour. boss: over the stage. rise: from the pit.
 const PIT_TALK = {
   saad: { tone: '#ff8ab8', cries: SAAD_CRIES, save: SAAD_SAVE, carry: SAAD_CARRY, merch: 'FREE SHIRT! (€45)', boss: 'THE SKULL OCTOPUS!', rise: 'THE SKULL OCTOPUS RISES!' },
   sharkas: { tone: '#ffd878', cries: ADAM_CRIES, save: ADAM_SAVE, carry: ADAM_CARRY, merch: 'THE DEAD BUY MERCH!', boss: 'MEGATRON OF CATS!', rise: 'ALL HAIL MEGATRON OF CATS!' },
   clem: { tone: '#ff6a98', cries: CLEM_CRIES, save: CLEM_SAVE, carry: CLEM_CARRY, merch: 'SIGNED PRINT! (€80)', boss: 'THE PAIN CANVAS!', rise: 'ART IS PAIN!' },
+  bursheh: { tone: '#9cc4ff', cries: BURSHEH_CRIES, save: BURSHEH_SAVE, carry: BURSHEH_CARRY, merch: 'FREE EARPLUGS! (€20)', boss: 'THE VAMPIRE!', rise: 'WHO OPENED THE FLIGHT CASE?' },
   adi: { tone: '#dff06a', cries: ADI_CRIES, save: ADI_SAVE, carry: ADI_CARRY, merch: 'FREE HEADBAND! (€15)', boss: 'THE MOOSE!', rise: 'SORRY IN ADVANCE!' },
   jassmin: { tone: '#ff9a86', cries: JASSMIN_CRIES, save: JASSMIN_SAVE, carry: JASSMIN_CARRY, merch: 'FREE MANICURE! (€35)', boss: 'THE STREET CAT!', rise: 'IT FOLLOWED HER HOME!' },
 };
@@ -471,7 +479,7 @@ export function createView(canvas, sharp, still = () => false) {
   const screen = sharp.getContext('2d');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap; // the soft one is gone from three.js and was swapped for this one in the middle of the first picture
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.24;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -585,7 +593,7 @@ export function createView(canvas, sharp, still = () => false) {
   // ---------- PROCEDURAL 3D VENUE & STAGE LAYOUT MANAGER ----------
   let curVenueSeed = -1; let arrived = false; // on a stage nobody has seen yet
   let oriEnv = null;
-  let maxRatio = 1; let tier = 0; let lobby = false; let samples = 0; let slowFrames = 0; let elapsed = 0;
+  let prepared = ''; let maxRatio = 1; let tier = 0; let lobby = false; let samples = 0; let slowFrames = 0; let elapsed = 0;
   const fighters = createFighters3D(scene, (o) => renderer.compile(o, camera, scene));
 
   // The boards, batched into 6 InstancedMeshes (198 draw calls -> 5 draw calls!) while preserving open see-through scaffolding!
@@ -1543,6 +1551,16 @@ export function createView(canvas, sharp, still = () => false) {
   const flames = [0, 1].map(() => Array.from({ length: 9 }, () => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, transparent: true, depthWrite: false, toneMapped: false })); m.visible = false; scene.add(m); return m; }));
   const clawTex = makeCanvasTex(128, 128, (g) => { for (const [w, c] of [[13, '#4a0508'], [8, '#ff5a3c'], [3.6, '#fff6e6']]) for (let i = 0; i < 3; i += 1) { const x = 34 + i * 27; g.fillStyle = c; g.beginPath(); g.moveTo(x + 24, 6 + i * 5); g.quadraticCurveTo(x + 14 + w, 62, x - 20, 120 - (2 - i) * 5); g.quadraticCurveTo(x + 6 - w, 58, x + 24, 6 + i * 5); g.fill(); } }); const clawGeo = new THREE.PlaneGeometry(1, 1); let claws = [];
   function spawnClaws(wx, wy, way, size) { const m = new THREE.Mesh(clawGeo, new THREE.MeshBasicMaterial({ map: clawTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); m.position.set(wx, wy, 1.35); m.rotation.z = rand(-0.35, 0.35); m.userData.size = size; m.scale.set(way * size, size, 1); fxGroup.add(m); claws.push({ m, left: 0.36, max: 0.36 }); }
+  // Current: jagged bolts, thrown anew for every picture. All of them are one drawing: a thin white heart, and a blue glow that is gone at its edges.
+  const ARCS = 240; const EACH = 18; const arcGeo = new THREE.BufferGeometry(); const arcAt = new THREE.BufferAttribute(new Float32Array(ARCS * EACH * 3), 3); const arcCol = new THREE.BufferAttribute(new Float32Array(ARCS * EACH * 3), 3); arcGeo.setAttribute('position', arcAt); arcGeo.setAttribute('color', arcCol); const arcMesh = new THREE.Mesh(arcGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); arcMesh.frustumCulled = false; arcMesh.renderOrder = 62; scene.add(arcMesh); let arcs = 0; let arcWait = 0;
+  const [GLOW_ON, GLOW_OFF, HEART] = [[0.16, 0.34, 1], [0, 0, 0], [1, 0.98, 0.8]];
+  function bolt(x0, y0, x1, y1, z, wide = 1, bends = 5) { // pointed at both ends
+    const long = Math.hypot(x1 - x0, y1 - y0) || 0.01; const [nx, ny] = [-(y1 - y0) / long, (x1 - x0) / long]; const line = []; for (let i = 0; i <= bends; i += 1) { const k = i / bends; const off = i && i < bends ? rand(-0.16, 0.16) * long + rand(-0.05, 0.05) : 0; line.push([x0 + (x1 - x0) * k + nx * off, y0 + (y1 - y0) * k + ny * off]); }
+    const way = (i) => { const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(bends, i + 1)]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 0.01; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; }; let v = arcs * EACH; const put = ([x, y], [wx, wy], h, c, dz) => { arcAt.setXYZ(v, x + wx * h, y + wy * h, z + dz); arcCol.setXYZ(v, ...c); v += 1; };
+    for (let i = 0; i < bends && arcs < ARCS; i += 1) { const [p, q, a, b] = [line[i], line[i + 1], way(i), way(i + 1)]; const thin = (n) => wide * Math.min(1, 0.12 + (n / bends) * 4) * (1 - (n / bends) ** 2 * 0.92); const [s, e] = [thin(i), thin(i + 1)];
+      for (const d of [-1, 1]) { const [s2, e2] = [s * 0.1 * d, e * 0.1 * d]; put(p, a, 0, GLOW_ON, 0); put(p, a, s2, GLOW_OFF, 0); put(q, b, e2, GLOW_OFF, 0); put(p, a, 0, GLOW_ON, 0); put(q, b, e2, GLOW_OFF, 0); put(q, b, 0, GLOW_ON, 0); }
+      const [s3, e3] = [s * 0.017, e * 0.017]; put(p, a, -s3, HEART, 0.01); put(p, a, s3, HEART, 0.01); put(q, b, e3, HEART, 0.01); put(p, a, -s3, HEART, 0.01); put(q, b, e3, HEART, 0.01); put(q, b, -e3, HEART, 0.01); arcs += 1; }
+  }
   // A rose: petals wrapped round each other, a stem with thorns and two leaves.
   const petal = (r, tilt, turn, y) => new THREE.SphereGeometry(r, 7, 6, 0, Math.PI * 0.95, 0, Math.PI * 0.62).rotateX(Math.PI + tilt).rotateY(turn).translate(0, y, 0);
   const roseBudGeo = mergeGeometries([...[0, 2.1, 4.2].map((a) => petal(0.09, 0.05, a, 0.02)), ...[0.9, 2.5, 4.0, 5.5].map((a) => petal(0.135, 0.38, a, 0))]);
@@ -1550,8 +1568,10 @@ export function createView(canvas, sharp, still = () => false) {
   const roseStemMat = new THREE.MeshToonMaterial({ color: 0x2f5a2c, gradientMap: TOON_GRADIENT });
   const roseBudMats = [0x8e0f1e, 0x6d0a18].map((color) => new THREE.MeshToonMaterial({ color, gradientMap: TOON_GRADIENT, emissive: color, emissiveIntensity: 0.25, side: THREE.DoubleSide }));
 
+  const KIT_TAIL = Object.fromEntries([['cable', 0x6ca6ff], ['ears', 0xbcd4ff], ['battery', 0xffe14a]].map(([k, color]) => [k, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })]));
+
   // ---------- REUSABLE PROJECTILE & FIRE HAZARD POOLS (zero per-frame mesh reconstruction!) ----------
-  const shotPools = { dye: [], kit: [], art: [], ball: [], pepper: [], fire: [] };
+  const shotPools = { dye: [], kit: [], art: [], ball: [], pepper: [], cable: [], ears: [], battery: [], fire: [] };
   function takeShot(kind) {
     const pool = shotPools[kind];
     let item = pool.find((o) => !o.used);
@@ -1579,6 +1599,10 @@ export function createView(canvas, sharp, still = () => false) {
         const c = new THREE.Group();
         c.add(new THREE.Mesh(pepperGeo[0], pepperMats[0]), new THREE.Mesh(pepperGeo[1], pepperMats[1]));
         const tail = new THREE.Mesh(rushGeo, pepperTail); tail.position.z = -0.12;
+        g.add(c, tail);
+        item = { g, c, tail, used: false };
+      } else if (kind === 'cable' || kind === 'ears' || kind === 'battery') {
+        const c = thing(kind); const tail = new THREE.Mesh(rushGeo, KIT_TAIL[kind]); tail.position.z = -0.12;
         g.add(c, tail);
         item = { g, c, tail, used: false };
       } else if (kind === 'fire') {
@@ -1885,6 +1909,12 @@ export function createView(canvas, sharp, still = () => false) {
       if (what === 'sear') spawnSparks(wx, wy, 7, 0xff6a1c, 3.4, 0.4, 0.9);
       if (what === 'douse') { spawnSparks(wx, wy, 18, 0xd8dcd8, 3.2, 0.7, 1.5); word(x, y - 44, 'PUT OUT', '#dfe8e4', 14, 0.9); }
       if (what === 'chili') spawnSparks(wx, wy, 9, 0xe8321c, 3, 0.4, 0.8);
+      if (what === 'clack') spawnSparks(wx, wy, 9, 0xffe98a, 3.4, 0.35, 0.7);
+      if (what === 'zap') { spawnSparks(wx, wy, 22, 0xffe98a, 6, 0.45, 0.9); spawnSparks(wx, wy, 10, 0x9cc8ff, 5, 0.4, 0.9); spawnRing(wx, wy, 0x8fc0ff, false); shake = Math.max(shake, 0.2); bang = { x: wx, y: wy, left: 0.3, col: 0x9cc8ff, k: 8 }; word(x, y - 50, 'ELECTROCUTED!', '#ffe96a', 16, 1.05); }
+      if (what === 'jolt') { spawnSparks(wx, wy, 10, 0xffe98a, 4.4, 0.35, 0.75); bang = { x: wx, y: wy, left: 0.14, col: 0x9cc8ff, k: 5 }; word(x, y - 46, 'BZZT', '#ffe96a', 13, 0.6); }
+      if (what === 'bats') { spawnSparks(wx, wy, 18, 0x4a070c, 5, 0.6, 1.5); spawnRing(wx, wy, 0xb0202a, false); shake = Math.max(shake, 0.16); }
+      if (what === 'bite') { spawnSparks(wx, wy, 16, 0xc8102a, 5, 0.5, 1.1); spawnRing(wx, wy, 0xff3a2a, false); shake = Math.max(shake, 0.3); word(x, y - 30, 'BITTEN!', '#ff7a6a', 17, 1); }
+      if (what === 'sip') { spawnSparks(wx, wy, 8, 0xc8102a, 3.2, 0.5, 0.9); shake = Math.max(shake, 0.1); if (k === 1) word(s.p[who].x, s.p[who].y - 128, 'THANK YOU', '#8df0a8', 15, 1); }
       if (what === 'eat') { spawnSparks(wx, wy, 9, 0xff4a2a, 2.4, 0.4, 0.7); word(x, y - 26, 'YUM', '#8df0a8', 16, 1); }
       if (what === 'paint') { spawnSparks(wx, wy, 14, 0xd00e2c, 4.6, 0.55, 1.25); const said = { 1: 'FIRST COAT', 2: 'SECOND COAT', 6: 'FULL SET' }[k]; if (said) word(x, y - 40, said, '#ff6a7c', k === 6 ? 19 : 14, 0.95); }
       if (what === 'pounce') { shake = Math.max(shake, 0.2); spawnSparks(wx, wy + 0.1, 16, 0x8a8072, 4.2, 0.5, 1.2); }
@@ -1954,7 +1984,7 @@ export function createView(canvas, sharp, still = () => false) {
         // Saad sprays bright emerald hair dye; Adam launches kittens; Clem throws framed dark art!
         if (k === 0) spawnSparks(wx, wy, 10, 0x16f5b0, 3.8, 0.38, 1.05);
         else if (k === 2) { spawnSparks(wx, wy, 9, 0xe62058, 3.8, 0.42, 1.05); spawnSparks(wx, wy, 4, 0xf2c85c, 3.0, 0.32, 0.85); }
-        else spawnSparks(wx, wy, 8, k === 4 ? 0xff4a24 : 0xffb844, 3.4, 0.32, 0.95);
+        else spawnSparks(wx, wy, 8, k > 4 ? 0xffe98a : k === 4 ? 0xff4a24 : 0xffb844, 3.4, 0.32, 0.95);
       }
       if (what === 'take') { spawnSparks(wx, wy - 0.8, 20, 0xffd86a, 4.8, 0.65, 1.2); word(x, y, LASTING[GEAR[k]], '#ffd86a', 18, 1.3); }
       if (what === 'fan') {
@@ -2233,6 +2263,7 @@ export function createView(canvas, sharp, still = () => false) {
           sp.m.visible = sp.stageX >= a && sp.stageX <= z;
         }
       }
+      const fresh = !still() || t > arcWait; if (fresh) { arcs = 0; arcWait = t + 0.3; } // somebody who wants less movement gets bolts that stay a while
       // Dripping emerald hair-dye, crimson bleed droplets, slide dust, 3D Guard Shield & Status Halos!
       for (let i = 0; i < 2; i += 1) {
         const dp = s.p[i];
@@ -2319,6 +2350,9 @@ export function createView(canvas, sharp, still = () => false) {
           m.position.set(px + side * 0.42 * big, py + (0.1 + ((k * 0.37) % 1) * 1.35 + f * 0.62) * big, pz + (k % 3 ? 0.42 : -0.3)); const h = (0.72 - f * 0.5) * big; m.scale.set(h * 0.66, h, 1); m.material.opacity = Math.min(1, f * 7) * (1 - f) * 1.1 * Math.min(1, dp.hot / 20); m.material.rotation = side * -0.18;
         });
 
+        // Under current: bolts all over them while it goes through, down into the floor, and now and then a small one until it is over
+        if (fresh && dp.zap > 0 && !dp.carried && s.phase === 'fight') { const big = dp.solo ? 1.85 : 1; const spot = () => [px + rand(-0.36, 0.36) * big, py + rand(0.15, 1.8) * big]; const many = dp.buzz ? 6 : Math.random() < dt * 9 ? 2 : 0; for (let q = 0; q < many; q += 1) { const [x0, y0] = spot(); const [x1, y1] = spot(); bolt(x0, y0, mix2(x0, x1, dp.buzz ? 1 : 0.5), mix2(y0, y1, dp.buzz ? 1 : 0.35), pz + (dp.solo ? 1.3 : 0.45), big * (dp.buzz ? 1 : 0.7)); } if (dp.buzz && dp.ground) for (const side of [-1, 1]) bolt(px + side * 0.14 * big, py + 0.3, px + side * rand(0.45, 1.1) * big, py + 0.03, pz + (dp.solo ? 1.2 : 0.4), big * 0.9, 4); }
+
         // Continuous droplets & slide kick dust!
         if (dyedFx[i] > 0) dyedFx[i] = Math.max(0, dyedFx[i] - dt);
         if (!still() && !s.stop) {
@@ -2360,6 +2394,11 @@ export function createView(canvas, sharp, still = () => false) {
         const fan = createJassminFans({ steps: TOON_GRADIENT, face: cMatArtistHead, head: cHeadGeo, sign: makeSignMat });
         for (const fm of fanMeshes) { fm.jassmin = fan(fm.col * 2 + fm.row, fm.col + fm.row * 3); fm.grp.add(fm.jassmin); }
         for (const ff of frontFans) { ff.jassmin = fan(ff.col * 3 + 1, ff.col + 2); ff.grp.add(ff.jassmin); }
+      }
+      if (s.who.includes('bursheh') && !fanMeshes[0].bursheh) { // and so do his
+        const fan = createBurshehFans({ steps: TOON_GRADIENT, face: cMatArtistHead, head: cHeadGeo, sign: makeSignMat });
+        for (const fm of fanMeshes) { fm.bursheh = fan(fm.col * 2 + fm.row, fm.col + fm.row * 3); fm.grp.add(fm.bursheh); }
+        for (const ff of frontFans) { ff.bursheh = fan(ff.col * 2, ff.col + 2); ff.grp.add(ff.bursheh); }
       }
       const hideBackRow = lobby || tier >= 1;
       const thinCrowd = lobby || tier >= 2;
@@ -2430,8 +2469,8 @@ export function createView(canvas, sharp, still = () => false) {
           if (cryCD <= 0 && s.p[up].solo < 360) { cryCD = 1.9; word(up === 0 ? first + 120 : last - 120, PIT - 42, pickOne(PIT_TALK[upId].cries), css(GLOW[upId]), 14, 1.4); }
         }
       }
-      // Every step of a boss is felt.
-      s.p.forEach((p, i) => { if (!p.solo || !p.ground || s.stop) return; strides[i] += Math.abs(p.vx) * dt * 60; if (strides[i] < 62) return; strides[i] = 0; shake = Math.max(shake, 0.16); dips.ampPulse = Math.max(dips.ampPulse, 0.7); spawnSparks(toWorldX(p.x), toWorldY(p.y) + 0.05, 7, 0x8a8072, 2.8, 0.4, 1.2); });
+      // Every step of a boss is felt. The Vampire takes none.
+      s.p.forEach((p, i) => { if (!p.solo || !p.ground || s.stop || s.who[i] === 'bursheh') return; strides[i] += Math.abs(p.vx) * dt * 60; if (strides[i] < 62) return; strides[i] = 0; shake = Math.max(shake, 0.16); dips.ampPulse = Math.max(dips.ampPulse, 0.7); spawnSparks(toWorldX(p.x), toWorldY(p.y) + 0.05, 7, 0x8a8072, 2.8, 0.4, 1.2); });
       const [ep, ec] = [emberGeo.attributes.position, emberGeo.attributes.color];
       embers.forEach((e, i) => { if (e.left > 0) { e.left -= dt; e.x += (e.vx + Math.sin(t * 5 + i) * 0.5) * dt; e.y += e.vy * dt; } ep.setXYZ(i, e.x, e.left > 0 ? e.y : -99, e.z); tone.setHex(e.hex).multiplyScalar(Math.max(0, e.left / e.full)); ec.setXYZ(i, tone.r, tone.g, tone.b); });
       ep.needsUpdate = true; ec.needsUpdate = true;
@@ -2503,6 +2542,12 @@ export function createView(canvas, sharp, still = () => false) {
           item.tail.scale.set(Math.sign(q.vx || 1) * 0.95, 0.3, 1);
           item.tail.rotation.z = Math.atan2(-q.vy, Math.abs(q.vx)) * Math.sign(q.vx || 1);
           if (!lobby && Math.random() < 0.5) spawnSparks(sxw, syw, 1, Math.random() < 0.5 ? 0xff5a1c : 0xffc04a, 1.5, 0.3, 0.7);
+        } else if (q.kind > 4) { // Bursheh's: the cable and the in-ears whirl flat through the air, the battery tumbles
+          const kind = ['cable', 'ears', 'battery'][q.kind - 5]; const item = takeShot(kind); const way = Math.sign(q.vx || 1);
+          item.g.position.set(sxw, syw, 0.48); item.c.rotation.set(kind === 'battery' ? 0.3 : 0.15, kind === 'battery' ? 0.4 : 0, -t * (kind === 'battery' ? 15 : 12) * way); item.c.scale.setScalar({ cable: 0.72, ears: 0.62, battery: 0.56 }[kind] * (q.back ? 1.2 : 1));
+          if (fresh) for (let b = 0; b < 3; b += 1) { const a = rand(0, 6.28); const far = rand(0.3, 0.62); bolt(sxw + Math.cos(a) * 0.12, syw + Math.sin(a) * 0.12, sxw + Math.cos(a + rand(-0.5, 0.5)) * far, syw + Math.sin(a + rand(-0.5, 0.5)) * far, 0.72, 0.8, 4); }
+          item.tail.scale.set(way * 0.95, 0.17, 1); item.tail.rotation.z = Math.atan2(-q.vy, Math.abs(q.vx)) * way;
+          if (!lobby && Math.random() < 0.5) spawnSparks(sxw, syw, 1, Math.random() < 0.5 ? 0xfff3a0 : 0x9cc8ff, 2.2, 0.25, 0.7);
         } else {
           const item = takeShot('dye');
           item.g.position.set(sxw, syw, 0.48);
@@ -2525,7 +2570,7 @@ export function createView(canvas, sharp, still = () => false) {
         item.kit.rotation.set(0, t * 14 + f.x, 0);
         item.puff.scale.set(1.7 * fade, (0.9 + Math.sin(t * 22 + f.x) * 0.25) * fade, 1.2 * fade);
       }
-      hideUnusedShots();
+      hideUnusedShots(); arcGeo.setDrawRange(0, arcs * EACH); arcMesh.visible = arcs > 0; if (arcs) { arcAt.needsUpdate = true; arcCol.needsUpdate = true; }
       // Clem's breakable floating frames!
       for (const id in marks) {
         const m = marks[id]; const list = s.notes.filter((o) => s.who[o.of] === id).slice(-4); m.count = list.length;
@@ -2624,7 +2669,7 @@ export function createView(canvas, sharp, still = () => false) {
         }
       }
       // Light behind the boss, as on a record sleeve
-      s.p.forEach((p, i) => { const h = behind[i]; const want = p.solo ? 0.5 + Math.sin(t * 2.33) * 0.06 : 0; h.material.opacity += (want - h.material.opacity) * Math.min(1, dt * 9); h.visible = h.material.opacity > 0.01; h.material.color.setHex(BEHIND[s.who[i]] ?? 0xffffff); h.position.set(toWorldX(p.x), toWorldY(p.y) + 1.9, s.who[i] === 'jassmin' || s.who[i] === 'adi' ? -3.5 : -1.1); }); // the two animals are long: it must stay behind the tail too
+      s.p.forEach((p, i) => { const h = behind[i]; const want = p.solo ? 0.5 + Math.sin(t * 2.33) * 0.06 : 0; h.material.opacity += (want - h.material.opacity) * Math.min(1, dt * 9); h.visible = h.material.opacity > 0.01; h.material.color.setHex(BEHIND[s.who[i]] ?? 0xffffff); h.position.set(toWorldX(p.x), toWorldY(p.y) + 1.9, { jassmin: -3.5, adi: -3.5, bursheh: -2.5 }[s.who[i]] ?? -1.1); }); // the two animals are long: it must stay behind the tail too, and behind the cape
       paws.forEach((m, i) => {
         const h = s.hands.filter((q) => q.k >= 22)[i]; m.visible = !!h; if (!h) return;
         const k = Math.min(1, (h.k - 22) / 4) * (h.k > 74 ? (84 - h.k) / 10 : 1); m.position.set(toWorldX(h.x), toWorldY(h.y) - 1.5 * (1 - k), 0.52); m.rotation.y = h.x > s.p[h.of].x ? -0.5 : 0.5;
@@ -2766,6 +2811,9 @@ export function createView(canvas, sharp, still = () => false) {
       const [fullW, fullH] = [sharp.width / dots, sharp.height / dots];
       camera.setViewOffset(fullW, fullH, 0, camState.covered * 0.5, fullW, fullH);
 
+      // Whenever the stage changes, the graphics chip gets all of it at once and works on it side by side. One thing after the other, in the
+      // middle of drawing, kept an iPhone waiting for many seconds on a first visit, and again when a boss came. The menu only needs what it shows.
+      const scenery = `${lobby} ${tier} ${s.venue} ${s.who} ${fighters.ready(s.who)}`; if (scenery !== prepared) { prepared = scenery; renderer.compile(lobby ? { traverse: (each) => scene.traverseVisible(each), traverseVisible() {} } : scene, camera, scene); }
       renderer.render(scene, camera);
 
       // ---------- HIGH-DPI 2D OVERLAY (Floating Words + Off-Screen Recovery Badges!) ----------
@@ -2780,7 +2828,7 @@ export function createView(canvas, sharp, still = () => false) {
           }
         }
       }
-      const cues = s.hands.some((h) => h.k <= PAW_WARN) || s.notes.length > 0 || s.p.some((p) => p.cast || p.coil);
+      const cues = s.hands.some((h) => h.k <= PAW_WARN) || s.notes.length > 0 || s.p.some((p) => p.cast || p.coil || p.bats);
       const talk = cues || words.length > 0 || offscreen.length > 0 || (seen && s.phase !== 'point' && (s.phase === 'ready' || s.round < 150));
       if (talk || inked) {
         screen.setTransform(1, 0, 0, 1, 0, 0);
@@ -2867,7 +2915,7 @@ export function createView(canvas, sharp, still = () => false) {
 
     clear() {
       sparkInst.count = 0; sparkInst.visible = false;
-      resetShots(); hideUnusedShots();
+      resetShots(); hideUnusedShots(); arcs = 0; arcMesh.visible = false;
       for (const sb of spotBeams) sb.m.visible = false;
       for (const r of [...rings, ...rushes, ...claws]) { fxGroup.remove(r.m); r.m.material.dispose(); }
       for (const fl of falling) fxGroup.remove(fl.m);

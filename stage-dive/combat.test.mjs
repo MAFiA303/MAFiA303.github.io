@@ -451,7 +451,7 @@ test('view3d combat shield and FX visibility flags always coerce to strict boole
 });
 
 test('delayed online inputs converge on the same fight through simultaneous bosses across all fighters', () => {
-  for (const roster of [['saad', 'clem'], ['sharkas', 'saad'], ['clem', 'adi'], ['adi', 'sharkas'], ['jassmin', 'saad'], ['adi', 'jassmin']]) {
+  for (const roster of [['saad', 'clem'], ['sharkas', 'saad'], ['clem', 'adi'], ['adi', 'sharkas'], ['jassmin', 'saad'], ['adi', 'jassmin'], ['bursheh', 'saad'], ['jassmin', 'bursheh']]) {
     const start = R.create(912, roster);
     start.phase = 'fight';
     start.p.forEach((p) => { p.charge = R.FULL; });
@@ -467,6 +467,7 @@ test('delayed online inputs converge on the same fight through simultaneous boss
       if (id === 'sharkas') return t % 120 === 63 ? R.SHOOT : 0;
       if (id === 'adi') return t % 115 === 55 ? R.SHOOT : t % 75 === 22 ? R.HIT : 0;
       if (id === 'jassmin') return t % 90 === 40 ? R.SHOOT : t % 200 === 150 ? R.DOWN | R.SHOOT : t % 60 === 22 ? R.HIT : t % 50 < 20 ? R.RIGHT : 0;
+      if (id === 'bursheh') return t % 70 === 30 ? R.SHOOT : t % 60 === 12 ? R.HIT : t % 90 < 30 ? R.LEFT : 0;
       return [55, 80].includes(t % 155) ? R.SHOOT : t % 155 === 99 ? R.HIT : 0;
     };
     for (let t = 0; t < 900; t += 1) {
@@ -490,11 +491,11 @@ test('every fighter has a row in every table that is looked up by fighter', () =
     'sim.js': ['BOSS'],
     'bosses.js': ['GLOW', 'BEHIND'],
     'fighters3d.js': ['TINT', 'TINT_HEX', 'exprMaps', 'STUDIO'],
-    'view3d.js': ['TINT_HEX', 'PIT_TALK'],
+    'view3d.js': ['TINT_HEX', 'PIT_TALK', 'BOSS_HEAD_TOP'],
     'main.js': ['NAME', 'GONE', 'BOSS_NAME', 'STUDIO'],
   };
   const ids = Object.keys(R.CAST);
-  assert.ok(ids.includes('jassmin'));
+  assert.ok(ids.includes('jassmin') && ids.includes('bursheh'));
   for (const [file, names] of Object.entries(tables)) for (const name of names) {
     const start = text(file).search(new RegExp(`const ${name} = \\{`));
     assert.ok(start >= 0, `${file} has no table called ${name}`);
@@ -623,7 +624,96 @@ test('a pounce never carries the cat over the edge of the stage', () => {
 test('Jassmin stays a secret until she is unlocked', () => {
   const page = text('index.html');
   for (const tag of page.match(/<button[^>]*data-who="jassmin"[^>]*>/g)) assert.match(tag, /\bhidden\b/);
-  assert.match(text('main.js'), /const ROSTER = \['saad', 'sharkas', 'clem', 'adi'\];/);
+  const roster = text('main.js').match(/const ROSTER = \[([^\]]*)\];/); assert.ok(roster && !roster[1].includes('jassmin'), 'the page only knows her once she is found');
+});
+
+/* ---------- Bursheh, the bassist who also does the sound ---------- */
+
+const [CABLE, EARS, BATTERY] = [5, 6, 7];
+// One throw at somebody who stands still. kit: what he has in his hand. Says what happened on the way.
+function thrown(kit, { foe = 'saad', guard = 0, own = {}, them = {}, steps = 40 } = {}) {
+  const s = arena('bursheh', false, foe); Object.assign(s.p[0], { kit, ...own }); Object.assign(s.p[1], { x: 600, ...them }); const said = [];
+  for (let n = 0; n < steps; n += 1) R.step(s, [n ? 0 : R.SHOOT, guard], (what, who, x, y, k) => said.push({ what, who, x, y, k })); return { s, said, heard: (what) => said.filter((q) => q.what === what).length };
+}
+
+test('Bursheh is no secret: everybody can pick him, and fight against him', () => {
+  for (const tag of text('index.html').match(/<button[^>]*data-who="bursheh"[^>]*>/g)) assert.doesNotMatch(tag, /\bhidden\b/);
+  assert.match(text('main.js').match(/const ROSTER = \[([^\]]*)\];/)[1], /'bursheh'/);
+});
+
+test('Bursheh throws a cable, then in-ears, then a battery, and with triple strings all three at once', () => {
+  const s = arena('bursheh', false, 'saad'); s.p[1].x = 980; s.p[1].safe = 9999; const got = [];
+  for (let n = 0; n < 4; n += 1) { s.p[0].ammo = 3; run(s, 1, R.SHOOT); const before = new Set(s.shots); for (let k = 0; k < 20; k += 1) { R.step(s, [0, 0], (what, who, x, y, kind) => { if (what === 'shoot') got.push(kind); }); } before.clear(); }
+  assert.deepEqual(got, [CABLE, EARS, BATTERY, CABLE]);
+  const t = arena('bursheh', false, 'saad'); t.p[1].x = 980; Object.assign(t.p[0], { triple: 300, kit: 1 }); run(t, 8, R.SHOOT); assert.deepEqual(t.shots.map((q) => q.kind).sort(), [CABLE, EARS, BATTERY]); assert.equal(t.p[0].kit, 1, 'and afterwards it goes on where it was');
+});
+
+test('everything Bursheh throws electrocutes: one long shock, then a jolt every now and then while the feet are on the floor', () => {
+  for (const kit of [0, 1, 2]) {
+    const { s, heard } = thrown(kit, { foe: 'sharkas', steps: 20 }); const p = s.p[1]; assert.equal(heard('zap'), 1, `throw ${kit}`); assert.ok(p.zap > 100 && p.buzz > 8 && p.stun > 8, 'the current goes right through'); const { hp } = p; let jolts = 0; let buzz = 0;
+    for (let n = 0; n < 220; n += 1) { R.step(s, [0, 0], (what) => { if (what === 'jolt') jolts += 1; }); if (p.buzz) buzz += 1; } assert.ok(jolts >= 3 && jolts <= 5, `${jolts} jolts`); assert.equal(p.hp, hp - jolts * 2); assert.ok(buzz > 20); assert.equal(p.zap + p.buzz, 0, 'and then it is over'); assert.equal(p.sticky + p.bleed + p.hot + p.daze + p.bruise, 0, 'nothing of what the others do');
+  }
+});
+
+test('no ground, no current: whoever jumps in time gets no jolt', () => {
+  const count = (jump) => { const s = arena('bursheh', false, 'saad'); Object.assign(s.p[1], { x: 700, zap: 150, zapTick: 28, zapBy: 0 }); let jolts = 0; for (let n = 0; n < 160; n += 1) { const q = s.p[1]; R.step(s, [0, jump && q.ground && q.zapTick < 14 ? R.JUMP : jump && !q.ground && q.vy < 0 ? R.JUMP : 0], (what) => { if (what === 'jolt') jolts += 1; }); } return jolts; };
+  assert.ok(count(false) >= 3); assert.equal(count(true), 0);
+});
+
+test('a jolt stops whatever somebody is doing, only a boss does not care', () => {
+  const s = arena('bursheh', false, 'saad'); Object.assign(s.p[1], { x: 700, zap: 90, zapTick: 2, zapBy: 0, move: R.BIG, mt: 2 }); run(s, 3); assert.equal(s.p[1].move, 0); assert.ok(s.p[1].stun > 0); run(s, 14); assert.equal(s.p[1].stun, 0, 'but only for a moment');
+  const b = arena('bursheh', false, 'sharkas'); Object.assign(b.p[1], { x: 800, solo: 400, cast: 12, aim: -1, zap: 90, zapTick: 2, zapBy: 0 }); run(b, 3); assert.equal(b.p[1].hp, 98); assert.equal(b.p[1].stun, 0); assert.ok(b.p[1].cast > 0, 'the cannon goes on winding up');
+  const last = arena('bursheh', false, 'saad'); Object.assign(last.p[1], { x: 700, hp: 2, zap: 90, zapTick: 1, zapBy: 0 }); run(last, 2); assert.equal(last.phase, 'point'); assert.equal(last.won, 0, 'the last jolt can end a round');
+});
+
+test('a guard keeps the current off, and a shirt from the merch table ends it', () => {
+  for (const kit of [0, 1, 2]) for (const x of [550, 600, 660]) { const { s, heard } = thrown(kit, { guard: R.DOWN, them: { x } }); const p = s.p[1]; assert.equal(heard('block'), 1); assert.equal(p.zap + p.buzz, 0); assert.ok(p.shield < 100); }
+  const s = arena('bursheh', false, 'saad'); Object.assign(s.p[1], { zap: 120, zapTick: 30, zapBy: 0 }); s.gear.push({ x: s.p[1].x, y: R.FLOOR - 20, kind: R.GEAR.indexOf('merch'), down: 0, left: 300 }); run(s, 2); assert.equal(s.p[1].zap, 0);
+});
+
+test('a throw that is hit back electrocutes Bursheh himself', () => {
+  const s = arena('bursheh', false, 'saad'); s.shots.push({ x: 545, y: R.FLOOR - 30, vx: -7, vy: 0, of: 1, fire: 0, kind: CABLE, left: 60, k: 1, back: 1 }); run(s, 12); assert.ok(s.p[0].zap > 0 && s.p[0].zapBy === 1);
+});
+
+test('the computer jumps when it is under current, the better it is the more often', () => {
+  const jolts = (level) => { let n = 0; for (let seed = 1; seed <= 40; seed += 1) { const s = arena('saad', false, 'bursheh'); s.p[0].x = 500; s.p[1].x = 840; s.p[1].safe = 9999; Object.assign(s.p[0], { zap: 150, zapTick: 28, zapBy: 1 }); const mind = { r: seed * 77 + 7 }; for (let k = 0; k < 150; k += 1) R.step(s, [R.computer(s, 0, mind, level), 0], (what) => { if (what === 'jolt') n += 1; }); } return n / 40; };
+  const [easy, expert] = ['easy', 'expert'].map(jolts); assert.ok(easy > expert + 0.5, `${easy} and ${expert} jolts`);
+});
+
+/* ---------- The Vampire ---------- */
+
+test('the vampire falls apart into bats, comes together behind the other one, and gets better from what he drinks', () => {
+  for (const way of [1, -1]) {
+    const s = arena('bursheh', true, 'saad'); Object.assign(s.p[0], { hp: 50, x: 600 - way * 90, face: way }); s.p[1].x = 600 + way * 90; const said = []; let bats = 0; let most = 0;
+    for (let n = 0; n < 130; n += 1) { const [me, them] = s.p; const was = [me.hp, them.hp]; R.step(s, [n ? 0 : R.SHOOT, 0], (what) => said.push(what)); if (s.p[0].bats) { bats += 1; assert.ok(s.p[0].safe > 0, 'nobody can hit a bat'); } if (said.at(-1) === 'sip' && s.p[0].hp > was[0]) most += s.p[0].hp - was[0]; if (said.filter((w) => w === 'bats').length && !s.p[0].bats && !most && s.p[0].sip) assert.ok((s.p[0].x - s.p[1].x) * way > 0, 'he stands behind them'); }
+    assert.equal(s.p[0].shells, 1); assert.equal(said.filter((w) => w === 'bats').length, 1); assert.ok(bats >= R.FLIGHT - 1); const sips = said.filter((w) => w === 'sip').length; assert.ok(sips >= 3 && sips <= 6, `${sips} sips`);
+    assert.ok(s.p[0].hp > 55 && s.p[0].hp <= 70, `he has ${s.p[0].hp} now`); assert.ok(s.p[1].hp < 88 && s.p[1].hp > 60, `and they have ${s.p[1].hp}`); assert.equal(s.p[1].bleed, 0, 'bleeding belongs to the kittens');
+  }
+});
+
+test('whoever has moved on when the bats arrive is not bitten, and he stands there open', () => {
+  const s = arena('bursheh', true, 'saad'); s.p[0].x = 480; s.p[1].x = 640; let gone = 0; const said = []; let open = 0;
+  for (let n = 0; n < 70; n += 1) { R.step(s, [n ? 0 : R.SHOOT, gone ? R.RIGHT : 0], (what) => { said.push(what); if (what === 'bats') gone = 1; }); if (gone && s.p[0].recover && !s.p[0].bats) open += 1; }
+  assert.ok(gone); assert.ok(!said.includes('sip')); assert.equal(s.p[1].hp, R.MAX_HP); assert.ok(open > 14, `open for ${open} steps`);
+});
+
+test('a guard keeps the vampire off, and he never heals without a bite', () => {
+  const s = arena('bursheh', true, 'saad'); s.p[0].hp = 40; s.p[1].x = 660; const said = []; for (let n = 0; n < 90; n += 1) R.step(s, [n ? 0 : R.SHOOT, R.DOWN], (what) => said.push(what)); assert.ok(said.includes('block')); assert.ok(!said.includes('sip')); assert.ok(s.p[0].hp <= 40);
+});
+
+test('the bats go up to whoever stands on something, and never past the end of the boards', () => {
+  const high = stageWith((q) => q.amps.length && q.amps.some((o) => o.w > 100)); const s = R.create(high, ['bursheh', 'saad']); s.phase = 'fight'; s.next = 9999; const q = R.venueLayout(s).amps.find((o) => o.w > 100); Object.assign(s.p[1], { x: q.cx, y: q.y }); Object.assign(s.p[0], { x: q.cx < 600 ? q.cx + 130 : q.cx - 130, solo: 400 }); let sips = 0; for (let n = 0; n < 80; n += 1) R.step(s, [n ? 0 : R.SHOOT, 0], (what) => { if (what === 'sip') sips += 1; }); assert.ok(sips > 2, 'also up there');
+  for (const way of [1, -1]) for (const near of [4, 20, 60]) { const e = arena('bursheh', true, 'saad'); const [a, z] = R.edges(e); e.p[1].x = way > 0 ? z - near : a + near; e.p[0].x = way > 0 ? z - 230 : a + 230; for (let n = 0; n < 110; n += 1) { run(e, 1, n ? 0 : R.SHOOT); assert.ok(e.p[0].x >= a && e.p[0].x <= z && e.p[0].y <= R.FLOOR, `${near} px from the end: ${e.p[0].x.toFixed(0)}, ${e.p[0].y.toFixed(0)}`); } assert.ok(e.p[1].hp < R.MAX_HP || e.phase !== 'fight', 'and still bites there'); }
+  const off = arena('bursheh', true, 'saad'); const [a, z] = R.edges(off); off.p[0].x = 640; Object.assign(off.p[1], { x: z + 70, y: R.FLOOR - 60, vy: -4, ground: 0 }); for (let n = 0; n < 60; n += 1) { run(off, 1, n ? 0 : R.SHOOT); assert.ok(off.p[0].x >= a && off.p[0].x <= z); }
+});
+
+test('the ring that warns of the bats is where somebody who stands still is bitten, as far as they can fly', () => {
+  for (const way of [1, -1]) for (const far of [70, 150, 240]) for (const off of [0, 1]) {
+    const s = arena('bursheh', true, 'saad'); const start = 600 - way * 190; s.p[0].x = start; s.p[1].x = start + way * far; let ring = null; let bitten = false; let moved = false;
+    for (let n = 0; n < 60; n += 1) { R.step(s, [n ? 0 : R.SHOOT, 0], (what) => { if (what === 'sip') bitten = true; }); if (s.p[0].cast === 1) ring = R.roost(s, 0); if (s.p[0].bats && !moved) { moved = true; assert.ok(Math.abs(ring.at - s.p[1].x) < 1, 'it lies under their feet'); s.p[1].x = ring.at + way * (off ? R.BITE + 2 : R.BITE - 2); } }
+    assert.ok(moved); assert.equal(bitten, !off, `${far} px away, ${off ? 'just outside' : 'just inside'} the ring`);
+  }
+  const s = arena('bursheh', true, 'saad'); s.p[0].x = 220; s.p[1].x = 960; let sips = 0; for (let n = 0; n < 90; n += 1) R.step(s, [n ? 0 : R.SHOOT, 0], (what) => { if (what === 'sip') sips += 1; }); assert.equal(sips, 0, 'too far for bats');
 });
 
 // The loop of the page itself, with a screen that draws `fps` times a second and hears of its buttons just before it draws.
@@ -732,7 +822,7 @@ test('when too little time is left for a special, Shoot is an ordinary shot agai
     for (let n = 0; n < 8; n += 1) { R.step(s, [n ? 0 : R.SHOOT, 0], (what) => { if (what === 'shoot') shot = 1; }); if (s.p[0].cast) cast = 1; }
     return { did: cast ? 'special' : shot ? 'shot' : 'nothing', shells: s.p[0].shells, offered };
   };
-  for (const [who, last] of [['jassmin', 85], ['sharkas', 19], ['adi', 23]]) {
+  for (const [who, last] of [['jassmin', 85], ['sharkas', 19], ['adi', 23], ['bursheh', R.BITE_WIND + R.FLIGHT + R.SIP + 7]]) {
     assert.deepEqual(tryAt(who, last), { did: 'special', shells: 1, offered: 1 }, `${who} with ${last} steps left`);
     for (const left of [last - 1, last - 2, 12]) assert.deepEqual(tryAt(who, left), { did: 'shot', shells: 1, offered: 0 }, `${who} with ${left} steps left`);
     assert.equal(tryAt(who, last - 1, { ammo: 0 }).did, 'nothing', 'no ammo, no shot');
@@ -779,11 +869,11 @@ test('no boss is much stronger than the others when both sides have one ready', 
   for (const id of ids) { const part = won[id] / of[id]; assert.ok(part > 0.42 && part < 0.58, `${id} wins ${Math.round(part * 100)}% of ${of[id]} fights with a boss on both sides. Chance alone moves this by 3: play some thousand before changing a number, and then only one at a time`); }
 });
 
-test('the Street Cat and the Moose have every bone the game moves, and stay small enough for a phone', () => {
-  const both = ['Arm', 'Fore', 'Paw', 'Thigh', 'Shin', 'Hock'].flatMap((b) => [`${b}L`, `${b}R`]).concat('Body', 'Chest', 'Hips', 'Neck', 'Head', 'Jaw', 'Tail1');
-  for (const [file, code, more] of [['streetcat.glb', 'streetcat.js', ['Tail2', 'Tail3', 'Tail4', 'Tail5', 'Tail6']], ['moose.glb', 'moose.js', ['Bell']]]) {
+test('the Street Cat, the Moose and the Vampire have every bone the game moves, and stay small enough for a phone', () => {
+  const sides = (...list) => list.flatMap((b) => [`${b}L`, `${b}R`]); const both = sides('Arm', 'Fore', 'Paw', 'Thigh', 'Shin', 'Hock').concat('Body', 'Chest', 'Hips', 'Neck', 'Head', 'Jaw', 'Tail1'); const cloth = [...sides('Arm', 'Fore', 'Paw', 'Fing', 'Tip', 'Thumb', 'Hair', 'Cape'), 'HairL2', 'HairR2', 'CapeL2', 'CapeR2', ...[0, 1, 2, 3, 4, 5].flatMap((i) => [`Skirt${i}`, `Hem${i}`])];
+  for (const [file, code, more] of [['streetcat.glb', 'streetcat.js', [...both, 'Tail2', 'Tail3', 'Tail4', 'Tail5', 'Tail6']], ['moose.glb', 'moose.js', [...both, 'Bell']], ['vampire.glb', 'vampire.js', cloth]]) {
     const b = readFileSync(new URL(`./assets/${file}`, import.meta.url)); assert.equal(b.toString('latin1', 0, 4), 'glTF'); const size = b.readUInt32LE(12); const g = JSON.parse(b.toString('utf8', 20, 20 + size)); const bin = b.subarray(28 + size);
-    const names = g.skins[0].joints.map((i) => g.nodes[i].name); for (const n of [...both, ...more]) assert.ok(names.includes(n), `${file} has no bone ${n}`);
+    const names = g.skins[0].joints.map((i) => g.nodes[i].name); for (const n of more) assert.ok(names.includes(n), `${file} has no bone ${n}`);
     for (const [, n] of text(code).matchAll(/bones\.([A-Z]\w*)/g)) assert.ok(names.includes(n), `${code} moves ${n}, which ${file} does not have`);
     const part = g.meshes[0].primitives[0]; const view = (a) => { const v = g.bufferViews[g.accessors[a].bufferView]; return bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength); }; const [joints, weights] = [view(part.attributes.JOINTS_0), view(part.attributes.WEIGHTS_0)];
     for (let i = 0; i < weights.length; i += 4) { assert.equal(weights[i] + weights[i + 1] + weights[i + 2] + weights[i + 3], 255, `${file}, point ${i / 4}: its bones pull it apart`); assert.ok(Math.max(joints[i], joints[i + 1], joints[i + 2], joints[i + 3]) < names.length); }
@@ -794,7 +884,7 @@ test('the Street Cat and the Moose have every bone the game moves, and stay smal
 test('every file the page loads is asked for under one address, so that nobody loads it twice', () => {
   const tags = {}; const read = new Set(); const todo = ['index.html']; // from the page on to everything it asks for. The old flat version (view.js, fighters.js) is still in the folder, but no page asks for it
   while (todo.length) { const file = todo.pop(); if (read.has(file)) continue; read.add(file); for (const [, name, tag] of text(file).matchAll(/['"](?:\.\/)?((?:assets\/)?[\w-]+\.(?:js|css|glb))(\?v=\d+)?['"]/g)) { (tags[name] ||= new Set()).add(tag || 'none'); if (/\.js$/.test(name) && existsSync(new URL(`./${name}`, import.meta.url))) todo.push(name); } }
-  for (const must of ['main.js', 'sim.js', 'view3d.js', 'streetcat.js', 'moose.js', 'beast.js', 'assets/streetcat.glb', 'assets/moose.glb']) assert.ok(tags[must], `${must} is part of the page`);
+  for (const must of ['main.js', 'sim.js', 'view3d.js', 'streetcat.js', 'moose.js', 'beast.js', 'assets/streetcat.glb', 'assets/moose.glb', 'bursheh.js', 'vampire.js', 'crew.js', 'assets/vampire.glb']) assert.ok(tags[must], `${must} is part of the page`);
   for (const [name, all] of Object.entries(tags)) assert.equal(all.size, 1, `${name} is asked for as ${[...all].join(' and ')}`);
 });
 
@@ -815,7 +905,7 @@ test('whoever stands on a body that never comes is known to be missing, the othe
   const { createFighters3D } = await import('./fighters3d.js'); const { error } = console; console.error = () => {}; globalThis.document = { createElementNS: () => ({ addEventListener() {}, removeEventListener() {} }) }; // pictures that never load
   try {
     const f = createFighters3D({ add() {}, remove() {} }, undefined, (file) => (/saad/.test(file) ? Promise.reject(new Error('no line')) : new Promise(() => {}))); assert.equal(f.ready(['saad', 'clem']), false); assert.equal(f.lost(['saad', 'clem']), false, 'not given up yet');
-    await new Promise((ok) => setTimeout(ok, 5)); assert.equal(f.lost(['saad', 'clem']), true); assert.equal(f.lost(['sharkas', 'adi']), true, 'Adi stands on the same body'); assert.equal(f.lost(['sharkas', 'jassmin']), false, 'these two are still on their way'); assert.equal(f.ready(['sharkas', 'jassmin']), false);
+    await new Promise((ok) => setTimeout(ok, 5)); assert.equal(f.lost(['saad', 'clem']), true); assert.equal(f.lost(['sharkas', 'adi']), true, 'Adi stands on the same body'); assert.equal(f.lost(['sharkas', 'jassmin']), false, 'these two are still on their way'); assert.equal(f.ready(['sharkas', 'jassmin']), false); assert.equal(f.lost(['bursheh', 'clem']), false, 'and so is Bursheh, who stands on Adam’s');
   } finally { console.error = error; delete globalThis.document; }
 });
 
@@ -1245,6 +1335,15 @@ test('projectiles & sparks are pooled/instanced, stage props are batched, and me
   assert.match(v3, /sparkInst\s*=\s*new THREE\.InstancedMesh\(/, 'sparks render via a single InstancedMesh draw call');
   assert.match(v3, /setLobby\(/, 'view3d exposes setLobby to reduce menu GPU cost');
   assert.match(main, /view\.setLobby\(/, 'main.js toggles lobby rendering mode when entering/leaving home screen');
+});
+
+test('a first visit gets everything on stage ready once: one surface for every ink line, no light that comes later, one studio for all the cards', async () => {
+  const { outline } = await import('./ink.js'); const lines = [outline(0.0042), outline('0.0075'), outline(0.03, { color: 0x07090b })]; const made = lines.map((m) => { const s = { uniforms: {}, vertexShader: '#include <common>\n#include <begin_vertex>\n#include <project_vertex>' }; m.onBeforeCompile(s); return s; });
+  assert.equal(new Set(made.map((s) => s.vertexShader)).size, 1, 'a thicker line is not another surface'); assert.equal(new Set(lines.map((m) => m.customProgramCacheKey())).size, 1); assert.deepEqual(made.map((s) => s.uniforms.uWide.value), [0.0042, 0.0075, 0.03]);
+  const fur = outline(0.01, { bristle: { value: 0 } }); const s = { uniforms: {}, vertexShader: '#include <common>\n#include <begin_vertex>\n#include <project_vertex>' }; fur.onBeforeCompile(s); assert.notEqual(fur.customProgramCacheKey(), lines[0].customProgramCacheKey(), 'fur stands up, so it is one of its own'); assert.ok(s.uniforms.uBristle);
+  const { createFighters3D } = await import('./fighters3d.js'); const on = []; globalThis.document = { createElementNS: () => ({ addEventListener() {}, removeEventListener() {} }) }; try { createFighters3D({ add: (...o) => on.push(...o), remove() {} }, undefined, () => new Promise(() => {})); } finally { delete globalThis.document; } assert.equal(on.filter((o) => o.isPointLight).length, 2, 'both lights are there before anybody is');
+  const f3 = text('fighters3d.js'); assert.equal(f3.match(/new THREE\.PointLight/g).length, 1, 'and nobody brings another one along'); assert.equal(f3.match(/new THREE\.WebGLRenderer/g).length, 1); assert.match(f3, /const renderer = photoStudio\(\)/);
+  const view = text('view3d.js'); assert.match(view, /shadowMap\.type = THREE\.PCFShadowMap;/, 'the kind of shadow three.js really draws, otherwise all of it is got ready twice'); assert.ok(view.indexOf('renderer.compile(lobby') > 0 && view.indexOf('renderer.compile(lobby') < view.indexOf('renderer.render(scene, camera)'), 'first all at once, then the picture');
 });
 
 test('boneLocalY computes exact root-local bone height without full-tree updateMatrixWorld(true) in poseFighter foot anchoring', async () => {
