@@ -56,7 +56,7 @@ export async function makeVampire(steps) {
       _q.copy(way).normalize(); _n.crossVectors(flat, _q).normalize(); _o.crossVectors(_q, _n).normalize(); m1.makeBasis(_q, _o, _n).multiply(rest); q3.setFromRotationMatrix(m1); end.quaternion.copy(q2).invert().multiply(q3);
     };
   };
-  const arms = { L: arm('L'), R: arm('R') }; const now = { low: 0, open: 0, drink: 0, guard: 0, run: 0, air: 0, gone: 0, lit: 1, rise: 1 }; const ends = [v3(), v3()]; const spots = Array.from({ length: BATS }, (_, i) => { const q = (k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }; return { lag: i / BATS * 0.42, x: (q(1) - 0.5) * 1.7, y: 0.25 + q(2) * 3.1, z: (q(3) - 0.5) * 0.9, turn: q(4) * PI * 2, size: 0.62 + q(5) * 0.5, lean: (q(6) - 0.5) * 1.2, speed: 0.7 + q(7) * 0.7 }; });
+  const arms = { L: arm('L'), R: arm('R') }; const now = { low: 0, open: 0, drink: 0, guard: 0, run: 0, air: 0, gone: 0, lit: 1, rise: 1 }; const spots = Array.from({ length: BATS }, (_, i) => { const q = (k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }; return { lag: i / BATS * 0.42, x: (q(1) - 0.5) * 1.7, y: 0.25 + q(2) * 3.1, z: (q(3) - 0.5) * 0.9, turn: q(4) * PI * 2, size: 0.62 + q(5) * 0.5, lean: (q(6) - 0.5) * 1.2, speed: 0.7 + q(7) * 0.7 }; });
   const tangent = Array.from({ length: 6 }, (_, i) => { const a = (i + 0.5) / 6 * PI * 2; return v3(Math.cos(a), 0, -Math.sin(a)); }); const dummy = new THREE.Object3D(); const [at, way, flat, out, here, dest] = Array.from({ length: 6 }, () => v3()); let last = 0; let after = 0; const curl = { L: 0, R: 0 }; const tilt = new THREE.Quaternion();
   const update = (t, { jaw = 0, hit = 0, how = {} } = {}) => {
     const { pull: drawn = 0, blow = 0, which = 0, big = false, go = 0, rise = 1, wind = 0, flight = null, sip = 0, guard = 0, air = false, vy = 0, stun = 0, face = 1, still = false } = how || {}; const pull = wind ? 0 : drawn; const beat = still ? 0 : t; const dt = clamp(t - last, 0, 0.1); last = t; const soon = (k, want, fast) => { now[k] += (want - now[k]) * (still ? 1 : 1 - Math.exp(-dt * fast)); return now[k]; };
@@ -102,7 +102,6 @@ export async function makeVampire(steps) {
         dummy.position.copy(here); dummy.rotation.set(-0.35 + q.lean * 0.4, Math.sin(turn) * 0.7, q.lean * 0.6 + Math.cos(turn) * 0.3); dummy.scale.setScalar(big2 * 0.62 * size / 1.69); dummy.updateMatrix(); bats.setMatrixAt(i, dummy.matrix); }
       bats.instanceMatrix.needsUpdate = true;
     }
-    if (den.visible) { root.updateMatrixWorld(true); bones[`Tip${side}`].getWorldPosition(ends[0]); bones[`Paw${side}`].getWorldPosition(ends[1]); ends[0].addScaledVector(here.subVectors(ends[0], ends[1]).normalize(), 0.5); }
   };
-  void UP; return { root, bones: {}, mats: [], look: { update, tip: (a, b) => { a.copy(ends[0]); b.copy(ends[1]); } } };
+  void UP; return { root, bones: {}, mats: [], look: { update } }; // no light follows his hands: it hung in the air behind them like splinters of glass
 }
