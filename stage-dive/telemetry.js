@@ -19,7 +19,7 @@ export const STAGE_DIVE_VISITED_KEY = 'stage-dive-visited-v1';
 
 const FIGHTERS = new Set(['saad', 'sharkas', 'clem', 'bursheh', 'adi', 'jassmin']);
 // The log turns away a whole visit that names anybody else. Whoever is new is added here after the log has learned the name.
-const LOGGED = new Set(['saad', 'sharkas', 'clem', 'adi', 'jassmin']);
+const LOGGED = new Set(['saad', 'sharkas', 'clem', 'bursheh', 'adi', 'jassmin']);
 const known = (map) => Object.fromEntries(Object.entries(map).filter(([who]) => LOGGED.has(who)));
 const MODES = new Set(['cpu', 'online', 'practice', 'daily', 'pair']);
 const DIFFS = new Set(['easy', 'normal', 'hard', 'expert']);

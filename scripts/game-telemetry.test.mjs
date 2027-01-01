@@ -11,6 +11,7 @@ import {
   isLocalHost,
   OPT_OUT_KEY,
 } from '../js/game-telemetry.js';
+import { CAST } from '../stage-dive/sim.js';
 import {
   createStageDiveTelemetry,
   STAGE_DIVE_DATABASE_ID,
@@ -289,13 +290,15 @@ test('Stage Dive telemetry logs characters, bosses, modes, matches, wins, secret
   t.dispose();
 });
 
-test('a fighter the visit log does not know yet is counted in Analytics, and never turns a whole visit away', async () => {
-  const env = makeFakeEnv({ href: 'https://mafium.com/stage-dive/' }); const adapter = makeFakeAdapter(); const allowed = new Set(['', 'saad', 'sharkas', 'clem', 'adi', 'jassmin']); // the names in the rules of the log
-  const t = createStageDiveTelemetry({ initialCharacter: 'bursheh', measurementId: 'G-STAGE12345', win: env.win, doc: env.doc, adapter, bootDelayMs: 0, heartbeatMs: 0, debounceMs: 10 }); await Promise.resolve();
-  t.trackMatchStart({ mode: 'cpu', character: 'bursheh', opponent: 'saad', difficulty: 'easy' }); t.trackBossActivate({ character: 'bursheh', mode: 'cpu' }); t.trackMatchStart({ mode: 'pair', character: 'bursheh', opponent: 'adi', pairSecond: 'adi' }); await t.flush({ force: true });
-  for (const fields of [adapter.creates[0].payload, adapter.updates.at(-1).fields]) { assert.ok(allowed.has(fields.lastCharacter)); for (const map of [fields.characters, fields.bosses]) for (const who of Object.keys(map)) assert.ok(allowed.has(who), `the log does not know ${who}`); }
-  assert.equal(adapter.updates.at(-1).fields.matches, 2, 'his matches still count'); assert.deepEqual(adapter.updates.at(-1).fields.characters, { adi: 1 });
-  const said = env.win.dataLayer.map((a) => Array.from(a)).filter(([what, name]) => what === 'event' && name === 'match_start'); assert.equal(said.length, 2); assert.equal(said[0][2].character, 'bursheh'); t.dispose();
+test('the visit log counts everybody who can fight', async () => {
+  for (const who of Object.keys(CAST)) {
+    const env = makeFakeEnv({ href: 'https://mafium.com/stage-dive/' }); const adapter = makeFakeAdapter();
+    const t = createStageDiveTelemetry({ initialCharacter: who, measurementId: 'G-STAGE12345', win: env.win, doc: env.doc, adapter, bootDelayMs: 0, heartbeatMs: 0, debounceMs: 10 }); await Promise.resolve();
+    t.trackMatchStart({ mode: 'cpu', character: who, opponent: 'saad', difficulty: 'easy' }); t.trackBossActivate({ character: who, mode: 'cpu' }); await t.flush({ force: true }); t.dispose();
+    const { lastCharacter, characters, bosses, matches } = adapter.updates.at(-1).fields;
+    assert.deepEqual({ lastCharacter, characters, bosses, matches }, { lastCharacter: who, characters: { [who]: 1 }, bosses: { [who]: 1 }, matches: 1 }, `${who} is not counted. First the rules of the log have to know the name and be live, then it goes into LOGGED in telemetry.js`);
+    const said = env.win.dataLayer.map((a) => Array.from(a)).find(([what, name]) => what === 'event' && name === 'match_start'); assert.equal(said[2].character, who);
+  }
 });
 
 test('Kvlt telemetry tracks heroes, guest solos, bands, monotonic picks/tours across resets, and keepalive fallback', async () => {

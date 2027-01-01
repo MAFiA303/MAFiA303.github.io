@@ -7,7 +7,7 @@ import { createButtons, createSteps } from './buttons.js?v=4';
 import { icon } from '../kvlt/draw.js?v=29';
 import { WORLDS } from '../kvlt/bands.js?v=29';
 import { play, wake, hush, setSound, setTune } from '../kvlt/sound.js?v=29';
-import { createStageDiveTelemetry } from './telemetry.js?v=2';
+import { createStageDiveTelemetry } from './telemetry.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
