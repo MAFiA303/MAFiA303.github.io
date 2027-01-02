@@ -17366,6 +17366,29 @@
       "automated": true,
       "verified": false,
       "edited": true
+    },
+    {
+      "id": "feed-9978571e905db47a",
+      "date": "2027-01-02",
+      "dateLabel": "Jan 2, 2027",
+      "title": "Hackers Breach AlmaLinux Bug Tracker via Suspected Zero-Day in MantisBT Software",
+      "shortTitle": "Hackers Breach AlmaLinux…",
+      "category": "security",
+      "region": "Global",
+      "org": "The Hacker News",
+      "significance": 2,
+      "highlight": false,
+      "tldr": "AlmaLinux has reset the passwords of every account that has ever signed in to its public bug tracker, after attackers compromised the site by exploiting a flaw in MantisBT, the software the tracker runs on, the community-run enterprise Linux distribution said yesterday.",
+      "details": [],
+      "related": [],
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2027/01/hackers-breach-almalinux-bug-tracker.html"
+        }
+      ],
+      "automated": true,
+      "verified": false
     }
   ]
 }
