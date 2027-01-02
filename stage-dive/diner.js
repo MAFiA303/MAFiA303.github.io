@@ -2,7 +2,7 @@
 
 import * as THREE from './lib/three.module.js';
 import { weld, egg } from './jassmin.js?v=2';
-import { rod, box, tube } from './bursheh.js?v=3';
+import { rod, box, tube } from './bursheh.js?v=4';
 
 const PI = Math.PI;
 

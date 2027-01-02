@@ -10,7 +10,7 @@ import { outline } from './ink.js?v=1';
 
 const PI = Math.PI; const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, k) => a + (b - a) * k; const clamp = (v) => Math.max(0, Math.min(1, v)); const out = (k) => 1 - (1 - k) ** 3; const ease = (k) => k * k * (3 - 2 * k);
-const [SKIN, LEATHER, SHIRT, PLACKET, CARGO, FLAP, BOOT, SOLE, STEEL, TAPE, PEARL] = [0xdca177, 0x15161a, 0x1b1f2a, 0x232836, 0x1b1e26, 0x252a35, 0x0f1014, 0x34373f, 0xc9ced6, 0x8d949b, 0xf1eee6];
+const [SKIN, LEATHER, SHIRT, PLACKET, CARGO, FLAP, BOOT, SOLE, STEEL, TAPE, PEARL] = [0xdca177, 0x17181d, 0x1b1f2a, 0x242938, 0x1b1e26, 0x262c38, 0x0f1014, 0x34373f, 0xdce2ea, 0x8d949b, 0xf6f3eb];
 const RED = 0xe0262e; const BLUE = 0x2f7fe8; const YELLOW = 0xf4c420;
 const ink = outline('0.0075'); const thin = outline('0.0042');
 export const tube = (points, r, n = 20, closed = false, sides = 7) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => (p.isVector3 ? p : v3(...p))), closed), n, r, sides, closed);
@@ -91,7 +91,7 @@ function long() { // what hangs, and swings: black locks, and over them the grey
 // Drawn the way a right-handed bassist holds it: neck to +X, the long horn up. Then turned in its own plane, so that in the fight he has it by the neck and the body is the heavy end.
 function bass(shine) {
   const P = (list) => list.map(([x, y]) => new THREE.Vector2(x, y)); const shape = new THREE.Shape(); shape.splineThru(P([[-0.735, 0.01], [-0.722, 0.092], [-0.655, 0.15], [-0.56, 0.152], [-0.465, 0.12], [-0.37, 0.12], [-0.27, 0.146], [-0.17, 0.168], [-0.112, 0.166], [-0.108, 0.148], [-0.17, 0.118], [-0.245, 0.085], [-0.285, 0.045], [-0.285, -0.04], [-0.262, -0.068], [-0.215, -0.1], [-0.2, -0.132], [-0.225, -0.142], [-0.31, -0.118], [-0.42, -0.1], [-0.53, -0.132], [-0.625, -0.15], [-0.705, -0.1], [-0.735, 0.01]])); // the long horn with the button for the strap, the short one below
-  const all = []; const add = (g, look, line = null) => all.push([g, look, line]); const std = (color, name) => { const m = new THREE.MeshStandardMaterial({ color, roughness: 0.8 }); m.name = `Bursheh_${name}`; return m; }; const [wood, dark, board, steel, black] = [std(0x7b4c2e, 'Neck'), std(0x17191d, 'Dark'), std(0x2a1a13, 'Board'), gloss(0xd3d8de), gloss(0x17191d, 0x4a525a)];
+  const all = []; const add = (g, look, line = null) => all.push([g, look, line]); const std = (color, name) => { const m = new THREE.MeshStandardMaterial({ color, roughness: 0.78 }); m.name = `Bursheh_${name}`; return m; }; const [wood, dark, board, steel, black] = [std(0x8e5835, 'Neck'), std(0x17191d, 'Dark'), std(0x2d1c14, 'Board'), gloss(0xe2e8f0), gloss(0x17191d, 0x4e5864)];
   add(new THREE.ExtrudeGeometry(shape, { depth: 0.036, bevelEnabled: true, bevelSize: 0.016, bevelThickness: 0.016, bevelSegments: 3, curveSegments: 40 }).translate(0, 0, -0.03), shine, ink);
   const neck = new THREE.Shape(P([[-0.3, 0.041], [0.45, 0.03], [0.45, -0.03], [-0.3, -0.041]])); add(new THREE.ExtrudeGeometry(neck, { depth: 0.02, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 1 }).translate(0, 0, -0.008), wood, ink); add(new THREE.ExtrudeGeometry(neck, { depth: 0.008, bevelEnabled: false }).scale(1, 0.97, 1).translate(-0.02, 0, 0.0165), board);
   const head = new THREE.Shape(); head.splineThru(P([[0.445, 0.032], [0.475, 0.052], [0.54, 0.062], [0.62, 0.05], [0.652, 0.02], [0.644, -0.02], [0.61, -0.052], [0.535, -0.06], [0.475, -0.05], [0.445, -0.032], [0.445, 0.032]])); add(new THREE.ExtrudeGeometry(head, { depth: 0.014, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 1 }).translate(0, 0, -0.018), wood, ink); add(new THREE.ExtrudeGeometry(head, { depth: 0.003, bevelEnabled: false }).scale(0.985, 0.93, 1).translate(0.008, 0, 0.0025), dark);
@@ -103,10 +103,10 @@ function bass(shine) {
   for (const [g] of all) g.rotateZ(PI); return all;
 }
 
-// Leather, and the lacquer of the bass, take the light in hard bright patches. The bands of light come from the same table as for everybody else.
+// Supple stylized satin/leather sheen (broad directional rolloff + gentle edge Fresnel so leather ribs & puffer baffles never show harsh white dots!)
 export function shiny(steps, name, color, much) {
   const m = new THREE.MeshToonMaterial({ color, gradientMap: steps, side: THREE.DoubleSide }); m.name = `Bursheh_${name}`; m.userData.own = name;
-  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float lit1 = max(0.0, dot(normal, normalize(vec3(-0.38, 0.56, 0.74)))); float lit2 = max(0.0, dot(normal, normalize(vec3(0.72, 0.34, 0.6)))); outgoingLight += ${much.toFixed(2)} * (vec3(0.036, 0.042, 0.052) * smoothstep(0.86, 0.93, lit1) + vec3(0.09, 0.1, 0.122) * smoothstep(0.964, 0.984, lit1) + vec3(0.036, 0.042, 0.054) * smoothstep(0.93, 0.965, lit2));\n#include <opaque_fragment>`); }; return m;
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float lit1 = max(0.0, dot(normal, normalize(vec3(-0.36, 0.58, 0.73)))); float lit2 = max(0.0, dot(normal, normalize(vec3(0.70, 0.36, 0.62)))); float edge = pow(1.0 - clamp(abs(normal.z), 0.0, 1.0), 2.6); outgoingLight += ${much.toFixed(2)} * (vec3(0.036, 0.042, 0.052) * smoothstep(0.68, 0.94, lit1) + vec3(0.038, 0.044, 0.056) * smoothstep(0.90, 0.98, lit1) + vec3(0.026, 0.032, 0.042) * smoothstep(0.78, 0.96, lit2) + vec3(0.036, 0.042, 0.054) * edge);\n#include <opaque_fragment>`); }; return m;
 }
 
 // Takes a fresh copy of Adam's body and turns it into Bursheh. steps: the bands of light all fighters are painted with.

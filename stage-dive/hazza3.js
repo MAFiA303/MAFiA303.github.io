@@ -5,7 +5,7 @@
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 import { strand, skin, weld, egg } from './jassmin.js?v=2';
-import { grid, dyed, rod, box, tube, axe, stroke, shiny } from './bursheh.js?v=3';
+import { grid, dyed, rod, box, tube, axe, stroke, shiny } from './bursheh.js?v=4';
 import { knit } from './adi.js?v=3';
 import { outline } from './ink.js?v=1';
 
@@ -47,10 +47,10 @@ export function dish(kind, thick = '0.05') { const g = new THREE.Group(); const 
 // The pattern of a kufiyeh the other way round: nearly all of it is black, with a fine white net, and thin lines with small leaves near the edge. One tile, repeated along the cloth.
 let cloth = null;
 export function weave() {
-  if (cloth) return cloth; const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#0c0c0f'; x.fillRect(0, 0, 256, 512); x.strokeStyle = x.fillStyle = '#cfcac0'; x.lineCap = 'round';
-  x.lineWidth = 2.6; for (let j = 0; j < 7; j += 1) for (let i = -1; i < 5; i += 1) { const [a, b] = [i * 64 + (j % 2) * 32, 170 + j * 36]; x.beginPath(); x.moveTo(a + 8, b + 4); x.lineTo(a + 27, b + 31); x.moveTo(a + 56, b + 4); x.lineTo(a + 37, b + 31); x.stroke(); } // the net, wide and thin
-  x.fillRect(0, 40, 256, 5); x.fillRect(0, 118, 256, 3); x.fillRect(0, 128, 256, 3); x.fillRect(0, 462, 256, 4);
-  for (let i = 0; i < 4; i += 1) { const a = i * 64 + 32; x.beginPath(); x.ellipse(a - 8, 82, 4, 14, 0.5, 0, 7); x.ellipse(a + 12, 82, 4, 14, -0.5, 0, 7); x.fill(); } // the leaves
+  if (cloth) return cloth; const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#0d0e13'; x.fillRect(0, 0, 256, 512); x.strokeStyle = x.fillStyle = '#dfd9cc'; x.lineCap = 'round';
+  x.lineWidth = 3.0; for (let j = 0; j < 7; j += 1) for (let i = -1; i < 5; i += 1) { const [a, b] = [i * 64 + (j % 2) * 32, 170 + j * 36]; x.beginPath(); x.moveTo(a + 8, b + 4); x.lineTo(a + 27, b + 31); x.moveTo(a + 56, b + 4); x.lineTo(a + 37, b + 31); x.stroke(); } // the net, wide and crisp
+  x.fillRect(0, 38, 256, 6); x.fillRect(0, 116, 256, 3.5); x.fillRect(0, 128, 256, 3.5); x.fillRect(0, 460, 256, 5);
+  for (let i = 0; i < 4; i += 1) { const a = i * 64 + 32; x.beginPath(); x.ellipse(a - 8, 82, 4.4, 14.5, 0.5, 0, 7); x.ellipse(a + 12, 82, 4.4, 14.5, -0.5, 0, 7); x.fill(); } // the leaves
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.flipY = false; return cloth = t;
 }
 // A sheet of it. at(s, k): s across the cloth, 0 the edge with the leaves, k along it. times: how often the pattern comes again.
@@ -66,7 +66,7 @@ function carve(v, bones = true) {
   v.x = x * narrow(y) + (x / r) * push; v.z = z * mix(0.96, 1, clamp((y - 1.03) / 0.1)) + (z / r) * push; v.y = y > 1.04 ? 1.04 + (y - 1.04) * TALL : y; return v;
 }
 const bent = (g, move) => { const p = g.attributes.position; const v = v3(); for (let i = 0; i < p.count; i += 1) { move(v.fromBufferAttribute(p, i)); p.setXYZ(i, v.x, v.y, v.z); } p.needsUpdate = true; g.computeVertexNormals(); return g; };
-const [ROOT, STRAW, SUN] = ['#7a5729', '#c4964c', '#ecd08c'].map(color);
+const [ROOT, STRAW, SUN] = ['#825b26', '#cfa04e', '#f4d992'].map(color);
 // Long and straight. It comes out from under the beanie behind the temples, nothing falls on his forehead. Then it hangs down in front of both shoulders and over his back, and swings.
 const scalp = (f, e, r = 1) => v3(Math.sin(f) * Math.cos(e) * 0.187 * r, 1.235 + Math.sin(e) * 0.197 * r, -0.006 + Math.cos(f) * Math.cos(e) * 0.17 * r);
 const shade = (i) => (k) => ROOT.clone().lerp(STRAW, clamp(0.25 + k * 1.5)).lerp(SUN, ease(clamp(k * 1.3 - 0.15)) * (0.35 + (i % 4) * 0.17));
@@ -121,7 +121,7 @@ export function buildHazza3(root, steps, face) {
     if (/Thigh/.test(n)) lean(o, where(`Thigh${side}`), where(`Shin${side}`), (t) => mix(0.84, 0.72, t)); else if (/Shin/.test(n)) lean(o, where(`Shin${side}`), where(`Foot${side}`), (t) => 0.74 + 0.06 * Math.sin(t * PI));
     o.material = mat(/Sole/.test(n) ? SOLE : /Boot/.test(n) ? CANVAS : /Thigh|Shin/.test(n) ? JEANS : /Torso|ShirtHem/.test(n) ? SHIRT : SKIN);
   });
-  let body = null; root.traverse((o) => { if (/Torso/.test(o.name)) body = o; }); const nylon = shiny(steps, 'nylon', 0x131418, 1.15); nylon.name = 'Hazza_Nylon'; nylon.userData.own = 'Hazza_Nylon';
+  let body = null; root.traverse((o) => { if (/Torso/.test(o.name)) body = o; }); const nylon = shiny(steps, 'nylon', 0x15161c, 0.85); nylon.name = 'Hazza_Nylon'; nylon.userData.own = 'Hazza_Nylon';
   const parts = new Map(); const into = (key, more, g) => { if (!parts.has(key)) parts.set(key, { ...more, list: [] }); parts.get(key).list.push(g); };
   const put = (bone, g, look, line = ink) => { if (/^(Head|Locks[LR]|Mane)$/.test(bone)) bent(g, (v) => carve(v, false)); g.applyMatrix4(back.clone().multiply(bones[bone].matrixWorld).invert()); const m = typeof look === 'number' ? mat(look) : look; into(`${bone} ${m.uuid} ${line?.uuid}`, { bone, look: m, line }, g); };
   const tinted = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: steps, side: THREE.DoubleSide }); tinted.name = 'Hazza_Tinted';
@@ -160,7 +160,11 @@ export function buildHazza3(root, steps, face) {
 
   // A thin nose with a bump, ears that stand off a little, and the hair
   put('Head', weld(strand([[0, 1.252, 0.146], [0, 1.228, 0.164], [0, 1.2, 0.173], [0, 1.176, 0.174], [0, 1.166, 0.162]], [0.008, 0.0115, 0.0105, 0.0135, 0.007], [0.008, 0.012, 0.012, 0.013, 0.008], { n: 9, steps: 12, face: v3(1, 0, 0.01) }), egg(0.012, 1.17, 0.156, 0.009, 0.008, 0.011), egg(-0.012, 1.17, 0.156, 0.009, 0.008, 0.011)), SKIN, null);
-  put('Head', sides(), tinted, thin); put('Head', beanie(), 0x2b2c33); put('Head', box(0.05, 0.03, 0.006).rotateX(-0.1).translate(0.062, 1.338, 0.197).rotateY(0.14), 0xe8e4da, thin); put('LocksL', mane(-1), tinted, thin); put('LocksR', mane(1), tinted, thin); put('Mane', mane(0), tinted, thin); for (const g of shovel()) put('Weapon', g, tinted, ink);
+  put('Head', sides(), tinted, thin); put('Head', beanie(), 0x262831);
+  // Curved woven cuff label hugging cleanly outside the beanie knit ribs (zero clipping!)
+  const patch = grid(2, 8, (s, k) => { const a = mix(0.24, 0.50, k); const y = mix(1.326, 1.356, s); const r = 0.2145; return v3(Math.sin(a) * r, y, Math.cos(a) * r); }).rotateX(-0.09).translate(0, 0.006, 0.118);
+  put('Head', patch, 0x3b3e4a, null);
+  put('LocksL', mane(-1), tinted, thin); put('LocksR', mane(1), tinted, thin); put('Mane', mane(0), tinted, thin); for (const g of shovel()) put('Weapon', g, tinted, ink);
 
   for (const { bone, look, line, list } of parts.values()) {
     const g = look === scarf ? mergeGeometries(list.map((q) => q.toNonIndexed())) : weld(...list); const m = new THREE.Mesh(g, look); m.name = look === scarf ? 'Hazza_Kufiyeh' : 'Hazza_Part'; m.userData.bare = look === tinted; bones[bone].add(m); if (line) { const o = new THREE.Mesh(g, line); o.userData.isOutline = true; bones[bone].add(o); }

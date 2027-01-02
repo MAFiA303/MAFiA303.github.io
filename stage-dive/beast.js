@@ -9,21 +9,56 @@ import { outline } from './ink.js?v=1';
 const files = new GLTFLoader(); const v3 = (x, y, z) => new THREE.Vector3(x, y, z); export const mix = (a, b, k) => a + (b - a) * k; export const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v)); export const ease = (k) => k * k * (3 - 2 * k);
 export const ink = (thick, bristle = null) => outline(thick, { color: 0x07090b, bristle });
 
-// Bands of light like everybody else on stage, and a thin shine along the edge, so that dark fur stands out from a dark stage.
-function coat(steps, shine, hurt, bristle) {
+// Bands of light like everybody else on stage, optional chromatic shadow depth + per-vertex sheen (in color.a for non-bristling bosses),
+// and a thin shine along the edge, so that dark coats stand out from a dark stage. Shared as one shader program across all beasts.
+function coat(steps, shine, hurt, bristle, shade = null) {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: steps }); m.name = 'beast_coat';
+  const depth = shade?.depth ?? 0;
+  const gloss = shade?.gloss ?? 0;
+  const topBoost = shade?.top ?? 0;
+  const rimPow = shade?.rimPow ?? 1;
+  const shadeCol = new THREE.Color(shade?.color ?? 0x160a14);
+  const specCol = new THREE.Color(shade?.spec ?? 0xffe4b8);
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uShine: { value: new THREE.Color(shine) }, uHurt: hurt, uBristle: bristle });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uBristle;').replace('#include <color_vertex>', '#include <color_vertex>\nvColor = vec4(vColor.rgb * vColor.rgb, 1.0);').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * (1.0 - color.a) * uBristle;'); // the file keeps the root of each colour, and how far out in the fur a point is
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uShine; uniform float uHurt;').replace('#include <opaque_fragment>', 'float edge = 1.0 - saturate(dot(normal, normalize(vViewPosition)));\noutgoingLight += uShine * smoothstep(0.5, 0.95, edge) * saturate(0.35 + 0.8 * normal.y);\noutgoingLight = mix(outgoingLight, vec3(0.95), uHurt * 0.72);\n#include <opaque_fragment>');
+    Object.assign(s.uniforms, {
+      uShine: { value: new THREE.Color(shine) }, uHurt: hurt, uBristle: bristle,
+      uShade: { value: depth }, uGloss: { value: gloss }, uTopBoost: { value: topBoost },
+      uRimPow: { value: rimPow }, uShadeCol: { value: shadeCol }, uSpecCol: { value: specCol },
+    });
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uBristle;\nvarying float vSheen;')
+      .replace('#include <color_vertex>', '#include <color_vertex>\nvSheen = 1.0 - color.a;\nvColor = vec4(vColor.rgb * vColor.rgb, 1.0);')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * (1.0 - color.a) * uBristle;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vSheen;\nuniform vec3 uShine; uniform float uHurt;\nuniform float uShade; uniform float uGloss; uniform float uTopBoost; uniform float uRimPow;\nuniform vec3 uShadeCol; uniform vec3 uSpecCol;')
+      .replace('#include <opaque_fragment>', `
+        vec3 vDir = normalize(vViewPosition);
+        if (uShade > 0.001) {
+          vec3 kDir = normalize(vec3(0.38, 0.72, 0.58));
+          float ndl = dot(normal, kDir);
+          float wrap = smoothstep(-0.34, 0.62, ndl);
+          outgoingLight *= mix(mix(vec3(1.0), uShadeCol, uShade), vec3(1.08), wrap);
+          outgoingLight += diffuseColor.rgb * uTopBoost * smoothstep(0.24, 0.90, ndl) * saturate(normal.y * 0.55 + 0.45);
+          if (uGloss > 0.001 && vSheen > 0.02) {
+            vec3 hDir = normalize(kDir + vDir);
+            float sp = pow(saturate(dot(normal, hDir)), mix(12.0, 44.0, vSheen));
+            float velvet = pow(1.0 - saturate(dot(normal, vDir)), 2.2) * (1.0 - vSheen) * 0.24;
+            outgoingLight += mix(diffuseColor.rgb * 1.45 + vec3(0.12), uSpecCol, smoothstep(0.35, 0.9, vSheen) * 0.62) * (sp * vSheen * uGloss) + diffuseColor.rgb * velvet * uGloss * 0.45;
+          }
+        }
+        float edge = 1.0 - saturate(dot(normal, vDir));
+        outgoingLight += uShine * smoothstep(0.48, 0.94, edge) * saturate(0.35 + 0.8 * normal.y) * uRimPow;
+        outgoingLight = mix(outgoingLight, vec3(0.95), uHurt * 0.72);
+        #include <opaque_fragment>
+      `);
   };
   m.customProgramCacheKey = () => 'beast coat'; return m;
 }
 
 // Fetches a body. No bone is turned in the pose it was sculpted in, so every turn counts from nothing. den: what everything is measured in.
-export async function fetchBeast(file, steps, { shine, line = 0.012, behind = 0 }) {
+export async function fetchBeast(file, steps, { shine, line = 0.012, behind = 0, shade = null }) {
   const { scene: den } = await files.loadAsync(file); const bones = {}; const home = {}; let skin = null; den.traverse((o) => { if (o.isBone) bones[o.name] = o; if (o.isSkinnedMesh) skin = o; }); den.updateMatrixWorld(true); for (const n in bones) home[n] = bones[n].getWorldPosition(v3());
-  const hurt = { value: 0 }; const bristle = { value: 0 }; skin.material = coat(steps, shine, hurt, bristle); skin.castShadow = true; skin.frustumCulled = false; const edge = new THREE.SkinnedMesh(skin.geometry, ink(line, bristle)); edge.bind(skin.skeleton, skin.bindMatrix); edge.frustumCulled = false; edge.userData.isOutline = true; skin.parent.add(edge);
+  const hurt = { value: 0 }; const bristle = { value: 0 }; skin.material = coat(steps, shine, hurt, bristle, shade); skin.castShadow = true; skin.frustumCulled = false; const edge = new THREE.SkinnedMesh(skin.geometry, ink(line, bristle)); edge.bind(skin.skeleton, skin.bindMatrix); edge.frustumCulled = false; edge.userData.isOutline = true; skin.parent.add(edge);
   const root = new THREE.Group(); root.add(den); den.position.z = -behind; const line2 = ink(line * 0.75);
   // Every other piece is drawn where it sits on the standing animal, then handed to the bone that carries it.
   const put = (bone, g, look, outline = true) => { g.translate(-home[bone].x, -home[bone].y, -home[bone].z); const m = new THREE.Mesh(g, look); m.frustumCulled = false; bones[bone].add(m); if (outline) { const o = new THREE.Mesh(g, line2); o.userData.isOutline = true; o.frustumCulled = false; bones[bone].add(o); } return m; };

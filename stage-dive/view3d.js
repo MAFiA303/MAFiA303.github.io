@@ -7,7 +7,7 @@
 
 import * as THREE from './lib/three.module.js';
 import { W, H, FLOOR, PIT, COL, COLS, FALLS, WARN, PIECE, GEAR, PAW_WARN, SLIDE, BIT, edges, exits, fallen, floors, walls, whole, springs, venueLayout, rigAt, world } from './sim.js?v=21';
-import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=38';
+import { createFighters3D, TINT, PX, toWorldX, toWorldY, getPortrait3D, TOON_GRADIENT } from './fighters3d.js?v=39';
 import { pictures, catPaw, GLOW, BEHIND, softDisc } from './bosses.js?v=11';
 import { drawCues } from './power-cues.js?v=13';
 import { createGear } from './gear3d.js?v=2';
@@ -16,8 +16,8 @@ import { createAdiFans } from './geese.js?v=1';
 import { createJassminFans } from './salon.js?v=2';
 import { chili, chiliLook } from './jassmin.js?v=2';
 import { createBurshehFans } from './crew.js?v=1';
-import { thing } from './bursheh.js?v=3';
-import { dish } from './hazza3.js?v=1';
+import { thing } from './bursheh.js?v=4';
+import { dish } from './hazza3.js?v=2';
 import { createHazzaFans } from './diner.js?v=1';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 import { createPlaces, PLACES } from './places.js?v=2';
@@ -3003,8 +3003,13 @@ export function createView(canvas, sharp, still = () => false) {
           item.tail.scale.set(Math.sign(q.vx || 1) * 0.95, 0.3, 1);
           item.tail.rotation.z = Math.atan2(-q.vy, Math.abs(q.vx)) * Math.sign(q.vx || 1);
           if (!lobby && Math.random() < 0.5) spawnSparks(sxw, syw, 1, Math.random() < 0.5 ? 0xff5a1c : 0xffc04a, 1.5, 0.3, 0.7);
-        } else if (q.kind === 10) { // the brute's wave has no body: the boards are its body, see heave
-          if (fresh && !still()) { const way = Math.sign(q.vx); spawnSparks(sxw + way * 0.2, syw + 0.3, 3, Math.random() < 0.5 ? 0xff9a3c : 0x8a6a4a, 4.6, 0.5, 1.5); if (Math.random() < 0.5) spawnSparks(sxw - way * 0.5, syw + 0.15, 1, 0xb89a78, 2, 0.8, 2.4); }
+        } else if (q.kind === 10) { // the brute's wave: heaving stage boards + fiery shockwave embers, wood splinters & rolling dust!
+          if (fresh && !still()) {
+            const way = Math.sign(q.vx);
+            spawnSparks(sxw + way * 0.25, syw + 0.36, 4, Math.random() < 0.55 ? 0xffae3a : 0xff6218, 5.4, 0.48, 1.7);
+            spawnSparks(sxw + way * 0.12, syw + 0.24, 2, 0x8e5c30, 4.2, 0.52, 1.5);
+            if (Math.random() < 0.65) spawnSparks(sxw - way * 0.45, syw + 0.16, 2, 0x9c8e7e, 2.2, 0.72, 2.3);
+          }
         } else if (q.kind > 7) { // the pizza whirls flat and leans towards us, the burger tumbles
           const kind = q.kind === 8 ? 'pizza' : 'burger'; const item = takeShot(kind); const way = Math.sign(q.vx || 1); item.g.position.set(sxw, syw, 0.5);
           if (kind === 'pizza') item.c.rotation.set(0.72, -t * 17 * way, 0); else item.c.rotation.set(0.35, 0.3, -t * 8.5 * way); item.c.scale.setScalar((kind === 'pizza' ? 0.78 : 0.6) * (q.back ? 1.2 : 1));

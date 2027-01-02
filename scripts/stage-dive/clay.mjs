@@ -16,33 +16,39 @@ const spin = ([x, y, z]) => { const [a, b, c] = [x, y, z].map(Math.cos); const [
 export class Clay {
   constructor() { this.parts = []; }
   // A ball, or an egg. k: how softly it melts into what is there already. cut: take it away instead.
-  ball(at, r, { turn, bone, color, k = 0.06, cut = false } = {}) {
+  ball(at, r, { turn, bone, color, k = 0.06, cut = false, spec = 0 } = {}) {
     const [a, b, c] = Array.isArray(r) ? r : [r, r, r]; const m = turn && spin(turn); const big = Math.max(a, b, c);
     const d = (p) => { let q = sub(p, at); if (m) q = [0, 1, 2].map((i) => m[0][i] * q[0] + m[1][i] * q[1] + m[2][i] * q[2]); const n = Math.hypot(q[0] / a, q[1] / b, q[2] / c); if (n < 1e-6) return -Math.min(a, b, c); return n * (n - 1) / Math.hypot(q[0] / a / a, q[1] / b / b, q[2] / c / c); };
-    this.parts.push({ d, lo: at.map((v) => v - big), hi: at.map((v) => v + big), bone, color, k, cut }); return this;
+    this.parts.push({ d, lo: at.map((v) => v - big), hi: at.map((v) => v + big), bone, color, k, cut, spec }); return this;
+  }
+  // A rounded box / sculpted anatomical slab (half: [hx, hy, hz]). Great for pec plates, abs, angular cheekbones, jaw planes.
+  box(at, half, { turn, bone, color, k = 0.04, cut = false, round = 0.015, spec = 0 } = {}) {
+    const [a, b, c] = Array.isArray(half) ? half : [half, half, half]; const m = turn && spin(turn); const big = Math.hypot(a, b, c) + round;
+    const d = (p) => { let q = sub(p, at); if (m) q = [0, 1, 2].map((i) => m[0][i] * q[0] + m[1][i] * q[1] + m[2][i] * q[2]); const [qx, qy, qz] = [Math.abs(q[0]) - a, Math.abs(q[1]) - b, Math.abs(q[2]) - c]; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - round; };
+    this.parts.push({ d, lo: at.map((v) => v - big), hi: at.map((v) => v + big), bone, color, k, cut, spec }); return this;
   }
   // From one place to the next, each [x, y, z, how thick]. flat: squeezed along x, y, z. bones: one for every piece.
-  limb(points, { bones, bone, color, k = 0.05, flat = [1, 1, 1], cut = false } = {}) {
+  limb(points, { bones, bone, color, k = 0.05, flat = [1, 1, 1], cut = false, spec = 0 } = {}) {
     for (let i = 0; i < points.length - 1; i += 1) {
       const [p0, p1] = [points[i], points[i + 1]]; const [r0, r1] = [p0[3], p1[3]]; const s = (p) => [p[0] / flat[0], p[1] / flat[1], p[2] / flat[2]]; const a = s(p0); const ab = sub(s(p1), a); const l2 = dot(ab, ab) || 1e-9; const least = Math.min(...flat);
       const d = (p) => { const q = sub(s(p), a); const t = clamp(dot(q, ab) / l2); return (len(add(q, ab, -t)) - (r0 + (r1 - r0) * t)) * least; };
-      const big = Math.max(r0, r1); this.parts.push({ d, lo: [0, 1, 2].map((j) => Math.min(p0[j], p1[j]) - big * Math.max(1, flat[j])), hi: [0, 1, 2].map((j) => Math.max(p0[j], p1[j]) + big * Math.max(1, flat[j])), bone: bones?.[i] ?? bone, color, k: i ? 0.03 : k, cut });
+      const big = Math.max(r0, r1); this.parts.push({ d, lo: [0, 1, 2].map((j) => Math.min(p0[j], p1[j]) - big * Math.max(1, flat[j])), hi: [0, 1, 2].map((j) => Math.max(p0[j], p1[j]) + big * Math.max(1, flat[j])), bone: bones?.[i] ?? bone, color, k: i ? 0.03 : k, cut, spec });
     } return this;
   }
   both(f) { f(-1, 'L'); f(1, 'R'); return this; } // the same on either side
   static melt(d, e, k, cut) { if (cut) { const b = -e; const h = Math.max(k - Math.abs(d - b), 0) / k; return Math.max(d, b) + h * h * k * 0.25; } const h = Math.max(k - Math.abs(d - e), 0) / k; return Math.min(d, e) - h * h * k * 0.25; }
   field(p) { let d = 0.5; for (const q of this.parts) { const m = q.k + 0.12; if (p[0] < q.lo[0] - m || p[0] > q.hi[0] + m || p[1] < q.lo[1] - m || p[1] > q.hi[1] + m || p[2] < q.lo[2] - m || p[2] > q.hi[2] + m) continue; d = Clay.melt(d, q.d(p), q.k, q.cut); } return d; }
   out(p, e = 0.012) { return norm([0, 1, 2].map((i) => { const a = [...p]; const b = [...p]; a[i] += e; b[i] -= e; return this.field(a) - this.field(b); })); } // which way is out
-  near(p, soft) { // what lies nearest beneath: its colour and its bones, softly mixed
+  near(p, soft) { // what lies nearest beneath: its colour, its sheen and its bones, softly mixed
     let least = 9; const list = []; for (const q of this.parts) { if (q.cut) continue; const m = 0.3; if ([0, 1, 2].some((i) => p[i] < q.lo[i] - m || p[i] > q.hi[i] + m)) continue; const d = q.d(p); least = Math.min(least, d); list.push([d, q]); }
-    const bones = {}; const c = [0, 0, 0]; let sum = 0; for (const [d, q] of list) { const w = Math.exp(-(d - least) / soft); if (w < 0.002) continue; bones[q.bone] = (bones[q.bone] || 0) + w; const v = Math.exp(-(d - least) / 0.02); sum += v; for (let i = 0; i < 3; i += 1) c[i] += q.color[i] * v; }
-    return { color: c.map((v) => v / (sum || 1)), bones };
+    const bones = {}; const c = [0, 0, 0]; let sum = 0; let sp = 0; for (const [d, q] of list) { const w = Math.exp(-(d - least) / soft); if (w < 0.002) continue; bones[q.bone] = (bones[q.bone] || 0) + w; const v = Math.exp(-(d - least) / 0.02); sum += v; sp += (q.spec || 0) * v; for (let i = 0; i < 3; i += 1) c[i] += q.color[i] * v; }
+    return { color: c.map((v) => v / (sum || 1)), bones, spec: sp / (sum || 1) };
   }
   land(from, way) { const w = norm(way); let t = 0; while (this.field(add(from, w, t)) < 0 && t < 3) t += 0.02; let [a, b] = [t - 0.02, t]; for (let i = 0; i < 12; i += 1) { const m = (a + b) / 2; if (this.field(add(from, w, m)) < 0) a = m; else b = m; } return add(from, w, a); } // from inside straight out to the skin
 }
 
 // One smooth skin over all of it. size: how fine, in the same measure as the clay.
-export function skin(clay, size, { soft = 0.07, tone = (p, n, c) => c, dark = 0.75 } = {}) {
+export function skin(clay, size, { soft = 0.07, tone = (p, n, c) => c, dark = 0.75, smooth = 0, spec = null, aoTint = null } = {}) {
   const solid = clay.parts.filter((q) => !q.cut); const lo = [0, 1, 2].map((i) => Math.min(...solid.map((q) => q.lo[i])) - size * 3); const hi = [0, 1, 2].map((i) => Math.max(...solid.map((q) => q.hi[i])) + size * 3); const n = [0, 1, 2].map((i) => Math.ceil((hi[i] - lo[i]) / size) + 1); const at = (i, j, k) => i + n[0] * (j + n[1] * k);
   const f = new Float32Array(n[0] * n[1] * n[2]).fill(0.5);
   for (const q of clay.parts) { const m = q.k + 0.12; const a = [0, 1, 2].map((i) => Math.max(0, Math.floor((q.lo[i] - m - lo[i]) / size))); const b = [0, 1, 2].map((i) => Math.min(n[i] - 1, Math.ceil((q.hi[i] + m - lo[i]) / size))); for (let k = a[2]; k <= b[2]; k += 1) for (let j = a[1]; j <= b[1]; j += 1) for (let i = a[0]; i <= b[0]; i += 1) { const o = at(i, j, k); f[o] = Clay.melt(f[o], q.d([lo[0] + i * size, lo[1] + j * size, lo[2] + k * size]), q.k, q.cut); } }
@@ -55,10 +61,24 @@ export function skin(clay, size, { soft = 0.07, tone = (p, n, c) => c, dark = 0.
   const quad = (a, b, c, d, flip) => { if (Math.min(a, b, c, d) < 0) return; if (flip) ix.push(a, c, b, a, d, c); else ix.push(a, b, c, a, c, d); };
   for (let k = 1; k < n[2] - 1; k += 1) for (let j = 1; j < n[1] - 1; j += 1) for (let i = 1; i < n[0] - 1; i += 1) { const v = f[at(i, j, k)] < 0; const o = (a, b, c) => own[at(i - a, j - b, k - c)];
     if (v !== f[at(i + 1, j, k)] < 0) quad(o(0, 1, 1), o(0, 0, 1), o(0, 0, 0), o(0, 1, 0), !v); if (v !== f[at(i, j + 1, k)] < 0) quad(o(1, 0, 1), o(1, 0, 0), o(0, 0, 0), o(0, 0, 1), !v); if (v !== f[at(i, j, k + 1)] < 0) quad(o(1, 1, 0), o(0, 1, 0), o(0, 0, 0), o(1, 0, 0), !v); }
+  const proj = pos.map((start) => { let p = start; for (let t = 0; t < 3; t += 1) { const d = clay.field(p); p = add(p, clay.out(p, size * 0.4), -d); } if (len(sub(p, start)) > size * 0.8) p = add(start, norm(sub(p, start)), size * 0.8); return p; });
+  if (smooth > 0) {
+    const adj = Array.from({ length: proj.length }, () => new Set());
+    for (let t = 0; t < ix.length; t += 3) { const [a, b, c] = [ix[t], ix[t + 1], ix[t + 2]]; adj[a].add(b); adj[a].add(c); adj[b].add(a); adj[b].add(c); adj[c].add(a); adj[c].add(b); }
+    for (let pass = 0; pass < smooth; pass += 1) {
+      const next = proj.map((p, i) => { const nb = adj[i]; if (!nb.size) return p; const s = [0, 0, 0]; for (const j of nb) { s[0] += proj[j][0]; s[1] += proj[j][1]; s[2] += proj[j][2]; } const k = 0.42; const q = [p[0] + (s[0] / nb.size - p[0]) * k, p[1] + (s[1] / nb.size - p[1]) * k, p[2] + (s[2] / nb.size - p[2]) * k]; const d = clay.field(q); return add(q, clay.out(q, size * 0.45), -d * 0.75); });
+      for (let i = 0; i < proj.length; i += 1) proj[i] = next[i];
+    }
+  }
   const mesh = { pos: [], nor: [], col: [], bones: [], fur: [], ix };
-  for (let p of pos) { const start = p; for (let t = 0; t < 3; t += 1) { const d = clay.field(p); p = add(p, clay.out(p, size * 0.4), -d); } if (len(sub(p, start)) > size * 0.8) p = add(start, norm(sub(p, start)), size * 0.8); const out = clay.out(p, size * 0.5); const { color, bones } = clay.near(p, soft);
-    let shut = 0; for (const [r, w] of [[0.05, 0.9], [0.12, 0.7], [0.26, 0.5]]) shut += Math.max(0, r - clay.field(add(p, out, r))) / r * w; // how much is around it: folds and pits are darker
-    mesh.pos.push(p); mesh.nor.push(out); mesh.fur.push(0); mesh.bones.push(bones); mesh.col.push(tone(p, out, color).map((c) => c * (1 - clamp(shut / 2.1) * dark))); }
+  for (const p of proj) {
+    const out = clay.out(p, size * 0.5); const { color, bones, spec: partSpec } = clay.near(p, soft);
+    let shut = 0; for (const [r, w] of [[0.045, 0.95], [0.11, 0.75], [0.24, 0.5]]) shut += Math.max(0, r - clay.field(add(p, out, r))) / r * w; // how much is around it: folds and pits are darker
+    const ao = clamp(shut / 2.1) * dark;
+    const base = tone(p, out, color, shut);
+    const shaded = aoTint ? mix(base, aoTint, clamp(ao)) : base.map((c) => c * (1 - ao));
+    mesh.pos.push(p); mesh.nor.push(out); mesh.fur.push(spec ? clamp(spec(p, out, base, shut)) : clamp(partSpec)); mesh.bones.push(bones); mesh.col.push(shaded);
+  }
   return mesh;
 }
 

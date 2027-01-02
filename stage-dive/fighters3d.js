@@ -18,10 +18,10 @@ import { makeMoose } from './moose.js?v=6';
 import { buildJassmin, jassminPose } from './jassmin.js?v=2';
 import { makeStreetCat } from './streetcat.js?v=5';
 import { groomAdam } from './adam.js?v=1';
-import { buildBursheh, burshehPose } from './bursheh.js?v=3';
-import { buildHazza3, hazzaPose } from './hazza3.js?v=1';
-import { makeBrute } from './brute.js?v=2';
-import { makeVampire } from './vampire.js?v=4';
+import { buildBursheh, burshehPose } from './bursheh.js?v=4';
+import { buildHazza3, hazzaPose } from './hazza3.js?v=2';
+import { makeBrute } from './brute.js?v=3';
+import { makeVampire } from './vampire.js?v=5';
 import { W, FLOOR, FULL, CAST, JAB, JAB2, BIG, LIFT, AIR, SMASH, RUSH, FIRE, SLIDE, MOVES, MEAL, STAMPEDE_WIND, POUNCE_WIND, BITE_WIND, FLIGHT, SLAM_WIND } from './sim.js?v=21';
 
 export const TINT = { saad: '#35e0c0', sharkas: '#ff9234', clem: '#e64878', bursheh: '#6ca6ff', hazza3: '#bd93ff', adi: '#d4e83a', jassmin: '#ff6f5e' };
@@ -648,7 +648,7 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
     ['sharkas', 'adam_face_%.png', 10],
     ['clem', 'clem_face_%.png', 13],
     ['bursheh', 'bursheh_face_%.webp', 2],
-    ['hazza3', 'hazza3_face_%.webp', 1],
+    ['hazza3', 'hazza3_face_%.webp', 2],
     ['adi', 'adi_face_%.png', 2],
   ];
   const facePromises = {};
@@ -825,7 +825,7 @@ export function createFighters3D(scene, warm = () => {}, fetchModel = null) { //
   // Hazza3 stands on Saad's body like Adi, because both are slim. He only gets slimmer.
   function makeHazza3(body) {
     const t0 = nowMs();
-    loadFaceExpr('hazza3', 'hazza3_face_%.webp', 1, 'idle').then((tex) => {
+    loadFaceExpr('hazza3', 'hazza3_face_%.webp', 2, 'idle').then((tex) => {
       const made = buildHazza3(body, TOON_GRADIENT, tex);
       try { renderPortraitSnapshot('hazza3', made); } catch (e) { console.warn('Portrait snapshot:', e); }
       templates.hazza3 = Object.assign(dressed(made), { held: ['pizza', 'burger'].map((k) => made.getObjectByName(`Hazza_Held_${k}`)) });
