@@ -2068,3 +2068,10 @@ test('compact home dock avoids orphan Watch rows and victory poster features the
 
 
 
+
+test('menus and fight messages use plain words, not tower or engine jargon', () => {
+  const words = text('main.js') + text('index.html') + text('tower.js');
+  for (const jargon of [/\bFT\$\{/, /1 rd\b/, /HEADLINER · /, /Face the Headliner/, /lineup(?:'|`|<)/, />Warm up</, />Start tower</, /New venue/, /Hazards: (?:On|Off)/, /Syncing stage/, /Preparing stage graphics/, /pop marks/, /signature attack/]) {
+    assert.doesNotMatch(words, jargon);
+  }
+});

@@ -109,7 +109,7 @@
           window.__sdBoot.noWebGL = true;
           const m = document.getElementById('boot-msg');
           if (m) m.textContent = '3D graphics unavailable';
-          window.__sdShowBootError('Stage Dive needs WebGL to draw the 3D stage. Enable hardware acceleration or try another browser, then retry.', false);
+          window.__sdShowBootError('This browser cannot show 3D. Try another browser, or turn on hardware acceleration.', false);
           return;
         }
         gl.getExtension?.('WEBGL_lose_context')?.loseContext?.();
@@ -122,12 +122,12 @@
     });
     window.addEventListener('error', function (e) {
       if (!window.__sdBoot.ok && !window.__sdBoot.noWebGL && e && /module|script|import|three|webgl/i.test(String(e.message || e.filename || ''))) {
-        window.__sdShowBootError(`Could not finish ${window.__sdBoot.phase.toLowerCase()}. Retry to reload while keeping your link and progress.`, false);
+        window.__sdShowBootError(`Could not finish ${window.__sdBoot.phase.toLowerCase()}. Press Retry.`, false);
       }
     });
   </script>
   <link rel="stylesheet" href="./stage-dive.css?v=23">
-  <script type="module" src="./main.js?v=44"></script>
+  <script type="module" src="./main.js?v=45"></script>
 </head>
 <body>
   <div id="boot">
@@ -155,7 +155,7 @@
         <p id="boot-err-text"></p>
         <div class="boot-acts">
           <button type="button" id="boot-retry" class="boot-btn">Retry</button>
-          <button type="button" id="boot-simple" class="boot-btn alt" hidden>Continue with simple effects</button>
+          <button type="button" id="boot-simple" class="boot-btn alt" hidden>Play anyway</button>
         </div>
       </div>
     </div>
@@ -172,13 +172,13 @@
     <span class="spacer"></span>
     <span id="warm-pill" hidden role="status" aria-live="polite"></span>
     <span id="net" hidden></span>
-    <button type="button" id="tower-start-btn" class="go-mini" hidden>Start Fight 1</button>
-    <button type="button" id="tower-back-btn" class="go-mini" hidden>Back to Tower</button>
-    <button type="button" id="hazards" hidden>Hazards: Off</button>
+    <button type="button" id="tower-start-btn" class="go-mini" hidden>Start fight 1</button>
+    <button type="button" id="tower-back-btn" class="go-mini" hidden>Back to Fight Tower</button>
+    <button type="button" id="hazards" hidden>Falling gear: Off</button>
     <button type="button" id="dummy" hidden>Dummy: Stand</button>
     <button type="button" id="charge" hidden>Fill boss</button>
     <button type="button" id="watch-next" hidden>Next fight</button>
-    <button type="button" id="venue">New venue</button>
+    <button type="button" id="venue">New stage</button>
     <button type="button" id="sound">Sound</button>
     <button type="button" id="leave" hidden>Leave</button>
   </header>
@@ -255,25 +255,25 @@
 
       <div id="panel-tower" class="setup-pane">
         <div id="tower-meta"><span id="tower-date"></span><span id="tower-best"></span></div>
-        <ol id="tower-setlist" class="setlist" aria-label="Today's Fight Tower lineup"></ol>
+        <ol id="tower-setlist" class="setlist" aria-label="Today's fights"></ol>
         <p id="tower-tip" class="tip"></p>
         <div id="tower-warn" class="warn-box" hidden role="alert">
           <p id="tower-warn-text"></p>
           <div class="warn-acts">
-            <button type="button" id="tower-warn-yes" class="go-sm">Start today’s lineup</button>
-            <button type="button" id="tower-warn-no" class="sec-sm">Keep saved run</button>
+            <button type="button" id="tower-warn-yes" class="go-sm">Start today’s fights</button>
+            <button type="button" id="tower-warn-no" class="sec-sm">Keep my game</button>
           </div>
         </div>
         <div class="setup-actions" id="tower-actions">
-          <button type="button" class="go" id="tower-go">Start tower</button>
-          <button type="button" class="sec-btn" id="tower-warm">Warm up</button>
+          <button type="button" class="go" id="tower-go">Start fight 1</button>
+          <button type="button" class="sec-btn" id="tower-warm">Try the controls</button>
         </div>
-        <button type="button" class="link-btn" id="tower-reset" hidden>Start fresh lineup</button>
+        <button type="button" class="link-btn" id="tower-reset" hidden>Start over</button>
       </div>
 
       <div id="panel-practice" class="setup-pane" hidden>
         <div id="diff" role="group" aria-label="Difficulty">
-          <span>Mode</span>
+          <span>Level</span>
           <button type="button" data-diff="practice">Practice</button>
           <button type="button" data-diff="easy">Easy</button>
           <button type="button" data-diff="normal">Normal</button>
@@ -288,7 +288,7 @@
       <div id="panel-friend" class="setup-pane" hidden>
         <div class="setup-actions friend-acts">
           <button type="button" class="go" id="online">Play online</button>
-          <button type="button" class="sec-btn" id="pair">Local · Two on this keyboard</button>
+          <button type="button" class="sec-btn" id="pair">Two on this keyboard</button>
         </div>
       </div>
     </section>

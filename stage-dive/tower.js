@@ -15,22 +15,22 @@ export const TOWER_STOPS = Object.freeze([
 ]);
 
 export const RIVAL_TIPS = Object.freeze({
-  saad: 'Dodge green dye so he cannot pop marks, and clear the octopus hook.',
-  sharkas: 'Duck the kitten cannon and jump clear of phantom paws.',
-  clem: 'Strike a hanging frame to cancel her scream.',
-  bursheh: 'Jump to break ground shock; move or guard once bats launch.',
-  adi: 'Jump the Moose charge and punish his landing recovery.',
-  hazza3: 'Step clear of returning pizzas and jump the Brute’s ground wave.',
+  saad: 'Dodge the green dye and jump away from the octopus arm.',
+  sharkas: 'Duck the kitten cannon and jump away from the big paws.',
+  clem: 'Hit one of her picture frames to stop her scream.',
+  bursheh: 'Jump when the ground shocks. Block or move when bats come.',
+  adi: 'Jump over the Moose, then hit him as he lands.',
+  hazza3: 'Watch for pizzas coming back. Jump over the ground wave.',
 });
 
 export const FIGHTER_SUMMARY = Object.freeze({
-  saad: 'Sticky dye · Skull Octopus',
-  sharkas: 'Bleed kittens · Cat-Megatron',
-  clem: 'Daze art · Pain Canvas',
-  bursheh: 'Shock cables · The Vampire',
-  adi: 'Bruise serves · The Moose',
-  hazza3: 'Cheesy pizza · Orange Brute',
-  jassmin: 'Burn peppers · Street Cat',
+  saad: 'Shoots sticky dye. Boss: Skull Octopus',
+  sharkas: 'Throws kittens that scratch. Boss: Megatron of Cats',
+  clem: 'Art that makes you miss. Boss: Pain Canvas',
+  bursheh: 'Throws electric cables. Boss: The Vampire',
+  adi: 'Serves tennis balls. Boss: The Moose',
+  hazza3: 'Throws sticky pizza. Boss: The Orange Brute',
+  jassmin: 'Throws hot peppers. Boss: Street Cat',
 });
 
 export const ACTIVE_TOWER_KEY = 'stage-dive-tower-active-v1';

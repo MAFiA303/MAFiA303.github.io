@@ -16,7 +16,7 @@ import {
   recordStopWin, recordStopLoss, isStaleDayRun, formatFightTime,
   loadActiveTowerRun, saveActiveTowerRun, clearActiveTowerRun,
   loadTowerBest, saveTowerBest,
-} from './tower.js?v=2';
+} from './tower.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -402,11 +402,11 @@ function offStage(p) { const [a, z] = R.edges(s); return !p.ground && !p.carried
 
 function warmupHint() {
   const isTouch = touch.matches;
-  if (!warmupStep.moved) return isTouch ? 'Move across the stage with the left stick' : 'Move with A / D (or ← / →)';
-  if (!warmupStep.hit) return isTouch ? 'Tap Hit to strike the dummy' : 'Try Hit · press J';
-  if (!warmupStep.shot) return isTouch ? 'Tap Shoot to fire your signature attack' : 'Try Shoot · press K';
-  if (!warmupStep.transformed) return isTouch ? 'Tap Fill boss, then Boss to transform' : 'Press Fill boss, then I to transform';
-  return 'Ready. Hit Start Fight 1.';
+  if (!warmupStep.moved) return isTouch ? 'Move with the left stick' : 'Move with A and D';
+  if (!warmupStep.hit) return isTouch ? 'Tap Hit' : 'Press J to hit';
+  if (!warmupStep.shot) return isTouch ? 'Tap Shoot' : 'Press K to shoot';
+  if (!warmupStep.transformed) return isTouch ? 'Tap Fill boss, then Boss' : 'Click Fill boss, then press I';
+  return 'Ready. Press Start fight 1.';
 }
 
 function fightHint() {
@@ -464,15 +464,15 @@ function words() {
 
   if (liveFight && !towerCardState) {
     const stop = mode === 'tower' && towerRun ? towerSchedule.stops[towerRun.stopIdx] : null;
-    const sub = mode === 'tower' && stop ? `Fight ${stop.index + 1} of 5 · ${stop.headliner ? 'Headliner' : stop.label}`
-      : mode === 'warmup' ? 'Warm up · Idle rival'
+    const sub = mode === 'tower' && stop ? `Fight ${stop.index + 1} of 5 · ${stop.headliner ? 'Last fight' : ''}`
+      : mode === 'warmup' ? 'Try the controls'
         : mode === 'daily' && dailyRun ? dailyRun.spec.title
           : mode === 'cpu' ? R.DIFFICULTIES[diff].short
             : mode === 'practice' ? 'Practice' : '';
     if (s.phase === 'ready') {
       const waitingOnline = mode === 'online' && !canAdvanceOnlineReady({ localReady: localReadySent, peerReady, phase: s.phase, t: s.t });
-      big = s.wait < 64 ? (first ? (stop?.headliner ? `HEADLINER · ${C}` : `${A} vs ${C}`) : 'Next round') : '';
-      const onlineNote = waitingOnline ? (localReadySent ? 'Waiting for opponent…' : 'Getting stage ready…') : '';
+      big = s.wait < 64 ? (first ? (stop?.headliner ? `Last fight: ${C}` : `${A} vs ${C}`) : 'Next round') : '';
+      const onlineNote = waitingOnline ? (localReadySent ? 'Waiting for opponent…' : 'Loading…') : '';
       small = [onlineNote, describeVenue(s.venue), sub, first && you ? (mode === 'online' && you !== mine ? `${NAME[mine]} is taken, you are ${NAME[you]}` : `You are ${NAME[you]}`) : ''].filter(Boolean).join(' · ');
     }
     if (s.phase === 'fight' && s.round < 40 && mode !== 'warmup') big = 'Fight';
@@ -485,9 +485,9 @@ function words() {
       small = wantsMore ? 'Waiting for your friend' : mode === 'online' && s.again[1 - me] ? 'Your friend wants to play again' : '';
     }
     if (mode === 'online' && stuck > 50) small = 'Waiting for your friend’s device';
-    if (mode === 'online' && !peerReady && s.phase === 'ready') small = 'Syncing stage with your friend…';
+    if (mode === 'online' && !peerReady && s.phase === 'ready') small = 'Waiting for your friend…';
     if (dailyRun?.done && !$('note').hidden) big = '';
-    if (!view.ready(s.who) || !view.bossReady(s.who)) small = 'Preparing fighters…';
+    if (!view.ready(s.who) || !view.bossReady(s.who)) small = 'Loading…';
     if (view.lost(s.who)) big = small = '';
   }
 
@@ -852,7 +852,7 @@ function chosen() {
     b.hidden = b.dataset.who === SECRET && (!found || towerPick);
     b.setAttribute('aria-pressed', String(b.dataset.who === selected));
   }
-  put($('who-detail'), `${NAME[selected]} · ${FIGHTER_SUMMARY[selected]}`);
+  put($('who-detail'), FIGHTER_SUMMARY[selected]);
   $('vs').hidden = setupTab === 'tower' || (setupTab === 'friend' && touch.matches);
   for (const b of $('vs').querySelectorAll('button')) {
     const same = b.dataset.who === selected;
@@ -885,7 +885,7 @@ function renderSetlist(ol, schedule, clearedIndices, activeIdx) {
     info.className = 'sl-info';
     const nm = document.createElement('b');
     nm.className = 'sl-name';
-    nm.textContent = st.headliner ? `${NAME[st.rival]} · Headliner` : NAME[st.rival];
+    nm.textContent = st.headliner ? `${NAME[st.rival]} · Last` : NAME[st.rival];
     const vn = document.createElement('span');
     vn.className = 'sl-venue';
     vn.textContent = describeVenue(st.venueSeed);
@@ -893,7 +893,7 @@ function renderSetlist(ol, schedule, clearedIndices, activeIdx) {
     const tag = document.createElement('span');
     tag.className = 'sl-tag';
     const diffShort = st.diff === 'normal_plus' ? 'Normal+' : R.DIFFICULTIES[st.diff].short;
-    tag.textContent = `${diffShort} · ${st.wins === 1 ? '1 rd' : `FT${st.wins}`}`;
+    tag.textContent = st.wins === 1 ? diffShort : `${diffShort} · ${st.wins} wins`;
     li.append(num, c, info, tag);
     ol.append(li);
   });
@@ -915,26 +915,26 @@ function refreshTowerSetup() {
   const nextIdx = sameSaved ? towerRun.stopIdx : 0;
   renderSetlist($('tower-setlist'), sched, cleared, nextIdx);
 
-  put($('tower-date'), `${formatDayDisplay(showDay)}${towerShared && !sameSaved ? ' · Shared' : (staleSaved && sameSaved ? ' · Saved' : '')}`);
+  put($('tower-date'), showDay === today ? 'Today’s fights' : `Fights from ${formatDayDisplay(showDay).replace(' UTC', '')}`);
   const best = loadTowerBest(safeStorage, showDay, picked);
   put($('tower-best'), best ? `Best: ${best.retries} ${best.retries === 1 ? 'retry' : 'retries'} · ${best.reliable ? formatFightTime(best.activeTicks) : 'Unranked'}` : '');
 
   const nextStop = sched.stops[nextIdx] || sched.stops[0];
-  put($('tower-tip'), `Next vs ${NAME[nextStop.rival]}: ${nextStop.tip}`);
+  put($('tower-tip'), nextStop.tip);
 
   $('tower-warn').hidden = !towerWarnPending;
   if (towerWarnPending) {
-    put($('tower-warn-text'), `Replace unfinished ${NAME[towerRun.fighter]} run (Fight ${towerRun.stopIdx + 1}/5, ${formatDayDisplay(towerRun.day)}) with ${NAME[towerWarnPending.fighter]} (${formatDayDisplay(towerWarnPending.day)})?`);
-    put($('tower-warn-yes'), towerWarnPending.day === today ? 'Start today’s lineup' : 'Start this lineup');
+    put($('tower-warn-text'), `Quit your ${NAME[towerRun.fighter]} game at fight ${towerRun.stopIdx + 1} of 5 and start with ${NAME[towerWarnPending.fighter]}?`);
+    put($('tower-warn-yes'), towerWarnPending.day === today ? 'Start today’s fights' : 'Start these fights');
   }
 
   if (sameSaved) {
     put($('tower-go'), `Continue · Fight ${towerRun.stopIdx + 1} of 5`);
     $('tower-warm').hidden = towerRun.stopIdx > 0;
     $('tower-reset').hidden = false;
-    put($('tower-reset'), staleSaved ? 'Switch to today’s lineup' : 'Restart lineup');
+    put($('tower-reset'), staleSaved ? 'Play today’s fights' : 'Start over');
   } else {
-    put($('tower-go'), 'Start tower');
+    put($('tower-go'), 'Start fight 1');
     $('tower-warm').hidden = false;
     $('tower-reset').hidden = true;
   }
@@ -1140,12 +1140,12 @@ function showTowerBetween() {
   $('tc-stats').hidden = true;
   put($('tc-kicker'), `Fight ${towerRun.stopIdx} of 5 cleared`);
   put($('tc-title'), `Up next: ${NAME[nextStop.rival]}`);
-  put($('tc-sub'), `${describeVenue(nextStop.venueSeed)} · ${nextStop.headliner ? 'Headliner · First to 2' : `${nextStop.diff === 'normal_plus' ? 'Normal+' : R.DIFFICULTIES[nextStop.diff].short} · ${nextStop.wins === 1 ? '1 round' : `First to ${nextStop.wins}`}`}`);
+  put($('tc-sub'), `${describeVenue(nextStop.venueSeed)} · ${`${nextStop.diff === 'normal_plus' ? 'Normal+' : R.DIFFICULTIES[nextStop.diff].short} · ${nextStop.wins === 1 ? '1 round' : `win ${nextStop.wins} rounds`}`}`);
   setlistCanvases.length = 0;
   renderSetlist($('tc-setlist'), towerSchedule, towerRun.cleared, towerRun.stopIdx);
   put($('tc-tip'), nextStop.tip);
   const nextBtn = document.createElement('button');
-  nextBtn.type = 'button'; nextBtn.className = 'go'; nextBtn.textContent = nextStop.headliner ? 'Face the Headliner' : 'Next fight';
+  nextBtn.type = 'button'; nextBtn.className = 'go'; nextBtn.textContent = nextStop.headliner ? 'Last fight' : 'Next fight';
   nextBtn.onclick = () => launchTowerStop(towerRun.stopIdx);
   const leaveBtn = document.createElement('button');
   leaveBtn.type = 'button'; leaveBtn.className = 'sec-btn'; leaveBtn.textContent = 'Leave';
@@ -1166,7 +1166,7 @@ function showTowerLoss() {
   put($('tc-sub'), 'Earlier wins stay saved.');
   setlistCanvases.length = 0;
   renderSetlist($('tc-setlist'), towerSchedule, towerRun.cleared, towerRun.stopIdx);
-  put($('tc-tip'), `Tip vs ${NAME[stop.rival]}: ${stop.tip}`);
+  put($('tc-tip'), stop.tip);
   const retryBtn = document.createElement('button');
   retryBtn.type = 'button'; retryBtn.className = 'go'; retryBtn.textContent = 'Retry this fight';
   retryBtn.onclick = () => launchTowerStop(towerRun.stopIdx);
@@ -1176,7 +1176,7 @@ function showTowerLoss() {
     towerReturnPractice = true;
     dummyIdx = 0; practiceHazards = false;
     put($('dummy'), DUMMIES[0][1]);
-    put($('hazards'), 'Hazards: Off'); $('hazards').classList.remove('on');
+    put($('hazards'), 'Falling gear: Off'); $('hazards').classList.remove('on');
     await ensurePairWarm([towerSchedule.fighter, stop.rival], stop.venueSeed);
     begin('practice', [towerSchedule.fighter, stop.rival], 0, stop.venueSeed);
     towerReturnPractice = true;
@@ -1201,8 +1201,8 @@ function showTowerPoster(best, isNewBest) {
   paintPortraitInto(portrait, towerRun.fighter);
 
   put($('tc-kicker'), `STAGE DIVE · ${formatDayDisplay(towerRun.day)}`);
-  put($('tc-title'), `${NAME[towerRun.fighter]} headlined the show`);
-  put($('tc-sub'), `${BOSS_NAME[towerRun.fighter]} · Live at ${describeVenue(finalStop.venueSeed)}`);
+  put($('tc-title'), `${NAME[towerRun.fighter]} won all five fights`);
+  put($('tc-sub'), `${BOSS_NAME[towerRun.fighter]} · ${describeVenue(finalStop.venueSeed)}`);
 
   const statsEl = $('tc-stats');
   statsEl.hidden = false;
@@ -1226,7 +1226,7 @@ function showTowerPoster(best, isNewBest) {
   put($('tc-tip'), '');
 
   const shareBtn = document.createElement('button');
-  shareBtn.type = 'button'; shareBtn.className = 'go'; shareBtn.textContent = 'Share lineup';
+  shareBtn.type = 'button'; shareBtn.className = 'go'; shareBtn.textContent = 'Send to a friend';
   shareBtn.onclick = () => shareTowerLineup(towerRun.day, towerRun.fighter, shareBtn);
   const pickBtn = document.createElement('button');
   pickBtn.type = 'button'; pickBtn.className = 'sec-btn'; pickBtn.textContent = 'Another fighter';
@@ -1242,7 +1242,7 @@ async function shareTowerLineup(day, fighter, btn) {
   const url = `${location.origin}${location.pathname}${location.search}#${formatTowerHash(day, fighter)}`;
   btn.blur();
   if (shares()) {
-    try { await navigator.share({ title: 'Stage Dive — Fight Tower', text: `Try ${NAME[fighter]}’s ${formatDayDisplay(day)} Fight Tower lineup`, url }); return; }
+    try { await navigator.share({ title: 'Stage Dive — Fight Tower', text: `Try ${NAME[fighter]}’s ${formatDayDisplay(day)} Fight Tower`, url }); return; }
     catch { /* cancelled */ }
   }
   try { await navigator.clipboard.writeText(url); put(btn, 'Link copied'); }
@@ -1260,7 +1260,7 @@ $('single-go').addEventListener('click', async () => {
   if (singleChoice === 'practice') {
     dummyIdx = 0; practiceHazards = false;
     put($('dummy'), DUMMIES[0][1]);
-    put($('hazards'), 'Hazards: Off'); $('hazards').classList.remove('on');
+    put($('hazards'), 'Falling gear: Off'); $('hazards').classList.remove('on');
     begin('practice', [mine, rival], 0, seed);
     show({});
   } else {
@@ -1273,7 +1273,7 @@ $('single-go').addEventListener('click', async () => {
 $('dummy').addEventListener('click', () => { dummyIdx = (dummyIdx + 1) % DUMMIES.length; put($('dummy'), DUMMIES[dummyIdx][1]); $('dummy').blur(); });
 $('hazards').addEventListener('click', () => {
   practiceHazards = !practiceHazards;
-  put($('hazards'), practiceHazards ? 'Hazards: On' : 'Hazards: Off');
+  put($('hazards'), practiceHazards ? 'Falling gear: On' : 'Falling gear: Off');
   $('hazards').classList.toggle('on', practiceHazards);
   $('hazards').blur();
 });
@@ -1477,10 +1477,10 @@ function updateBootUi() {
     phase = `Getting fighters ready · ${st.fightersDone} of ${st.fightersTotal}`;
     bootSegs.forEach((seg, i) => { seg?.classList.toggle('on', i < st.fightersDone); seg?.classList.remove('boss'); });
   } else if (st.bossesDone < st.bossesTotal) {
-    phase = `Warming up bosses · ${st.bossesDone} of ${st.bossesTotal}`;
+    phase = `Loading bosses · ${st.bossesDone} of ${st.bossesTotal}`;
     bootSegs.forEach((seg, i) => { seg?.classList.add('on'); seg?.classList.toggle('boss', i < st.bossesDone); });
   } else if (!ws.shared) {
-    phase = 'Preparing stage graphics…';
+    phase = 'Loading the stage…';
     bootSegs.forEach((seg) => { seg?.classList.add('on', 'boss'); });
   } else {
     phase = 'Ready';
@@ -1503,10 +1503,10 @@ function updateBootUi() {
   if (!bootRevealed && (st.fightersFailed.length || st.bossesFailed.length)) {
     bootErr.hidden = false;
     if (st.fightersFailed.length) {
-      put(bootErrText, `Could not load ${st.fightersFailed.map((id) => NAME[id]).join(', ')}. Retry to keep your invite, fighter, and saved run.`);
+      put(bootErrText, `Could not load ${st.fightersFailed.map((id) => NAME[id]).join(', ')}. Check your connection and retry.`);
       bootSimple.hidden = true;
     } else {
-      put(bootErrText, `Some boss models did not finish loading (${st.bossesFailed.map((id) => NAME[id]).join(', ')}). Retry, or continue with simple boss effects.`);
+      put(bootErrText, `Some boss models did not finish loading (${st.bossesFailed.map((id) => NAME[id]).join(', ')}). Retry, or play with plain boss effects.`);
       bootSimple.hidden = false;
     }
   }
@@ -1577,7 +1577,7 @@ async function runStartup() {
     if (openingReady && !hasFailure) break;
     if (performance.now() - lastProgressAt > 10000) {
       bootErr.hidden = false;
-      put(bootErrText, `Still waiting during: ${bootMsg.textContent}. Retry without losing your link or progress.`);
+      put(bootErrText, `Still waiting during: ${bootMsg.textContent}. Check your connection and retry.`);
       bootSimple.hidden = st.fightersDone < st.fightersTotal;
       lastProgressAt = performance.now();
     }
@@ -1585,7 +1585,7 @@ async function runStartup() {
   }
 
   // Warm the opening exhibition pair + shared combat/boss/world FX while #boot hides the canvas, then reveal immediately!
-  put(bootMsg, 'Preparing stage graphics…');
+  put(bootMsg, 'Loading the stage…');
   await view.warmUpAssets(firstEx.who, { venue: firstEx.venueSeed, allowScene: true });
   updateBootUi();
   await yieldFrame();
@@ -1609,9 +1609,9 @@ async function runStartup() {
   const stEnd = view.loadStatus();
   if (stEnd.fightersFailed.length || stEnd.bossesFailed.length) {
     if (stEnd.fightersFailed.length) {
-      show({ note: { title: 'Some fighters did not load', text: `${stEnd.fightersFailed.map((id) => NAME[id]).join(', ')} could not load. Retry to keep your progress.`, go: 'Retry', act: () => { view.retryLoad(); show({ home: mode === 'home' }); }, line: true } });
+      show({ note: { title: 'Some fighters did not load', text: `${stEnd.fightersFailed.map((id) => NAME[id]).join(', ')} could not load. Check your connection and retry.`, go: 'Retry', act: () => { view.retryLoad(); show({ home: mode === 'home' }); }, line: true } });
     } else {
-      show({ note: { title: `Simple boss effects available (${stEnd.bossesFailed.map((id) => NAME[id]).join(', ')})`, text: '', go: 'Continue with simple effects', act: () => { view.useSimpleBosses(); show({ home: mode === 'home' }); }, line: true } });
+      show({ note: { title: `Some bosses did not load (${stEnd.bossesFailed.map((id) => NAME[id]).join(', ')})`, text: '', go: 'Play anyway', act: () => { view.useSimpleBosses(); show({ home: mode === 'home' }); }, line: true } });
     }
   }
 
