@@ -40,20 +40,16 @@
     }
     .boot-title {
       margin: 0; font-size: clamp(30px, 6vw, 42px); font-weight: 800;
-      letter-spacing: -0.03em; line-height: 1; color: #f3cf7c;
+      letter-spacing: -0.03em; line-height: 1; color: #f4f4f2;
     }
-    #boot-amp { width: min(260px, 84vw); height: auto; display: block; }
-    #boot-amp .seg { fill: #1c242a; stroke: rgba(243, 245, 239, 0.16); stroke-width: 1; transition: fill 160ms ease; }
-    #boot-amp .seg.on { fill: #f3cf7c; stroke: #ffe6a8; }
-    #boot-amp .seg.boss { fill: #ff9234; stroke: #ffd294; }
     #boot-bar {
       appearance: none; -webkit-appearance: none;
       width: min(240px, 80vw); height: 6px; border: 0; border-radius: 999px;
       overflow: clip; background: rgba(243, 245, 239, 0.12);
     }
     #boot-bar::-webkit-progress-bar { background: transparent; }
-    #boot-bar::-webkit-progress-value { background: #f3cf7c; border-radius: 999px; transition: inline-size 180ms ease; }
-    #boot-bar::-moz-progress-bar { background: #f3cf7c; border-radius: 999px; }
+    #boot-bar::-webkit-progress-value { background: #f4f4f2; border-radius: 999px; transition: inline-size 180ms ease; }
+    #boot-bar::-moz-progress-bar { background: #f4f4f2; border-radius: 999px; }
     #boot-msg {
       margin: 0; min-height: 1.4em; font-size: 14px; font-weight: 600;
       color: #c8d3ce; letter-spacing: 0.01em;
@@ -68,14 +64,14 @@
     .boot-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
     .boot-btn {
       min-height: 40px; padding: 8px 18px; border: 0; border-radius: 6px; cursor: pointer;
-      background: #f3cf7c; color: #171207; font: 800 14px/1 system-ui, sans-serif;
+      background: #f4f4f2; color: #0b0b0c; font: 800 14px/1 system-ui, sans-serif;
     }
     .boot-btn.alt {
       background: rgba(243, 245, 239, 0.1); color: #f3f5ef;
       border: 1px solid rgba(243, 245, 239, 0.28);
     }
     @media (prefers-reduced-motion: reduce) {
-      #boot, #boot-amp .seg, #boot-bar::-webkit-progress-value { transition: none !important; }
+      #boot, #boot-bar::-webkit-progress-value { transition: none !important; }
     }
   </style>
   <script>
@@ -126,31 +122,15 @@
       }
     });
   </script>
-  <link rel="stylesheet" href="./stage-dive.css?v=23">
-  <script type="module" src="./main.js?v=45"></script>
+  <link rel="stylesheet" href="./stage-dive.css?v=24">
+  <script type="module" src="./main.js?v=46"></script>
 </head>
 <body>
   <div id="boot">
     <div class="boot-box">
       <h1 class="boot-title">Stage Dive</h1>
-      <svg id="boot-amp" viewBox="0 0 260 92" aria-hidden="true">
-        <path d="M8 74 C44 74, 48 44, 82 44 L98 44" fill="none" stroke="#f3cf7c" stroke-width="3.5" stroke-linecap="round"/>
-        <rect x="92" y="39" width="14" height="10" rx="2" fill="#9daaa5"/>
-        <rect x="106" y="14" width="144" height="64" rx="7" fill="#11161a" stroke="rgba(243,245,239,0.28)" stroke-width="2"/>
-        <rect x="114" y="22" width="128" height="22" rx="3" fill="#0b0f13" stroke="rgba(243,245,239,0.14)" stroke-width="1"/>
-        <circle cx="122" cy="33" r="3" fill="#f3cf7c"/>
-        <rect id="boot-seg-0" class="seg" x="134" y="27" width="13" height="12" rx="2"/>
-        <rect id="boot-seg-1" class="seg" x="151" y="27" width="13" height="12" rx="2"/>
-        <rect id="boot-seg-2" class="seg" x="168" y="27" width="13" height="12" rx="2"/>
-        <rect id="boot-seg-3" class="seg" x="185" y="27" width="13" height="12" rx="2"/>
-        <rect id="boot-seg-4" class="seg" x="202" y="27" width="13" height="12" rx="2"/>
-        <rect id="boot-seg-5" class="seg" x="219" y="27" width="13" height="12" rx="2"/>
-        <rect x="114" y="51" width="128" height="20" rx="3" fill="#161c22"/>
-        <line x1="120" y1="57" x2="236" y2="57" stroke="rgba(243,245,239,0.1)" stroke-width="1.5"/>
-        <line x1="120" y1="64" x2="236" y2="64" stroke="rgba(243,245,239,0.1)" stroke-width="1.5"/>
-      </svg>
       <progress id="boot-bar" max="13" value="0" aria-labelledby="boot-msg"></progress>
-      <p id="boot-msg" role="status" aria-live="polite">Loading the stage…</p>
+      <p id="boot-msg" role="status" aria-live="polite">Loading…</p>
       <div id="boot-err" hidden role="alert">
         <p id="boot-err-text"></p>
         <div class="boot-acts">
@@ -164,21 +144,12 @@
     <a href="../" class="brand">mafium.com</a>
     <div id="home-bar" hidden>
       <b class="stage-mark">Stage Dive</b>
-      <span class="sep" aria-hidden="true">·</span>
-      <span id="ex-match"></span>
-      <span class="sep ex-venue-sep" aria-hidden="true">·</span>
-      <span id="ex-venue"></span>
     </div>
     <span class="spacer"></span>
     <span id="warm-pill" hidden role="status" aria-live="polite"></span>
     <span id="net" hidden></span>
-    <button type="button" id="tower-start-btn" class="go-mini" hidden>Start fight 1</button>
     <button type="button" id="tower-back-btn" class="go-mini" hidden>Back to Fight Tower</button>
-    <button type="button" id="hazards" hidden>Falling gear: Off</button>
-    <button type="button" id="dummy" hidden>Dummy: Stand</button>
     <button type="button" id="charge" hidden>Fill boss</button>
-    <button type="button" id="watch-next" hidden>Next fight</button>
-    <button type="button" id="venue">New stage</button>
     <button type="button" id="sound">Sound</button>
     <button type="button" id="leave" hidden>Leave</button>
   </header>
@@ -216,21 +187,7 @@
       <button type="button" class="go" id="again" hidden>Play again</button>
     </div>
 
-    <nav id="dock" aria-label="Game modes" hidden>
-      <button type="button" class="go" id="open-tower">Fight Tower</button>
-      <button type="button" class="dock-btn" id="open-friend">Play a Friend</button>
-      <button type="button" class="dock-btn" id="open-practice">Practice</button>
-      <button type="button" class="dock-btn" id="open-watch">Watch</button>
-      <button type="button" class="dock-btn" id="demo-toggle" hidden>Play demo</button>
-    </nav>
-
-    <div id="setup-scrim" hidden aria-hidden="true"></div>
-    <section id="home" role="dialog" aria-modal="false" aria-labelledby="setup-title" hidden>
-      <div class="setup-head">
-        <button type="button" id="setup-back" class="back-btn">← Back</button>
-        <h2 id="setup-title">Fight Tower</h2>
-      </div>
-      <p id="setup-sub"></p>
+    <nav id="dock" aria-label="Start" hidden>
       <div id="who" role="group" aria-label="Choose your fighter">
         <button type="button" data-who="saad"><span>Saad</span></button>
         <button type="button" data-who="sharkas"><span>Adam</span></button>
@@ -240,23 +197,25 @@
         <button type="button" data-who="hazza3"><span>Hazza3</span></button>
         <button type="button" data-who="jassmin" hidden><span>Jassmin</span></button>
       </div>
-      <p id="who-detail"></p>
-
-      <div id="vs" role="group" aria-label="Opponent" hidden>
-        <span>vs</span>
-        <button type="button" data-who="saad">Saad</button>
-        <button type="button" data-who="sharkas">Adam</button>
-        <button type="button" data-who="clem">Clem</button>
-        <button type="button" data-who="bursheh">Bursheh</button>
-        <button type="button" data-who="adi">Adi</button>
-        <button type="button" data-who="hazza3">Hazza3</button>
-        <button type="button" data-who="jassmin" hidden>Jassmin</button>
+      <button type="button" class="go" id="fight">Fight</button>
+      <div id="modes">
+        <button type="button" class="dock-btn" id="open-friend">Play a friend</button>
+        <button type="button" class="dock-btn" id="open-practice">Practice</button>
+        <button type="button" class="dock-btn" id="open-tower">Fight Tower</button>
+        <button type="button" class="dock-btn" id="level"></button>
+        <button type="button" class="dock-btn" id="demo-toggle" hidden>Play demo</button>
       </div>
+    </nav>
 
+    <div id="setup-scrim" hidden aria-hidden="true"></div>
+    <section id="home" role="dialog" aria-modal="false" aria-labelledby="setup-title" hidden>
+      <div class="setup-head">
+        <button type="button" id="setup-back" class="back-btn">← Back</button>
+        <h2 id="setup-title">Fight Tower</h2>
+      </div>
+      <p id="setup-sub"></p>
       <div id="panel-tower" class="setup-pane">
-        <div id="tower-meta"><span id="tower-date"></span><span id="tower-best"></span></div>
         <ol id="tower-setlist" class="setlist" aria-label="Today's fights"></ol>
-        <p id="tower-tip" class="tip"></p>
         <div id="tower-warn" class="warn-box" hidden role="alert">
           <p id="tower-warn-text"></p>
           <div class="warn-acts">
@@ -266,29 +225,14 @@
         </div>
         <div class="setup-actions" id="tower-actions">
           <button type="button" class="go" id="tower-go">Start fight 1</button>
-          <button type="button" class="sec-btn" id="tower-warm">Try the controls</button>
         </div>
         <button type="button" class="link-btn" id="tower-reset" hidden>Start over</button>
       </div>
 
-      <div id="panel-practice" class="setup-pane" hidden>
-        <div id="diff" role="group" aria-label="Difficulty">
-          <span>Level</span>
-          <button type="button" data-diff="practice">Practice</button>
-          <button type="button" data-diff="easy">Easy</button>
-          <button type="button" data-diff="normal">Normal</button>
-          <button type="button" data-diff="hard">Hard</button>
-          <button type="button" data-diff="expert">Expert</button>
-        </div>
-        <div class="setup-actions">
-          <button type="button" class="go" id="single-go">Start Practice</button>
-        </div>
-      </div>
-
       <div id="panel-friend" class="setup-pane" hidden>
         <div class="setup-actions friend-acts">
-          <button type="button" class="go" id="online">Play online</button>
-          <button type="button" class="sec-btn" id="pair">Two on this keyboard</button>
+          <button type="button" class="go" id="online">Send a link</button>
+          <button type="button" class="sec-btn" id="pair">Same keyboard</button>
         </div>
       </div>
     </section>

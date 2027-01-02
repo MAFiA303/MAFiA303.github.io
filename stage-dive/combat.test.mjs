@@ -555,7 +555,7 @@ test('every fighter has a row in every table that is looked up by fighter', () =
     const body = text(file).slice(start, end);
     for (const id of ids) assert.match(body, new RegExp(`\\b${id}:`), `${name} in ${file} has nothing for ${id}`);
   }
-  for (const id of ids) assert.equal(text('index.html').split(`data-who="${id}"`).length - 1, 2, `${id} needs a card and a vs button`);
+  for (const id of ids) assert.equal(text('index.html').split(`data-who="${id}"`).length - 1, 1, `${id} needs a card`);
 });
 
 test('a pepper sets its victim on fire, and the fire hurts until it is over', () => {
@@ -1602,7 +1602,6 @@ test('every place the rules can name exists, moves, stays light enough for a pho
 
 test('what is drawn is what the rules say: boards, columns and exits come from the same stage, and nothing of the old fixed one is left', () => {
   const view = text('view3d.js'); assert.doesNotMatch(view, /W - 140|\bCUT\b|VENUE_BIOMES|\b(?:160|800)\s*,\s*PIECE/); assert.match(view, /describeVenue = \(venue\) => PLACES\[world\(\{ venue \}\)\]\.name/); for (const what of ["whole(s, 'column'", "whole(s, 'bridge'", "whole(s, 'amp'", "whole(s, 'rig'", 'exits(s)', "what === 'chip'"]) assert.ok(view.includes(what), `view3d.js does not ask about ${what}`);
-  assert.match(text('main.js'), /R\.newPlace\(s\)/, 'the button takes the same way as the end of a round');
 });
 
 test('mobile HUD stays visible during non-blocking .line banners and READY/BOSS labels sit >= 10px in a flex top row outside the meter bar', () => {
@@ -1712,7 +1711,6 @@ test('narrow and short desktop windows wrap the 7-fighter picker and opponent ro
   assert.match(css, /section\s*\{[\s\S]*?overflow-y:\s*auto/, 'panels must allow vertical scrolling on short windows');
   assert.match(css, /#home\s*\{[\s\S]*?container:\s*panel\s*\/\s*inline-size/, '#home establishes an inline-size container for responsive picker wrapping');
   assert.match(css, /@container\s+panel\s*\(max-width:\s*600px\)[\s\S]*?#who\s*\{[\s\S]*?grid-auto-flow:\s*row/, '#who wraps cleanly on narrow panels instead of overflowing horizontally');
-  assert.match(css, /#vs\s*\{[^}]*flex-wrap:\s*wrap/, '#vs wraps opponent pills on narrow panels');
   const callRule = css.match(/(?:^|\n)#call\s*\{([^}]+)\}/);
   assert.ok(callRule, '#call CSS rule must exist');
   assert.match(callRule[1], /align-content:\s*start/, 'desktop #call anchors hints to the open sky lane above fighters');
@@ -2054,13 +2052,11 @@ test('background GPU warming stays isolated offscreen, pre-warms world shaders, 
   assert.ok(overBlock.indexOf('telemetry.trackMatchEnd(') > 0 && overBlock.indexOf('handleTowerFightOver(') > overBlock.indexOf('telemetry.trackMatchEnd('), 'Tower telemetry must record the fought stop difficulty BEFORE handleTowerFightOver() advances stopIdx');
 });
 
-test('compact home dock avoids orphan Watch rows and victory poster features the victorious fighter with flat hairline craft', () => {
+test('home and victory poster: the poster features the victorious fighter with flat hairline craft', () => {
   const html = text('index.html');
   const css = text('stage-dive.css');
   assert.match(html, /<canvas id="tc-portrait"/, 'victory poster includes a dedicated victorious fighter portrait canvas');
   assert.match(html, /<progress id="boot-bar" max="13"/, 'boot progress accounts for opening GPU preparation beyond raw 12/12 decode');
-  assert.match(css, /#dock\s*\{[\s\S]*?flex-wrap:\s*nowrap;/, 'home dock stays on one single row at 520px+ so Watch never sits alone');
-  assert.match(css, /@media \(max-width:\s*519px\)\s*\{[\s\S]*?#dock\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/, 'narrow portrait home dock uses a balanced 2x2 grid');
   assert.doesNotMatch(css, /backdrop-filter:\s*blur/, 'reading panels use flat matte hardware surfaces without glassmorphism blur');
   assert.doesNotMatch(css, /\.poster-stats\s*\{/, 'victory poster replaces boxed 3-column SaaS KPI tiles with concert-poster typography');
 });
@@ -2074,4 +2070,11 @@ test('menus and fight messages use plain words, not tower or engine jargon', () 
   for (const jargon of [/\bFT\$\{/, /1 rd\b/, /HEADLINER · /, /Face the Headliner/, /lineup(?:'|`|<)/, />Warm up</, />Start tower</, /New venue/, /Hazards: (?:On|Off)/, /Syncing stage/, /Preparing stage graphics/, /pop marks/, /signature attack/]) {
     assert.doesNotMatch(words, jargon);
   }
+});
+
+test('one tap on Fight starts a match, and home has no Watch button, opponent row or long text', () => {
+  const html = text('index.html'); const main = text('main.js');
+  assert.match(html, /<button type="button" class="go" id="fight">Fight<\/button>/);
+  assert.match(main, /\$\('fight'\)\.addEventListener\('click', \(\) => quickStart\('cpu'/);
+  for (const gone of ['open-watch', 'watch-next', 'id="vs"', 'who-detail', 'tower-tip', 'id="venue"']) assert.ok(!html.includes(gone), `${gone} is gone`);
 });
