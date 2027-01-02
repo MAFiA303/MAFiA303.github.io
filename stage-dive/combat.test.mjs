@@ -2093,3 +2093,13 @@ test('a zoomed iPhone keeps the game at full size: the page is measured by the s
   assert.deepEqual(measure(2), ['844px', '390px'], 'zooming must not shrink the game into one corner');
   assert.match(text('index.html'), /maximum-scale=1, user-scalable=no/);
 });
+
+test('a phone is told about full screen once, and "No" is respected', () => {
+  const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
+  assert.match(html, /id="full" hidden/);
+  assert.match(html, /Add to Home Screen/);
+  assert.match(main, /!\$\('full'\)\.hidden \|\| store\('stage-dive-full'\) === 'no'\) return;/);
+  assert.match(main, /fromHomeScreen\(\) \|\| store\('stage-dive-full'\)\) return;/);
+  assert.match(html, /status-bar-style" content="black">/);
+});

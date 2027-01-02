@@ -1218,3 +1218,10 @@ header #net { flex: none; }
 /* Quick taps must never zoom the page, on an iPhone least of all. */
 html, button, a { touch-action: manipulation; }
 #screen, #screen *, #pad, #pad * { touch-action: none; }
+/* The first-visit full screen card */
+#full { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 10px; background: rgba(0, 0, 0, 0.7); }
+#full[hidden] { display: none; }
+#full > div { display: grid; justify-items: center; gap: 10px; width: min(320px, 100%); padding: 16px; border-radius: 10px; background: #0b0b0c; text-align: center; }
+#full h2 { margin: 0; font-size: 19px; }
+#full ol { margin: 0; padding-left: 20px; text-align: left; font-size: 14px; line-height: 1.6; }
+#full .go { width: 100%; }

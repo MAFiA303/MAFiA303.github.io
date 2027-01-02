@@ -17,7 +17,7 @@
   <link rel="manifest" href="./app.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- "print" first, so a slow or silent font server never holds up the page or the game. -->
@@ -124,8 +124,8 @@
       }
     });
   </script>
-  <link rel="stylesheet" href="./stage-dive.css?v=26">
-  <script type="module" src="./main.js?v=48"></script>
+  <link rel="stylesheet" href="./stage-dive.css?v=27">
+  <script type="module" src="./main.js?v=49"></script>
 </head>
 <body>
   <div id="boot">
@@ -209,6 +209,19 @@
         <button type="button" class="dock-btn" id="demo-toggle" hidden>Play demo</button>
       </div>
     </nav>
+
+    <div id="full" hidden role="dialog" aria-labelledby="full-title">
+      <div>
+        <h2 id="full-title">This game goes full screen</h2>
+        <ol id="full-steps" hidden>
+          <li>In Safari, tap Share. It may be in the menu next to the address.</li>
+          <li>Tap <b>Add to Home Screen</b>. You may need <b>View More</b> first.</li>
+          <li>Open Stage Dive from the new icon.</li>
+        </ol>
+        <button type="button" class="go" id="full-yes">OK</button>
+        <button type="button" class="link-btn" id="full-no">No</button>
+      </div>
+    </div>
 
     <div id="setup-scrim" hidden aria-hidden="true"></div>
     <section id="home" role="dialog" aria-modal="false" aria-labelledby="setup-title" hidden>

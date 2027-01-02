@@ -753,10 +753,26 @@ $('leave').addEventListener('click', () => {
   home();
 });
 const fill = () => {
-  if (!touch.matches || document.fullscreenElement) return;
+  // Not while the question is up, and never after "No".
+  if (!touch.matches || document.fullscreenElement || !$('full').hidden || store('stage-dive-full') === 'no') return;
   Promise.resolve(root.requestFullscreen?.({ navigationUI: 'hide' })).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
 };
 addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse' && !e.target.closest?.('a, #note-go')) fill(); });
+
+// First visit on a phone: say that the game goes full screen. An iPhone cannot, unless it starts from the Home Screen.
+const fromHomeScreen = () => navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+function askFull() {
+  if (!touch.matches || fromHomeScreen() || store('stage-dive-full')) return;
+  if (!root.requestFullscreen) {
+    $('full-title').textContent = 'Full screen on iPhone';
+    $('full-steps').hidden = false;
+    $('full-no').hidden = true;
+  }
+  $('full').hidden = false;
+}
+const answerFull = (answer) => { store('stage-dive-full', answer); $('full').hidden = true; };
+$('full-yes').addEventListener('click', () => { answerFull('yes'); fill(); });
+$('full-no').addEventListener('click', () => answerFull('no'));
 
 /* ---------- Setup Drawer (Tower / Practice / Play a Friend) ---------- */
 
@@ -1421,6 +1437,7 @@ async function revealHome() {
     const fn = pendingHashAction; pendingHashAction = null; fn();
   } else {
     show({ home: true });
+    askFull();
   }
 
   if (calm.matches) {
