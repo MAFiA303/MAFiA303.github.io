@@ -122,8 +122,8 @@
       }
     });
   </script>
-  <link rel="stylesheet" href="./stage-dive.css?v=24">
-  <script type="module" src="./main.js?v=46"></script>
+  <link rel="stylesheet" href="./stage-dive.css?v=25">
+  <script type="module" src="./main.js?v=47"></script>
 </head>
 <body>
   <div id="boot">
@@ -188,6 +188,7 @@
     </div>
 
     <nav id="dock" aria-label="Start" hidden>
+      <p id="found" hidden>You found Jassmin.</p>
       <div id="who" role="group" aria-label="Choose your fighter">
         <button type="button" data-who="saad"><span>Saad</span></button>
         <button type="button" data-who="sharkas"><span>Adam</span></button>
@@ -233,6 +234,16 @@
         <div class="setup-actions friend-acts">
           <button type="button" class="go" id="online">Send a link</button>
           <button type="button" class="sec-btn" id="pair">Same keyboard</button>
+        </div>
+        <div id="vs" role="group" aria-label="Second player">
+          <span>Player 2</span>
+          <button type="button" data-who="saad">Saad</button>
+          <button type="button" data-who="sharkas">Adam</button>
+          <button type="button" data-who="clem">Clem</button>
+          <button type="button" data-who="bursheh">Bursheh</button>
+          <button type="button" data-who="adi">Adi</button>
+          <button type="button" data-who="hazza3">Hazza3</button>
+          <button type="button" data-who="jassmin" hidden>Jassmin</button>
         </div>
       </div>
     </section>

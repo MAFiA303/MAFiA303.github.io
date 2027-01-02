@@ -555,7 +555,7 @@ test('every fighter has a row in every table that is looked up by fighter', () =
     const body = text(file).slice(start, end);
     for (const id of ids) assert.match(body, new RegExp(`\\b${id}:`), `${name} in ${file} has nothing for ${id}`);
   }
-  for (const id of ids) assert.equal(text('index.html').split(`data-who="${id}"`).length - 1, 1, `${id} needs a card`);
+  for (const id of ids) assert.equal(text('index.html').split(`data-who="${id}"`).length - 1, 2, `${id} needs a card and a second-player button`);
 });
 
 test('a pepper sets its victim on fire, and the fire hurts until it is over', () => {
@@ -2076,5 +2076,5 @@ test('one tap on Fight starts a match, and home has no Watch button, opponent ro
   const html = text('index.html'); const main = text('main.js');
   assert.match(html, /<button type="button" class="go" id="fight">Fight<\/button>/);
   assert.match(main, /\$\('fight'\)\.addEventListener\('click', \(\) => quickStart\('cpu'/);
-  for (const gone of ['open-watch', 'watch-next', 'id="vs"', 'who-detail', 'tower-tip', 'id="venue"']) assert.ok(!html.includes(gone), `${gone} is gone`);
+  for (const gone of ['open-watch', 'watch-next', 'who-detail', 'tower-tip', 'id="venue"']) assert.ok(!html.includes(gone), `${gone} is gone`);
 });

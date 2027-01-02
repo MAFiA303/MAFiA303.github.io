@@ -1210,3 +1210,8 @@ header #net { flex: none; }
 /* Fewer numbers in a fight: the bar shows health, the words over a head show what happened. */
 .side .pct, .side .status { display: none; }
 #home .friend-acts > button { flex: 0 0 auto; width: 100%; min-height: 52px; }
+#vs { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 13px; color: var(--dim); }
+.touch #vs { display: none; }
+#vs button { min-height: 34px; padding: 4px 10px; border: 2px solid transparent; border-radius: 6px; background: var(--raise); color: var(--ink); }
+#vs button[aria-pressed=true] { border-color: var(--ink); }
+#found { text-align: center; font-weight: 800; }

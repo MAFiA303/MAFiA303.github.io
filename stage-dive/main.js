@@ -571,7 +571,7 @@ function bars() {
     q.row.classList.toggle('banked', isBanked);
     q.row.classList.toggle('active', isActive);
     if (q.readyTag) {
-      put(q.readyTag, isActive ? 'BOSS' : isBanked ? 'READY' : '');
+      put(q.readyTag, isActive ? 'Boss' : isBanked ? 'Ready' : '');
       q.readyTag.classList.toggle('active', isActive);
       q.readyTag.classList.toggle('banked', isBanked);
     }
@@ -728,6 +728,10 @@ function home({ keepExhibition = false } = {}) {
   peerReady = false; localReadySent = false; pendingLaunch = null;
   towerCardState = null;
   setupOpen = false;
+  setupTab = 'home';
+  if (homePick) { mine = homePick; homePick = ''; }
+  if (rival === mine) rival = other(mine);
+  chosen();
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   silenceAndResetAudio();
   if (!keepExhibition || mode !== 'home') {
@@ -785,9 +789,17 @@ function knock(face) {
   found = true; foundAt = Infinity; settle(performance.now() + 5000); store('stage-dive-jassmin', '1'); ROSTER.push(SECRET);
   mine = SECRET; rival = 'saad'; store('stage-dive-who', mine);
   telemetry.trackSecretUnlock(SECRET);
-  put($('setup-sub'), 'You found Jassmin.'); $('who').classList.add('found');
+  $('found').hidden = false; $('who').classList.add('found');
   if (loud) { wake(); play('trophy'); }
   chosen();
+}
+
+for (const b of $('vs').querySelectorAll('button')) {
+  b.addEventListener('click', () => {
+    rival = b.dataset.who;
+    telemetry.trackCharacterSelect(rival, 'opponent');
+    chosen();
+  });
 }
 
 onPortraitsReady(() => {
@@ -809,6 +821,10 @@ function chosen() {
     b.setAttribute('aria-pressed', String(b.dataset.who === selected));
   }
   put($('level'), `CPU: ${R.DIFFICULTIES[diff].short}`);
+  for (const b of $('vs').querySelectorAll('button')) {
+    b.hidden = b.dataset.who === mine || (b.dataset.who === SECRET && !found);
+    b.setAttribute('aria-pressed', String(b.dataset.who === rival));
+  }
 }
 
 function renderSetlist(ol, schedule, clearedIndices, activeIdx) {
@@ -870,7 +886,7 @@ function refreshTowerSetup() {
 }
 
 function openSetup(tab, { sharedTower = null } = {}) {
-  if (!setupOpen) homePick = mine;
+  if (!setupOpen && !homePick) homePick = mine;
   if (mode !== 'home') {
     clearReserve();
     line?.close(true); line = null; code = '';
@@ -905,6 +921,7 @@ function closeSetup() {
   setupOpen = false;
   setupTab = 'home';
   mine = homePick || mine;
+  homePick = '';
   if (rival === mine) rival = other(mine);
   towerWarnPending = null;
   chosen();
@@ -1097,7 +1114,7 @@ function showTowerPoster(best, isNewBest) {
   portrait.hidden = false;
   paintPortraitInto(portrait, towerRun.fighter);
 
-  put($('tc-kicker'), `STAGE DIVE · ${formatDayDisplay(towerRun.day)}`);
+  put($('tc-kicker'), 'Fight Tower');
   put($('tc-title'), `${NAME[towerRun.fighter]} won all five fights`);
   put($('tc-sub'), '');
   $('tc-stats').hidden = true;
@@ -1140,9 +1157,8 @@ async function quickStart(kind, button) {
   const others = ROSTER.filter((id) => id !== mine);
   rival = others[Math.floor(Math.random() * others.length)];
   const seed = Math.floor(Math.random() * 2 ** 31) || 1;
-  await ensurePairWarm([mine, rival], seed);
-  starting = false;
-  put(button, label);
+  try { await ensurePairWarm([mine, rival], seed); }
+  finally { starting = false; put(button, label); }
   if (mode !== 'home' || setupOpen) return;
   if (kind === 'practice') { dummyIdx = 0; practiceHazards = false; }
   begin(kind, [mine, rival], 0, seed);
