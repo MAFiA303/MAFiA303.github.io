@@ -1215,3 +1215,6 @@ header #net { flex: none; }
 #vs button { min-height: 34px; padding: 4px 10px; border: 2px solid transparent; border-radius: 6px; background: var(--raise); color: var(--ink); }
 #vs button[aria-pressed=true] { border-color: var(--ink); }
 #found { text-align: center; font-weight: 800; }
+/* Quick taps must never zoom the page, on an iPhone least of all. */
+html, button, a { touch-action: manipulation; }
+#screen, #screen *, #pad, #pad * { touch-action: none; }

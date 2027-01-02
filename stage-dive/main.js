@@ -175,8 +175,8 @@ addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.ta
 
 const PADS = { hit: X, jump: J, shoot: F, dash: G, solo: Z };
 let page = fitPage();
-const spot = (x, y) => (page.turned ? [y, innerWidth - x] : [x, y]);
-const boxOf = (n) => { const r = n.getBoundingClientRect(); return page.turned ? { left: r.top, top: innerWidth - r.right, right: r.bottom, bottom: innerWidth - r.left, width: r.height, height: r.width } : r; };
+const spot = (x, y) => (page.turned ? [y, root.clientWidth - x] : [x, y]);
+const boxOf = (n) => { const r = n.getBoundingClientRect(); return page.turned ? { left: r.top, top: root.clientWidth - r.right, right: r.bottom, bottom: root.clientWidth - r.left, width: r.height, height: r.width } : r; };
 let lit = 0;
 const light = () => {
   const b = buttons.glass; if (b === lit) return; lit = b;

@@ -2078,3 +2078,18 @@ test('one tap on Fight starts a match, and home has no Watch button, opponent ro
   assert.match(main, /\$\('fight'\)\.addEventListener\('click', \(\) => quickStart\('cpu'/);
   for (const gone of ['open-watch', 'watch-next', 'who-detail', 'tower-tip', 'id="venue"']) assert.ok(!html.includes(gone), `${gone} is gone`);
 });
+
+test('a zoomed iPhone keeps the game at full size: the page is measured by the screen, not by what the zoom leaves visible', () => {
+  const source = text('index.html').match(/function fitPage\(\) \{[\s\S]*?\n    \}/)[0];
+  const measure = (scale) => {
+    const style = {};
+    const root = { clientWidth: 390, clientHeight: 844, classList: { toggle() {} }, style: { setProperty: (k, v) => { style[k] = v; } } };
+    // Safari on an iPhone: innerWidth and innerHeight shrink along with the zoom.
+    new Function('window', 'document', 'matchMedia', 'innerWidth', 'innerHeight', `${source}; fitPage();`)(
+      { visualViewport: { width: 390 / scale, height: 844 / scale, scale } }, { documentElement: root }, () => ({ matches: true }), 390 / scale, 844 / scale);
+    return [style['--w'], style['--h']];
+  };
+  assert.deepEqual(measure(1), ['844px', '390px']);
+  assert.deepEqual(measure(2), ['844px', '390px'], 'zooming must not shrink the game into one corner');
+  assert.match(text('index.html'), /maximum-scale=1, user-scalable=no/);
+});
