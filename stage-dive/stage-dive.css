@@ -1209,3 +1209,4 @@ header #net { flex: none; }
 #screen.lobby #words { visibility: hidden; }
 /* Fewer numbers in a fight: the bar shows health, the words over a head show what happened. */
 .side .pct, .side .status { display: none; }
+#home .friend-acts > button { flex: 0 0 auto; width: 100%; min-height: 52px; }
