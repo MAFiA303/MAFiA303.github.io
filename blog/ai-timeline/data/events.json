@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "updated_at": "2027-01-01",
+  "updated_at": "2027-01-02",
   "categories": {
     "math-rsi": {
       "label": "Math, Science & RSI",
@@ -15356,24 +15356,32 @@
       "id": "feed-86cb7f16f70a4580",
       "date": "2026-12-28",
       "dateLabel": "Dec 28, 2026",
-      "title": "PaperCut NG/MF Zero-Days Exploited in AI-Assisted Attacks",
-      "shortTitle": "PaperCut NG/MF Zero-Days…",
+      "title": "PaperCut patches NG/MF zero-days exploited in AI-assisted attack chains",
+      "shortTitle": "PaperCut Zero-Days",
       "category": "security",
       "region": "Global",
       "org": "SecurityWeek",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "PaperCut recommends disconnecting servers from the internet until patches are released on December 28.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "PaperCut released emergency fixes after confirming targeted, AI-assisted attacks chaining multiple previously unknown flaws in internet-facing NG/MF print servers. Attackers can run remote code on affected servers, and PaperCut says Anthropic used Claude to reproduce the exploits.",
+      "details": [
+        "Following a December 24 warning, PaperCut cited industry findings that automated bots reverse engineer and weaponize fixes within 24 to 48 hours. This is its second AI-assisted attack wave in four months.",
+        "PaperCut says it does not know who is behind the attacks. Version 24 and earlier will not receive fixes, while PaperCut Hive, Pocket, Mobility Print, and Print Deploy are not affected."
+      ],
       "related": [],
       "sources": [
         {
           "label": "SecurityWeek",
           "url": "https://www.securityweek.com/papercut-ng-mf-zero-days-exploited-in-ai-assisted-attacks/"
+        },
+        {
+          "label": "PaperCut: NG/MF security bulletin",
+          "url": "https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/"
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-bebef230bc11398a",
@@ -16218,6 +16226,41 @@
       "edited": true
     },
     {
+      "id": "feed-79bde01e72b89b22",
+      "date": "2026-12-29",
+      "dateLabel": "Dec 29, 2026",
+      "title": "OpenBMB open-sources MiniCPM-o 5.5 real-time audio, video, and tool model",
+      "shortTitle": "MiniCPM-o 5.5",
+      "category": "models",
+      "region": "China",
+      "org": "OpenBMB",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "OpenBMB released Apache 2.0 weights for MiniCPM-o 5.5, a 35-billion-parameter model with 3 billion active at once. It processes live video and audio while speaking, reasoning, and calling tools, and can hand longer jobs to background agents.",
+      "details": [
+        "OpenBMB claims top scores among open omni-modal models under 100 billion parameters, though hands-on testing by MindStudio found users could not reliably interrupt it mid-answer.",
+        "The developers note it still needs a background agent for full computer control, and MindStudio notes smooth full-speed use typically takes multiple GPUs."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "OpenBMB: MiniCPM-o GitHub repository",
+          "url": "https://github.com/OpenBMB/MiniCPM-o"
+        },
+        {
+          "label": "Hugging Face: openbmb/MiniCPM-o-5_5",
+          "url": "https://huggingface.co/openbmb/MiniCPM-o-5_5"
+        },
+        {
+          "label": "MindStudio: MiniCPM-o 5.5 overview",
+          "url": "https://www.mindstudio.ai/blog/minicpm-o-5-5-omni-model-overview"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
       "id": "feed-6be8a9a41c493d38",
       "date": "2026-12-30",
       "dateLabel": "Dec 30, 2026",
@@ -16575,6 +16618,33 @@
         {
           "label": "ITHome: Alibaba releases Qwen-Image-3.5",
           "url": "https://www.ithome.com/1/049/815.htm"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-4765e9f9c17825f6",
+      "date": "2026-12-30",
+      "dateLabel": "Dec 30, 2026",
+      "title": "NYT reports SpaceX used Anthropic's Claude to train Grok; Musk disputes claim",
+      "shortTitle": "Claude Used for Grok",
+      "category": "models",
+      "region": "US",
+      "org": "Reuters",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "The New York Times reported that SpaceX engineers covertly used Anthropic's Claude to train Grok for over a year, prompting temporary access cuts at SpaceX and Tesla. Elon Musk disputed the scale, citing a 'tainted data' dispute he said was quickly resolved.",
+      "details": [
+        "Musk said Grok trains on about 130 trillion tokens and called the examples microscopic. Anthropic did not respond to a Reuters request for comment.",
+        "Using one model's outputs to train another, known as distillation, violates most major labs' terms. SpaceX also supplies Anthropic with cloud capacity in a deal worth up to $120.5 billion."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Claims Journal (Reuters): Musk cut off Anthropic",
+          "url": "https://www.claimsjournal.com/news/national/2026/12/31/342098.htm"
         }
       ],
       "automated": true,
@@ -16966,6 +17036,99 @@
       "edited": true
     },
     {
+      "id": "feed-3d7df927362e3ac6",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "China releases 81-article draft AI law covering frontier risks and retaliation",
+      "shortTitle": "China Draft AI Law",
+      "category": "math-rsi",
+      "region": "China",
+      "org": "Bloomberg",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "China's National People's Congress published an 81-article draft of its first comprehensive AI law. It targets loss of control, autonomous cyberattacks, and dangerous weapons, while authorizing retaliation against foreign restrictions seen as discriminatory.",
+      "details": [
+        "The draft relies on company self-assessments, incident reporting, and fines up to 10 million yuan, rather than mandatory independent pre-deployment testing.",
+        "It would give officials inspection powers and emergency authority to interrupt systems and cut off users. The bill is expected to pass in 2027, according to The News International."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Taipei Times (Bloomberg): China drafts AI bill",
+          "url": "https://www.taipeitimes.com/News/biz/archives/2027/01/02/2003870474"
+        },
+        {
+          "label": "The News: China moves to rein in powerful AI",
+          "url": "https://www.thenews.com.pk/latest/1429946-china-moves-to-rein-in-powerful-ai-as-hopes-for-us-safety-pact-grow"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-d0b9aa6223afa39a",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "Microsoft rolls out MAI Cyber 2 Flash in three preview regions without chat access",
+      "shortTitle": "MAI Cyber 2 Flash",
+      "category": "models",
+      "region": "Global",
+      "org": "Unite.AI",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "Microsoft opened preview access to MAI Cyber 2 Flash, a code-scanning model first introduced in November, across three cloud regions. Microsoft says internal tests reached an 85.14% vulnerability-discovery success rate at about 11% of GPT-6 Cyber's model running cost.",
+      "details": [
+        "Microsoft blocks direct chat and returns only structured reports after its tests flagged high cyberattack and biological, chemical, radiological, or nuclear risks.",
+        "These results come from Microsoft's own tests and exclude full scan costs. Use is limited to authorized code repositories, with more regions planned in January."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Unite.AI: Microsoft brings MAI Cyber 2 Flash to three regions",
+          "url": "https://www.unite.ai/microsoft-brings-mai-cyber-2-flash-to-three-mdash-regions/"
+        },
+        {
+          "label": "Superpower Daily: Microsoft cybersecurity AI rollout",
+          "url": "https://superpowerdaily.com/posts/microsoft-rolls-out-cybersecurity-ai-in-three-regions-without-direct-chat-access"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
+      "id": "feed-bd73dab76ac5957d",
+      "date": "2026-12-31",
+      "dateLabel": "Dec 31, 2026",
+      "title": "Virginia declares cyber state of emergency and activates National Guard",
+      "shortTitle": "Virginia Cyber Emergency",
+      "category": "security",
+      "region": "US",
+      "org": "FOX 5 DC",
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Virginia Gov. Abigail Spanberger signed Executive Order 27 declaring a 45-day cyber state of emergency, authorizing up to $12 million and activating the National Guard. Officials cited escalating AI-driven threats and holiday attacks on state social services and a wildlife-site vendor.",
+      "details": [
+        "Virginia is at least the fifth US state to declare an emergency over AI-driven attacks in December 2026, after Maryland, Missouri, Kansas, and Wyoming.",
+        "Officials have not named the attackers, confirmed whether funds were stolen, or said how many residents had personal data exposed."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "FOX 5 DC: Virginia declares state of emergency",
+          "url": "https://www.fox5dc.com/news/virginia-declares-state-of-emergency-escalating-cyberattacks"
+        },
+        {
+          "label": "AraGeek: Virginia declares cyber emergency",
+          "url": "https://www.arageek.com/en/virginia-declares-state-of-emergency-as-ai-fuelled-cyberattacks-hit-state-agencies"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
+    },
+    {
       "id": "feed-8e5c763ac80654f0",
       "date": "2027-01-01",
       "dateLabel": "Jan 1, 2027",
@@ -17090,15 +17253,18 @@
       "id": "feed-98d3e29258be9eec",
       "date": "2027-01-01",
       "dateLabel": "Jan 1, 2027",
-      "title": "Foxit Confirms Admin Console Breach, Urges Microsoft Entra Users to Revoke App Secrets",
-      "shortTitle": "Foxit Confirms Admin…",
+      "title": "Foxit Admin Console breach exposes customer Microsoft Entra secrets",
+      "shortTitle": "Foxit Console Breach",
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Foxit has disclosed that it has been the target of a coordinated cyber attack targeting its systems, including Foxit Admin Console, following reports of mass malicious sign-ins to FoxIT PDF SSO applications.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Foxit disclosed that attackers exploited a flaw letting them cross between customer accounts in its Admin Console to steal login credentials. Foxit patched the flaw, but urged Microsoft Entra ID customers to revoke app secrets after mass unauthorized sign-ins.",
+      "details": [
+        "Security firm Huntress reported 237 successful logins across its fleet, including one address accessing Foxit apps in 100 tenants within 16 minutes on December 31.",
+        "Foxit traced the earliest unauthorized activity to November 24 and says it is still investigating how many customers were hit and what other data or integrations were affected."
+      ],
       "related": [],
       "sources": [
         {
@@ -17107,30 +17273,39 @@
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-64e59c38ea92d225",
       "date": "2027-01-01",
       "dateLabel": "Jan 1, 2027",
-      "title": "Zapier Breach Exposes Customer Records and May Have Compromised API Keys and Access Tokens",
-      "shortTitle": "Zapier Breach Exposes…",
+      "title": "Zapier analytics breach exposes customer records, may expose plain-text API keys",
+      "shortTitle": "Zapier Data Breach",
       "category": "security",
       "region": "Global",
       "org": "The Hacker News",
-      "significance": 2,
-      "highlight": false,
-      "tldr": "Business process automation platform Zapier has disclosed a security incident involving customer records and configuration data.",
-      "details": [],
+      "significance": 4,
+      "highlight": true,
+      "tldr": "Automation platform Zapier said an intruder used an employee account to query its internal analytics tool between March and July 2026. Queries included customer names, emails, and hashed passwords, and API keys and tokens entered directly into workflow steps may have been exposed.",
+      "details": [
+        "Zapier only caught the intrusion on December 28 while probing misused tokens. It says credentials stored in standard encrypted App Connections show no evidence of exposure.",
+        "Zapier released a cleanup tool and enforced SSO and multi-factor authentication on internal analytics tools, but warned keys in paused or deleted workflows should still be rotated manually."
+      ],
       "related": [],
       "sources": [
         {
           "label": "The Hacker News",
           "url": "https://thehackernews.com/2027/01/zapier-breach-exposes-customer-records.html"
+        },
+        {
+          "label": "Zapier: Security bulletin on analytics tool breach",
+          "url": "https://help.zapier.com/hc/en-us/articles/51564498263181-Security-Bulletin-December-31-2026-Unauthorized-access-to-internal-analytics-tool"
         }
       ],
       "automated": true,
-      "verified": false
+      "verified": false,
+      "edited": true
     },
     {
       "id": "feed-466411540763a744",
@@ -17156,6 +17331,41 @@
       ],
       "automated": true,
       "verified": false
+    },
+    {
+      "id": "feed-75fd6650b9b941b5",
+      "date": "2027-01-01",
+      "dateLabel": "Jan 1, 2027",
+      "title": "Arcee AI releases open-weight Neo-Flash-Base and Neo-Lite-Base models",
+      "shortTitle": "Arcee Neo Base Models",
+      "category": "models",
+      "region": "US",
+      "org": "Arcee AI",
+      "significance": 3,
+      "highlight": true,
+      "tldr": "US lab Arcee AI released two open-weight base models: Neo-Flash-Base (426B parameters) and Neo-Lite-Base (206B). Neo-Flash runs its middle layers three times per token to add depth without extra stored weights, while Neo-Lite trained on 65 trillion tokens.",
+      "details": [
+        "Arcee says Neo-Flash beat Trinity Large on internal code tests with less estimated training compute; no outside party has confirmed that, and its repeated passes give it roughly the same per-token activations as Trinity Large (13.19B vs 13B).",
+        "Both releases are text-completion base models under the OpenMDW-1.1 license, not chat-ready assistants. Arcee says post-trained versions are coming soon."
+      ],
+      "related": [],
+      "sources": [
+        {
+          "label": "Arcee AI: Introducing Neo-Flash-Base & Neo-Lite-Base",
+          "url": "https://www.arcee.ai/blog/introducing-neo-flash-base-and-neo-lite-base"
+        },
+        {
+          "label": "MLQ.ai: Arcee releases 426B Neo-Flash base model",
+          "url": "https://mlq.ai/news/arcee-releases-426b-parameter-neo-flash-open-base-model-trained-in-19-days/"
+        },
+        {
+          "label": "Startup Fortune: Arcee's Neo-Flash loops its layers",
+          "url": "https://startupfortune.com/arcees-open-weight-neo-flash-loops-its-own-layers-to-train-deeper-for-less/"
+        }
+      ],
+      "automated": true,
+      "verified": false,
+      "edited": true
     }
   ]
 }
